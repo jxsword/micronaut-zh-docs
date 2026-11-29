@@ -1,0 +1,83 @@
+> 本文翻译自 Micronaut Redis 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Redis – Setting up the Redis Lettuce Driver](https://docs.micronaut.io/5.2.x/redis/#redis-setup)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/redis/guide/setup.adoc  upstream_commit: e530c467eef47bf565ca997a5d1b74062fb201da  upstream_hash: 52e1da3cd711a03196bcd0d84a424c351913373e  translated_at: 2026-11-29 -->
+
+[TIP]
+.使用 CLI
+====
+如果你正使用 Micronaut CLI 创建项目，提供 `redis-lettuce` 特性即可在项目中配置 Lettuce 驱动：
+----
+$ mn create-app my-app --features redis-lettuce
+----
+====
+
+
+要配置 Lettuce 驱动，首先应将 `redis-lettuce` 模块加入类路径：
+
+dependency:micronaut-redis-lettuce[groupId="io.micronaut.redis"]
+
+然后应在 `application.yml` 中配置你要通信的 Redis 服务器的 URI：
+
+.配置 `redis.uri`
+[source,yaml]
+----
+redis:
+    uri: redis://localhost
+----
+
+TIP: `redis.uri` 设置的格式应符合 Lettuce wiki 的 https://github.com/lettuce-io/lettuce-core/wiki/Redis-URI-and-connection-details[Connection URIs] 一节
+
+你也可以用 `redis.uris` 指定多个 Redis URI，此时会创建 `RedisClusterClient` 代替。
+
+=== 配置 Lettuce ClientResources 与线程
+
+你可以提供 `io.lettuce.core.resource.ClientResources` 的自定义实例，它将用于创建 `io.lettuce.core.RedisClient`。
+
+不提供自定义 `io.lettuce.core.resource.ClientResources` 也可以配置线程池大小：
+----
+redis:
+    uri: redis://localhost
+    io-thread-pool-size: 5
+    computation-thread-pool-size: 4
+----
+
+
+=== Lettuce 对线程池大小属性的说明
+https://github.com/lettuce-io/lettuce-core/wiki/Configuring-Client-resources
+
+|===
+|名称|默认值
+
+|*I/O 线程池大小*
+|处理器数量
+
+2+|I/O 线程池中的线程数。默认为运行时返回的可用处理器数量（众所周知，该值有时并不能代表实际的处理器数量）。每个线程代表一个内部事件循环，所有 I/O 任务都在其中运行。该数字并不反映实际的 I/O 线程数，因为客户端需要为网络（NIO）与 Unix 域套接字（EPoll）连接使用不同的线程池。I/O 线程的最小值为 `3`。线程更少的池可能导致未定义行为。
+
+|*计算线程池大小*
+|处理器数量
+
+2+|计算线程池中的线程数。默认为运行时返回的可用处理器数量（众所周知，该值有时并不能代表实际的处理器数量）。每个线程代表一个内部事件循环，所有计算任务都在其中运行。计算线程的最小值为 `3`。线程更少的池可能导致未定义行为。
+
+|===
+
+IMPORTANT: 如果你的代码因线程池大小的默认值偏小而阻塞了 Lettuce 的异步执行，你可能会看到 `io.lettuce.core.RedisCommandTimeoutException: Command timed out after`。
+
+
+=== 可用的 Lettuce bean
+
+上述配置就绪后，你可以注入以下 bean 之一：
+
+* `io.lettuce.core.RedisClient` - 主客户端接口
+* `io.lettuce.core.api.StatefulRedisConnection` - 一种连接接口，提供操作 `String` 值的同步、响应式（基于 Reactor）与异步 API
+* `io.lettuce.core.pubsub.StatefulRedisPubSubConnection` - 用于处理 Redis Pub/Sub 的连接接口
+
+以下示例演示 `StatefulRedisConnection` 接口同步 API 的用法：
+
+.使用 StatefulRedisConnection
+[source,groovy]
+----
+@Inject StatefulRedisConnection<String, String> connection
+...
+include::{testsredis}/RedisClientFactorySpec.groovy[tags=commands, indent=0]
+----
+
+NOTE: Lettuce 驱动的 `StatefulRedisConnection` 接口被设计为长生命周期的，无需关闭该连接。应用关闭时它会自动关闭。

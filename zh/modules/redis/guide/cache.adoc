@@ -1,0 +1,32 @@
+> 本文翻译自 Micronaut Redis 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Redis – Redis for Caching](https://docs.micronaut.io/5.2.x/redis/#redis-cache)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/redis/guide/cache.adoc  upstream_commit: e530c467eef47bf565ca997a5d1b74062fb201da  upstream_hash: 6a5dc0f69ae495f9310e174b844e2397009dbf39  translated_at: 2026-11-29 -->
+
+如果你想使用 Redis 缓存结果，则需要在类路径上加入 Lettuce 配置依赖。
+Lettuce 是一种非阻塞、响应式的 Redis 客户端实现，Micronaut 提供的实现允许以响应式方式读取缓存结果。
+
+在你的应用配置中配置 Redis URL 与 Redis 缓存：
+
+//TODO: Move YAML snippet to test
+.缓存配置示例
+[source,yaml]
+----
+redis:
+    uri: redis://localhost
+    caches:
+        my-cache:
+            # expire one hour after write
+            expire-after-write: 1h
+----
+
+.带动态过期策略的缓存配置示例
+[source,yaml]
+----
+redis:
+    uri: redis://localhost
+    caches:
+        my-cache:
+            # expire based on result from class implementing ExpirationAfterWritePolicy
+            expiration-after-write-policy: <class path of class implementing ExpirationAfterWritePolicy>
+----
+
+include::{includedir}configurationProperties/io.micronaut.configuration.lettuce.cache.RedisCacheConfiguration.adoc[]

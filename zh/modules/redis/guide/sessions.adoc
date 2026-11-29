@@ -1,0 +1,39 @@
+> 本文翻译自 Micronaut Redis 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Redis – Session State with Redis](https://docs.micronaut.io/5.2.x/redis/#redis-sessions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/redis/guide/sessions.adoc  upstream_commit: e530c467eef47bf565ca997a5d1b74062fb201da  upstream_hash: c5f9c93614a4a6f70ccb102ca38596aa1836c4a2  translated_at: 2026-11-29 -->
+
+在 Redis 中存储 https://docs.micronaut.io/latest/api/io/micronaut/session/Session.html[会话] 实例需要特别考虑。
+
+你可以使用 api:configuration.lettuce.session.RedisHttpSessionConfiguration[] 配置会话在 Redis 中的存储方式。
+
+下面是 `application.yml` 中的示例配置：
+
+.配置 Redis 会话
+[source,yaml]
+----
+micronaut:
+    session:
+        http:
+            redis:
+                enabled: true
+                # The Redis namespace to write sessions to
+                namespace: 'myapp:sessions'
+                # Write session changes in the background
+                write-mode: BACKGROUND
+                # Disable programmatic activation of keyspace events
+                enable-keyspace-events: false
+----
+
+NOTE: api:configuration.lettuce.session.RedisSessionStore[] 实现使用 https://redis.io/topics/notifications[键空间事件] 来清理活动会话并触发 https://micronaut-projects.github.io/micronaut-core/latest/api/io/micronaut/session/event/SessionExpiredEvent.html[SessionExpiredEvent]，这要求这些事件处于启用状态。
+
+默认情况下，会话值使用 Java 序列化并存储在 Redis hash 中。如果需要，你可以将序列化改为使用 Jackson 序列化为 JSON：
+
+.使用 Jackson 序列化
+[source,yaml]
+----
+micronaut:
+    session:
+        http:
+            redis:
+                enabled: true
+                valueSerializer: io.micronaut.jackson.serialize.JacksonObjectSerializer
+----

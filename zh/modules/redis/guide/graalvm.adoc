@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Redis 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Redis – GraalVM support](https://docs.micronaut.io/5.2.x/redis/#redis-graalvm)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/redis/guide/graalvm.adoc  upstream_commit: e530c467eef47bf565ca997a5d1b74062fb201da  upstream_hash: aabcba3900d5a64cce4ea11fc04f0775bc17468b  translated_at: 2026-11-29 -->
+
+可以为使用 https://lettuce.io/[Lettuce] 驱动的 Micronaut 应用创建原生镜像。
+由于驱动本身的限制与所需配置，请务必阅读 https://github.com/lettuce-io/lettuce-core/wiki/Using-Lettuce-with-Native-Images[官方驱动文档] 中关于
+GraalVM 的内容。
+Micronaut 已提供 Netty 所需的配置，因此你无需在自己的 `reflect-config.json` 中添加该部分。
+
+
+NOTE: 更多信息请参阅用户指南中 https://docs.micronaut.io/latest/guide/index.html#graal[GraalVM] 一节。

@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut Redis 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Redis – Redis and Testing](https://docs.micronaut.io/5.2.x/redis/#redis-testing)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/redis/guide/testing.adoc  upstream_commit: e530c467eef47bf565ca997a5d1b74062fb201da  upstream_hash: 39125dd947a6f9b0a50a5282d344919c8d7dcb88  translated_at: 2026-11-29 -->
+
+
+你可以通过添加对 Embedded Redis 项目的依赖，为测试与 CI 场景运行内嵌版 Redis：
+
+.build.gradle
+[source,groovy]
+----
+testCompile "com.github.kstyrc:embedded-redis:0.6"
+----
+
+如果所配置的 Redis URI 不可用，将自动启动一个内嵌 Redis 实例，并在测试结束时（在 `ApplicationContext` 上调用 `stop` 时）关闭。

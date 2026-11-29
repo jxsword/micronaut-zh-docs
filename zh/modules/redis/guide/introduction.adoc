@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Redis 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Redis – Introduction](https://docs.micronaut.io/5.2.x/redis/#redis-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/redis/guide/introduction.adoc  upstream_commit: e530c467eef47bf565ca997a5d1b74062fb201da  upstream_hash: 128f91a8286d991f84b0109c08f38df9bcd6340a  translated_at: 2026-11-29 -->
+
+Micronaut 通过 `redis-lettuce` 模块为 https://redis.io[Redis] 提供 https://lettuce.io[Lettuce] 驱动的自动配置。

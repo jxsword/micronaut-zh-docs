@@ -1,0 +1,46 @@
+> 本文翻译自 Micronaut Redis 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Redis – Configuring the Redis Lettuce Driver](https://docs.micronaut.io/5.2.x/redis/#redis-config)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/redis/guide/config.adoc  upstream_commit: e530c467eef47bf565ca997a5d1b74062fb201da  upstream_hash: fb0b9f4630b169cccda22127678cf9e167aa24cf  translated_at: 2026-11-29 -->
+
+=== 定制 Redis 配置
+
+你可以使用 api:configuration.lettuce.DefaultRedisConfiguration[] 类暴露的任意属性来定制 Redis 配置。例如，在 `application.yml` 中：
+
+.定制 Redis 配置
+[source,yaml]
+----
+redis:
+    uri: redis://localhost
+    ssl: true
+    timeout: 30s
+----
+
+=== 多个 Redis 连接
+
+你可以使用 `redis.servers` 设置配置多个 Redis 连接。例如：
+
+.定制 Redis 配置
+[source,yaml]
+----
+redis:
+    servers:
+        foo:
+            uri: redis://foo
+        bar:
+            uri: redis://bar
+----
+
+此时会为 `redis.servers` 下的每个条目创建相同的 bean，但以 `@Named` bean 的形式暴露。
+
+.使用 StatefulRedisConnection
+[source,groovy]
+----
+@Inject @Named("foo") StatefulRedisConnection<String, String> connection;
+----
+
+上述示例将注入名为 `foo` 的连接。
+
+== Redis 健康检查
+
+`redis-lettuce` 模块激活后，api:configuration.lettuce.health.RedisHealthIndicator[] 会被激活，由 `/health` 端点与 https://docs.micronaut.io/latest/api/io/micronaut/health/CurrentHealthStatus.html[CurrentHealthStatus] 接口负责解析 Redis 连接（一个或多个）的健康状况。
+
+更多信息参见 https://docs.micronaut.io/latest/guide/index.html#healthEndpoint[Health 端点] 一节。

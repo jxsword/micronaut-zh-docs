@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Redis 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Redis – Release History](https://docs.micronaut.io/5.2.x/redis/#redis-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/redis/guide/releaseHistory.adoc  upstream_commit: e530c467eef47bf565ca997a5d1b74062fb201da  upstream_hash: 27a32c8d794821198b94792d5480f7985d5dce77  translated_at: 2026-11-29 -->
+
+本项目的版本发布列表（含发行说明）见：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]
