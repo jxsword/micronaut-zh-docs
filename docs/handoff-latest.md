@@ -90,11 +90,12 @@
 21. **官方站 xref 解析为模块前缀锚，我方口径为裸 href+裸锚**：官方 data 单页 `<<dbc,…>>` 渲染 href="#data-dbc"（xref 经 toc 键解析加模块前缀，id="data-dbc" 同款）；我方渲染 href="#dbc" 原样 + 目标页注入 [[dbc]]（id="dbc"）自闭环——口径与实测结论 8 一致（self-consistent，非 URL 级对齐官方），已备案不改渲染器。**data 模块 toc 的分组键（dbc/hibernate/mongo/azureCosmos 等）均存在同名页面文件**（与 security 纯分组键 flows/oauth-endpoints 不同），后续批次译到目标页在译文首行注入 [[basename]] 即闭环；data 的引用债共 22 条悬空 href（DATA-02…13 消解，会话 2 后余 17）。
 22. **自页内节级 xref 的锚注入位置=目标节标题前**（DATA-04 jakartaData 实测）：`<<_pagination, 分页>>` 引用目标不是页级而是同文件内的节（== Pagination），按页级口径注入译文首行会挂错位置——在译文对应节标题前独立一行注入 `[[_pagination]]`，restore→assemble 后落位于节标题之前，href="#_pagination" ↔ id 闭环；validate ⑤ 对未登记裸锚走豁免警告分支（实测结论 12 口径），渲染层兜底。官方站实测存在 id="data-_pagination"（上游自页内引用经官方构建器解析），佐证该引用真实有效、非上游悬空。
 23. **占位符计数比对是译丢段的 fastest 定位手段**（DATA-04 exceptions 实测）：初稿漏译整节时 restore 门禁会拦，但报错只给文件不给位置——`diff <(grep -o '{{PROTECTED_…}}' protected.txt | sort | uniq -c) <(同 translated.txt)` 直接列出缺失占位符及其出现次数，节名可由缺失占位符的上下文秒判。已固化为 DATA 批次初稿自查三件套：grep `}}（` 邻接 + 占位符计数比对 + restore 门禁兜底。
-24. **会话熔断折算口径（DR-007，M4.2 会话 6 校准）**：熔断线 = 上下文窗口 × 75%（1M→75 万 token），先于系统自动压缩的受控交接点；agent 无 token 读数，按折算估算——**固定开工开销 ≈4–5 万**（通读清单+周检）+ **每批次边际 ≈5 万**（会话 6 实测 19.9 万 = 开工 + 3 批 + 收尾拆分），累计达 **~70 万**（留 5 万缓冲）触发；核对点在每批次收尾（squash commit + 报告 + push 之后），绝不在批次中间熔断；双保险 = 用户 UI「上下文容量」读数达 ~70% 提醒（**勿与「今日余额」配额百分比混淆**）；压缩丢失迹象兜底保留（压缩提前发生时接管）；长会话抗压缩三保障 = 批次报告落盘 / handoff 滚动追加 / 账本唯一状态源。效果：data 剩余 9 批 ≈50 万，单会话可连续推进至收口。
+24. **【已废止 → DR-008】会话熔断折算口径（DR-007，M4.2 会话 6 校准）**：~~熔断线 = 上下文窗口 × 75%，按批次折算达 ~70 万触发~~——DR-008 取消人工熔断（依赖 ZCode 自动压缩，交接仅在里程碑/用户要求）。**保留价值的部分**：折算系数仍可作进度估算参考——固定开工开销 ≈4–5 万（通读清单+周检）+ 每批次边际 ≈5 万（会话 6 实测 19.9 万拆分）；每批 push 降丢工作风险的做法保留；长会话抗压缩三保障（批次报告落盘 / handoff 滚动追加 / 账本唯一状态源）升级为常态机制——自动压缩发生后重读 handoff + 最新批次报告即可续接。
+25. **锚预注入必须以译文文件实际内容核验，不可只记批次报告**（会话 6 阶段 1 渲染冒烟发现）：DATA-03 批次报告写「预注入 [[upserts]]/[[entityEvents]] 2 处」但 entityEvents-translated.txt 首行实际漏注入——报告先写了、操作漏了，渲染冒烟 `id="entityEvents"` 缺失才暴露。教训：批次报告的锚注入清单与译文文件是两处状态，**收尾时以 `head -1 <translated>.txt` 逐锚核验**（已入 DATA 批次收尾动作）；渲染冒烟的 id 闭环核对（grep id=）是最后兜底。悬空 href 计数守恒口径：旧债消解 − N 与新译文新增引用 + M 分开记录（本会话 17 − 5 + 5 = 22，非「22→17」单调递减）。
 
 ## 待办（下一会话：DATA-05…13，随后 sql+liquibase+flyway 组）
 
-1. **DATA-05…13 逐批推进**（data 账本 94 条目剩余）：每批七步流程；批内引用目标先行 grep zh/ 与悬空清单确定锚注入集（首行注入批内目标 + 预注入被批外引用的目标 + 回溯补注入批外已译目标）；**单会话连续推进至熔断线（折算 ~70 万，实测结论 24 口径），不设批次数上限，每批收尾折算核对**；data 全模块收口跑 render + 回归差异穷举核对（实测结论 18/21/22 口径）。预计 1–2 个会话收口。
+1. **DATA-05…13 逐批推进**（data 账本 94 条目剩余）：每批七步流程；批内引用目标先行 grep zh/ 与悬空清单确定锚注入集（首行注入批内目标 + 预注入被批外引用的目标 + 回溯补注入批外已译目标）；**单会话连续推进跑完任务（不设人工熔断，DR-008），不设批次数上限，每批收尾 squash commit + 报告 + push**；data 全模块收口跑 render + 回归差异穷举核对（实测结论 18/21/22 口径）。
 2. **data 批次后续注意**：DATA-05 的 dbc/jdbc 与 DATA-06 r2dbc 组有大量 JPA/SQL 术语（已收 4 条 data 术语，滚动写回）；`api:data.*[]` / `ann:*[]` 宏路径与 dependency 行 groupId 会触发 ③（实测结论 19 口径：散文落术语兜底——criteriaExecuteUpdate/Delete 的「仓库接口」为先例）；**初稿自查三件套**：grep `}}（` 邻接 + 占位符计数比对（DATA-04 exceptions 译丢整节靠此定位）+ 逐节核对 restore 门禁兜底。
 3. **sql+liquibase+flyway 组**（data 收口后）：快照 @ 各自 5.2.x（7b00646a / 4c9bfe13 / 5eec8522）→ inventory（SQL 29 adoc / LIQUIBASE 7 / FLYWAY 10）→ 逐批翻译。
 4. **其余组顺序**：mongodb+redis+neo4j+cassandra（快照各单批量小）→ coherence+eclipsestore（eclipsestore **ref=2.1.x**，账本/快照命令勿用默认分支）→ messaging 6 模块（kafka ref=6.3.x / pulsar 3.2.x / mqtt 4.2.x 默认分支口径见批次报告前置表）。
@@ -111,7 +112,7 @@
 28. **P0 三模块开工实测补充**：repo slug 命名规律 micronaut-projects/micronaut-<site>（三模块全命中，与 security/micrometer/validation 一致）；tracing 类自有版本线仓库（6.x/7.x/8.x，无框架对齐分支）判定口径=「SOP §4 默认分支回退 + docs 树与官方 5.2.x 页一致性实测（blob sha 比对/官方页徽标）」，双重验证后即可安全使用非框架线 ref。
 29. **assemble_zh.py build_header 潜伏缺陷（DATA-01 实测修复）**：回退路径引用 `main()` 局部变量 `manifest`（NameError），此前所有模块会话先跑 --collect-commits 再 assemble 故从未触发；M4.2 起按 SOP §4 把 collect-commits 延后到批次首日必然踩中。教训：**「实测结论 4」的两级兜底是设计意图而非实测事实**——引用某机制作保障前先确认其真被 exercised；修复=一行（manifest→m）+ 实跑冒烟（纪律 10）。
 30. **官方徽标≠默认分支（eclipsestore 反向判定首例）**：官方 /5.2.x/eclipsestore/ 徽标 v2.1.0，默认分支 2.2.x 的 docs 树与 2.1.x **不一致**（相邻线 blob 比对发现）——坑位 28 的「默认分支+双重验证」在验证不通过时应**反向取官方徽标对应版本分支**（2.1.x），而非机械使用默认分支；kafka（6.2.x≡6.3.x）为正常同向例。另：mongodb 实仓=micronaut-mongodb（micronaut-mongo 不存在），slug 规律 17 仓 16 命中——404 时先 org 仓库列表搜索再下结论（M4.0 jackson-xml/sql 教训的正确解法）。官方徽标核实通道：docs.micronaut.io 直连超时走代理（2026-11-29 实测）。
-31. **上下文熔断误判（M4.2 会话 6 教训，DR-007 动因）**：agent 无 token 读数，凭对话量主观感知判「上下文过半」提前熔断交接，UI 实读仅 19.9%（19.9万/100万）——误差数倍，且小窗口时代直觉在 1M 窗口整体失效；PLAN §5.1「每批次一个 agent 会话」旧口径叠加放大中断次数。教训：**无读数不猜测**，一律按客观阈值（窗口 75%）+ 折算系数（实测结论 24）判定；主观感知仅可作为「提示用户核对 UI」的信号，不可作为熔断依据。
+31. **上下文熔断误判（M4.2 会话 6 教训；DR-007 动因，口径后经 DR-008 取消人工熔断）**：agent 无 token 读数，凭对话量主观感知判「上下文过半」提前熔断交接，UI 实读仅 19.9%（19.9万/100万）——误差数倍，且小窗口时代直觉在 1M 窗口整体失效；PLAN §5.1「每批次一个 agent 会话」旧口径叠加放大中断次数。教训最终形态（DR-008）：**无读数不猜测，也不做人工熔断**——依赖自动压缩 + 状态落盘连续跑完任务，交接只在里程碑/用户要求时发生。
 |---|---|
 | 基建套件（4de82c6） | sync_upstream.py `--doc-root/--manifest` 参数化（manifests/<site>.yml ↔ modules/<site>/ 前缀一一对应，账本顶层 ref+locked_at，克隆缓存按仓库 slug 分目录）；validate `--manifest` + ⑤ 模块文档树前缀 + ③ 扫描集=通用+当前模块术语；assemble_zh 模块账本/toc/官方 URL（core 引用块格式 385 文件逐字节不变实测）；inventory `--manifest`+批次前缀（modules.json batch_prefix）；progress 多账本聚合按模块分组；render.mjs 聚合（modules.json 驱动逐模块单页 + landing.html 官方 18 组导航复刻 + 各页顶部模块切换条）；新增 check_all.sh；CI validate/sync workflows 模块化；pytest 100→123 绿 |
 | 试点快照（6e33c11） | micrometer（30 文件，基线 c4d064ee3af4）+ validation（12 文件，基线 079f75dc6ba8），ref 5.2.x + locked_at 2026-11-23；无 0 字节壳、无图片；inventory 切批 MICRO-01(27 文件 3239 词)/MICRO-02(2 文件 327 词)/VALID-01(11 文件 1463 词) |
@@ -136,6 +137,6 @@
 2. 所有脚本 memgate 包裹；`source/` 只读（仅 sync 写入）；`manifest.yml` 与 `manifests/*.yml` 禁人工直改（--mark-current 除外）
 3. 门禁硬性化，禁止 `|| true`
 4. 每批次 squash commit（消息含模块批次号/段数/词数/上游日期）+ 批次报告；决策类提交末行 `Decision: DR-编号`
-5. agent 并发上限 = 串行 1；上下文达模型窗口 75%（折算 ~70 万/1M，见实测结论 24）才熔断交接，折算核对在每批次收尾执行；里程碑收尾主动交接（解耦保留）
+5. agent 并发上限 = 串行 1；**不设人工熔断阈值（DR-008）**：上下文接续依赖 ZCode 自动压缩，会话连续跑完任务；交接仅在里程碑/大阶段收尾或用户主动要求时；每批收尾 squash commit + 报告 + push（每批 push 降丢工作风险）
 6. git push 走 SSH；网络直连失败走代理 http://192.168.33.1:10808
 7. 基建脚本提交前必须实跑一遍带产物核对的冒烟（坑位 24：check_all.sh 4de82c6 起从未真正跑通）；调用脚本子命令前先 `--help` 核对参数契约（坑位 26）
