@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Release History](https://docs.micronaut.io/5.2.x/jms/#jms-whatsNew)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/whatsNew.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 27a32c8d794821198b94792d5480f7985d5dce77  translated_at: 2026-11-29 -->
+
+本项目的版本发布列表（含发行说明）见：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]

@@ -1,0 +1,26 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Configuring SQS](https://docs.micronaut.io/5.2.x/jms/#jms-sqs)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/configuration/sqs.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: f5f4f66596787b3a19355716d0f34648278f7dfb  translated_at: 2026-11-29 -->
+
+= 配置 Amazon SQS
+
+要使用 Amazon SQS，向你的 `application.yml` 添加以下属性
+
+[configuration]
+----
+micronaut:
+  jms:
+    sqs:
+      enabled: true
+----
+
+并向 `build.gradle` 或 `pom.xml` 添加以下内容
+
+dependency:io.micronaut.jms:micronaut-jms-sqs[]
+
+更多信息参见 link:https://micronaut-projects.github.io/micronaut-aws/latest/guide/index.html[Micronaut AWS] 文档。
+
+注意无需为 `io.micronaut.aws:micronaut-aws-sdk-v2` 添加依赖——它已经是 `io.micronaut.jms:micronaut-jms-sqs` 的传递依赖。
+
+JMS link:{apijms}ConnectionFactory.html[ConnectionFactory] 将是 `com.amazon.sqs.javamessaging.SQSConnectionFactory` 的实例；可以通过 link:{apimicronaut}context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 定制它。
+
+TIP: 更多信息参见指南 https://guides.micronaut.io/latest/micronaut-jms-aws-sqs.html[Connect a Micronaut JMS Application to an AWS SQS Queue]。

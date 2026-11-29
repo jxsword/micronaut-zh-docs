@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Introduction](https://docs.micronaut.io/5.2.x/jms/#jms-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/introduction.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 9e11971c9e4f3223c5a60e20bbdb8db72845fe42  translated_at: 2026-11-29 -->
+
+本项目包含 Micronaut 与 Java 消息服务（JMS）之间的集成。
+
+支持的实现包括
+link:https://activemq.apache.org/components/classic/[Active MQ "Classic"]、link:https://activemq.apache.org/components/artemis/[Active MQ Artemis] 与 link:https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/getting-started.html[AWS SQS]，配置其他 JMS 提供者也很直接。

@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Configuring Unsupported Brokers](https://docs.micronaut.io/5.2.x/jms/#jms-otherBrokers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/configuration/otherBrokers.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: c80b640372160615735777613a76ea02c52c2f97  translated_at: 2026-11-29 -->
+
+= 配置不支持的 Broker
+
+使用不受支持的 JMS broker 很简单：只需在一个 https://docs.micronaut.io/latest/guide/#factories[Bean 工厂] 中实例化 `ConnectionFactory` 并 `JMSConnectionPool`。示例见下文 `Replacing the ConnectionFactory` 一节。
+
+就绪后，你可以在生产者接口与消费者类的 `@JMSProducer` 与 `@JMSListener` 注解中引用该 bean 名称（示例中为 `"myConnectionFactory"`），即可配置使用该连接工厂的消费者与生产者。

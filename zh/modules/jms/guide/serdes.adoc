@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Serializers and Deserializers](https://docs.micronaut.io/5.2.x/jms/#jms-serdes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/serdes.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 0f3902342c408971535653565d217b15d474b623  translated_at: 2026-11-29 -->
+
+默认情况下，消息体由 `DefaultSerializerDeserializer` 转换：字符串成为 text 消息，映射成为 map 消息，字节数组成为 bytes 消息，其他可序列化对象（包括列表与对象数组）成为 object 消息，其余对象成为 JSON text 消息。目标（destination）可以通过具名 `Serializer` 或 `Deserializer` bean 使用另一种转换：
+
+snippet::io.micronaut.jms.docs.serdes.CsvSerdes[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> bean 名称是 `@Queue` 与 `@Topic` 的 `serializer` 与 `deserializer` 成员给定的名称。bean 可以实现其中任一接口，或两者都实现。
+
+生产者方法的 `serializer` 成员指名为其发送的消息创建消息体的 bean：
+
+snippet::io.micronaut.jms.docs.serdes.TagProducer[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 该方法的消息由 `csv` 序列化器创建。
+
+监听器方法的 `deserializer` 成员指名把其收到的消息转换为 `@MessageBody` 参数的 bean。其他参数照常绑定：
+
+snippet::io.micronaut.jms.docs.serdes.TagListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 该方法的消息体由 `csv` 反序列化器读取。

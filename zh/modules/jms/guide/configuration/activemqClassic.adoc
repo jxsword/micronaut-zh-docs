@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Configuring ActiveMQ "Classic"](https://docs.micronaut.io/5.2.x/jms/#jms-activemqClassic)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/configuration/activemqClassic.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 657955b65b7f66c05b3192f45e358d66f8369c4b  translated_at: 2026-11-29 -->
+
+= 配置 ActiveMQ "Classic"
+
+要使用 ActiveMQ "Classic"，向你的 `application.yml` 添加以下属性
+
+[configuration]
+----
+micronaut:
+  jms:
+    activemq:
+      classic:
+        enabled: true
+        connection-string: 'tcp://host:port'
+----
+
+并向 `build.gradle` 或 `pom.xml` 添加以下内容
+
+dependency:io.micronaut.jms:micronaut-jms-activemq-classic[]
+
+JMS link:{apijms}ConnectionFactory.html[ConnectionFactory] 将是 link:{apiActiveMqClassic}ActiveMQConnectionFactory.html[ActiveMQConnectionFactory] 的实例。`application.yml` 中只有 broker URL 可配置，但可以通过 link:{apimicronaut}context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 做进一步定制。

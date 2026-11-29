@@ -1,0 +1,31 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Parameter Binding](https://docs.micronaut.io/5.2.x/jms/#jms-binding)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/binding.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: d7e92168b25ea91487f62ed8451484072171a78a  translated_at: 2026-11-29 -->
+
+标注了 `@JMSProducer` 与 `@JMSListener` 的类/接口中的方法使用参数绑定注解来访问 JMS `Message`、消息体与消息头。
+
+=== @MessageBody
+
+link:{apimicronaut}messaging/annotation/MessageBody.html[MessageBody] 注解用于将要序列化/反序列化为 JMS `Message` 消息体的方法参数。
+
+=== @MessageHeader
+
+link:{apimicronaut}messaging/annotation/MessageHeader.html[MessageHeader] 注解用于将要序列化/反序列化为 JMS 头或非 JMS 头（消息属性）的方法参数。
+
+本例中消息体是 `Map`，方法支持连同多个自定义头值一起发送 `JMSCorrelationID`：
+
+snippet::io.micronaut.jms.docs.binding.MapProducer[tags="imports,clazz", project-base="docs-examples/example"]
+
+该消费者可以访问用户提供的头值，以及几个只能由 JMS 提供者设置的头，例如 `JMSMessageID`、`JMSPriority` 等：
+
+snippet::io.micronaut.jms.docs.binding.MapConsumer[tags="imports,clazz", project-base="docs-examples/example"]
+
+=== Session
+
+监听器方法可以声明一个不带绑定注解、类型为 `jakarta.jms.Session` 的参数来接收消费该消息的会话，例如在该会话上回复。参数类型为 `Session` 的 provider 子类型（例如来自 `aqapi-jakarta` 的 Oracle `oracle.jakarta.jms.AQjmsSession`）时，会话是该类型则接收之；否则应用启动失败。Oracle 的 `oracle.jms.AQjmsSession` 来自 `aqapi`，实现的是 `javax.jms.Session` 而非前者，不会被识别为会话：与其他任何没有绑定注解的监听器参数一样，它会使应用在启动时失败。
+
+使用 `transacted = true` 时，监听器在方法返回时提交会话、在方法抛出异常时回滚会话，因此在该会话上发送的消息会与消息的接收一起提交。使用 Oracle 事务性事件队列时，在该会话的数据库连接上运行的 SQL 也随之一并提交。下面的监听器在与接收相同的事务中确认每笔订单：
+
+snippet::io.micronaut.jms.docs.session.OrderListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> `Session` 参数接收监听器的会话。
+<2> 回复用该会话的生产者发送，并随订单的接收一起提交。

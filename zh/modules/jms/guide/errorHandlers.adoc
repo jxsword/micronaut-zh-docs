@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Error Handlers](https://docs.micronaut.io/5.2.x/jms/#jms-errorHandlers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/errorHandlers.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 239b2954ad3d2790147943985051919e83eafa17  translated_at: 2026-11-29 -->
+
+有多种方式可以向 JMS 监听器注入自定义错误处理，如下所示：
+
+snippet::io.micronaut.jms.docs.exceptions.ErrorThrowingConsumer[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 你可以在 `@JMSListener` 中添加 `errorHandlers` 参数，为该类中所有标注 `@Queue` 或 `@Topic` 的方法添加自定义错误处理逻辑。
+<2> 你可以在标注了 `@Queue` 或 `@Topic` 的方法上添加 `errorHandlers` 参数，仅为在特定队列或主题上收到的消息注入自定义错误处理逻辑。
+<3> 默认情况下你总会有一个 `io.micronaut.jms.listener.LoggingJMSListenerErrorHandler`，它以 `ERROR` 级别记录抛出的异常。

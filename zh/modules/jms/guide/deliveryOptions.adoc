@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Delivery Mode and Priority](https://docs.micronaut.io/5.2.x/jms/#jms-deliveryOptions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/deliveryOptions.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 3edf20cc00e72dd99d2f8bdc595009f6466e6526  translated_at: 2026-11-29 -->
+
+生产者方法用 `@Queue` 与 `@Topic` 的 `deliveryMode` 与 `priority` 成员设置所发消息的投递模式与优先级。除非生产者方法另行设置，消息将以 JMS 默认优先级 4 发送 `PERSISTENT`。监听器忽略这两个成员。
+
+snippet::io.micronaut.jms.docs.delivery.AlertProducer[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 该方法发送的消息不被 broker 持久化，优先级为 7。
+<2> `@MessagePriority` 参数设置每次调用的优先级，取值 0（最低）到 9。`@MessageDeliveryMode` 参数——`JMSDeliveryMode` 或 `jakarta.jms.DeliveryMode` 值——以同样的方式设置每次调用的投递模式，`@MessageTTL` 则设置以毫秒计的存活时间。
+
+`@MessageDeliveryMode` 参数也可以是投递模式的名称，例如 `"NON_PERSISTENT"`；`@MessagePriority` 参数也可以是数字组成的 `String`，例如 `"7"`。其他类型的参数会使调用失败。无效的投递模式或 0 到 9 之外的优先级会以 `MessagingClientException` 使调用失败。
+
+监听器通过 `JMSPriority` 与 `JMSDeliveryMode` 头读取这两个值，详见 <<binding, 参数绑定>>。
+
+NOTE: 5.2.0 之前，生产者方法发送的是刚创建消息的优先级——某些 broker（如 ActiveMQ Classic）会把它报告为 0。现在它们发送 4，除非设置了其他优先级。在按优先级排序消息的 broker 上，这些消息现在会排在仍以优先级 0 发送的消息之前。
+
+NOTE: Amazon SQS 没有投递模式与优先级，SQS JMS 客户端会忽略它们：`jms-sqs` 生产者发送消息时不带投递模式、优先级与 `@MessageTTL` 存活时间。

@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Customizing Brokers](https://docs.micronaut.io/5.2.x/jms/#jms-customizing)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/configuration/customizing.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 3cd79ebde9249e51bc2f59c751297e979449fc0c  translated_at: 2026-11-29 -->
+
+= 定制 Broker
+
+虽然 `application.yml` 中只有 broker URL 可配置，但实例化后的 `ConnectionFactory` 中可能有很多可配置属性。此外，你可能想用别的 `ConnectionFactory` 实现类。所需的任何定制都可以通过 link:{apimicronaut}context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 拦截 `ConnectionFactory` 的创建来完成。
+
+== 定制 ConnectionFactory
+
+这里我们通过覆盖默认值来拦截 ActiveMQ "Classic" `ConnectionFactory` 的创建，以启用异步消息发送：
+
+snippet::io.micronaut.jms.docs.configuration.CustomizeBrokerJMSConnectionPoolListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+== 替换 ConnectionFactory
+
+这里我们丢弃默认实例并用自定义实现替换——本例中是支持分布式事务的 link:{apijms}XAConnectionFactory.html[XAConnectionFactory] 实例。
+
+snippet::io.micronaut.jms.docs.configuration.ActiveMQXAConnectionBeanFactory[tags="imports,clazz", project-base="docs-examples/example"]
+
+然后，在另一个工厂中创建 JMSConnectionPool：
+
+snippet::io.micronaut.jms.docs.configuration.JmsConnectionPoolActiveMQXAConnectionFactory[tags="imports,clazz", project-base="docs-examples/example"]

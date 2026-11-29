@@ -1,0 +1,25 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Listener Concurrency and Transacted Sends](https://docs.micronaut.io/5.2.x/jms/#jms-listenerConcurrency)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/listenerConcurrency.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: c68d7a946521234916d12e118d53795c88fcc59c  translated_at: 2026-11-29 -->
+
+监听器方法在一个会话上消费消息，一次一条。要并发处理消息，把 `@Queue` 上的 `consumers` 设为要启动的消费者数量，每个消费者各有一个会话。监听器方法的消费者共享一个连接，因此无论有多少消费者，该方法只从池中取一个连接：
+
+snippet::io.micronaut.jms.docs.concurrency.JobListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 三个消费者接收 `jobs` 队列的消息，因此最多同时运行三个作业。
+<2> 每个消费者有自己的会话，由 `Session` 参数接收。
+
+把 `consumers` 设为大于 1 之前请注意：
+
+* 监听器 bean 仍是单个实例，其方法现在同时在多个线程上运行——每个消费者一个线程。监听器必须是线程安全的：示例用同步集合与原子计数器保护其状态（Python 中是锁）。
+* 消息不再按发送顺序处理，因为每个消费者在其余消费者仍忙碌时会处理它收到的下一条消息。
+* 如果某个消费者启动失败，该方法不会保留任何消费者：已启动的消费者会被停止，其连接会被归还（回到池中；若是专用连接则关闭）。会记录一条 `JMSException` 日志，应用在无该方法消费者的情况下启动；任何其他失败则中止启动。
+
+在主题（topic）上，普通订阅的每个消费者都会收到每条消息，因此 `consumers` 大于 1 需要共享订阅（见 <<topicSubscriptions, 持久与共享主题订阅>>），其消费者之间分摊消息。非共享的持久订阅只允许一个消费者。带客户端 ID 的共享订阅可以有多个消费者：它们共享持有该客户端 ID 的那个连接。
+
+生产者方法在各自的会话上发送每条消息。使用 `transacted = true` 时，该会话是事务性的，发送会在方法返回前提交：
+
+snippet::io.micronaut.jms.docs.concurrency.JobProducer[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 消息在事务性会话上发送并提交。
+
+要在事务性监听器的事务中发送消息——随其收到的消息一并提交或回滚——用监听器 `Session` 的生产者发送，如 <<binding, 参数绑定>> 所示。

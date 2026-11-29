@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Message Selectors](https://docs.micronaut.io/5.2.x/jms/#jms-messageSelector)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/messageSelector.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 2952227414c92f39d1621048e00e3b6d23a35ce5  translated_at: 2026-11-29 -->
+
+消息选择器（Message Selector）允许你过滤 `@JMSListener` 方法将接收的消息。选择器可以使用除消息内容之外的全部消息头与属性进行过滤。
+
+snippet::io.micronaut.jms.docs.binding.SelectorConsumer[tags="clazz", project-base="docs-examples/example"]
+
+更多消息选择器的使用示例参见 link:https://timjansen.github.io/jarfiller/guide/jms/selectors.xhtml[此处]。

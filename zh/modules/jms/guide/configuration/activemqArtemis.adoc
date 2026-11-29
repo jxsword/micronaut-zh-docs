@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Configuring ActiveMQ Artemis](https://docs.micronaut.io/5.2.x/jms/#jms-activemqArtemis)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/configuration/activemqArtemis.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 092a6d966c1c3fe4b2aab367c929062f5a6678f0  translated_at: 2026-11-29 -->
+
+= 配置 ActiveMQ Artemis
+
+要使用 ActiveMQ Artemis，向你的 `application.yml` 添加以下属性
+
+[configuration]
+----
+micronaut:
+  jms:
+    activemq:
+      artemis:
+        enabled: true
+        connection-string: 'tcp://host:port'
+----
+
+并向 `build.gradle` 或 `pom.xml` 添加以下内容
+
+dependency:io.micronaut.jms:micronaut-jms-activemq-artemis[]
+
+JMS link:{apijms}ConnectionFactory.html[ConnectionFactory] 将是 link:{apiActiveMqArtemis}jms/client/ActiveMQJMSConnectionFactory.html[ActiveMQJMSConnectionFactory] 的实例。`application.yml` 中只有 broker URL 可配置，但可以通过 link:{apimicronaut}context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 做进一步定制。

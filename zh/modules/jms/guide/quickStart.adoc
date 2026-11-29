@@ -1,0 +1,41 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – JMS Quick Start](https://docs.micronaut.io/5.2.x/jms/#jms-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/quickStart.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 77265f452b97cf74327bc7b0ffc172d3fda2703c  translated_at: 2026-11-29 -->
+
+要为项目添加 JMS 支持，请根据所需的 JMS 实现，向构建添加对应依赖：
+
+dependency:micronaut-jms-activemq-classic[groupId="io.micronaut.jms"]
+
+dependency:micronaut-jms-activemq-artemis[groupId="io.micronaut.jms"]
+
+dependency:micronaut-jms-sqs[groupId="io.micronaut.jms"]
+
+注意，一个项目中可以使用多个提供者。
+
+== 用 @JMSProducer 创建 JMS 生产者
+
+要创建发送消息的 JMS 客户端，定义一个标注了 `JMSProducer` 的接口，例如：
+
+[.lang-python]
+NOTE: Python 中生产者是一个抽象类（`ABC`），其 `@abstractmethod` 方法有 `...` 方法体；参数绑定注解用 `typing.Annotated` 应用。
+
+snippet::io.micronaut.jms.docs.quickstart.TextProducer[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> `JMSProducer` 注解把该接口指定为客户端。
+<2> ann:jms.annotation.Queue[] 注解指示消息应发布到哪个队列。
+<3> `send` 方法接受单个参数，即消息载荷。
+
+编译期 Micronaut 会生成该接口的实现。你既可以 link:{apimicronaut}context/ApplicationContext.html[ApplicationContext] 中查找 bean，也可以通过依赖注入获取 `TextProducer` 实例：
+
+snippet::io.micronaut.jms.docs.quickstart.QuickstartSpec[tags="producer", project-base="docs-examples/example"]
+
+== 用 @JMSListener 创建 JMS 消费者
+
+要监听 JMS 消息，可以使用 ann:jms.annotation.JMSListener[] 注解定义消息监听器。
+
+下面的示例将监听上一节 `TextProducer` 发布的消息：
+
+snippet::io.micronaut.jms.docs.quickstart.TextConsumer[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> ann:jms.annotation.JMSListener[] 用于把该 bean 指定为消息监听器。
+<2> ann:jms.annotation.Queue[] 注解用于指示订阅哪个队列。
+<3> `receive` 方法接受单个参数，即消息载荷。

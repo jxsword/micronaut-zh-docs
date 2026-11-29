@@ -1,0 +1,34 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Asynchronous Producers and Producer Sessions](https://docs.micronaut.io/5.2.x/jms/#jms-producers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/producers.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 93bc31cb6989ce1920c271a158d0f2ecb1a149bc  translated_at: 2026-11-29 -->
+
+=== 异步生产者方法
+
+生产者方法可以返回 `CompletableFuture` 或其他 `CompletionStage`，或 Reactive Streams 的 `Publisher`——例如 Reactor `Mono`——而非 `void`：
+
+snippet::io.micronaut.jms.docs.producer.ReceiptProducer[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 消息在 `blocking` 执行器上发送，因为 JMS 发送是阻塞的。消息发送完成后 future 完成；发送失败则异常完成。
+<2> publisher 被订阅时发送消息。随后 publisher 在不发出条目的情况下完成，或发出错误信号。
+
+调用者的传播上下文——例如 Micronaut Tracing 的当前追踪——会随发送进入执行器。它是调用该方法的代码的上下文，即使返回的 publisher 在另一线程上被订阅也是如此。无效参数（例如未知的投递模式）会使 future 异常完成或让 publisher 发出错误信号，而不是在调用时抛出。
+
+=== 生产者会话
+
+生产者方法会复用其会话。对每个连接工厂，它们打开一个连接并为每种会话模式（普通或事务性）保留最多 `max-idle` 个空闲会话。每次发送借用一个会话，因此并发发送使用不同会话，发送失败的会话会被关闭而非复用。连接及其会话随应用上下文关闭而关闭。
+
+一个连接工厂同时最多借出 `max-active` 个会话（含所有会话模式）。当全部被借出时——例如在一阵异步发送突发期间——一次发送最多等待 `max-wait` 让另一次发送释放其会话。等待期间释放的会话会留给它们，因此突发最多复用每种会话模式的 `max-active` 个会话，而不是关闭再打开会话。一旦没有发送在等待，超过 `max-idle` 的空闲会话会被关闭：在其释放时关闭，否则在 30 秒内关闭。若届时无一释放，发送以 `MessagingClientException` 失败：同步方法抛出它，返回的 future 异常完成，返回的 publisher 发出错误。这种情况下不会发送任何内容。
+
+如果无法创建会话，或 JMS 提供者向连接的 `ExceptionListener` 报告连接失败，连接会被替换。其空闲会话被关闭，发送仍在使用的会话在释放时关闭而非复用。旧连接在其最后一个会话关闭后关闭，因此其上进行中的发送不会被中断。
+
+[configuration]
+----
+micronaut:
+  jms:
+    producer-sessions:
+      enabled: true
+      max-idle: 8
+      max-active: 32
+      max-wait: 10s
+----
+
+使用 `enabled: false` 时，每次发送都从连接池取一个连接并为该消息打开会话——与早期版本一样。应用创建的 `JmsProducer` 在给定 `ProducerSessionPool` 时会复用会话。

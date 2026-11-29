@@ -1,0 +1,37 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Breaking Changes](https://docs.micronaut.io/5.2.x/jms/#jms-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/breaks.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 282343bd2bf0e5e953a0cbde7dda6f7bfdeaef52  translated_at: 2026-11-29 -->
+
+== 5.0.0
+
+不支持 broker 的配置方式已变更。参见 <<customizing, 定制 Broker>> 一节。
+
+== 4.0.0
+
+==== 移除 `javax.jms` 命名空间
+
+版本 4 从已弃用的 `javax.jms` 命名空间切换到新的 Jakarta EE `jakarta.jms` 命名空间。
+
+==== ActiveMQ Classic（ActiveMQ 经典版）
+
+ActiveMQ Classic 客户端已更新 https://activemq.apache.org/new-features-in-60[到版本 6] 以支持新命名空间。
+
+==== ActiveMQ Artemis（ActiveMQ Artemis 版）
+
+ActiveMQ Artemis 的客户端依赖已从 `org.apache.activemq:artemis-jms-client` 变更为使用新命名空间的 `org.apache.activemq:artemis-jakarta-client`。
+
+==== 弃用项
+
+** 注解 `io.micronaut.jms.annotations.Queue` 移除了此前弃用的以下属性。这是为了让实现与 JMS 模型及消息库的假设保持一致。
+
+*** `String concurrency() default "1-1"`
+*** `String executor() default ""`
+
+** 注解 `io.micronaut.jms.annotations.Topic` 移除了此前弃用的以下属性。这是为了让实现与 JMS 模型及消息库的假设保持一致。
+
+*** `String executor() default ""`
+
+** `io.micronaut.jms.listener` 包中的以下类此前已弃用，现已被移除。
+
+*** `ConcurrentMessageHandler`
+*** `JMSListenerContainer`
+*** `JMSListenerContainerFactory`

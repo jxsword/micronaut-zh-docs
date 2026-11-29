@@ -1,0 +1,79 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Health, Metrics and Tracing](https://docs.micronaut.io/5.2.x/jms/#jms-healthAndMetrics)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/healthAndMetrics.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 4a5a487bb3ae5254d538d78241b3efed635887e4  translated_at: 2026-11-29 -->
+
+=== 健康
+
+使用 `micronaut-management` 模块时，健康端点有一个 `jms` 指示器。对每个 JMS 连接工厂，它在阻塞执行器上打开一个新连接（不从池中取）。当每个连接工厂都能连接时指示器为 `UP`，并附带每个工厂的 JMS 提供者名称与版本；否则为 `DOWN` 并附带错误。它只检查能否打开连接，这对某些提供者不会真正到达 broker：ActiveMQ Classic 的 `failover:` URL 在后台连接，SQS 连接工厂不做任何 AWS 调用，因此 broker 不可达时指示器仍会为它们报告 `UP`。
+
+添加依赖：
+
+dependency:micronaut-management[groupId="io.micronaut"]
+
+用以下配置禁用该指示器：
+
+[configuration]
+----
+endpoints:
+  health:
+    jms:
+      enabled: false
+----
+
+=== 指标
+
+有 Micrometer `MeterRegistry` 时（例如来自 https://micronaut-projects.github.io/micronaut-micrometer/latest/guide/[Micronaut Micrometer] 模块），会记录以下指标：
+
+[cols="1,3"]
+|===
+|指标 |描述
+
+|`jms.listener.messages`
+|监听器处理的消息计数器
+
+|`jms.listener.duration`
+|消息处理的计时器，从监听器方法开始到成功或错误处理器结束
+
+|`jms.producer.messages`
+|生产者方法与 `JmsProducer` 发送的消息计数器
+
+|`jms.producer.duration`
+|消息发送的计时器，从取得连接到事务性发送的提交——因此连接失败的发送也计为失败
+|===
+
+这些指标以 `destination` 与 `result` 打标：`success`，或带 `exception` 类名的 `failure`。用以下配置禁用指标：
+
+[configuration]
+----
+micronaut:
+  metrics:
+    binders:
+      jms:
+        enabled: false
+----
+
+=== 追踪
+
+要用 OpenTelemetry 追踪消息，添加 `micronaut-jms-tracing-opentelemetry` 模块——它使用 https://micronaut-projects.github.io/micronaut-tracing/latest/guide/[Micronaut Tracing] 的 `OpenTelemetry` bean：
+
+dependency:io.micronaut.jms:micronaut-jms-tracing-opentelemetry[]
+
+随后消息会被追踪：
+
+* 发送消息会创建名为 `send <destination>` 的 `PRODUCER` span，是当前 span 的子 span。它在取得连接之前开始，因此连接失败的发送也会以错误结束它。追踪上下文由配置的 propagator 经消息属性传播给接收方。
+* 处理消息会创建名为 `process <destination>` 的 `CONSUMER` span，接续发送者的追踪。在监听器方法与成功、错误处理器运行期间它是当前 span，因此监听器方法创建的 span 是它的子 span。它在 Micronaut 的传播上下文中也是当前 span，因此会跟随监听器方法到达上下文传播到的线程。失败会把 span 状态设为 `ERROR` 并记录异常。
+
+这些 span 有 `messaging.system`，即 `jms`，以及 `messaging.destination.name`、`messaging.operation.name`、`messaging.operation.type` 与 `messaging.message.id` 属性。JMS 属性名必须是 Java 标识符，因此 B3 等传播头名称中的连字符会像 OpenTelemetry Java agent 那样在属性名中替换为 `+__dash__+`。用以下配置禁用追踪：
+
+[configuration]
+----
+micronaut:
+  jms:
+    tracing:
+      enabled: false
+----
+
+NOTE: https://opentelemetry.io/docs/zero-code/java/agent/[OpenTelemetry Java agent] 自带 JMS 插桩，同样会为发送与处理的消息创建 span。agent 挂载时 Micronaut Tracing 使用 agent 的 `OpenTelemetry`，因此随 agent 运行的应用不应再添加 `micronaut-jms-tracing-opentelemetry`，否则每条消息会被追踪两次。
+
+=== 自定义观察者
+
+指标与追踪是类型为 api:jms.observation.JMSMessageObserver[] 的 bean。该类型的其他 bean 也会在监听器处理消息之前与生产者发送消息之前被调用，各自返回的 observation 会在之后以错误（如有）完成。生产者的 observation 在取得连接之前开始，其 `beforeSend` 方法在消息创建后以该消息调用，因此在其上设置的属性会被发送。监听器的 observation 可以通过其 `propagatedContext` 方法给出监听器方法与处理器运行所在的传播上下文。观察者按顺序调用，其 observation 按相反顺序完成。应用创建的 `JmsProducer` 只调用通过 `addObservers` 添加的观察者。
