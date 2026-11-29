@@ -1,0 +1,40 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Listener Session Recovery](https://docs.micronaut.io/5.2.x/jms/#jms-listenerRecovery)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/listenerRecovery.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 237101364011b22d8ba0a1394803e3610813366d  translated_at: 2026-11-29 -->
+
+当 JMS 提供者报告监听器某个消费者的会话已死亡时，监听器会恢复，从而在应用重启之前消费者不会停止接收消息。
+
+=== 什么触发恢复
+
+当 JMS 提供者通过监听器连接的 `ExceptionListener` 报告错误时，该连接的每个消费者会通过查找其目的地来检查自己的会话。只有会话未通过该检查的消费者才会恢复。让会话仍然可用的错误不会重建任何东西——例如 ActiveMQ "Classic" 在其连接仍正常时报告的被拒异步发送。
+
+例如，当 Oracle AQ 监听器的数据库会话断开时，AQ 报告 `JMS-120: Dequeue failed`，随后每次 ping 报告 `JMS-112: Connection is invalid`。同一连接上的新会话仍然可用，因此监听器会恢复。
+
+=== 重建什么
+
+消费者关闭其会话与 `MessageConsumer`，并在同一连接上以相同的选择器与订阅重建它们。持久或共享订阅在同一订阅上继续，提供者会重投未被确认的消息。
+
+如果无法创建会话或消费者，消费者会在一段延迟后重试——每次尝试后翻倍，直至上限。它会一直尝试直至成功或应用关机，因为失败的会话关闭后提供者可能不再报告任何内容。`io.micronaut.jms.listener.JMSListenerRegistry` 把前几次尝试记为警告，之后的记为错误。
+
+[configuration]
+----
+micronaut:
+  jms:
+    listener-recovery:
+      enabled: true
+      warn-attempts: 10
+      initial-delay: 1s
+      max-delay: 1m
+----
+
+* `enabled` 打开或关闭恢复。
+* `warn-attempts` 是记为警告的失败尝试次数。之后的尝试记为错误。
+* `initial-delay` 是第一次失败尝试后的延迟。必须为正。
+* `max-delay` 是两次尝试之间的最长延迟。不得短于 `initial-delay`。
+
+无效值会以 `ConfigurationException` 使监听器注册失败。只有第一条记为错误的尝试包含堆栈跟踪，除非为 `io.micronaut.jms.listener.JMSListenerRegistry` 启用了 debug 日志。
+
+=== 限制
+
+* 非持久订阅会丢失其消费者重建期间发布的消息。
+* 整体失败的连接不会被替换。例如，ActiveMQ broker 在无 failover transport 的情况下重启时，只重建会话，仍在同一连接上。
+* 仍在恢复中的消费者不会改变 `jms` 健康指示器。

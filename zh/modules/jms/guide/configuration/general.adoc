@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – JMS](https://docs.micronaut.io/5.2.x/jms/#jms-general)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/configuration/general.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 742b80fc9a23d8c3afaa449fb231f4f71aa97f99  translated_at: 2026-11-29 -->
+
+= 配置 JMS
+
+有两个影响所有提供者的连接池配置选项：初始与最大池大小。它们分别默认为 1 与 50。要覆盖其中一个或两个默认值，向你的 `application.yml` 添加以下内容
+
+[configuration]
+----
+micronaut:
+  jms:
+    initialPoolSize: 10
+    maxPoolSize: 100
+----
+
+连接池在其每个连接上注册一个 JMS `ExceptionListener`。当提供者报告某连接出错时，池在该连接不再被使用后关闭它，下一个请求会打开新连接。它记录的警告包含报告的错误。有些提供者还会报告让连接仍然可用的错误——例如 ActiveMQ Classic 对被拒异步发送的报告——这样的连接同样会被替换。`@JMSListener` 消费者会保留其注册时的连接直到关机，因此池不会替换它。应用设置在池化连接上的 `ExceptionListener`，或提供者连接工厂在其连接上设置的，仍会收到该错误。

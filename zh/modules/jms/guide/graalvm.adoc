@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – GraalVM support](https://docs.micronaut.io/5.2.x/jms/#jms-graalvm)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jms/guide/graalvm.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 32c91fb0b6c1e1702000ea20de3d47cd66deae2a  translated_at: 2026-11-29 -->
+
+Micronaut JMS 兼容 https://www.graalvm.org/[GraalVM]。一切均由本库自动处理，
+用户无需任何特殊配置。
+
+NOTE: 更多信息请参阅用户指南中 https://docs.micronaut.io/latest/guide/index.html#graal[GraalVM] 一节。

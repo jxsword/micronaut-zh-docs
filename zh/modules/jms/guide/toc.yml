@@ -1,0 +1,27 @@
+# > 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – JMS](https://docs.micronaut.io/5.2.x/jms/#jms-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/jms/guide/toc.yml  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: 907a5441e8ea9039b53a90147448926080e4ffbf  translated_at: 2026-11-29 -->
+
+introduction: 介绍
+whatsNew: 发布历史
+breaks: 破坏性变更
+quickStart: JMS 快速开始
+configuration:
+  title: 配置
+  activemqClassic: 配置 ActiveMQ "Classic"
+  activemqArtemis: 配置 ActiveMQ Artemis
+  sqs: 配置 SQS
+  otherBrokers: 配置不支持的 Broker
+  customizing: 定制 Broker
+binding: 参数绑定
+serdes: 序列化器与反序列化器
+errorHandlers: 错误处理器
+successHandlers: 成功处理器
+messageSelector: 消息选择器
+deliveryOptions: 投递模式与优先级
+producers: 异步生产者与生产者会话
+listenerConcurrency: 监听器并发与事务性发送
+healthAndMetrics: 健康、指标与追踪
+topicSubscriptions: 持久与共享主题订阅
+listenerRecovery: 监听器会话恢复
+graalvm: GraalVM 支持
+repository: 仓库
