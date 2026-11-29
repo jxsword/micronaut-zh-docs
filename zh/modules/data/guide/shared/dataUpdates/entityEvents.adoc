@@ -1,0 +1,80 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Entity Events](https://docs.micronaut.io/5.2.x/data/#data-entityEvents)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/dataUpdates/entityEvents.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 3378e32050bed039c29e698d20ec1d319491780e  translated_at: 2026-11-29 -->
+
+Micronaut Data 通过注解或实现 api:data.event.EntityEventListener[] 接口的方式，为 JPA、JDBC、R2DBC、MongoDB 与 Azure Cosmos 支持定义实体事件监听器。
+
+下表列出了可用的事件注解：
+
+.实体事件监听器注解
+[cols=2*]
+|===
+|*注解*
+|*描述*
+
+|ann:data.annotation.event.PrePersist[]
+|在持久化对象之前触发
+
+|ann:data.annotation.event.PostPersist[]
+|在持久化对象之后触发
+
+|ann:data.annotation.event.PreRemove[]
+|在删除对象之前触发（注意：不适用于批量删除）
+
+|ann:data.annotation.event.PostRemove[]
+|在删除对象之后触发（注意：不适用于批量删除）
+
+|ann:data.annotation.event.PreUpdate[]
+|在更新对象之前触发（注意：不适用于批量更新）
+
+|ann:data.annotation.event.PostUpdate[]
+|在更新对象之后触发（注意：不适用于批量更新）
+|===
+
+TIP: 如果你愿意，也可以使用 `jakarta.persistence` 包中等效的 JPA 注解，例如 `jakarta.persistence.PrePersist`。
+
+每个事件监听器注解都可以应用于实体类的实例方法（JPA 实体或标注了 ann:data.annotation.MappedEntity 的类），此时该方法必须返回 `void` 且没有参数，例如：
+
+snippet::example.Account[project-base="doc-examples/hibernate-example", source="main", indent="0"]
+
+上面的示例定义了一个 `@PrePersist` 监听器，在插入数据库之前对密码进行编码（使用并不安全的 base64 格式，显然不推荐！）。
+
+此外，注解还可以应用于 Micronaut bean 的任意实例方法，此时该方法必须返回 `void` 且只有一个参数，参数为实体类型（注意该类型可以是 `Object`，以监听所有事件）。例如：
+
+snippet::example.AccountUsernameValidator[project-base="doc-examples/hibernate-example", source="main", indent="0"]
+
+上面的监听器用于在任何插入之前校验账户用户名。
+
+最后，也可以定义一个实现 api:data.event.EntityEventListener[] 接口的 Micronaut bean，或实现下表列出的 api:data.event.EntityEventListener[] 子接口的函数式接口之一：
+
+.实体事件监听器接口
+[cols=2*]
+|===
+|*接口*
+|*描述*
+
+|api:data.event.listeners.PrePersistEventListener[]
+|在持久化对象之前触发
+
+|ann:data.event.listeners.PostPersistEventListener[]
+|在持久化对象之后触发
+
+|ann:data.event.listeners.PreRemoveEventListener[]
+|在删除对象之前触发（注意：不适用于批量删除）
+
+|ann:data.event.listeners.PostRemoveEventListener[]
+|在删除对象之后触发（注意：不适用于批量删除）
+
+|ann:data.event.listeners.PreUpdateEventListener[]
+|在更新对象之前触发（注意：不适用于批量更新）
+
+|ann:data.event.listeners.PostUpdateEventListener[]
+|在更新对象之后触发（注意：不适用于批量更新）
+|===
+
+例如，以下 Micronaut 工厂 bean 定义了在 `Book` 实体被持久化之前和之后执行的监听器：
+
+snippet::example.BookListeners[project-base="doc-examples/hibernate-example", source="main", indent="0"]
+
+<1> 工厂返回一个 api:data.event.listeners.PrePersistEventListener[] 类型的 bean，其泛型参数为 `Book`
+<2> `PrePersistListener` 可以返回 `false` 以阻止操作继续，此情况下会返回 `true`
+<3> 额外定义了一个 ann:data.event.listeners.PostPersistEventListener[] 事件监听器

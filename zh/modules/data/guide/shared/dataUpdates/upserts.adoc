@@ -1,0 +1,234 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Upserting](https://docs.micronaut.io/5.2.x/data/#data-upserts)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/dataUpdates/upserts.adoc  upstream_commit: 46c23510cd3998865671f205894479585fca6e64  upstream_hash: 25b043f04c568f0673614c4142231c1502e51f6f  translated_at: 2026-11-29 -->
+
+[[upserts]]
+upsert 是一种原生数据库操作：当不存在匹配的行时插入一行，或者在找到匹配时更新现有行。
+Micronaut Data 为 SQL 仓库支持显式声明的 upsert 操作。
+
+IMPORTANT: upsert 支持是为显式 SQL 仓库实现的。
+它未在依赖隐式查询执行的仓库上实现，例如 MongoDB 或 Azure Cosmos 仓库。
+
+== 声明 upsert 方法
+
+upsert 方法是需要显式启用（opt-in）的。
+它们不会从 api:data.repository.CrudRepository[] 继承。
+只在需要该行为的仓库上声明 upsert 方法。
+
+upsert 方法必须恰好接受一个实体参数或一个可迭代实体参数。
+方法不能把单个实体参数与可迭代实体参数混用。
+返回类型可以是 `void`、数字类型、实体类型，或产出对应操作实体类型的可迭代/响应式/异步容器。
+数字返回值表示数据库报告的受影响行数；其精确值可能因方言和驱动而异。
+
+基于约定的 upsert 方法必须精确命名为 `upsert` 或 `upsertAll`。
+不支持诸如 `upsertByEmail` 之类的派生名称，因为 upsert 匹配由实体标识或 `conflictsOn` 控制，而不是由方法名谓词控制。
+自定义方法名请使用 ann:data.annotation.Upsert[] 注解。
+在 https://github.com/micronaut-projects/micronaut-data/issues/4016[注解优先级问题得到解决]之前，自定义 upsert 方法名不得以其他已识别的操作前缀开头，例如 `find`、`update`、`delete`、`count` 或 `exists`。
+
+默认冲突目标（conflict target）是实体标识。
+以下 JDBC 示例使用调用方提供的航班号作为标识：
+
+snippet::example.Flight[project-base="doc-examples/jdbc-example", source="main", tags="upsert-entity"]
+
+其仓库按名称声明单个与可迭代的 upsert 方法，用 ann:data.annotation.Upsert[] 为另一个方法命名，并包含异步变体：
+
+snippet::example.FlightRepository[project-base="doc-examples/jdbc-example", source="main", tags="upsert-repository"]
+
+使用 `conflictsOn` 可以将另一个持久化属性（或一组持久化属性）用作冲突目标。
+以下 JDBC 示例具有生成式标识和一个唯一的电子邮件地址：
+
+snippet::example.Passenger[project-base="doc-examples/jdbc-example", source="main", tags="upsert-entity"]
+
+其仓库使用 `email` 作为冲突目标，并且单个条目操作会返回被持久化的乘客：
+
+snippet::example.PassengerRepository[project-base="doc-examples/jdbc-example", source="main", tags="upsert-repository"]
+
+当仓库类型支持这些返回类型时，响应式仓库也支持相同的仓库方法形态。
+以下 R2DBC 示例对单个航班返回 `Mono`，对航班的可迭代集合返回 `Flux`：
+
+snippet::example.FlightRepository[project-base="doc-examples/r2dbc-example", source="main", tags="upsert-repository"]
+
+== 冲突目标
+
+未指定 `conflictsOn` 时，Micronaut Data 使用实体标识属性来决定 upsert 是否应更新现有行。
+
+指定 `conflictsOn` 时，这些属性定义冲突目标。
+例如，上文中的 `PassengerRepository` 方法使用唯一的 `email` 属性。
+
+冲突属性必须解析为持久化的、非生成式的属性。
+Micronaut Data 不会从表上的每个唯一约束推断冲突目标。
+数据库模式仍应定义与仓库方法所用冲突目标匹配的主键或唯一约束。
+正是这个数据库约束使该操作在并发写入下可靠。
+
+当找到匹配的行时，可更新且非冲突的持久化属性会被更新。
+标识属性与冲突属性会按生成的语句的需要保留。
+生成的语句所需的全部可绑定列都可用于插入分支。
+标注了 `@AutoPopulated(updatable = false)` 的属性（包括 ann:data.annotation.DateCreated[]）仍可用于插入分支，但会从匹配的更新分支中省略。
+
+== 支持的 SQL 方言
+
+Micronaut Data 为 upsert 操作生成方言特定的 SQL。
+
+[cols="1,3,3"]
+|===
+|方言 |生成的 SQL 形态 |说明
+
+|`Dialect.H2`
+|`MERGE INTO <table> target USING (VALUES (...)) source (...) ON (...) WHEN MATCHED THEN UPDATE ... WHEN NOT MATCHED THEN INSERT ...`
+|显式的 matched 与 unmatched 分支允许插入专用属性在更新时省略。匹配条件使用标识列或配置的冲突属性。
+
+|`Dialect.MYSQL`
+|`INSERT INTO <table> (...) VALUES (...) ON DUPLICATE KEY UPDATE ...`
+|用于兼容 MySQL 的数据库，包括 MariaDB。与具有显式冲突目标的方言不同，`ON DUPLICATE KEY UPDATE` 会对任何主键或唯一约束上的冲突做出反应。数据库模式应避免无关的唯一约束，以免选中的行不是 `conflictsOn` 所标识的行。
+
+|`Dialect.POSTGRES`
+|`INSERT INTO <table> (...) VALUES (...) ON CONFLICT (...) DO UPDATE SET ...`
+|`ON CONFLICT` 列是标识列或配置的冲突属性。如果没有可变的列需要更新，Micronaut Data 会生成 `DO NOTHING`。
+
+|`Dialect.SQLITE`
+|`INSERT INTO <table> (...) VALUES (...) ON CONFLICT (...) DO UPDATE SET ...`
+|`ON CONFLICT` 列是标识列或配置的冲突属性。如果没有可变的列需要更新，Micronaut Data 会生成 `DO NOTHING`。SQLite upsert 仅通过 JDBC 可用。
+
+|`Dialect.SQL_SERVER`
+|`MERGE INTO <table> WITH (HOLDLOCK) AS target USING (VALUES (...)) AS source (...) ON ...`
+|生成的 `MERGE` 使用 `WITH (HOLDLOCK)` 使目标键的匹配与写入原子化。生成式标识返回在支持时使用 `OUTPUT inserted.<id-column>`。
+
+|`Dialect.ORACLE`
+|`MERGE INTO <table> target USING (SELECT ... FROM DUAL) source ON (...) ...`
+|Oracle 使用单行 `SELECT ... FROM DUAL` 源。生成式标识返回在支持时使用 `RETURNING <id-column> INTO ?`。
+
+|`Dialect.ANSI`
+|`MERGE INTO <table> target USING (VALUES (...)) source (...) ON (...) ...`
+|这是通用的 SQL `MERGE` 形式。实际支持取决于 ANSI 方言所搭配的数据库。
+|===
+
+== 执行与返回值
+
+=== 单实体 upsert
+
+单实体 upsert 方法（例如 `FlightRepository.upsert(Flight)`）为单个实体执行生成的 upsert 语句。
+
+=== 生成式标识值
+
+使用默认的标识冲突目标时，生成式标识属性会被拒绝，因为 Micronaut Data 需要一个非生成式的值来匹配现有行。
+使用 `conflictsOn` 时，标识可以由数据库生成，因为此时是用另一个属性（例如 `email`）来查找行。
+
+对于单实体操作，当数据库和驱动返回生成式标识时，Micronaut Data 会将其应用到实体上。
+对于可迭代操作，下文描述的执行规则可防止生成式标识被分配给错误的输入实体。
+
+对于使用 `@GeneratedValue(SEQUENCE)` 的 SQL Server 实体，生成式标识列必须定义一个由已配置序列支撑的默认约束：
+
+[source,sql]
+----
+DEFAULT NEXT VALUE FOR <sequence>
+----
+
+SQL Server 不允许在 `MERGE` 语句中直接使用 `NEXT VALUE FOR`。
+因此，Micronaut Data 从 `MERGE` 的插入分支中省略生成式标识列，并依赖列默认值。
+用 Flyway、Liquibase 或其他外部工具管理的数据库模式必须显式定义此约束。
+Micronaut Data 的模式生成会先创建序列再建表，并添加所需的默认约束。
+使用自定义序列 `definition` 时，还应指定 `ref`，以便 Micronaut Data 能在列默认值中按名称引用该序列。
+
+=== 可迭代 upsert 与批量执行
+
+可迭代 upsert 方法（例如 `FlightRepository.upsertAll(Iterable<Flight>)`）对每个实体应用相同的 upsert 操作。
+
+`upsertAll` 在仓库 API 层面是批量操作，但不应将其理解为可移植的多行 SQL 语句。
+根据方言、驱动和仓库实现，Micronaut Data 可能使用 JDBC 批处理、驱动特定的批处理，或为每个实体执行一条语句。
+每个实体仍拥有自己的绑定值。
+返回的实体按与输入值相同的逻辑顺序产生。
+
+当标识由应用分配，或实体没有生成式标识时，Micronaut Data 使用可用的 JDBC 或 R2DBC 批处理 API。
+驱动仍会决定该批次是在一次网络交互中发送，还是作为多条数据库命令发送。
+
+当 upsert 具有数据库生成的标识时，通用批量结果无法识别混合插入/更新批次中的哪个条目产生了各个生成值。
+因此，在返回生成式标识时，JDBC 与 R2DBC 会为每个实体执行一条语句，以保留每个返回的标识与产生它的实体之间的关联。
+
+Oracle JDBC 也要求逐实体执行，因为 Oracle DML returning 无法与 JDBC 批量更新组合使用。
+
+=== 事务边界
+
+如果 `upsertAll` 操作中的某一项失败，先前已执行的项可能仍保持持久化。
+确切行为取决于事务边界与数据库驱动，与 Micronaut Data 使用批量还是逐实体执行无关。
+当所有项必须一起提交或回滚时，请在显式事务中执行 `upsertAll`。
+
+== 与其他 Micronaut Data 特性的集成
+
+=== 生命周期事件与自动填充属性
+
+原生 upsert 在语句执行前不会透露它将插入还是更新一行。
+因此，Micronaut Data 使用更新生命周期来定义 upsert 生命周期行为，而不是尝试同时调用 persist 与 update 回调。
+
+在更新生命周期运行之前，Micronaut Data 会准备插入分支所需的框架托管值。
+这会填充 ann:data.annotation.DateCreated[] 以及其他标注了 `@AutoPopulated(updatable = false)` 的插入必需属性。
+随后的常规更新准备会填充诸如 ann:data.annotation.DateUpdated[] 之类的值。
+upsert 准备会保留所提供实体上非空的 `@AutoPopulated UUID`。
+当该 UUID 为空时，Micronaut Data 会为可能的插入分支生成一个值；可更新的 UUID 也会包含在匹配的更新赋值中。
+当 UUID 必须在插入后保持不变时，请用 `@AutoPopulated(updatable = false)` 声明该属性——包括调用方使用 UUID 为空的全新实体的情况。
+
+由此得到的生命周期契约是：
+
+* ann:data.annotation.event.PreUpdate[] 和 ann:data.annotation.event.PostUpdate[] 回调会在 upsert 中运行，无论选择了哪个数据库分支。
+* ann:data.annotation.event.PrePersist[] 和 ann:data.annotation.event.PostPersist[] 回调不会运行。
+* 关联级联使用 `Cascade.UPDATE`；不应用仅持久化级联。
+* 不可更新的自动填充属性会为插入绑定，但不包含在匹配的更新赋值中。
+
+该行为确保新插入的行获得创建与更新时间戳，而现有行保留其原始创建时间戳。
+
+由于所选数据库分支在执行前不可知，所提供的实体会为可能的插入分支做准备。
+因此，当 upsert 匹配到现有行时，所提供或返回实体上的不可更新自动填充属性可能与数据库中保留的值不同。
+当需要此类属性的持久化值时，请重新加载实体。
+
+=== 判别器多租户
+
+对于标注 ann:data.annotation.TenantId[] 的实体，仅当实体尚无租户值时，upsert 准备才会提供当前租户标识符。
+租户标识符不会自动包含在原生 upsert 匹配条件中。
+该条件使用实体标识，或使用 ann:data.annotation.Upsert[] 的 `conflictsOn` 成员声明的属性。
+
+因此，提供不同租户标识符的 upsert 可能匹配到现有行并更新该行的租户值。
+这与实体更新操作一致——后者同样不会自动添加租户谓词。
+
+要将租户标识符用作冲突解决的一部分，请将其包含在实体标识或 `conflictsOn` 中，并配合一个强制相同唯一性规则的数据库约束。
+
+=== 乐观锁
+
+原生 upsert 实现不支持乐观锁。
+标注 ann:data.annotation.Version[] 的实体会被 upsert 方法拒绝。
+
+要在单条原生 merge 语句中支持乐观锁，匹配条件需要同时包含标识与预期版本，例如：
+
+[source,sql]
+----
+MERGE INTO book b
+USING (SELECT ? id, ? version, ? title FROM DUAL) v
+ON (b.id = v.id AND b.version = v.version)
+WHEN MATCHED THEN
+  UPDATE SET b.title = v.title, b.version = v.version + 1
+WHEN NOT MATCHED THEN
+  INSERT (id, version, title)
+  VALUES (v.id, v.version, v.title)
+----
+
+然而，这会使 `WHEN NOT MATCHED` 分支产生歧义：
+
+* 不存在给定 id 的行，因此插入是有效的。
+* 存在该 id 的行，但其版本不同，因此操作应以 api:data.exceptions.OptimisticLockException[] 失败。
+
+由于原生 upsert 无法以可移植的方式区分这两种情况，Micronaut Data 不会在原生 upsert 路径中强制实施乐观锁。
+当需要版本检查时，请使用 update 或 save 操作。
+
+=== 悲观锁
+
+悲观锁可通过诸如 `find*ForUpdate` 之类的查找方法使用；upsert 本身不会获取前置行锁。
+
+如果在同一事务中先执行 `find*ForUpdate` 再执行 upsert 操作：
+
+* 如果行不存在，则没有可锁定的行。在本事务写入之前，其他事务仍可插入相同的唯一键。这正是数据库原生 upsert 的用武之地：唯一约束配合 `MERGE`、`ON CONFLICT` 或方言特定的等价物，可以原子化地处理该竞争。
+* 如果行存在，`find*ForUpdate` 会锁定该行直到事务完成。在锁持有期间，后续的 upsert 会更新该现有行。不过，由于已知行已存在，常规的 update 或 save 通常比 upsert 更清晰，除非代码有意让同一个方法同时处理行存在与行缺失两种情况。
+
+对于简单的「插入或更新此实体」操作，在 upsert 前使用 `find*ForUpdate` 通常没有必要。
+它不应失败，但通常会额外增加一次查询和锁定，收益有限。
+只有当应用需要在锁定下读取现有行、根据其当前状态做出决策、然后再写入时，它才有意义。
+
+=== JSON 实体表示
+
+upsert 目前不支持使用 JSON 实体表示的实体，包括用 ann:data.annotation.JsonView[] 映射的 Oracle JSON Duality 视图实体。

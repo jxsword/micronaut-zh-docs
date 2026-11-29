@@ -1,0 +1,60 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Entity Timestamps](https://docs.micronaut.io/5.2.x/data/#data-timestamps)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/dataUpdates/timestamps.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: b7b3f3e16981876dd56d8546504860fd995b7825  translated_at: 2026-11-29 -->
+
+通常希望添加一个表示实体首次持久化时间与最后一次更新时间的字段。
+
+你可以用 ann:data.annotation.DateCreated[] 注解实体的日期类型属性，它会在保存实体时自动填充，并指示记录的创建日期。
+
+你也可以用 ann:data.annotation.DateUpdated[] 注解实体的日期类型属性，无论是通过 `persist` 方法还是使用 Micronaut Data 的批量更新方法之一更新实体时，它都会自动填充。
+
+如果你有时想自己提供值，其他情况下让 Micronaut Data 填充，可以使用可选的 `skipIfPresent` 标志：
+
+[source.multi-language-sample,java]
+----
+@DateCreated(skipIfPresent = true)
+Instant created;
+
+@DateUpdated(skipIfPresent = true)
+Instant updated;
+----
+
+[source.multi-language-sample,kotlin]
+----
+@DateCreated(skipIfPresent = true)
+var created: Instant? = null
+
+@DateUpdated(skipIfPresent = true)
+var updated: Instant? = null
+----
+
+[source.multi-language-sample,groovy]
+----
+@DateCreated(skipIfPresent = true)
+Instant created
+
+@DateUpdated(skipIfPresent = true)
+Instant updated
+----
+
+行为：
+
+* `@DateCreated`：`skipIfPresent = true` 在插入时保留非空值；否则由 Micronaut Data 分配时间戳。
+* `@DateUpdated`：`skipIfPresent = true` 仅在首次插入时保留非空值。这对导入或回填场景很有用——在行首次创建时希望保留既有的「最后更新」值。
+* 行存在之后，`@DateUpdated` 恢复其通常含义：后续更新时 Micronaut Data 总会将字段刷新为当前时间戳，无论 `skipIfPresent` 或当前值如何。
+
+换句话说，`@DateUpdated` 上的 `skipIfPresent` 是插入时的一次性覆盖，而不是在实体存储后让属性变为用户可控或不可变的方式。
+
+NOTE: 如果你用外部 SQL 语句或自定义逻辑更新实体，则需要手动更新底层的 `DateUpdated` 列。
+
+== JPA Hibernate 与实体时间戳
+
+ann:data.annotation.DateCreated[] 与 ann:data.annotation.DateUpdated[] 注解在配合 JPA Hibernate 使用时，要求应用上下文中存在 `ValidatorFactory` bean。
+可以通过确保以下依赖之一
+
+dependency::io.micronaut.validation:micronaut-validation[]
+
+或
+
+dependency::io.micronaut.beanvalidation:micronaut-hibernate-validator[]
+
+被添加到你的项目中来提供它。

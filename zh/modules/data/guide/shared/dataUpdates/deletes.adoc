@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Deleting](https://docs.micronaut.io/5.2.x/data/#data-deletes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/dataUpdates/deletes.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: 4fff10e6d6173db0ad423484e43aa135da9897f7  translated_at: 2026-11-29 -->
+
+删除可以通过多种方式执行。要删除全部内容（请谨慎使用！），可以使用 `deleteAll`：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="deleteall", indent="0"]
+
+NOTE: `deleteAll` 不会级联。请先删除所有外键引用，或者对所有单个条目使用 `delete`。
+
+要按 ID 或按属性值删除，可以指定一个与实体属性匹配的参数：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="deleteone", indent="0"]
+
+最后，你还可以使用 `deleteBy*` 模式（方法必须以 `delete`、`remove`、`erase` 或 `eliminate` 开头）配合任意查找表达式，例如：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="deleteby", indent="0"]
+
+你还可以为删除方法指定自定义查询：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="deleteCustomQuery", indent="0"]

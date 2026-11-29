@@ -759,7 +759,7 @@ files:
 - file: modules/data/guide/shared/dataUpdates/deletes.adoc
   blob_sha: 4fff10e6d6173db0ad423484e43aa135da9897f7
   size: 1069
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/dataUpdates/deletes.adoc
   paragraphs: 9
   updated_at: '2026-11-29'
@@ -767,7 +767,7 @@ files:
 - file: modules/data/guide/shared/dataUpdates/entityEvents.adoc
   blob_sha: 3378e32050bed039c29e698d20ec1d319491780e
   size: 3744
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/dataUpdates/entityEvents.adoc
   paragraphs: 19
   updated_at: '2026-11-29'
@@ -791,7 +791,7 @@ files:
 - file: modules/data/guide/shared/dataUpdates/timestamps.adoc
   blob_sha: b7b3f3e16981876dd56d8546504860fd995b7825
   size: 2558
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/dataUpdates/timestamps.adoc
   paragraphs: 20
   updated_at: '2026-11-29'
@@ -807,7 +807,7 @@ files:
 - file: modules/data/guide/shared/dataUpdates/upserts.adoc
   blob_sha: 25b043f04c568f0673614c4142231c1502e51f6f
   size: 15366
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/dataUpdates/upserts.adoc
   paragraphs: 70
   updated_at: '2026-11-29'
