@@ -133,6 +133,11 @@ def build_header(rel: str, entry: Dict, translated_at: str,
                f"upstream_commit: {entry.get('upstream_commit') or m.get('upstream', {}).get('baseline_commit', '')}  "
                f"upstream_hash: {entry.get('blob_sha', '')}  "
                f"translated_at: {translated_at} -->")
+    if rel.endswith(".yml"):
+        # yml 文件头部两行均加 "# " 前缀，保证 zh 镜像仍是合法 YAML（render.mjs
+        # 直接 yaml.load zh toc.yml；DATA-01 当时手工修正头部，此处固化该口径）
+        quote = "\n".join("# " + ln for ln in quote.split("\n"))
+        comment = "# " + comment
     return quote + "\n" + comment
 
 

@@ -1,5 +1,5 @@
-> 本文翻译自 Micronaut Liquibase 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Liquibase – Liquibase](https://docs.micronaut.io/5.2.x/liquibase/#liquibase-toc)，非官方译文，以英文原文为准。
-<!-- upstream_file: modules/liquibase/guide/toc.yml  upstream_commit: d500059293c6f423e46cbdb5beae97bc22bb94e6  upstream_hash: d7bfb8113413eafb3c0d954070a7612045b90f2c  translated_at: 2026-11-29 -->
+# > 本文翻译自 Micronaut Liquibase 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Liquibase – Liquibase](https://docs.micronaut.io/5.2.x/liquibase/#liquibase-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/liquibase/guide/toc.yml  upstream_commit: d500059293c6f423e46cbdb5beae97bc22bb94e6  upstream_hash: d7bfb8113413eafb3c0d954070a7612045b90f2c  translated_at: 2026-11-29 -->
 
 introduction: 介绍
 releaseHistory: 发布历史

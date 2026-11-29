@@ -1,5 +1,5 @@
-> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – SQL](https://docs.micronaut.io/5.2.x/sql/#sql-toc)，非官方译文，以英文原文为准。
-<!-- upstream_file: modules/sql/guide/toc.yml  upstream_commit: 39b8b94516f9bc81d60f1a3609861be1e1683e34  upstream_hash: 02bd4052a503bfd75ea527d581508d4874c7da53  translated_at: 2026-11-29 -->
+# > 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – SQL](https://docs.micronaut.io/5.2.x/sql/#sql-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/sql/guide/toc.yml  upstream_commit: 39b8b94516f9bc81d60f1a3609861be1e1683e34  upstream_hash: 02bd4052a503bfd75ea527d581508d4874c7da53  translated_at: 2026-11-29 -->
 
 introduction: 介绍
 releaseHistory: 发布历史

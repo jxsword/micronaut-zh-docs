@@ -68,6 +68,9 @@
 | data | DATA-11 | 17 | 3447 | 3486 | 192 | current |
 | data | DATA-12 | 13 | 2923 | 2943 | 166 | current |
 | data | DATA-13 | 6 | 1261 | 1291 | 102 | current |
+| sql | SQL-01 | 29+toc | 2544 | 2620 | 242 | current |
+| liquibase | LIQUIBASE-01 | 7+toc | 618 | 645 | 79 | current |
+| flyway | FLYWAY-01 | 10+toc | 665 | 688 | 72 | current（+1 skipped 壳） |
 
 - SEC-03（2026-11-23 完成）：29 文件七步全流程，validate 112 文件全绿（豁免 3 条均为既有跟踪：loginController 悬空 + wwwAuthenticate 上游不平衡 xref ×2）；**注入 4 锚**（[[oauth]]/[[openid-authorization-code]]/[[keys]] 消解 SEC-01/02 遗留豁免新消解 3 条 + [[openid-configuration]] 批内闭环）；批内裸 xref 3 处走 SEC-01 口径；validate 拦 ⑦ 邻接 ×1 与 ③ bean 口径 ×13 文件（新译大写 Bean 统一改小写，SEC-01 先例）；术语 +4（refresh token→刷新令牌、access token→访问令牌、Client Credentials Grant→客户端凭证许可、nonce 不译；state/issuer 试用撤回——词形通用致 ③ 误报）。详见 reports/batch-SEC-03.md。
 - **SEC-04（2026-11-23 完成，security 收口）**：28 文件七步全流程，validate 140 文件全绿；**security 145 条目全部处置完成（140 current + 5 skipped = 100%）**。注入 [[protectedResourceMetadata]] + **回溯补注入 5 锚**（runAs/jwks/ipPattern/interceptUrlMap/builtInEndpointsAccess——批内引用触发的既有页缺锚，B16/B30/SEC-02 先例第 3 次复用）；③ bean 口径修正 ×4。**全量渲染冒烟**：144/144 片段、10 锚闭环、failureCount 0；实测发现 render.mjs 两处内容缺口（无页分组键无标题页头致 5 导航死链 + 根层 securityRule/ldap 未入 toc 内容静默缺失）并修复（3ee6dde，回归对照四页逐字节一致）；「部分译文」横幅随 missingPage=0 消失。详见 reports/batch-SEC-04.md。
@@ -101,6 +104,13 @@
   - **DATA-05…13 九批接力**（26a7763→fa1ede6）：每批七步全流程 + 自查三件套（邻接 grep + 占位符计数比对 + restore 兜底，六批次连续生效拦下 4 处生成期丢段/16 处邻接违规）；③ 宏路径触发散文落词 ×6；④ 版本标题加「版本」后缀 ×15（whatsNew 版本史 16 节）；**validate ③ en 匹配改词边界**（satisfactory⊃factory 子串误报实证，pytest 32 用例冒烟）。
   - **data 全模块收口**：**129/129 = 100%**（anchor 首行注入 31 + 预注入 8 + 回溯补注入 10 处，先例累计 10 次）；DATA-01 开局 22 条注入债全部消解；**data.html 悬空 href 归零**（收口渲染前 4 条回溯注入补救：pagination/cursored-pagination/otherRepositoryVariations/azureCosmosCriteriaSpecifications——已译页互引缺锚的收口必查项）；failureCount 0、missingPage 0、「部分译文」横幅消失（128 片段全渲染）；HTTP 9 页全 200；progress data 100.0% / core 388 条目全绿。
   - **下一组**：sql+liquibase+flyway（快照 @ 各自 5.2.x：7b00646a / 4c9bfe13 / 5eec8522）→ 后续 mongodb+redis+neo4j+cassandra → coherence+eclipsestore（ref 2.1.x）→ messaging 6 模块。
+- **M4.2 会话 7（2026-11-29，sql+liquibase+flyway 组开工并当日收官）**：
+  - **快照 ×3 + inventory**：sql @ 7b00646a（30 条目/242 段）、liquibase @ 4c9bfe13（8 条目/79 段）、flyway @ 5eec8522（11 条目/72 段，configuration.adoc 0 字节壳 skipped）——sha 与 DATA-01 前置核实一致；三模块均单批放行（SQL-01 2544 词 / LIQUIBASE-01 618 词 / FLYWAY-01 665 词）。
+  - **SQL-01（29 文件+toc）**：七步全流程，validate 首轮拦 1 项 ③（toc jooq-graalvm「GraalVM 原生镜像」→ 保留英文「GraalVM native image」，core toc-python 先例）；首行注入 [[jdbc]] 1 锚（批内 hibernate/jooq/jdbi 共 4 处 `<<jdbc,…>>` 裸 xref 目标页闭环）；glossary modules.sql 分节新建 +2（data source→数据源 / SQL dialect→SQL 方言）；上游笔误保留备案（vertx healthchecks 不平衡 `<` + dependency 行缺 `[groupId=`）。详见 reports/batch-SQL-01.md。
+  - **LIQUIBASE-01（7 文件+toc）/ FLYWAY-01（10 文件+toc）**：均 validate 首轮全绿；changelog 保留英文（upsert 先例）；模块作用域隔离实测（sql 分节术语不进 liquibase/flyway 扫描集）。
+  - **基建修复（assemble_zh.py yml 头部前缀）**：zh toc.yml 头部两行未加 `# ` 前缀致 render yaml.load 失败（DATA-01 当时手工修正、属未固化锐边，每模块 toc 必踩）——build_header 对 .yml 文件头部两行加 `# ` 前缀；py_compile + .adoc 重装配逐字节回归冒烟 + 三 toc YAML 验证。
+  - **组收口**：sql 29/29、liquibase 7/7、flyway 10/10 片段全渲染 failureCount 0（flyway missingChapter 1 = 0 字节壳分组键页头，设计行为）；**三页悬空 href 归零**（sql.html id="jdbc" 闭环实测）；HTTP 6 页全 200；progress 三模块 100%。
+  - **下一组**：mongodb+redis+neo4j+cassandra（mongodb 实仓=micronaut-mongodb @ 5.2.x）→ coherence+eclipsestore（eclipsestore ref=2.1.x）→ messaging 6 模块。
 
 ## 批次状态明细
 
