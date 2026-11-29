@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – S3](https://docs.micronaut.io/5.2.x/aws/#aws-s3)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/s3.adoc  upstream_commit: e5560c2c71a688b7dce640acc97c00e777b0f080  upstream_hash: 6b86783bd8813e714700076a2b33fa3ade27c19b  translated_at: 2026-11-30 -->
+
+Micronaut 提供了一个跨主流云服务商工作的高层统一对象存储 API：https://micronaut-projects.github.io/micronaut-object-storage/latest/guide/[Micronaut Object Storage]。
+
+开始使用时，请在 https://micronaut.io/launch?features=object-storage-aws[Micronaut Launch] 中选择 `object-storage-aws` 特性，或添加以下依赖：
+
+dependency:io.micronaut.objectstorage:micronaut-object-storage-aws[]
+
+更多信息请查阅 https://micronaut-projects.github.io/micronaut-object-storage/latest/guide/#aws[Micronaut Object Storage AWS support] 文档。
+
+如果你仍需要底层 AWS S3 客户端，请添加以下依赖：
+
+dependency:s3[groupId="software.amazon.awssdk"]
+
+随后将创建以下 bean：
+
+* `software.amazon.awssdk.services.s3.S3ClientBuilder`
+* `software.amazon.awssdk.services.s3.S3Client`。
+
+以及：
+
+* `software.amazon.awssdk.services.s3.S3AsyncClientBuilder`
+* `software.amazon.awssdk.services.s3.S3AsyncClient`。
+
+HTTP 客户端、凭证与区域将按照 <<sdkv2, SDK v2 文档>> 中的说明进行配置。
+
+此外，该服务还接受以下配置属性：
+
+include::{includedir}configurationProperties/software.amazon.awssdk.services.s3.S3Configuration$Builder.adoc[]

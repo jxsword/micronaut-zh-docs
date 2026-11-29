@@ -1,0 +1,38 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Emergency Appender](https://docs.micronaut.io/5.2.x/aws/#aws-emergencyAppender)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/cloudWatchLogging/emergencyAppender.adoc  upstream_commit: c072274be73a58df8729ca99a5131792f509dd0c  upstream_hash: 2cfb716dbb126c9f2f5fc810617ea66f2cf8e7c5  translated_at: 2026-11-30 -->
+
+由于该 appender 会先把日志消息排队，再把它们远程写出，因此存在若干可能导致日志消息未能正确远程写出的情形。为应对这类场景，你可以配置紧急 appender（emergency appender）来保留这些消息。
+
+在你的 `src/main/resources/logback.xml` 中，你应当添加一个新的 appender，示例中为 `STDOUT`。在 `CloudWatchLoggingAppender` 内添加指向新建 appender 的 `appender-ref`。
+
+.src/main/resources/logback.xml
+[source,xml]
+----
+<configuration>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <withJansi>true</withJansi>
+        <!-- encoders are assigned the type
+             ch.qos.logback.classic.encoder.PatternLayoutEncoder by default -->
+        <encoder>
+            <pattern>%cyan(%d{HH:mm:ss.SSS}) %gray([%thread]) %highlight(%-5level) %magenta(%logger{36}) - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="CLOUDWATCH" class="io.micronaut.aws.cloudwatch.logging.CloudWatchLoggingAppender">
+        <appender-ref ref="STDOUT"/>
+        <!-- <blackListLoggerName>example.app.Application</blackListLoggerName> -->
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="ch.qos.logback.contrib.json.classic.JsonLayout">
+                <jsonFormatter class="io.micronaut.aws.cloudwatch.logging.CloudWatchJsonFormatter" />
+            </layout>
+        </encoder>
+        <!-- <groupName>customGroupName</groupName> -->
+        <!-- <streamName>customStreamName</streamName> -->
+        <!-- <createGroupAndStream>true</createGroupAndStream> -->
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CLOUDWATCH" />
+    </root>
+</configuration>
+----

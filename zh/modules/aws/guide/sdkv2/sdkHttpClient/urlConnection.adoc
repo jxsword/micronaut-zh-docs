@@ -1,0 +1,58 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – URLConnection client](https://docs.micronaut.io/5.2.x/aws/#aws-urlConnection)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/sdkHttpClient/urlConnection.adoc  upstream_commit: 4ff9d00c9a98b175213e6e715237ba1cab2d8313  upstream_hash: 07149689b5ad2eef2cb79b0d48bd35c1ec2f6cf4  translated_at: 2026-11-30 -->
+
+[[urlConnection]]
+要使用基于 `URLConnection` 的客户端，你应当把其他客户端从类路径中排除：
+
+.Maven
+[source, xml]
+----
+<dependency>
+    <groupId>software.amazon.awssdk</groupId>
+    <artifactId>s3</artifactId>
+    <exclusions>
+        <exclusion>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>apache5-client</artifactId>
+        </exclusion>
+        <exclusion>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>apache-client</artifactId>
+        </exclusion>
+        <exclusion>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>netty-nio-client</artifactId>
+        </exclusion>
+    </exclusions>
+</dependency>
+<dependency>
+    <groupId>software.amazon.awssdk</groupId>
+    <artifactId>url-connection-client</artifactId>
+</dependency>
+----
+
+.Gradle
+[source,groovy]
+----
+implementation "software.amazon.awssdk:s3", {
+    exclude group: "software.amazon.awssdk", module: "apache5-client"
+    exclude group: "software.amazon.awssdk", module: "apache-client"
+    exclude group: "software.amazon.awssdk", module: "netty-nio-client"
+}
+implementation "software.amazon.awssdk:url-connection-client"
+----
+
+然后，你可以使用以下配置属性进行配置：
+
+include::{includedir}configurationProperties/software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient$Builder.adoc[]
+
+推荐的做法是像上面这样排除其他同步客户端。`software.amazon.awssdk.http.service.impl` JVM 系统属性设置为 `software.amazon.awssdk.http.urlconnection.UrlConnectionSdkHttpService` 时可以强制使用 URLConnection。不要把它当作在类路径上保留多个同步实现的手段；请只选择一个实现。
+
+AWS SDK 还识别以下实现名称：
+
+* `software.amazon.awssdk.http.service.impl`。可能的取值：
+** `software.amazon.awssdk.http.urlconnection.UrlConnectionSdkHttpService`，强制使用基于 `URLConnection` 的客户端。
+** `software.amazon.awssdk.http.apache5.Apache5SdkHttpService`，使用 Apache HttpClient 5.x 客户端（如果在类路径上）。
+** `software.amazon.awssdk.http.apache.ApacheSdkHttpService`，使用旧版 Apache HttpClient 4.x 客户端（如果在类路径上）。
+* `software.amazon.awssdk.http.async.service.impl`。可能的取值：
+** `software.amazon.awssdk.http.nio.netty.NettySdkAsyncHttpService`，Netty 客户端（如果在类路径上）。

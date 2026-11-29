@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Introduction](https://docs.micronaut.io/5.2.x/aws/#aws-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/introduction.adoc  upstream_commit: b7872c4d6cd39a670c4991ead4c594710742e0c2  upstream_hash: 2cdc7c97b30ff99421edf23f7ee14046df85c10a  translated_at: 2026-11-30 -->
+
+本项目为 Micronaut 提供了面向 Amazon Web Services（AWS）的多种扩展。
+
+项目中提供了一个基础 api:aws.sdk.v1.AWSClientConfiguration[]，可用作任何需要配置 AWS SDK 客户端的配置类的基类。

@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Amazon API Gateway](https://docs.micronaut.io/5.2.x/aws/#aws-amazonApiGateway)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/amazonApiGateway.adoc  upstream_commit: 87144fe88eff3642a0c4a75f7b854469c0c2fae8  upstream_hash: 81813da7d20498584e937796d9d4ef734520e218  translated_at: 2026-11-30 -->
+
+https://docs.aws.amazon.com/apigateway/index.html[Amazon API Gateway] 在未使用自定义域名时采用如下格式：
+
+`https://{restapi-id}.execute-api.{region}.amazonaws.com/{stageName}`
+
+你可以使用 api:aws.apigateway.StageResolver[] 及其实现 api:aws.apigateway.HttpRequestStageResolver[] 或
+api:aws.apigateway.APIGatewayProxyRequestEventStageResolver[] 来解析阶段名称。
+
+此外，你可以使用 api:aws.apigateway.AmazonApiGatewayUtils[] 检查 https://docs.micronaut.io/latest/guide/#hostResolution[解析出的主机] 是否匹配上述格式。
+
+要使用该 API，请添加以下依赖
+
+dependency:micronaut-aws-apigateway[groupId="io.micronaut.aws"]

@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Breaking Changes in Micronaut AWS 4.0](https://docs.micronaut.io/5.2.x/aws/#aws-mnawsfourBreaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/mnawsfour/mnawsfourBreaks.adoc  upstream_commit: ac06548f7508322bacc8799bc6a8b588be9fbd8f  upstream_hash: f74e9c9725f9d55c129ea76562f156618ab5ac7f  translated_at: 2026-11-30 -->
+
+== CDK 已迁移
+
+`io.micronaut.aws:micronaut-aws-cdk` 已迁移至新坐标 `io.micronaut.starter:micronaut-starter-aws-cdk`。
+
+== micronaut-function-aws-api-proxy 变更
+
+`micronaut-function-aws-api-proxy` 不再依赖 https://github.com/awslabs/aws-serverless-java-container[AWS Serverless Java container]。该模块的大部分类已被删除或更改。
+
+如果你使用 `io.micronaut.function.aws.proxy.MicronautLambdaHandler` 作为 AWS Lambda 处理器，请改为 api:function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction[]（针对 https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html#http-api-develop-integrations-lambda.proxy-format[载荷格式版本 1.0]）或 api:function.aws.proxy.payload2.APIGatewayV2HTTPEventFunction[]（针对载荷格式 2.0）。

@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – AWS Lambda Considerations](https://docs.micronaut.io/5.2.x/aws/#aws-awslambdaconsiderations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/awslambdaconsiderations.adoc  upstream_commit: 6facf5459ab2a98a934b5607c349589bce0fecae  upstream_hash: 3fb02061c0c7c636195f24e2bed05481753049a2  translated_at: 2026-11-30 -->
+
+要部署一个 AWS Lambda 函数，你需要：
+
+- 选择一个运行时
+- 选择你的 Lambda 如何被触发
+- 指定你的处理器
+- 上传你的代码
+
+上述决策会影响你所选择的 Micronaut 应用类型。

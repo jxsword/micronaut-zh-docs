@@ -1,0 +1,17 @@
+To test Lambda handlers with JUnit 5, use the api:function.aws.test.annotation.MicronautLambdaTest[]
+annotation which will configure a suitable `ApplicationContext` for use in a Lambda environment. The following
+dependency is needed:
+
+dependency:micronaut-function-aws-test[scope="testImplementation",groupId="io.micronaut.aws"]
+
+Testing subclasses of `MicronautRequestHandler` or `MicronautRequestStreamHandler` with this annotation requires
+both a no-arg and a one-arg constructor, the latter being used to inject the test application context:
+
+snippet::io.micronaut.docs.function.aws.test.SampleRequestHandler[tags="clazz"]
+
+Example usage:
+
+snippet::io.micronaut.docs.function.aws.test.RequestHandlerTest[tags="clazz"]
+
+The annotation supports the same options as `@MicronautTest`. Please note that regardless of whether or not you provide
+a custom builder, some Lambda-specific configuration will be set (e.g. eager initialization and active environments).

@@ -1,0 +1,73 @@
+https://docs.aws.amazon.com/lambda/latest/dg/java-handler.html[AWS Lambda Function Handler]
+
+> Your Lambda function's handler is the method in your function code that processes events. When your function is invoked, Lambda runs the handler method. When the handler exits or returns a response, it becomes available to handle another event.
+
+The https://github.com/aws/aws-lambda-java-libs/tree/master/aws-lambda-java-core[aws-lambda-java-core] library defines two interfaces for handler methods. When coding your functions with Micronaut you don't implement those interfaces directly. Instead you extend or use its Micronaut equivalents:
+
+[%header,cols=4*]
+|===
+| Application Type
+| AWS Handler Interface
+| Micronaut Handler Class
+| https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html#http-api-develop-integrations-lambda.proxy-format[Payload format version]
+| Serverless Function
+| https://github.com/aws/aws-lambda-java-libs/blob/master/aws-lambda-java-core/src/main/java/com/amazonaws/services/lambda/runtime/RequestHandler.java[RequestHandler]
+| api:function.aws.MicronautRequestHandler[]
+| -
+| Serverless Function
+| https://github.com/aws/aws-lambda-java-libs/blob/master/aws-lambda-java-core/src/main/java/com/amazonaws/services/lambda/runtime/RequestStreamHandler.java[RequestStreamHandler]
+| api:function.aws.MicronautRequestStreamHandler[]
+| -
+| Application
+| `https://github.com/aws/aws-lambda-java-libs/blob/master/aws-lambda-java-core/src/main/java/com/amazonaws/services/lambda/runtime/RequestHandler.java[RequestHandler]<APIGatewayProxyRequestEvent,APIGatewayProxyResponseEvent>`
+| api:function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction[]
+| 1.0
+| Application
+| `https://github.com/aws/aws-lambda-java-libs/blob/master/aws-lambda-java-core/src/main/java/com/amazonaws/services/lambda/runtime/RequestHandler.java[RequestHandler]<APIGatewayV2HTTPEvent,APIGatewayV2HTTPResponse>`
+| api:function.aws.proxy.payload2.APIGatewayV2HTTPEventFunction[]
+| 2.0
+| Application
+| `https://github.com/aws/aws-lambda-java-libs/blob/master/aws-lambda-java-core/src/main/java/com/amazonaws/services/lambda/runtime/RequestHandler.java[RequestHandler]<ApplicationLoadBalancerRequestEvent,ApplicationLoadBalancerResponseEvent>`
+| api:function.aws.proxy.alb.ApplicationLoadBalancerFunction[]
+|
+|===
+
+For functions of type `Application`, use the handler:
+
+* api:function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction[] for https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html#http-api-develop-integrations-lambda.proxy-format[Payload format version 1.0]
+* api:function.aws.proxy.payload2.APIGatewayV2HTTPEventFunction[] for payload format 2.0.
+* api:function.aws.proxy.alb.ApplicationLoadBalancerFunction[] for Application Load Balancer event.
+
+To resolve that class you need to add the `micronaut-function-aws-api-proxy` dependency to your build.
+
+dependency:micronaut-function-aws-api-proxy[groupId="io.micronaut.aws"]
+
+For Serverless Functions the decision to use one `MicronautRequestHandler` or `MicronautRequestStreamHandler` depends on how you want to handle the input and output types.
+
+To resolve those classes you need to add the `micronaut-function-aws` dependency to your build.
+
+dependency:micronaut-function-aws[groupId="io.micronaut.aws"]
+
+With api:function.aws.MicronautRequestHandler[], it is expected that you supply generic types with the input and the output types. If you wish to work with raw streams then subclass api:function.aws.MicronautRequestStreamHandler[] instead.
+
+[%header,cols=2*]
+|===
+| Input / Output Types
+| Handler
+| Supply Generic types with the input and Output
+| Class which extends api:function.aws.MicronautRequestHandler[]
+| Raw streams
+| api:function.aws.MicronautRequestStreamHandler[]
+|===
+
+
+== Handler Formats
+
+https://docs.aws.amazon.com/lambda/latest/dg/java-handler.html[AWS Lambda Handler] supports two formats:
+
+* `package.Class::method` – Full format. For example: `example.Handler::handleRequest`.
+* `package.Class` – Abbreviated format for classes that implement a handler interface. For example: `example.Handler`.
+
+IMPORTANT: **Micronaut AWS supports only the abbreviated format**. For example, do not use `io.micronaut.function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction::handleRequest`. Instead, use `io.micronaut.function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction`.
+
+

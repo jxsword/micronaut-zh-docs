@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Service discovery](https://docs.micronaut.io/5.2.x/aws/#aws-servicediscovery)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/servicediscovery.adoc  upstream_commit: 510a79642240deab9c746538cc903e7e938db44b  upstream_hash: 064723e4c2f5ff8320c6884846bd2d5b5331c08b  translated_at: 2026-11-30 -->
+
+要使用 Service discovery（即用于 Amazon Route 53 Auto Naming 的 AWS Java SDK 模块），请添加以下依赖：
+
+dependency:servicediscovery[groupId="software.amazon.awssdk"]
+
+随后将创建以下 bean：
+
+* `software.amazon.awssdk.services.servicediscovery.ServiceDiscoveryClientBuilder`
+* `software.amazon.awssdk.services.servicediscovery.ServiceDiscoveryClient`
+
+以及：
+
+* `software.amazon.awssdk.services.servicediscovery.ServiceDiscoveryAsyncClient`
+* `software.amazon.awssdk.services.servicediscovery.ServiceDiscoveryAsyncClientBuilder`。
+
+HTTP 客户端、凭证与区域将按照 <<sdkv2, SDK v2 文档>> 中的说明进行配置。

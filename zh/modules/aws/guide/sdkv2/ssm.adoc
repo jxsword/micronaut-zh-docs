@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – SSM](https://docs.micronaut.io/5.2.x/aws/#aws-ssm)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/ssm.adoc  upstream_commit: 63472daa6880396e0db769df4f61e50ef7151f93  upstream_hash: 3b3d5c6957a241588ab9508a88d62ae1f7119856  translated_at: 2026-11-30 -->
+
+要使用 SSM 客户端，请添加以下依赖：
+
+dependency:ssm[groupId="software.amazon.awssdk"]
+
+随后将创建以下 bean：
+
+* `software.amazon.awssdk.services.ssm.SsmClientBuilder`
+* `software.amazon.awssdk.services.ssm.SsmClient`。
+
+以及：
+
+* `software.amazon.awssdk.services.ssm.SsmAsyncClientBuilder`
+* `software.amazon.awssdk.services.ssm.SsmAsyncClient`。
+
+HTTP 客户端、凭证与区域将按照 <<sdkv2, SDK v2 文档>> 中的说明进行配置。

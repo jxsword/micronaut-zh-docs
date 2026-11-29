@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Application Types, Lambda Runtimes, Dependencies](https://docs.micronaut.io/5.2.x/aws/#aws-applicationtyperuntimedependencies)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/applicationtyperuntimedependencies.adoc  upstream_commit: f8cebbb6acf565a199f7c20b06d18a83832249b9  upstream_hash: 913049e1febdc4364e565d98039b91de4abb87b3  translated_at: 2026-11-30 -->
+
+根据你的应用类型与运行时，你需要不同的依赖：
+
+[%header,cols=3*]
+|===
+| 应用类型
+| AWS Lambda 运行时
+| ArtifactId
+| Application
+| Java 17
+| https://mvnrepository.com/artifact/io.micronaut.aws/micronaut-function-aws-api-proxy[micronaut-function-aws-api-proxy]
+| Application
+| AWS Lambda 自定义运行时中的 GraalVM 原生镜像
+| https://mvnrepository.com/artifact/io.micronaut.aws/micronaut-function-aws-api-proxy[micronaut-function-aws-api-proxy], https://mvnrepository.com/artifact/io.micronaut.aws/micronaut-function-aws-custom-runtime[micronaut-function-aws-custom-runtime]
+| Serverless 函数
+| Java 17
+| https://mvnrepository.com/artifact/io.micronaut.aws/micronaut-function-aws[micronaut-function-aws]
+| Serverless 函数
+| AWS Lambda 自定义运行时中的 GraalVM 原生镜像
+| https://mvnrepository.com/artifact/io.micronaut.aws/micronaut-function-aws[micronaut-function-aws], https://mvnrepository.com/artifact/io.micronaut.aws/micronaut-function-aws-custom-runtime[micronaut-function-aws-custom-runtime]
+|===
+
+https://mvnrepository.com/artifact/io.micronaut.aws/micronaut-function-aws-api-proxy[micronaut-function-aws-api-proxy] 传递依赖于 https://mvnrepository.com/artifact/io.micronaut.aws/micronaut-function-aws[micronaut-function-aws]。
+
+上述这一组构件的组 ID 为 `io.micronaut.aws`。
+
+当你选择 `aws-lambda` 特性，或同时选择 `aws-lambda` 与 `graalvm` 特性时，Micronaut CLI 或 Launch 会包含必要的依赖。

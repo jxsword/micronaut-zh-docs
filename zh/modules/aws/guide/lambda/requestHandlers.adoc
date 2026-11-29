@@ -1,0 +1,74 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Lambda Handlers](https://docs.micronaut.io/5.2.x/aws/#aws-requestHandlers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/requestHandlers.adoc  upstream_commit: 0e4781999e0f829aa9f62c642011bd5b2ba83345  upstream_hash: 407d3a235bb72ee5baff53c50701679605cba1eb  translated_at: 2026-11-30 -->
+
+https://docs.aws.amazon.com/lambda/latest/dg/java-handler.html[AWS Lambda 函数处理器]
+
+> 你的 Lambda 函数处理器是函数代码中处理事件的方法。当你的函数被调用时，Lambda 会运行处理器方法。当处理器退出或返回响应后，它又可用于处理下一个事件。
+
+https://github.com/aws/aws-lambda-java-libs/tree/master/aws-lambda-java-core[aws-lambda-java-core] 库为处理器方法定义了两个接口。使用 Micronaut 编写函数时，你无需直接实现这些接口，而是扩展或使用它们的 Micronaut 等价物：
+
+[%header,cols=4*]
+|===
+| 应用类型
+| AWS 处理器接口
+| Micronaut 处理器类
+| https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html#http-api-develop-integrations-lambda.proxy-format[载荷格式版本]
+| Serverless 函数
+| https://github.com/aws/aws-lambda-java-libs/blob/master/aws-lambda-java-core/src/main/java/com/amazonaws/services/lambda/runtime/RequestHandler.java[RequestHandler]
+| api:function.aws.MicronautRequestHandler[]
+| -
+| Serverless 函数
+| https://github.com/aws/aws-lambda-java-libs/blob/master/aws-lambda-java-core/src/main/java/com/amazonaws/services/lambda/runtime/RequestStreamHandler.java[RequestStreamHandler]
+| api:function.aws.MicronautRequestStreamHandler[]
+| -
+| Application
+| `https://github.com/aws/aws-lambda-java-libs/blob/master/aws-lambda-java-core/src/main/java/com/amazonaws/services/lambda/runtime/RequestHandler.java[RequestHandler]<APIGatewayProxyRequestEvent,APIGatewayProxyResponseEvent>`
+| api:function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction[]
+| 1.0
+| Application
+| `https://github.com/aws/aws-lambda-java-libs/blob/master/aws-lambda-java-core/src/main/java/com/amazonaws/services/lambda/runtime/RequestHandler.java[RequestHandler]<APIGatewayV2HTTPEvent,APIGatewayV2HTTPResponse>`
+| api:function.aws.proxy.payload2.APIGatewayV2HTTPEventFunction[]
+| 2.0
+| Application
+| `https://github.com/aws/aws-lambda-java-libs/blob/master/aws-lambda-java-core/src/main/java/com/amazonaws/services/lambda/runtime/RequestHandler.java[RequestHandler]<ApplicationLoadBalancerRequestEvent,ApplicationLoadBalancerResponseEvent>`
+| api:function.aws.proxy.alb.ApplicationLoadBalancerFunction[]
+|
+|===
+
+对于 `Application` 类型的函数，请使用以下处理器：
+
+* api:function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction[]，针对 https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html#http-api-develop-integrations-lambda.proxy-format[载荷格式版本 1.0]
+* api:function.aws.proxy.payload2.APIGatewayV2HTTPEventFunction[]，针对载荷格式 2.0。
+* api:function.aws.proxy.alb.ApplicationLoadBalancerFunction[]，针对应用负载均衡器事件。
+
+要解析该类，你需要向构建中添加 `micronaut-function-aws-api-proxy` 依赖。
+
+dependency:micronaut-function-aws-api-proxy[groupId="io.micronaut.aws"]
+
+对于 Serverless 函数，使用 `MicronautRequestHandler` 还是 `MicronautRequestStreamHandler` 取决于你想如何处理输入与输出类型。
+
+要解析这些类，你需要向构建中添加 `micronaut-function-aws` 依赖。
+
+dependency:micronaut-function-aws[groupId="io.micronaut.aws"]
+
+使用 api:function.aws.MicronautRequestHandler[] 时，你需要为输入与输出类型提供泛型类型。如果你想直接处理原始流，请改为继承 api:function.aws.MicronautRequestStreamHandler[]。
+
+[%header,cols=2*]
+|===
+| 输入 / 输出类型
+| 处理器
+| 为输入与输出提供泛型类型
+| 继承 api:function.aws.MicronautRequestHandler[] 的类
+| 原始流
+| api:function.aws.MicronautRequestStreamHandler[]
+|===
+
+
+== 处理器格式
+
+https://docs.aws.amazon.com/lambda/latest/dg/java-handler.html[AWS Lambda 处理器] 支持两种格式：
+
+* `package.Class::method` —— 完整格式。例如：`example.Handler::handleRequest`。
+* `package.Class` —— 针对实现了处理器接口的类的简写格式。例如：`example.Handler`。
+
+IMPORTANT: **Micronaut AWS 仅支持简写格式**。例如，不要使用 `io.micronaut.function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction::handleRequest`，而应使用 `io.micronaut.function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction`。

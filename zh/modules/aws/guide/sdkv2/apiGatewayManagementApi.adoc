@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – API Gateway Management API Client](https://docs.micronaut.io/5.2.x/aws/#aws-apiGatewayManagementApi)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/apiGatewayManagementApi.adoc  upstream_commit: b3d8fe21b1cbf5c1803d5fd2062ec00fbbf8ef66  upstream_hash: 67782d553c11f88e77a1ac2c527f9c2a9d8769af  translated_at: 2026-11-30 -->
+
+要使用 API Gateway Management API 客户端，请添加以下依赖：
+
+dependency:apigatewaymanagementapi[groupId="software.amazon.awssdk"]
+
+随后将创建以下 bean：
+
+* `software.amazon.awssdk.services.apigatewaymanagementapi.ApiGatewayManagementApiClientBuilder`
+* `software.amazon.awssdk.services.apigatewaymanagementapi.ApiGatewayManagementApiClient`。
+
+以及：
+
+* `software.amazon.awssdk.services.apigatewaymanagementapi.ApiGatewayManagementApiAsyncClientBuilder`
+* `software.amazon.awssdk.services.apigatewaymanagementapi.ApiGatewayManagementApiAsyncClient`。
+
+HTTP 客户端、凭证与区域将按照 <<sdkv2, SDK v2 文档>> 中的说明进行配置。

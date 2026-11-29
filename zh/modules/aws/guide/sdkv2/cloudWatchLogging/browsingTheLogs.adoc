@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Browsing the Logs](https://docs.micronaut.io/5.2.x/aws/#aws-browsingTheLogs)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/cloudWatchLogging/browsingTheLogs.adoc  upstream_commit: c072274be73a58df8729ca99a5131792f509dd0c  upstream_hash: b86faa86c97934993bfbb1f3f72270232952378c  translated_at: 2026-11-30 -->
+
+完成设置后，你可以在 https://console.aws.amazon.com/cloudwatch/home[Cloudwatch 主页] 上浏览日志。在 Log groups 菜单中选择你应用的组名与流名。在 "Log events" 一节中，你应当能够看到你的服务日志。
+
+image::logs.png[Log events]

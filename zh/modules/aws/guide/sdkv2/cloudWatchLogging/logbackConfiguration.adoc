@@ -1,0 +1,31 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Logback configuration](https://docs.micronaut.io/5.2.x/aws/#aws-logbackConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/cloudWatchLogging/logbackConfiguration.adoc  upstream_commit: c072274be73a58df8729ca99a5131792f509dd0c  upstream_hash: 5362cc14ad8d78958f0d1146e9e2c1f85cc4a79c  translated_at: 2026-11-30 -->
+
+
+编辑 `src/main/resources/logback.xml` 文件，使其类似如下：
+
+.src/main/resources/logback.xml
+[source,xml]
+----
+<configuration>
+
+    <appender name="CLOUDWATCH" class="io.micronaut.aws.cloudwatch.logging.CloudWatchLoggingAppender">
+        <!-- <blackListLoggerName>example.app.Application</blackListLoggerName> -->
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="ch.qos.logback.contrib.json.classic.JsonLayout">
+                <jsonFormatter class="io.micronaut.aws.cloudwatch.logging.CloudWatchJsonFormatter" />
+            </layout>
+        </encoder>
+        <!-- <groupName>customGroupName</groupName> -->
+        <!-- <streamName>customStreamName</streamName> -->
+        <!-- <createGroupAndStream>true</createGroupAndStream> -->
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CLOUDWATCH" />
+    </root>
+</configuration>
+----
+你可以使用 https://javadoc.io/static/ch.qos.logback.contrib/logback-json-classic/0.1.5/ch/qos/logback/contrib/json/classic/JsonLayout.html[Logback 的 JsonLayout] 官方文档中提供的附加参数自定义你的 JsonLayout。
+
+`CloudWatchLoggingAppender` 支持通过指定日志记录器名称来将日志记录器列入黑名单。如果你想为根日志记录器级别使用 `level=DEBUG` 或 `level=TRACE`，这可能会派上用场。

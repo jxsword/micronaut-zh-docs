@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – AWS region selection](https://docs.micronaut.io/5.2.x/aws/#aws-awsRegionSelection)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/awsRegionSelection.adoc  upstream_commit: a3c81301f03eff1ff8be6c3ec0604c4b738b2fdf  upstream_hash: 16b4f0704f5aab357bd9a6db2ddc0fad38c5155a  translated_at: 2026-11-30 -->
+
+默认情况下，AWS SDK v2 会尝试通过以下方式确定 AWS 区域：
+
+1. 环境变量：`AWS_REGION`。
+2. 默认共享配置文件：`~/.aws/config`。
+3. Amazon EC2 实例元数据服务。
+
+更多信息请查阅 https://docs.aws.amazon.com/sdk-for-java/v2/developer-guide/java-dg-region-selection.html[AWS 文档]。
+
+如果你仍希望通过配置来指定区域，可以在应用配置文件中进行：
+
+[configuration]
+----
+aws:
+  region: eu-west-1
+----

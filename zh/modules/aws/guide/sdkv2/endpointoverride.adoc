@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Endpoint override](https://docs.micronaut.io/5.2.x/aws/#aws-endpointoverride)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/endpointoverride.adoc  upstream_commit: ea02038be08a5c939086ccbade65c171afed716a  upstream_hash: 2da98f096a214f8d034c65f8caab6f8b3851a13e  translated_at: 2026-11-30 -->
+
+你可以通过设置 `aws.services.*.endpoint-override` 来覆盖 AWS 服务的端点，例如在测试期间。
+
+例如，对于 AWS SQS，你可以设置 `aws.services.sqs.endpoint-override=https://localhost:1234`。

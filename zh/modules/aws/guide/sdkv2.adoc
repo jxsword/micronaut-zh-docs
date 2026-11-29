@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – AWS SDK v2](https://docs.micronaut.io/5.2.x/aws/#aws-sdkv2)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2.adoc  upstream_commit: 620dcd6a118da5d5a2825f5bc31b7fc95d43789f  upstream_hash: 7c5b78741d301b0ef73cbedbee13daf2af9dcc03  translated_at: 2026-11-30 -->
+
+[[sdkv2]]
+要使用 https://github.com/aws/aws-sdk-java-v2[AWS SDK v2]，请添加以下依赖：
+
+dependency:micronaut-aws-sdk-v2[groupId="io.micronaut.aws"]

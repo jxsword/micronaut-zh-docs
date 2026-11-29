@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – CloudWatch logging](https://docs.micronaut.io/5.2.x/aws/#aws-cloudWatchLogging)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/cloudWatchLogging.adoc  upstream_commit: c072274be73a58df8729ca99a5131792f509dd0c  upstream_hash: 7014c71119c1efa7ddab178a57a9c88cacc53b91  translated_at: 2026-11-30 -->
+
+NOTE: 这不适用于 AWS Lambda。AWS Lambda 会自动把写到标准输出的日志发布到 CloudWatch。
+
+要使用 https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html[Cloudwatch Logs]，请向项目添加以下依赖：
+
+dependency:io.micronaut.aws:micronaut-aws-cloudwatch-logging[]
+
+随后将创建以下 bean：
+
+* `software.amazon.awssdk.services.cloudwatchlogs.CloudWatchLogsClient`
+* `software.amazon.awssdk.services.cloudwatchlogs.CloudWatchLogsClientBuilder`
+
+以及：
+
+* `software.amazon.awssdk.services.cloudwatchlogs.CloudWatchLogsAsyncClient`
+* `software.amazon.awssdk.services.cloudwatchlogs.CloudWatchLogsAsyncClientBuilder`
+
+HTTP 客户端、凭证与区域将按照 <<sdkv2, SDK v2 文档>> 中的说明进行配置。

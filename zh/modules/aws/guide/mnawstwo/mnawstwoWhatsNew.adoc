@@ -1,0 +1,14 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – What's new in Micronaut AWS 2.0 ?](https://docs.micronaut.io/5.2.x/aws/#aws-mnawstwoWhatsNew)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/mnawstwo/mnawstwoWhatsNew.adoc  upstream_commit: b7872c4d6cd39a670c4991ead4c594710742e0c2  upstream_hash: 3d1d6f0952b467035289b0e7da20b86dc1f19848  translated_at: 2026-11-30 -->
+
+Micronaut AWS 2.0.0 包含多项改进，让使用 Micronaut 创建 Alexa 技能更加轻松：
+
+- 支持 <<sdkv2, AWS SDK v2>>。
+- 改进了 Lambda 上的 GraalVM 支持。
+- 将 Alexa 技能创建为 HTTP 服务。
+- 创建 Flash Briefing 技能。
+- 更轻松地创建 SSML。
+
+请查看 <<alexa, Alexa>> 一节了解更多。
+
+请参阅 <<mnawstwoBreaks, 破坏性变更>> 一节，以便顺利完成向 Micronaut AWS 2.x 的迁移

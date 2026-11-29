@@ -1,0 +1,35 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – AWS CRT client](https://docs.micronaut.io/5.2.x/aws/#aws-crtClient)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/sdkHttpClient/crtClient.adoc  upstream_commit: 7b781d6d200701ff2a3c7a74cdd25101135769e6  upstream_hash: 935952c05f36bdbf0b79ae4a43dc0d9bb02172bb  translated_at: 2026-11-30 -->
+
+[[crtClient]]
+AWS Common Runtime（CRT）客户端（`software.amazon.awssdk:aws-crt-client`）同时支持同步与异步 AWS 服务客户端。当 CRT 客户端是对应客户端类型所选的实现时，Micronaut AWS 会创建一个由 `AwsCrtHttpClient` 支持的 `SdkHttpClient`，以及一个由 `AwsCrtAsyncHttpClient` 支持的 `SdkAsyncHttpClient`。
+
+添加 CRT 客户端依赖：
+
+dependency:software.amazon.awssdk:aws-crt-client[]
+
+如 <<sdkHttpClient, SDK HTTP 客户端>> 一节所述，每种客户端类型只能选择一个实现。要让同步与异步服务客户端都使用 CRT，请从 AWS 服务依赖中排除 Apache HttpClient 5.x 与 Netty，然后添加 CRT 客户端：
+
+.Gradle
+[source,groovy]
+----
+implementation "software.amazon.awssdk:s3", {
+    exclude group: "software.amazon.awssdk", module: "apache5-client"
+    exclude group: "software.amazon.awssdk", module: "netty-nio-client"
+}
+implementation "software.amazon.awssdk:aws-crt-client"
+----
+
+使用名称以 `aws.crt-client.` 开头的属性配置两个 CRT 客户端构建器。代理属性使用 `aws.crt-client.proxy.` 前缀。
+
+同步 CRT 客户端支持以下选项：
+
+include::{includedir}configurationProperties/software.amazon.awssdk.http.crt.AwsCrtHttpClient$Builder.adoc[]
+
+异步 CRT 客户端支持以下选项：
+
+include::{includedir}configurationProperties/software.amazon.awssdk.http.crt.AwsCrtAsyncHttpClient$Builder.adoc[]
+
+两个客户端共用以下代理选项：
+
+include::{includedir}configurationProperties/software.amazon.awssdk.http.crt.ProxyConfiguration$Builder.adoc[]

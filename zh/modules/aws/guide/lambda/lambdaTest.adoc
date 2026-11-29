@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – AWS Lambda Test](https://docs.micronaut.io/5.2.x/aws/#aws-lambdaTest)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/lambdaTest.adoc  upstream_commit: 2a95ea594550eb22457cce2a3900a62905a95a6d  upstream_hash: aeb75538e829fb8760cc2c3bb7d98cb9089cb2c0  translated_at: 2026-11-30 -->
+
+为了平滑使用 `micronaut-function-aws-api-proxy` 依赖时的开发者体验，Micronaut AWS 提供了 `micronaut-function-aws-api-proxy-test` 依赖。
+
+把它作为 `developmentOnly` 依赖添加，以便在本地运行应用时使用：
+
+dependency:micronaut-function-aws-api-proxy-test[groupId="io.micronaut.aws",scope="developmentOnly"]
+
+并添加到测试类路径：
+
+dependency:micronaut-function-aws-api-proxy-test[groupId="io.micronaut.aws",scope="test"]
+
+该依赖会启动一个 Jetty 服务器，让你获得与使用 Netty 等运行时相同的开发者体验（开发时运行应用，或用 `@MicronautTest` 测试它）。
+
+image::proxy-test.jpg[Micronaut AWS API Proxy Test]

@@ -1,0 +1,11 @@
+Instances of Lambda functions are automatically added as request concurrency increases.
+When a new instance handles its first request it has to start the JVM and load your code, this one time process is called a cold start. The request is then processed, and the instance stays alive to be reused for subsequent requests. Lambda instances can be replaced over time and there is no way to determine how long a Lambda instance will live for.
+
+Lambda function executions have different phases (Initialization, Invocation...).
+
+During the initialization phase:
+
+- AWS Lambda starts a JVM.
+- Java runtime loads and initializes handler class.
+
+The initialization phase has access to more CPU, because of that Micronaut starts the application context and eagerly inits singletons during the intialization of the handler class.

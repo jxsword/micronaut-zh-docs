@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – AWS Lambda Runtimes](https://docs.micronaut.io/5.2.x/aws/#aws-awslambdaruntimes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/awslambdaruntimes.adoc  upstream_commit: f8cebbb6acf565a199f7c20b06d18a83832249b9  upstream_hash: 6f7d783cf178b7bbeb0aea40f609c44373142dc4  translated_at: 2026-11-30 -->
+
+要把 Micronaut 函数部署到 AWS Lambda，你必须选择一个 https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html[AWS Lambda 运行时]。对于 Micronaut 函数，你可以选择 Java 17 运行时或自定义运行时。要把你的 Micronaut 函数部署为 https://www.graalvm.org/reference-manual/native-image/[GraalVM 原生镜像]，你需要选择自定义运行时。
+
+
+.AWS Lambda 运行时
+|===
+|Deployment|Runtime
+
+|FAT JAR
+|Java 17 运行时
+
+|GraalVM 原生可执行文件
+| 自定义运行时（在 Amazon Linux 2 上提供你自己的 bootstrap）
+|===

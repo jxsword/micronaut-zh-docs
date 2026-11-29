@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Apache HTTP client](https://docs.micronaut.io/5.2.x/aws/#aws-apacheHttpClient)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/sdkHttpClient/apacheHttpClient.adoc  upstream_commit: 4ff9d00c9a98b175213e6e715237ba1cab2d8313  upstream_hash: d11e9c936c368561dda96786935248b86e3218b7  translated_at: 2026-11-30 -->
+
+[[apacheHttpClient]]
+Micronaut AWS 同时支持基于 Apache HttpClient 5.x 的客户端（`software.amazon.awssdk:apache5-client`）与旧版基于 Apache HttpClient 4.x 的客户端（`software.amazon.awssdk:apache-client`）。两者都使用 `aws.apache-client.*` 配置前缀。
+从 4.x 迁移到 5.x 时，公共设置无需更改；各客户端特有的构建器选项在下面说明。
+
+如 <<sdkHttpClient, SDK HTTP 客户端>> 一节所述，类路径上只能有一个同步客户端实现。Apache HttpClient 5.x 通常由 AWS 服务依赖传递引入。要继续使用 Apache HttpClient 4.x，请排除 `apache5-client` 并添加 `apache-client`：
+
+.Gradle
+[source,groovy]
+----
+implementation "software.amazon.awssdk:s3", {
+    exclude group: "software.amazon.awssdk", module: "apache5-client"
+}
+implementation "software.amazon.awssdk:apache-client"
+----
+
+Apache HttpClient 5.x 客户端可以使用以下选项进行配置：
+
+include::{includedir}configurationProperties/software.amazon.awssdk.http.apache5.Apache5HttpClient$Builder.adoc[]
+
+include::{includedir}configurationProperties/software.amazon.awssdk.http.apache5.ProxyConfiguration$Builder.adoc[]
+
+旧版 Apache HttpClient 4.x 客户端支持以下选项：
+
+include::{includedir}configurationProperties/software.amazon.awssdk.http.apache.ApacheHttpClient$Builder.adoc[]
+
+include::{includedir}configurationProperties/software.amazon.awssdk.http.apache.ProxyConfiguration$Builder.adoc[]

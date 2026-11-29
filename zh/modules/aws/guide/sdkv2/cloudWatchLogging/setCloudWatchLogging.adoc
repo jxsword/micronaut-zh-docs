@@ -1,0 +1,47 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Set CloudWatch Logging](https://docs.micronaut.io/5.2.x/aws/#aws-setCloudWatchLogging)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/cloudWatchLogging/setCloudWatchLogging.adoc  upstream_commit: 089deac2422444017da7b1ae3103e2f1c782f583  upstream_hash: 51ebb63984495287fa9bbfc1cb37ac05dffbbe65  translated_at: 2026-11-30 -->
+
+默认情况下，Micronaut 应用会尝试使用 AWS 客户端为你创建日志组与日志流。要禁用该行为，你必须在 appender 内把 `createGroupAndStream` 标志设置为 `false`。
+组名的默认值是你的应用名，流名的默认值是你的主机名。如果需要，你可以通过为组名设置 `groupName`、为流名设置 `streamName` 来更改它们。
+
+对于不启动嵌入式服务器的应用（例如 Picocli CLI 应用），请显式配置 `streamName`。
+
+.可配置的 CloudWatchLoggingAppender Appender 属性
+|===
+|Property|Type|Default value|Description
+
+|`groupName`
+|`String`
+|Application name
+|Cloudwatch 日志组名称
+
+|`streamName`
+|`String`
+|Host name
+|Cloudwatch 日志流名称
+
+|`publishPeriod`
+|`Integer`
+|100
+|两次批量发布日志之间的间隔时间（毫秒）
+
+|`maxBatchSize`
+|`Integer`
+|128
+|单个批量请求中发送的最大日志行数
+
+|`queueSize`
+|`Integer`
+|128
+|发布日志队列的大小
+
+|`createGroupAndStream`
+|`Boolean`
+|true
+|如果该标志设置为 true，Micronaut 应用将尝试在 AWS 上创建日志组与日志流
+
+|`blackListLoggerName`
+|`List`
+|empty
+|不会被发布的日志记录器名称列表
+|===

@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Lambda Context](https://docs.micronaut.io/5.2.x/aws/#aws-lambdacontext)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/lambdacontext.adoc  upstream_commit: fe9c78dd45bdfc5577a229aded38cff4fc3a6e55  upstream_hash: 997fd245d587515d99e65816efe81aada402a1c4  translated_at: 2026-11-30 -->
+
+Lambda 上下文在每次处理器被调用时都会注册为单例。你可以通过以下方式注入它：
+
+- `@Any BeanProvider<com.amazonaws.services.lambda.runtime.Context> context`
+
+如果 Lambda 上下文中存在以下内容，下列单例也会被注册，你可以注入它们：
+
+- `@Any BeanProvider<CognitoIdentity> context`
+- `@Any BeanProvider<ClientContext> context`
+- `@Any BeanProvider<LambdaLogger> context`

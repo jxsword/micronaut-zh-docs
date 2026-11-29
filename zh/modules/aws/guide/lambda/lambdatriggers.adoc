@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Lambda Triggers](https://docs.micronaut.io/5.2.x/aws/#aws-lambdatriggers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/lambdatriggers.adoc  upstream_commit: f8cebbb6acf565a199f7c20b06d18a83832249b9  upstream_hash: 40dd5c615a1924f816ba01c1509d9f2ce2a5726f  translated_at: 2026-11-30 -->
+
+https://docs.aws.amazon.com/lambda/latest/dg/lambda-services.html[AWS Lambda 与其他 AWS 服务集成] 以调用函数。你所选择的 Micronaut 应用类型取决于你想要支持的触发器。要响应传入的 HTTP 请求（例如 https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-lambda-proxy-integrations.html[API Gateway 中的 AWS Lambda 代理集成]），你可以选择 `Application` 或 `Serverless Function`。对于其他触发器，例如消费队列中的事件，或按计划运行，你会选择 `Serverless Function`。
+
+[%header,cols=2*]
+|===
+| 应用类型
+| 触发器类型
+| `Application` 或 `Serverless Function`
+| 发往单个端点的 HTTP 请求
+| `Application`
+| 发往多个端点的 HTTP 请求
+| `Serverless Function`
+| S3 事件、队列事件、计划触发器等
+|===
+
+一方面，如果你需要支持单个端点，`Serverless Function` 会给你一个代码更少的函数（这会带来更快的冷启动）。
+
+另一方面，以 `Application` 类型应用编写的函数让你能够以更熟悉的范式编码——使用 `@Controller` 注解的类。之所以可行，是因为通过 https://mvnrepository.com/artifact/io.micronaut.aws/micronaut-function-aws-api-proxy[micronaut-function-aws-api-proxy] 依赖，Micronaut 与 https://github.com/aws/aws-lambda-java-libs/tree/main/aws-lambda-java-events[AWS Lambda Java Events] 项目集成了。

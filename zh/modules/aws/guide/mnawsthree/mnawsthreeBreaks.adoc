@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Breaking Changes in Micronaut AWS 3.0](https://docs.micronaut.io/5.2.x/aws/#aws-mnawsthreeBreaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/mnawsthree/mnawsthreeBreaks.adoc  upstream_commit: ffca7d64e3369d98b715813a74a2e72511afefff  upstream_hash: 8b0f0d31d3bcd864923bd88cb3f47d65003ecb5a  translated_at: 2026-11-30 -->
+
+== micronaut-aws-route53 模块移除
+
+使用 AWS SDK V1 的模块 `micronaut-aws-route53` 已被移除。请改用 `micronaut-aws-service-discovery` 模块，它提供相同的功能，但使用的是 AWS SDK V2。
+
+== @IntentHandler 移除
+
+`@IntentHandler` 注解及与之关联的 `AnnotatedRequestHandler` 已被移除。`@IntentHandler` 曾用于自动实现 Alexa 处理器中的 `canHandle` 方法。
+如果你有类似 `@IntentHandler("HelloWorldIntent")` 这样的代码，就需要自行实现 `canHandle` 方法。例如：
+
+[source, java]
+----
+@Override
+public boolean canHandle(HandlerInput handlerInput) {
+return handlerInput.matches(Predicates.intentName("HelloWorldIntent"));
+}
+
+== Micronaut Function Name
+
+Property `micronaut.function.name` takes precedence over the function name present in the Lambda Context.

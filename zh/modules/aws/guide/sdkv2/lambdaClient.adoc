@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Lambda Client](https://docs.micronaut.io/5.2.x/aws/#aws-lambdaClient)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/lambdaClient.adoc  upstream_commit: b1389bb2b6b127a1442baceb728892f60f1d64ba  upstream_hash: 495de2782e39bb0e32b8dfdff516bff6d3868506  translated_at: 2026-11-30 -->
+
+要使用 Lambda 客户端，请添加以下依赖：
+
+dependency:lambda[groupId="software.amazon.awssdk"]
+
+随后将创建以下 bean：
+
+* `software.amazon.awssdk.services.lambda.LambdaClientBuilder`
+* `software.amazon.awssdk.services.lambda.LambdaClient`。
+
+以及：
+
+* `software.amazon.awssdk.services.lambda.LambdaAsyncClientBuilder`
+* `software.amazon.awssdk.services.lambda.LambdaAsyncClient`。
+
+HTTP 客户端、凭证与区域将按照 <<sdkv2, SDK v2 文档>> 中的说明进行配置。

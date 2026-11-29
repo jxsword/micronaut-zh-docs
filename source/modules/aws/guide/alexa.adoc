@@ -1,0 +1,3 @@
+The Micronaut's `aws-alexa` module simplifies development of Alexa Skills with Java, Kotlin or Groovy.
+
+dependency:micronaut-aws-alexa[groupId="io.micronaut.aws"]

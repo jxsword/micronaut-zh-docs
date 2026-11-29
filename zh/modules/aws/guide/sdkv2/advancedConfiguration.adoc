@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Advanced configuration](https://docs.micronaut.io/5.2.x/aws/#aws-advancedConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/advancedConfiguration.adoc  upstream_commit: 8119d1c1226eeed7b6949a5e3bb436e71a0f1d04  upstream_hash: d0a061d12fe61f9d63dbe66bec3b76c986f42939  translated_at: 2026-11-30 -->
+
+对于不适合通过 `application.yml` 提供的高级配置选项，你可以声明一个
+`BeanCreatedEventListener` bean 来监听构建器 bean 的创建，并在其中应用任何进一步的自定义：
+
+snippet::io.micronaut.docs.aws.sdk.v2.S3ClientBuilderListener[tags="listener"]

@@ -1,0 +1,55 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Breaking Changes in Micronaut AWS 2.0](https://docs.micronaut.io/5.2.x/aws/#aws-mnawstwoBreaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/mnawstwo/mnawstwoBreaks.adoc  upstream_commit: b7872c4d6cd39a670c4991ead4c594710742e0c2  upstream_hash: aa4989f09f5f32a08216351af5b98393fb569d20  translated_at: 2026-11-30 -->
+
+## 类变更
+
+api:function.aws.alexa.AlexaFunction[] 已经过重构，便于扩展。
+
+.类重命名
+|===
+| 旧类名 | 新类
+
+| `io.micronaut.function.aws.alexa.AlexaConfiguration` | api:io.micronaut.aws.alexa.conf.AlexaSkillConfiguration[io.micronaut.aws.alexa.conf.AlexaSkillConfiguration]
+|===
+
+.类迁移
+|===
+| 类名 | 旧包 | 新包
+
+| `IntentHandler`[]
+| `io.micronaut.function.aws.alexa.annotation`
+| `io.micronaut.aws.alexa.annotation`
+
+| `AnnotatedRequestHandler`[]
+| `io.micronaut.function.aws.alexa.handlers`
+| `io.micronaut.aws.alexa.handlers`
+
+| api:io.micronaut.aws.alexa.conf.AlexaIntents[]
+| `io.micronaut.function.aws.alexa`
+| `io.micronaut.aws.alexa.conf`
+|===
+
+## 构件变更
+
+现在所有构件都发布在 `io.micronaut.aws` 组 ID 下。
+
+.构件迁移
+|===
+| 旧构件 | 新构件
+
+
+| `io.micronaut:micronaut-function-aws` | `io.micronaut.aws:micronaut-function-aws`
+|===
+
+== 内容协商
+
+使用 AWS API Proxy 时，服务端内容协商的新支持可能需要更改测试。例如，执行如下调用的测试：
+
+[source,java]
+----
+String result = client.toBlocking().retrieve(
+    HttpRequest.GET("/test")
+        .accept("text/plain"), String)
+----
+
+如果服务器实现未将该路由声明为 `@Produces("text/plain")`，则请求将无法匹配。

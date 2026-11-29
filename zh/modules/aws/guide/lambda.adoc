@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – AWS Lambda Support](https://docs.micronaut.io/5.2.x/aws/#aws-lambda)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda.adoc  upstream_commit: 6facf5459ab2a98a934b5607c349589bce0fecae  upstream_hash: 4956b4edbb477df53a4f0c8901499ae6fbdcdaf9  translated_at: 2026-11-30 -->
+
+创建 Micronaut AWS Lambda 函数有多种方式。

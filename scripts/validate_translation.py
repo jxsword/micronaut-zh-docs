@@ -203,9 +203,19 @@ def check_terms(src_text: str, zh_text: str, glossary: Dict[str, str],
 
 
 def check_structure(src_text: str, zh_text: str, errors: List[str]):
-    """④ 标题层级数与顺序一致；标题文本已译。"""
-    src_h = RE_HEADING_LINE.findall(src_text)
-    zh_h = RE_HEADING_LINE.findall(zh_text)
+    """④ 标题层级数与顺序一致；标题文本已译。
+
+    标题扫描先剥除代码块段：未闭合 listing 块内的伪标题（如上游
+    笔误 ---- 未闭合，ASC-04 aws mnawsthreeBreaks 实测）在 asciidoctor
+    渲染语义下属代码块内容，不是标题；此前 ④ 会误报「标题未翻译」。
+    """
+    def headings_outside_code(text: str, tag: str):
+        segs = segment_adoc(text, tag)
+        joined = "\n".join(s.content for s in segs if s.type != "code_block")
+        return RE_HEADING_LINE.findall(joined)
+
+    src_h = headings_outside_code(src_text, "src")
+    zh_h = headings_outside_code(zh_text, "zh")
     if len(src_h) != len(zh_h):
         errors.append(f"④ 标题数量不一致：源 {len(src_h)} / 译 {len(zh_h)}")
         return

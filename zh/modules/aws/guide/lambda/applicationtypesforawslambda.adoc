@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Micronaut Application Types for AWS Lambda](https://docs.micronaut.io/5.2.x/aws/#aws-applicationtypesforawslambda)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/applicationtypesforawslambda.adoc  upstream_commit: 6facf5459ab2a98a934b5607c349589bce0fecae  upstream_hash: 75efa3c0a61201e2f88868724ba96ad59440f82c  translated_at: 2026-11-30 -->
+
+在 https://launch.micronaut.io[Micronaut Launch] 中，你可以为 `Application` 或 `Serverless Function` 类型的应用选择 `aws-lambda` 特性。这些应用类型都有对应的 CLI 等价命令。
+
+[%header,cols=2*]
+|===
+| 应用类型 |  CLI 命令
+| `Application`
+| `create-app`
+| `Serverless Function`
+| `create-function-app`
+|===

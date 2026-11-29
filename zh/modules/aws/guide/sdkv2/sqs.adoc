@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – SQS](https://docs.micronaut.io/5.2.x/aws/#aws-sqs)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/sdkv2/sqs.adoc  upstream_commit: 6e16330f49923933e346da51b7ad664b7435b9d4  upstream_hash: b692adc6f4c2ea2f98f4570aaa38afb61f3ceff9  translated_at: 2026-11-30 -->
+
+要使用 SQS 客户端，请添加以下依赖：
+
+dependency:sqs[groupId="software.amazon.awssdk"]
+
+随后将创建以下 bean：
+
+* `software.amazon.awssdk.services.sqs.SqsClientBuilder`
+* `software.amazon.awssdk.services.sqs.SqsClient`。
+
+以及：
+
+* `software.amazon.awssdk.services.sqs.SqsAsyncClientBuilder`
+* `software.amazon.awssdk.services.sqs.SqsAsyncClient`。
+
+HTTP 客户端、凭证与区域将按照 <<sdkv2, SDK v2 文档>> 中的说明进行配置。
