@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring jOOQ](https://docs.micronaut.io/5.2.x/sql/#sql-jooq)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jooq.adoc  upstream_commit: ada1888ea209a397765dcc69456c0c10fd00f004  upstream_hash: ecbcbb2399cdf51a23f4b1857cdae9a7700627a3  translated_at: 2026-11-29 -->
+
+Micronaut 支持自动配置 http://www.jooq.org/[jOOQ] 库，用于流畅的、类型安全的 SQL 查询构建。
+
+要配置 jOOQ 库，首先应将 `jooq` 模块加入类路径：
+
+dependency:micronaut-jooq[groupId="io.micronaut.sql"]
+
+接着应 <<jdbc, 配置一个或多个 DataSource>>。
+对每个已注册的 `DataSource`，Micronaut 会通过 api:configuration.jooq.JooqConfigurationFactory[] 配置以下 jOOQ bean：
+
+* link:{jooqapi}/org/jooq/Configuration.html[Configuration] - jOOQ `Configuration`
+* link:{jooqapi}/org/jooq/DSLContext.html[DSLContext] - jOOQ `DSLContext`
+
+如果使用 Spring 事务管理，还会额外创建以下 bean：
+
+* 对应每个 `DataSource` 的 api:configuration.jooq.JooqExceptionTranslatorProvider[]
+* 对应每个 Spring `PlatformTransactionManager` 的 api:configuration.jooq.SpringTransactionProvider[]

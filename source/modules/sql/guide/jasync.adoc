@@ -1,0 +1,1 @@
+Micronaut supports asynchronous access to PostgreSQL and MySQL using https://github.com/jasync-sql/jasync-sql[jasync-sql], allowing to handle many database connections with a single thread.

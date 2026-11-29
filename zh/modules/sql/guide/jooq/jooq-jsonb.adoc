@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Using JsonMapper to convert JSON(B) types](https://docs.micronaut.io/5.2.x/sql/#sql-jooq-jsonb)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jooq/jooq-jsonb.adoc  upstream_commit: 39b8b94516f9bc81d60f1a3609861be1e1683e34  upstream_hash: 049b0063fb96d3927efd44cdc8b44691d0957666  translated_at: 2026-11-29 -->
+
+如果你没有注册 link:{jooqapi}/org/jooq/ConverterProvider.html[ConverterProvider] 类型的 bean，同时提供了以下配置，则将使用 `JsonConverterProvider`，它使用 Micronaut 配置的 `JsonMapper` 在 JSON 与 JSONB 类型之间相互转换。
+
+.配置 Micronaut Json 转换器
+[source,yaml]
+----
+jooq:
+    datasources:
+        default:
+            json-converter-enabled: true
+----

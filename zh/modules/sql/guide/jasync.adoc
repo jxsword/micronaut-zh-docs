@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring JAsync SQL](https://docs.micronaut.io/5.2.x/sql/#sql-jasync)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jasync.adoc  upstream_commit: ada1888ea209a397765dcc69456c0c10fd00f004  upstream_hash: f175f2a732ee90312a166ba861bab2da1eefb81d  translated_at: 2026-11-29 -->
+
+Micronaut 通过 https://github.com/jasync-sql/jasync-sql[jasync-sql] 支持对 PostgreSQL 与 MySQL 的异步访问，可用单线程处理大量数据库连接。

@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring additional provider beans](https://docs.micronaut.io/5.2.x/sql/#sql-jdbi-provider-beans)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jdbi/jdbi-provider-beans.adoc  upstream_commit: ada1888ea209a397765dcc69456c0c10fd00f004  upstream_hash: e962396091cab75f610b7ac3ee21afc832b01f94  translated_at: 2026-11-29 -->
+
+你可以定义额外的 bean，它们将在创建 `Jdbi` 对象时被使用。
+只有 `Named` 限定符名称与数据源名称相同的 bean 才会被使用。
+
+Micronaut 会查找以下 bean 类型：
+
+* link:{jdbiapi}/org/jdbi/v3/core/transaction/TransactionHandler.html[TransactionHandler]
+* link:{jdbiapi}/org/jdbi/v3/core/statement/StatementBuilderFactory.html[StatementBuilderFactory]
+* api:configuration.jdbi.JdbiCustomizer[JdbiCustomizer]

@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Customizing Hibernate/JPA Configuration](https://docs.micronaut.io/5.2.x/sql/#sql-hibernate-customizing)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/hibernate/hibernate-customizing.adoc  upstream_commit: 0c4edf0c698c7e1932b85996c72c8219caaac4be  upstream_hash: 66d1de50e8bfe1c3bbb82aead7e3d3838fd4bf35  translated_at: 2026-11-29 -->
+
+有多种方式可以定制与配置 `SessionFactory` 的构建方式。最简单的方式是通过配置。下面的配置示例演示了具体做法：
+
+[configuration]
+.配置 Hibernate 属性
+----
+datasources:
+    default:
+        name: 'mydb'
+jpa:
+    default:
+        entity-scan:
+            packages:
+                - 'foo.bar'
+                - 'foo.baz'
+        properties:
+            hibernate:
+                hbm2ddl:
+                    auto: update
+                show_sql: true
+----
+
+上述示例配置了要扫描的包，并设置了传给 Hibernate 的属性。可以看到，这些都是针对单个 `DataSource` 进行的。可配置项请参考 api:configuration.hibernate.jpa.JpaConfiguration[] 配置类。
+
+如果需要对 `SessionFactory` 的构建方式做进一步控制，可以注册 api:context.event.BeanCreatedEventListener[] bean 来监听 link:{hibernateapi}/org/hibernate/boot/SessionFactoryBuilder.html[SessionFactoryBuilder]、link:{hibernateapi}/org/hibernate/boot/MetadataSources.html[MetadataSources] 等的创建，并在监听器中应用你的自定义配置。
+
+你还可以选择创建 link:{hibernateapi}/org/hibernate/integrator/spi/Integrator.html[Integrator] 与 link:{hibernateapi}/org/hibernate/Interceptor.html[Interceptor] 类型的 bean，它们会被自动拾取并注入。

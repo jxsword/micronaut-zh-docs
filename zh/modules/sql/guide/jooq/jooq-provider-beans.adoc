@@ -1,0 +1,21 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring additional provider beans](https://docs.micronaut.io/5.2.x/sql/#sql-jooq-provider-beans)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jooq/jooq-provider-beans.adoc  upstream_commit: ada1888ea209a397765dcc69456c0c10fd00f004  upstream_hash: ce1d6970cb6bad6c32ad77c70f7779c2da404fe8  translated_at: 2026-11-29 -->
+
+你可以定义额外的 bean，它们将在创建 jOOQ `Configuration` 时被使用。
+只有名称限定符与数据源名称相同的 bean 才会被使用。
+
+Micronaut 会查找以下 bean 类型：
+
+* link:{jooqapi}/org/jooq/conf/Settings.html[Settings]
+* link:{jooqapi}/org/jooq/TransactionProvider.html[TransactionProvider]
+* link:{jooqapi}/org/jooq/ConnectionProvider.html[ConnectionProvider]
+* link:{jooqapi}/org/jooq/ExecutorProvider.html[ExecutorProvider]
+* link:{jooqapi}/org/jooq/RecordMapperProvider.html[RecordMapperProvider]
+* link:{jooqapi}/org/jooq/RecordUnmapperProvider.html[RecordUnmapperProvider]
+* link:{jooqapi}/org/jooq/MetaProvider.html[MetaProvider]
+* link:{jooqapi}/org/jooq/ConverterProvider.html[ConverterProvider]
+* link:{jooqapi}/org/jooq/ExecuteListenerProvider.html[ExecuteListenerProvider]
+* link:{jooqapi}/org/jooq/RecordListenerProvider.html[RecordListenerProvider]
+* link:{jooqapi}/org/jooq/VisitListenerProvider.html[VisitListenerProvider]
+* link:{jooqapi}/org/jooq/TransactionListenerProvider.html[TransactionListenerProvider]
+* link:{jooqapi}/org/jooq/DiagnosticsListenerProvider.html[DiagnosticsListenerProvider]

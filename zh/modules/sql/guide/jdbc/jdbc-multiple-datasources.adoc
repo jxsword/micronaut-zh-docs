@@ -1,0 +1,21 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring Multiple Data Sources](https://docs.micronaut.io/5.2.x/sql/#sql-jdbc-multiple-datasources)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jdbc/jdbc-multiple-datasources.adoc  upstream_commit: 9c988ff75cd1bada39188acd702903f39851cd4a  upstream_hash: 7a2d7f9206c6636868d86d95ca3509e49ac34426  translated_at: 2026-11-29 -->
+
+要注册多个数据源，只需将它们配置在不同的名称之下。
+
+[configuration]
+----
+datasources:
+    default:
+        ...
+    warehouse:
+        ...
+----
+
+注入 link:{jdkapi}/java.sql/javax/sql/DataSource.html[DataSource] bean 时，默认注入名为 "default" 的那一个，除非注入点已用配置的名称进行了限定。若不存在名为 "default" 的配置，则所有 bean 都不会成为 primary，因此所有注入都必须显式限定。例如：
+
+[source,java]
+----
+@Inject DataSource dataSource // "default" will be injected
+@Inject @Named("warehouse") DataSource dataSource // "warehouse" will be injected
+----

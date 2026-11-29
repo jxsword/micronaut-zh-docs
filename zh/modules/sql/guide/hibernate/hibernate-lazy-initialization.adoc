@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Understanding LazyInitializationException](https://docs.micronaut.io/5.2.x/sql/#sql-hibernate-lazy-initialization)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/hibernate/hibernate-lazy-initialization.adoc  upstream_commit: ada1888ea209a397765dcc69456c0c10fd00f004  upstream_hash: 8e6d6eda3fc48ecf94b1ac8d056bd735f30639e5  translated_at: 2026-11-29 -->
+
+Micronaut 构建于基于非阻塞事件循环模型的 Netty 之上，而 JDBC 与 Hibernate 是阻塞式 API，因此在 Micronaut 应用中使用它们时，工作会被转移到阻塞式 I/O 线程池。
+
+使用 https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Transactional.html[@Transactional] 时，Hibernate `Session` 只在该方法执行期间保持打开，之后会自动关闭。这确保阻塞操作尽可能短。
+
+Micronaut 没有 OpenSessionInView（OSIV）的概念，将来也不会有，因为它是 https://vladmihalcea.com/the-open-session-in-view-anti-pattern/[欠佳且不被推荐的做法]。你应当优化所写的查询，使其返回 Micronaut 将对象编码为 JSON 所需的全部数据——可以借助适当的 join 查询，也可以使用 https://vladmihalcea.com/the-best-way-to-map-a-projection-query-to-a-dto-with-jpa-and-hibernate/[数据传输对象（DTO）]。
+
+如果从方法返回 Hibernate 实体时遇到 `LazyInitializationException`，则说明你的查询欠优化，应当执行 join。

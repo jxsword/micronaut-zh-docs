@@ -1,0 +1,17 @@
+Micronaut supports automatically configuring http://www.jooq.org/[jOOQ] library for fluent, typesafe SQL query construction.
+
+To configure jOOQ library you should first add `jooq` module to your classpath:
+
+dependency:micronaut-jooq[groupId="io.micronaut.sql"]
+
+You should then <<jdbc, configure one or many DataSources>>.
+For each registered `DataSource`, Micronaut will configure the following jOOQ beans using api:configuration.jooq.JooqConfigurationFactory[]:
+
+* link:{jooqapi}/org/jooq/Configuration.html[Configuration] - jOOQ `Configuration`
+* link:{jooqapi}/org/jooq/DSLContext.html[DSLContext] - jOOQ `DSLContext`
+
+If Spring transaction management is in use, it will additionally create the following beans :
+
+* api:configuration.jooq.JooqExceptionTranslatorProvider[] for each `DataSource`
+* api:configuration.jooq.SpringTransactionProvider[] for each Spring `PlatformTransactionManager`
+

@@ -1,0 +1,46 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring Reactive MySQL Client](https://docs.micronaut.io/5.2.x/sql/#sql-vertxmysqlclient)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/vertxmysqlclient.adoc  upstream_commit: ada1888ea209a397765dcc69456c0c10fd00f004  upstream_hash: bff0ba5b564b89cd14b05f4d92bb8c5e1b1a5e63  translated_at: 2026-11-29 -->
+
+Micronaut 支持使用 https://github.com/eclipse-vertx/vertx-sql-client/tree/master/vertx-mysql-client[vertx-mysql-client] 以响应式、非阻塞客户端连接 MySQL，可用单线程处理大量数据库连接。
+
+[TIP]
+.使用 CLI
+====
+如果你正使用 Micronaut CLI 创建项目，提供 `vertx-mysql-client` 特性即可在项目中配置 MySQL Vertx 客户端：
+----
+$ mn create-app my-app --features vertx-mysql-client
+----
+====
+
+要配置 MySQL Vertx 客户端，首先应将 `vertx-mysql-client` 模块加入类路径：
+
+dependency:micronaut-vertx-mysql-client[groupId="io.micronaut.sql"]
+
+然后在 `application.yml` 中配置你要通信的 MySQL 服务器的 URI 或 https://vertx.io/docs/vertx-mysql-client/java/[`MySQLConnectOptions`,`PoolOptions`]：
+
+[source,yaml]
+.application.yml
+----
+vertx:
+	mysql:
+	    client:
+            port: 3306
+            host: the-host
+            database: the-db
+            user: test
+            password: test
+            maxSize: 5
+----
+
+TIP: 你也可以使用 `uri` 替代其他属性来连接 MySQL。
+
+上述配置就绪后，即可注入 `io.vertx.reactivex.mysqlclient.MySQLPool` bean。以下是连接的最简方式：
+
+[source,groovy]
+----
+include::vertx-mysql-client/src/test/groovy/io/micronaut/configuration/vertx/mysql/client/MySQLClientSpec.groovy[tags=query,indent=0]
+----
+
+<1> `client` 是 `io.vertx.reactivex.mysqlclient.MySQLPool` bean 的实例。
+
+关于使用响应式客户端在 MySQL 上运行查询的更多信息，请阅读 https://vertx.io/docs/vertx-mysql-client/java/[vertx-mysql-client] 文档中的「Running queries」一节。

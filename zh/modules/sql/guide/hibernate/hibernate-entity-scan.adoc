@@ -1,0 +1,46 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Entity Scan Configuration](https://docs.micronaut.io/5.2.x/sql/#sql-hibernate-entity-scan)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/hibernate/hibernate-entity-scan.adoc  upstream_commit: 0c4edf0c698c7e1932b85996c72c8219caaac4be  upstream_hash: 724a71c125deb0128da8f59de305a3399c70d711  translated_at: 2026-11-29 -->
+
+自本库 1.2 版起，实体扫描配置更加灵活，可以进行在 GraalVM substrate 上可用的无反射扫描。
+
+默认配置会查找所有由 Micronaut 编译且带有 `@Entity` 注解的类。
+
+如果希望限定特定 JPA 实体管理器要包含的包，可以使用 `entity-scan` 配置项：
+
+[configuration]
+.限定实体扫描范围
+----
+jpa:
+    default:
+        entity-scan:
+            packages:
+                - 'foo.bar'
+----
+
+上述配置将搜索范围限定在 `foo.bar` 包内的类。注意，非 Micronaut 编译的类将不会被找到。有两种解决办法：其一是为外部类生成内省元数据。例如，你可以将下面这段代码放到你的 `Application` 类中：
+
+.为外部类生成内省元数据
+[source,java]
+----
+@Introspected(packages="foo.bar")
+----
+
+这将为 `foo.bar` 包中的所有类生成内省元数据。
+
+如果这种方式不适合你，可以改为通过 `classpath` 属性启用完整类路径扫描：
+
+[configuration]
+.启用完整类路径扫描
+----
+jpa:
+    default:
+        entity-scan:
+            classpath: true
+            packages:
+                - 'foo.bar'
+----
+
+注意这种方式有以下缺点：
+
+* 速度较慢，因为 Micronaut 必须遍历 JAR 文件并用 ASM 扫描类文件
+* 在 GraalVM substrate 中不可用。

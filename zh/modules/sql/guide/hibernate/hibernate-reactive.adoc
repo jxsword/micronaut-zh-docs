@@ -1,0 +1,63 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring Hibernate Reactive](https://docs.micronaut.io/5.2.x/sql/#sql-hibernate-reactive)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/hibernate/hibernate-reactive.adoc  upstream_commit: 3cc7ad21cf0aee30a5ae436429fe4ef8809b8569  upstream_hash: cc9067ca7daed0bad7da0035c7ccb5d0ed41c28a  translated_at: 2026-11-29 -->
+
+添加以下依赖即可使用 Hibernate Reactive：
+
+dependency:micronaut-hibernate-reactive[groupId="io.micronaut.sql"]
+
+以及 Micronaut Data Transaction Hibernate 依赖：
+
+dependency:micronaut-data-tx-hibernate="io.micronaut.data"]
+
+NOTE: Hibernate Reactive 需要 Java 11
+
+要启用响应式会话工厂，JPA 配置需要将 `reactive` 属性设为 `true`。
+响应式实现不使用传统 JDBC 驱动，而是使用 Vertx 驱动。
+
+你可以添加以下之一：
+
+dependency:vertx-mysql-client[groupId="io.vertx"]
+
+dependency:vertx-pg-client[groupId="io.vertx"]
+
+dependency:vertx-mssql-client[groupId="io.vertx"]
+
+dependency:vertx-oracle-client[groupId="io.vertx"]
+
+并通过属性进行配置：
+
+[configuration]
+----
+jpa:
+  default:
+    reactive: true
+    properties:
+      hibernate:
+        connection:
+          url: jdbc:postgresql:database # Use JDBC style url
+          username: myUsername
+          password: myPassword
+----
+
+另一种选择是引入现有的 Micronaut SQL 支持库之一：
+
+dependency:vertx-mysql-client[groupId="io.micronaut.sql"]
+
+dependency:vertx-pg-client[groupId="io.micronaut.sql"]
+
+并配置该客户端：
+
+[configuration]
+----
+vertx:
+  pg:
+    client:
+      port: 5432
+      host: 'the-host'
+      database: 'the-db'
+      user: 'user'
+      password: 'secret'
+      max-size:  10
+----
+
+该集成会自动接入 bean 上下文中找到的 `io.vertx.sqlclient.Pool` 的 Vertx 驱动实例。

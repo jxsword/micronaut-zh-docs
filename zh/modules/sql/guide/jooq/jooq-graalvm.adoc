@@ -1,0 +1,31 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – GraalVM native image](https://docs.micronaut.io/5.2.x/sql/#sql-jooq-graalvm)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jooq/jooq-graalvm.adoc  upstream_commit: d88fd9e7f1e6547d81ef348b89e2c561bc1f2eb1  upstream_hash: 6eb8256d325a1ee872dd0c2988e9c636f1bb06a2  translated_at: 2026-11-29 -->
+
+要在原生镜像中使用 JOOQ，必须为反射声明相应的 `Record` 类。
+最简单的做法是启用 `jpaAnnotations` 选项，让 jOOQ 为生成的类标注 JPA 注解。这样 Micronaut 就能检测到它们，并自动生成 GraalVM 所需的反射配置。
+
+例如，如果你使用 https://github.com/etiennestuder/gradle-jooq-plugin[这个 gradle 插件]，可以添加如下内容：
+
+[source,groovy]
+----
+jooq {
+    devDb(sourceSets.main) {
+        ...
+        generator {
+            ...
+            generate {
+                jpaAnnotations = true // <1>
+            }
+        }
+    }
+}
+----
+<1> 配置 jOOQ 生成 JPA 注解。
+
+此外还内置了对原生镜像中 jOOQ 搭配 https://simpleflatmapper.org/[SimpleFlatMapper] 使用的支持。无需额外配置，只需添加 SimpleFlatMapper 依赖：
+
+dependency:org.simpleflatmapper:sfm-jdbc[version="8.2.3"]
+
+
+[NOTE]
+更多信息见 https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-generate-annotations[jOOQ 文档]。

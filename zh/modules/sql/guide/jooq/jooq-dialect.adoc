@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring SQL dialect](https://docs.micronaut.io/5.2.x/sql/#sql-jooq-dialect)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jooq/jooq-dialect.adoc  upstream_commit: 0c4edf0c698c7e1932b85996c72c8219caaac4be  upstream_hash: b2a9d470b2efa1d3307a07f12e753df3fea2795d  translated_at: 2026-11-29 -->
+
+Micronaut 会尝试自动检测数据库 link:{jooqapi}/org/jooq/SQLDialect.html[SQLDialect]。
+
+如果检测结果不符合预期，可通过配置属性手动指定 SQL 方言。以下示例为 `default` 数据源配置方言：
+
+[configuration]
+.配置 SQL 方言
+----
+jooq:
+    datasources:
+        default:
+            sql-dialect: 'POSTGRES'
+----

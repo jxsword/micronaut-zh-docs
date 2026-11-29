@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – MySQL Health Checks](https://docs.micronaut.io/5.2.x/sql/#sql-vertxmysqlclient-healthchecks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/vertxmysqlclient/vertxmysqlclient-healthchecks.adoc  upstream_commit: ada1888ea209a397765dcc69456c0c10fd00f004  upstream_hash: 1de0cd34db86b804958093e3be62ae2044db7054  translated_at: 2026-11-29 -->
+
+`vertx-mysql-client` 模块激活后，api:configuration.vertx.mysql.client.health.MySQLClientPoolHealthIndicator[] 会被激活，由 `/health` 端点与 api:health.CurrentHealthStatus[] 接口负责解析 MySQL 连接的健康状况。
+
+唯一支持的配置项是通过 `endpoints.health.vertx.mysql.client.enabled` 键启用或禁用该指示器。
+
+更多信息参见 <https://docs.micronaut.io/latest/guide/index.html#healthEndpoint[Health 端点] 一节。

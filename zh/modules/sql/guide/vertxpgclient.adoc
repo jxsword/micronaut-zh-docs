@@ -1,0 +1,45 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring Reactive PostgreSQL Client](https://docs.micronaut.io/5.2.x/sql/#sql-vertxpgclient)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/vertxpgclient.adoc  upstream_commit: 0c4edf0c698c7e1932b85996c72c8219caaac4be  upstream_hash: decf16e15fb2337e8366b60f17448b674feb1bf9  translated_at: 2026-11-29 -->
+
+Micronaut 支持使用 https://github.com/eclipse-vertx/vertx-sql-client/blob/master/vertx-pg-client[vertx-pg-client] 以响应式、非阻塞客户端连接 PostgreSQL，可用单线程处理大量数据库连接。
+
+[TIP]
+.使用 CLI
+====
+如果你正使用 Micronaut CLI 创建项目，提供 `vertx-pg-client` 特性即可在项目中配置 PostgreSQL Vertx 客户端：
+----
+$ mn create-app my-app --features vertx-pg-client
+----
+====
+
+要配置 PostgreSQL Vertx 客户端，首先应将 `vertx-pg-client` 模块加入类路径：
+
+dependency:micronaut-vertx-pg-client[groupId="io.micronaut.sql"]
+
+然后配置你要通信的 PostgreSQL 服务器的 URI 或 https://vertx.io/docs/vertx-pg-client/java/[`PgConnectOptions`,`PoolOptions`]：
+
+[configuration]
+----
+vertx:
+  pg:
+    client:
+      port: 3306
+      host: the-host
+      database: the-db
+      user: test
+      password: test
+      maxSize: 5
+----
+
+TIP: 你也可以使用 `uri` 替代其他属性来连接 PostgreSQL。
+
+上述配置就绪后，即可注入 `io.vertx.reactivex.pgclient.PgPool` bean。以下是连接的最简方式：
+
+[source,groovy]
+----
+include::vertx-pg-client/src/test/groovy/io/micronaut/configuration/vertx/pg/client/PgClientSpec.groovy[tags=query,indent=0]
+----
+
+<1> `client` 是 `io.vertx.reactivex.pgclient.PgPool` bean 的实例。
+
+关于使用响应式客户端在 Postgres 上运行查询的更多信息，请阅读 https://vertx.io/docs/vertx-pg-client/java/[vertx-pg-client] 文档中的「Running queries」一节。

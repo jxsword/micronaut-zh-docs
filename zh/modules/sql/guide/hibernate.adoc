@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring Hibernate](https://docs.micronaut.io/5.2.x/sql/#sql-hibernate)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/hibernate.adoc  upstream_commit: 3cc7ad21cf0aee30a5ae436429fe4ef8809b8569  upstream_hash: 9181fde2cde97f2e36dac21b8e7fff47dad0056a  translated_at: 2026-11-29 -->
+
+==== 设置 Hibernate/JPA EntityManager
+
+[TIP]
+.使用 CLI
+====
+如果你正使用 Micronaut CLI 创建项目，提供 `hibernate-jpa` 特性即可在项目中包含 Hibernate JPA 配置：
+----
+$ mn create-app my-app --features hibernate-jpa
+----
+====
+
+Micronaut 内置了对配置 http://hibernate.org[Hibernate] / JPA `EntityManager` 的支持，它构建于 <<jdbc, SQL 数据源支持>> 之上。
+
+配置好一个或多个 <<jdbc, DataSource>> 使用 Hibernate 后，你需要将 `hibernate-jpa` 依赖加入构建配置：
+
+dependency:micronaut-hibernate-jpa[groupId="io.micronaut.sql"]
+
+以及 Micronaut Data Transaction Hibernate 依赖：
+
+dependency:micronaut-data-tx-hibernate="io.micronaut.data"]
+
+至此即告完成。对每个已注册的 SQL `DataSource`，Micronaut 会通过 api:configuration.hibernate.jpa.EntityManagerFactoryBean[] 配置以下 bean：
+
+* link:{hibernateapi}/org/hibernate/boot/registry/StandardServiceRegistry.html[StandardServiceRegistry] - Hibernate `StandardServiceRegistry`
+* link:{hibernateapi}/org/hibernate/boot/MetadataSources.html[MetadataSources] - Hibernate `MetadataSources`
+* link:{hibernateapi}/org/hibernate/boot/SessionFactoryBuilder.html[SessionFactoryBuilder] - Hibernate `SessionFactoryBuilder`
+* link:{hibernateapi}/org/hibernate/SessionFactory.html[SessionFactory] - Hibernate `SessionFactory` bean，它同时实现了 JPA `EntityManagerFactory` 接口。

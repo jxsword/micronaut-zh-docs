@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Introduction](https://docs.micronaut.io/5.2.x/sql/#sql-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/introduction.adoc  upstream_commit: c90511ba6584dd825df4f8589b1b9c65c6ec9324  upstream_hash: dd74880341c5cbcbbb4642d3e32b9e2ec0af6db8  translated_at: 2026-11-29 -->
+
+本项目包含用于在 Micronaut 中支持 SQL 数据库访问的模块。

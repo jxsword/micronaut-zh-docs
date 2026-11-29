@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring Jdbi](https://docs.micronaut.io/5.2.x/sql/#sql-jdbi)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jdbi.adoc  upstream_commit: ada1888ea209a397765dcc69456c0c10fd00f004  upstream_hash: 955bc04bd1a7556d6062adeb3ab986756fe5325d  translated_at: 2026-11-29 -->
+
+Micronaut 支持自动配置 https://jdbi.org/[Jdbi] 库，便于以惯用方式访问关系型数据。
+
+要配置 Jdbi 库，首先应将 `jdbi` 模块加入类路径：
+
+dependency:micronaut-jdbi[groupId="io.micronaut.sql"]
+
+接着应 <<jdbc, 配置一个或多个 DataSource>>。
+对每个已注册的 `DataSource`，Micronaut 会通过 api:configuration.jdbi.JdbiFactory[] 配置以下 Jdbi bean：
+
+* link:{jdbiapi}/org/jdbi/v3/core/Jdbi.html[Jdbi] - `Jdbi` 实例
+
+如果使用 Spring 事务管理，还会额外创建以下 bean：
+
+* 对应每个 Spring `PlatformTransactionManager` 的 api:configuration.jdbi.spring.SpringTransactionHandler[SpringTransactionHandler]

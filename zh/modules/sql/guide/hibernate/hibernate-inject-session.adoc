@@ -1,0 +1,32 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Injecting an EntityManager or Hibernate Session](https://docs.micronaut.io/5.2.x/sql/#sql-hibernate-inject-session)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/hibernate/hibernate-inject-session.adoc  upstream_commit: ada1888ea209a397765dcc69456c0c10fd00f004  upstream_hash: 175fcdf1d280600d710ddabc08181f2a0cca7fd7  translated_at: 2026-11-29 -->
+
+你可以使用 `javax.persistence.PersistenceContext` 注解来注入 `EntityManager`，或注入 Hibernate `Session`。为此需要确保构建中 JPA 注解位于 `annotationProcessor` 依赖路径上：
+
+[source,groovy]
+.在 Gradle 中向 `annotationProcessor` 添加 JPA 依赖
+----
+annotationProcessor "jakarta.persistence:jakarta.persistence-api:2.2"
+----
+
+[source,java]
+.使用 `@PersistenceContext`
+----
+@PersistenceContext
+EntityManager entityManager;
+
+@PersistenceContext(name = "other")
+EntityManager otherManager;
+----
+
+使用 https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Transactional.html[@Transactional] 时，Micronaut 会注入一个编译期作用域的代理，该代理会获取与当前事务关联的 `EntityManager`，具体参见下文「使用 Spring 事务管理」。
+
+注意上述示例使用的是字段注入，因为 `@PersistenceContext` 注解不支持声明在构造器参数或方法参数上。因此如果你想改用构造器或方法注入，必须使用 ann:configuration.hibernate.jpa.scope.CurrentSession[]：
+
+[source,java]
+.使用 `@CurrentSession` 进行构造器注入
+----
+public MyService(@CurrentSession EntityManager entityManager) {
+     this.entityManager = entityManager;
+}
+----

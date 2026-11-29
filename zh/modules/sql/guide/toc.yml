@@ -1,0 +1,39 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – SQL](https://docs.micronaut.io/5.2.x/sql/#sql-toc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/toc.yml  upstream_commit: 39b8b94516f9bc81d60f1a3609861be1e1683e34  upstream_hash: 02bd4052a503bfd75ea527d581508d4874c7da53  translated_at: 2026-11-29 -->
+
+introduction: 介绍
+releaseHistory: 发布历史
+jdbc:
+  title: 配置 JDBC
+  jdbc-connection-pools: 配置 JDBC 连接池
+  jdbc-multiple-datasources: 配置多个数据源
+  jdbc-healthchecks: JDBC 健康检查
+hibernate:
+  title: 配置 Hibernate
+  hibernate-disable: 禁用 Micronaut Hibernate JPA
+  hibernate-inject-session: 注入 EntityManager 或 Hibernate Session
+  hibernate-customizing: 定制 Hibernate/JPA 配置
+  hibernate-entity-scan: 实体扫描配置
+  hibernate-reactive: 配置 Hibernate Reactive
+  hibernate-proxies: 使用编译期 Hibernate 代理
+  hibernate-lazy-initialization: 理解 LazyInitializationException
+jasync:
+  title: 配置 JAsync SQL
+  jasync-client: 配置 jasync-sql 客户端
+  jasync-healthchecks: 数据库健康检查
+jooq:
+  title: 配置 jOOQ
+  jooq-dialect: 配置 SQL 方言
+  jooq-provider-beans: 配置额外的 provider bean
+  jooq-jsonb: 使用 JsonMapper 转换 JSON(B) 类型
+  jooq-graalvm: GraalVM native image
+jdbi:
+  title: 配置 Jdbi
+  jdbi-provider-beans: 配置额外的 provider bean
+vertxmysqlclient:
+  title: 配置响应式 MySQL 客户端
+  vertxmysqlclient-healthchecks: MySQL 健康检查
+vertxpgclient:
+  title: 配置响应式 PostgreSQL 客户端
+  vertxpgclient-healthchecks: PostgreSQL 健康检查
+repository: 仓库

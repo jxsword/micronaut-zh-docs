@@ -1,0 +1,42 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring jasync-sql Client](https://docs.micronaut.io/5.2.x/sql/#sql-jasync-client)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jasync/jasync-client.adoc  upstream_commit: 0c4edf0c698c7e1932b85996c72c8219caaac4be  upstream_hash: f1520187f08503df623611b04919cfdea284f5ca  translated_at: 2026-11-29 -->
+
+[TIP]
+.使用 CLI
+====
+如果你正使用 Micronaut CLI 创建项目，提供 `jasync-sql` 特性即可在项目中配置 Jasync PostgreSQL 与 MySQL 客户端：
+----
+$ mn create-app my-app --features jasync-sql
+----
+====
+
+要配置 Jasync 客户端，首先应将 `jasync-sql` 模块加入类路径：
+
+dependency:micronaut-jasync-sql[groupId="io.micronaut.sql"]
+
+然后应配置你要通信的数据库服务器的 https://github.com/jasync-sql/jasync-sql/wiki/Configuring-and-Managing-Connections[`PoolOptions`]：
+
+[configuration]
+----
+jasync:
+    client:
+        port: 5432
+        host: the-host
+        database: the-db
+        username: test
+        password: test
+        maxActiveConnections: 5
+----
+
+上述配置就绪后，即可注入 `com.github.jasync.sql.db.Connection` bean。以下是连接的最简方式：
+
+[source,groovy]
+----
+include::jasync-sql/src/test/groovy/io/micronaut/configuration/jasync/JasyncSpec.groovy[tags=query,indent=0]
+----
+
+<1> `client` 是 `com.github.jasync.sql.db.Connection` bean 的实例。
+
+关于使用该客户端运行查询的更多信息，请阅读 https://github.com/jasync-sql/jasync-sql/wiki/Executing-Statements[jasync-sql] 文档中的「Running queries」一节。
+
+要使用 https://github.com/jasync-sql/jasync-sql/wiki/Interceptors[Jasync 查询拦截器]，请注册 `com.github.jasync.sql.db.interceptor.QueryInterceptor` 类型的 bean。

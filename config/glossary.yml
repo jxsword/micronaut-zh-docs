@@ -511,3 +511,17 @@ modules:
       status: "approved"
       context: "ORM 关联加载机制（DATA-01 实译，hibernate 组将复用）"
       aliases: []
+
+    - en: "data source"
+      zh: "数据源"
+      module: "sql"
+      status: "approved"
+      context: "sql 全模块最高频概念（SQL-01 实译；datasource 单词形仅 jooq-dialect 散文出现，代码块/配置键内不计）"
+      aliases: ["data sources", "datasource"]
+
+    - en: "SQL dialect"
+      zh: "SQL 方言"
+      module: "sql"
+      status: "approved"
+      context: "jOOQ 方言检测（SQL-01 实译；SQLDialect 为 API 名保留英文不触发）"
+      aliases: ["dialect"]

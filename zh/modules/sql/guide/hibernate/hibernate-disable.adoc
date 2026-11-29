@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Disable Micronaut Hibernate JPA](https://docs.micronaut.io/5.2.x/sql/#sql-hibernate-disable)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/hibernate/hibernate-disable.adoc  upstream_commit: 05c5adb02b6e7dcecb94a432cf1662004d10acd8  upstream_hash: a00fe5e12b5d701e52e066a86eb067871f035c78  translated_at: 2026-11-29 -->
+
+可以通过将 `jpa.enabled` 设为 `false` 来禁用 Micronaut Hibernate JPA，例如在测试中。

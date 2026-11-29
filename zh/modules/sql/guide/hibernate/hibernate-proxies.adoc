@@ -1,0 +1,47 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Using compile-time Hibernate proxies](https://docs.micronaut.io/5.2.x/sql/#sql-hibernate-proxies)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/hibernate/hibernate-proxies.adoc  upstream_commit: d88fd9e7f1e6547d81ef348b89e2c561bc1f2eb1  upstream_hash: 33f12aa71b4ab73b89cc285602d64e541cfc099d  translated_at: 2026-11-29 -->
+
+Hibernate 使用代理对象实现延迟加载，默认实现会在运行期生成代理。
+
+这有几个缺点：
+
+* 运行期类生成会影响启动与运行时性能
+* GraalVM 之类的环境不支持它
+
+如果你想使用延迟实体关联并避免运行期代理，可以启用编译期代理：
+[source,yaml]
+----
+jpa:
+  default:
+    compile-time-hibernate-proxies: true
+----
+
+编译期代理要求需要代理的实体标注 `@GenerateProxy` 注解：
+
+例如：
+
+[source,java]
+----
+@Entity
+public class Pet {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Owner owner;
+
+    //...
+}
+----
+
+实体 `Owner` 需要标注 `@GenerateProxy` 才能生成编译期代理。
+
+[source,java]
+----
+@Entity
+@GenerateProxy
+public class Owner {
+    //...
+}
+----
+
+[NOTE]
+GraalVM 环境默认启用编译期代理。

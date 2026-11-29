@@ -1,0 +1,28 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring JDBC](https://docs.micronaut.io/5.2.x/sql/#sql-jdbc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jdbc.adoc  upstream_commit: ada1888ea209a397765dcc69456c0c10fd00f004  upstream_hash: c60a4cd8167b8129633e49d123d4b7b932518f74  translated_at: 2026-11-29 -->
+
+[[jdbc]]
+Java 数据源可基于当前提供的三种实现之一进行配置。Apache DBCP2、Hikari 与 Tomcat 默认受支持。
+
+[TIP]
+.使用 CLI
+====
+如果你正使用 Micronaut CLI 创建项目，提供 `jdbc-tomcat`、`jdbc-hikari`、`jdbc-dbcp` 或 `jdbc-ucp` 特性之一，即可在项目中预配置一个简单的 JDBC 连接，并附带默认的 H2 数据库驱动：
+----
+$ mn create-app my-app --features jdbc-tomcat
+----
+====
+
+要开始使用，只需为你想使用的实现添加对应的 JDBC 配置依赖。从以下选择一项：
+
+dependency:micronaut-jdbc-tomcat[groupId="io.micronaut.sql", scope="runtime"]
+
+dependency:micronaut-jdbc-hikari[groupId="io.micronaut.sql", scope="runtime"]
+
+dependency:micronaut-jdbc-dbcp[groupId="io.micronaut.sql", scope="runtime"]
+
+dependency:micronaut-jdbc-ucp[groupId="io.micronaut.sql", scope="runtime"]
+
+你还需要向类路径添加一个 JDBC 驱动依赖。例如添加 http://www.h2database.com[H2 内存数据库]：
+
+dependency:h2[groupId="com.h2database", scope="runtime"]

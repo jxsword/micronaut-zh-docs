@@ -1,0 +1,64 @@
+> 本文翻译自 Micronaut SQL 官方文档（5.2.x 分支基线，2026-11-29 锁定） [SQL – Configuring JDBC Connection Pools](https://docs.micronaut.io/5.2.x/sql/#sql-jdbc-connection-pools)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/sql/guide/jdbc/jdbc-connection-pools.adoc  upstream_commit: 9c988ff75cd1bada39188acd702903f39851cd4a  upstream_hash: 55284fbb23c8a5af1b232238084f7cbbf71d394d  translated_at: 2026-11-29 -->
+
+所有实现特定的参数均可配置。我们已尽力让基本配置在各实现之间保持一致。
+
+* Hikari：URL 可通过 `url` 以及 `jdbcUrl` 配置。JNDI 名称可通过 `jndiName` 以及 `dataSourceJNDI` 配置。
+* Tomcat：JNDI 名称可通过 `jndiName` 以及 `dataSourceJNDI` 配置。
+
+若未提供，若干配置项会被自动推导。
+
+[cols="20%,80%"]
+|=======
+|URL |将在类路径中搜索内嵌数据库驱动。若找到，URL 将被设为该驱动的默认值。
+|Driver Class|若已配置 URL，驱动类将从 URL 推导；否则将在类路径中搜索内嵌数据库驱动，若找到则使用该驱动的默认类名。
+|Username |若所配置的数据库驱动为内嵌驱动，用户名将被设为 "sa"
+|Password |若所配置的数据库驱动为内嵌驱动，密码将被设为空字符串。
+|=======
+
+例如：
+
+[configuration]
+----
+datasources.default: {}
+----
+
+上述配置将注册单个 link:{jdkapi}/java.sql/javax/sql/DataSource.html[DataSource] bean，其命名限定符为 `default`。
+
+例如，若类路径上存在 H2 驱动，则等价于如下配置：
+
+[configuration]
+----
+datasources:
+    default:
+        url: jdbc:h2:mem:default;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+        username: sa
+        password: ""
+        driverClassName: org.h2.Driver
+----
+
+要使用 Oracle UCP，请提供类似如下的配置：
+
+[configuration]
+----
+datasources:
+  default:
+    url:
+    connectionFactoryClassName: oracle.jdbc.pool.OracleDataSource
+    username:
+    password:
+    minPoolSize: 1
+    maxPoolSize: 10
+----
+
+Oracle UCP 由 link:https://docs.oracle.com/en/database/oracle/oracle-database/21/jjuar/oracle/ucp/admin/UniversalConnectionPoolManager.html[UniversalConnectionPoolManager] 管理。将 `ucp-manager.enabled` 设为 `false` 即可禁用该管理器。此外，将 `ucp-manager.jmx.enabled` 设为 `true` 并提供 `ojdbc8dms.jar` 与 `dms.jar` 依赖，还可启用 link:https://docs.oracle.com/en/database/oracle/oracle-database/21/jjucp/jmx-based-management.html[基于 JMX 的管理]。
+
+要查看其他可配置属性的列表，直接查阅所用实现即可——所有 setter 方法都是候选配置项。
+
+[cols="20%,80%"]
+|=======
+|Tomcat |link:https://tomcat.apache.org/tomcat-9.0-doc/api/org/apache/tomcat/jdbc/pool/PoolProperties.html[PoolProperties]
+|Hikari |link:http://static.javadoc.io/com.zaxxer/HikariCP/2.7.1/com/zaxxer/hikari/HikariConfig.html[HikariConfig]
+|Apache DBCP |link:http://commons.apache.org/proper/commons-dbcp/api-2.1.1/org/apache/commons/dbcp2/BasicDataSource.html[BasicDataSource]
+|Oracle UCP|link:https://docs.oracle.com/en/database/oracle/oracle-database/21/jjuar/oracle/ucp/jdbc/PoolDataSource.html[PoolDataSource]
+|=======
