@@ -1,0 +1,81 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Injecting NamedTopic](https://docs.micronaut.io/5.2.x/coherence/#coherence-injectNamedTopic)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/injection/injectNamedTopic.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 5d489290e7e08ac2d45ebcd63447f857852e7388  translated_at: 2026-11-29 -->
+
+Coherence link:{coherenceApi}/com/tangosol/net/topic/NamedTopic.html[NamedTopic]
+实例可以作为 bean 注入 Micronaut 应用。
+
+除了直接注入 `NamedTopic`、`Publisher` 或 `Subscriber` bean 之外，编写消息驱动应用与 `TransferEvent` 微服务的另一种方式是使用 <<messagingWithTopics,Micronaut Coherence 消息>>。
+
+注入 `NamedTopic` 的最简方式是用 `@jakarta.inject.Inject` 标注注入点。
+
+[source,java]
+----
+@Inject
+private NamedTopic<Person> people;
+----
+
+本例中注入点的字段名用于确定要注入的主题名，
+因此将注入一个底层主题名为 `people` 的 `NamedTopic` bean。
+
+作为在代码中直接使用 `NamedTopic` 的替代，Micronaut Coherence 还支持使用与 Micronaut Messaging 相同的方式把方法直接注解为发布者与订阅者。详见文档的 <<messagingWithTopics,基于 Coherence 主题的 Micronaut Messaging>> 一节。
+
+== 指定主题名称
+
+有时被注入主题的名称需要与注入点名称不同。
+注入方法参数时必然如此，因为到注入点被处理时参数名已经丢失。此时可以使用 link:{api}/io/micronaut/coherence/annotation/Name.html[@Name]
+注解指定底层缓存名。
+
+下面的示例将注入一个使用名为 `orders` 的底层主题的 `NamedTopic`。
+
+[source,java]
+----
+@Inject
+@Name("people")
+private NamedTopic<Order> orders;
+----
+
+注入构造器或方法参数时同理：
+
+[source,java]
+----
+@Singleton
+public class SomeBean {
+    @Inject
+    public SomeBean(@Name("orders") NamedTopic<Order> topic) {
+        // ToDo:
+    }
+}
+----
+
+== 指定 Session 名称
+
+虽然多数应用可能只使用单个 Coherence link:{coherenceApi}/com/tangosol/net/Session.html[Session]，但也存在应用拥有
+多个会话的场景。此时注入 `NamedTopic` 时，可以用 link:{api}/io/micronaut/coherence/annotation/SessionName.html[@SessionName] 标注注入点来指定具体会话。
+
+在前面的示例中，由于未指定 `@SessionName`，Coherence 会使用默认会话获取缓存。
+
+例如，假设应用配置了多个会话，其中之一名为 `Customers`
+例如，假设应用配置了多个会话，其中之一名为 `Customers`
+下面的代码片段注入使用 `Customers` 会话中名为 `orders` 的底层主题的 `NamedTopic`。
+
+[source,java]
+----
+@Inject
+@SessionName("Customers")
+@Name("orders")
+private NamedTopic<Order> topic;
+----
+
+同样，该注解也可用于方法参数注入点。
+
+[source,java]
+----
+@Controller
+public class OrderProcessor {
+    @Inject
+    public OrderProcessor(@SessionName("Customers") @Name("orders")
+                          NamedTopic<Order> orders) {
+        // ToDo:
+    }
+}
+----

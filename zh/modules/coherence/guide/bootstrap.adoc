@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Bootstrapping Coherence](https://docs.micronaut.io/5.2.x/coherence/#coherence-bootstrap)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/bootstrap.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 9cd6333db3073191ee5f85111a3ae0ab1cba1c15  translated_at: 2026-11-29 -->
+
+Coherence Micronaut 框架的默认行为是使用 Coherence CE `20.12` 引入的 Coherence 引导 API 来配置与创建 Coherence 实例。
+这意味着 Micronaut 应用中的 Coherence 资源通常由一个 Coherence `Session` 持有。
+
+默认情况下，Coherence 会启动单个会话，并将其配置为使用默认的 Coherence 配置文件。
+这一行为很容易配置：既可用传统的 Coherence 系统属性，也可用显式的 Micronaut
+配置。
+
+IMPORTANT: 使用 Micronaut 时，应用代码使用的所有 Coherence 资源都应通过注入获得。
+应用应避免直接调用会创建或初始化 Coherence 资源的 Coherence API，
+尤其是 CacheFactory 的静态方法。如果应用代码调用了这些 Coherence API，可能导致 Coherence 在启动流程中过早初始化——早于 Micronaut 框架初始化 Coherence
+扩展。典型症状是 Coherence 启动时未能从 Micronaut 框架获取正确配置。
+
+
+
+

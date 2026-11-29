@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Inject Coherence Resources into Beans](https://docs.micronaut.io/5.2.x/coherence/#coherence-injection)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/injection.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 53947858e7fb1725e239890cb9672b86155ce57d  translated_at: 2026-11-29 -->
+
+Micronaut 与依赖注入的普遍理念让应用类只需声明所需的依赖，由运行时在需要时提供它们。
+这让应用更易于开发、测试与推理，代码也极为整洁。
+
+Micronaut Coherence 为 Coherence 对象提供同样的能力，例如
+{coherenceApi}/com/tangosol/net/Session.html[Session]、
+{coherenceApi}/com/tangosol/net/NamedMap.html[NamedMap]、
+{coherenceApi}/com/tangosol/net/NamedCache.html[NamedCache]、
+{coherenceApi}/com/tangosol/net/ContinuousQueryCache.html[ContinuousQueryCache]、
+{coherenceApi}/com/tangosol/net/ConfigurableCacheFactory.html[ConfigurableCacheFactory]、
+{coherenceApi}/com/tangosol/net/Cluster.html[Cluster] 等……

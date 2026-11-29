@@ -1,0 +1,26 @@
+To use link:{coherenceHome}[Coherence] as the https://docs.micronaut.io/latest/guide/index.html#caching[caching] implementation, add it as a dependency to your application:
+
+dependency:coherence-cache[groupId="io.micronaut.coherence"]
+
+Also, add Coherence dependency - either Coherence CE or commercial version:
+
+dependency:coherence[groupId="com.oracle.coherence.ce",version="23.03"]
+
+When using the https://micronaut-projects.github.io/micronaut-cache/latest/api/io/micronaut/cache/annotation/Cacheable.html[@Cacheable] and other Cache Annotations, Micronaut will use default Coherence session to obtain cache instance for caching. It's up to the user to configure Coherence specific cache.
+
+You can also add Coherence module to your project using `mn` CLI feature:
+
+[source,bash]
+.Create a Micronaut application with Coherence cache module
+----
+$ mn create-app hello-world -f cache-coherence
+----
+
+To disable Coherence:
+
+[configuration]
+----
+coherence:
+  cache:
+    enabled: false
+----

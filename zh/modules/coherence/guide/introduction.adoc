@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Introduction](https://docs.micronaut.io/5.2.x/coherence/#coherence-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/introduction.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: ccf2ba1ddebc80d4c53c2aadfd173d51a5c8a29f  translated_at: 2026-11-29 -->
+
+:coherenceHome:
+:coherenceVersion:
+:coherenceApi:
+
+
+link:{coherenceHome}[Oracle Coherence] 是一个可扩展、容错、云就绪的分布式平台，用于构建基于网格的应用并可靠地存储数据。该产品在大规模场景下广泛用于计算与原始存储，遍布众多行业，例如关键金融交易系统、高性能电信产品与电子商务应用。
+
+Micronaut 为 Coherence 的引导启动提供专门支持，既支持将 Coherence 资源注入 bean，也支持将 bean 注入 Coherence 资源。Micronaut 注入简化了应用代码：Coherence 的 _映射_、_缓存_ 与 _主题_ 直接注入即可，无需通过 Coherence API 获取。
+
+使用注解的事件监听器方法简化了编写响应 Coherence 缓存事件的响应式代码。

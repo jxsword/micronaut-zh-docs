@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Release History](https://docs.micronaut.io/5.2.x/coherence/#coherence-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/releaseHistory.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: dcff1a3c16bba5ed2e0b1462bee88e6cbd6b64b8  translated_at: 2026-11-29 -->
+
+本项目的版本发布列表（含发行说明）见：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]
+
+5.0.0 版本的重要变更
+
+以下列出了本版本中不向后兼容的变更：
+
+`gRPC`
+
+* 移除了在应用配置资源（如 application.yaml）中配置 gRPC 代理的支持。
+gRPC 客户端与代理现在都以类似扩展客户端与代理的方式配置。详情请参阅
+Coherence https://github.com/oracle/coherence/blob/main/prj/coherence-grpc/README.adoc[gRPC] 文档。
+* 移除了 `coherence-grpc-client` 模块。
+
+`Coherence Configuration Client`
+
+* 重构了客户端的连接方式：改用会话而非硬编码地址与端口并强制客户端使用 gRPC。通过使用会话，客户端可以是禁用存储的集群成员、Coherence*Extend 客户端或
+gRPC 客户端。详情见 Coherence 分布式配置 <<distributedConfiguration,文档>>。

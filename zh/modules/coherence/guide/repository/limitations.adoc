@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Limitations](https://docs.micronaut.io/5.2.x/coherence/#coherence-limitations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/repository/limitations.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 8661ae977e3ae7f1c77568c987fcd557a1d452f3  translated_at: 2026-11-29 -->
+
+由于 Coherence 本质上是一个键/值存储，使用 Micronaut 提供的生成查询功能存在一些限制。
+
+以下自动生成的查询类型/特性不受支持
+
+* ``JOIN``
+* ``ORDER BY``；该语句可以编译，但目前对 Coherence 的查询语言没有实际效果。暂时请使用
+Coherence 抽象仓库类提供的 API。
+* 分页；这意味着对这类查询不应使用 ``Page`` or ``Slice`` 作为返回类型
+* 在继承 Coherence Data 的 `AbstractCoherenceRepository` 或 `AbstractCoherenceAsyncRepository 时，*不得*
+再实现任何其他 Micronaut Data 接口（例如 ``CrudRepository`` 等）

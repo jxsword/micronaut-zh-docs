@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Injecting AsyncNamedMap & AsyncNamedCache](https://docs.micronaut.io/5.2.x/coherence/#coherence-injectAsyncNamedMap)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/injection/injectNamedMap/injectAsyncNamedMap.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: d869bef6377494d5a09249f07b47615cc3f658b6  translated_at: 2026-11-29 -->
+
+异步类 link:{coherenceApi}/com/tangosol/net/AsyncNamedMap.html[AsyncNamedMap] 与 link:{coherenceApi}/com/tangosol/net/AsyncNamedCache.html[AsyncNamedCache] 也可以作为 bean 注入，方式与上文完全相同。只需将注入点类型改为 `AsyncNamedMap` 或 `AsyncNamedCache`。
+
+[source,java]
+----
+@Inject
+@Name("people")
+private AsyncNamedMap<String, Person> map;
+----

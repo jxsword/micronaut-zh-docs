@@ -1,0 +1,65 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Build](https://docs.micronaut.io/5.2.x/coherence/#coherence-started)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/repository/started.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 934a36d349e8855fa3efd23cd8557f42670d3c6a  translated_at: 2026-11-29 -->
+
+=== Gradle
+
+如果你使用 Gradle 构建，请添加以下依赖（在现有 micronaut 配置之外）。
+
+NOTE: `coherence-data` 已位于注解处理器路径上，因为它贡献了供 `micronaut-data-processor` 消费的仓库配置
+元数据。
+
+[source]
+.build.gradle
+----
+annotationProcessor("io.micronaut.coherence.data:coherence-data:${version}")
+annotationProcessor("io.micronaut.data:micronaut-data-processor:${micronautDataVersion}")
+...
+implementation("io.micronaut.coherence.data:coherence-data:${version}");
+...
+testAnnotationProcessor("io.micronaut.coherence.data:coherence-data:${version}")
+testAnnotationProcessor("io.micronaut.data:micronaut-data-processor:${micronautDataVersion}")
+----
+
+=== Maven
+[source]
+.pom.xml
+----
+<dependencies>
+  ...
+  <dependency>
+    <groupId>io.micronaut.coherence</groupId>
+    <artifactId>micronaut-coherence-data</artifactId>
+    <version>${version}</version>
+  </dependency>
+  ...
+</dependencies>
+...
+<plugins>
+  ...
+  <plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-compiler-plugin</artifactId>
+    <configuration>
+      <annotationProcessorPaths combine.children="append">
+        <annotationProcessorPath>
+          <groupId>io.micronaut.coherence</groupId>
+          <artifactId>micronaut-coherence-data</artifactId>
+          <version>${version}</version>
+        </annotationProcessorPath>
+        <annotationProcessorPath>
+          <groupId>io.micronaut.data</groupId>
+          <artifactId>micronaut-data-processor</artifactId>
+          <version>${micronaut.data.version}</version>
+        </annotationProcessorPath>
+      </annotationProcessorPaths>
+      <compilerArgs>
+        <arg>-Amicronaut.processing.group=todo.list.micronaut.server
+        </arg>
+        <arg>-Amicronaut.processing.module=todo-list-micronaut-server
+        </arg>
+      </compilerArgs>
+    </configuration>
+  </plugin>
+  ...
+</plugins>
+----

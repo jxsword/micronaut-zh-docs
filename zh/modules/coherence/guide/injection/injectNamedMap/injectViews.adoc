@@ -1,0 +1,95 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Injecting Views (CQC)](https://docs.micronaut.io/5.2.x/coherence/#coherence-injectViews)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/injection/injectNamedMap/injectViews.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 917fbc027391958f45e41caf4cac7904590b2a30  translated_at: 2026-11-29 -->
+
+视图（即 link:{coherenceApi}/com/tangosol/net/ContinuousQueryCache.html[ContinuousQueryCache]）bean 也可以注入，只需在注入点标注
+link:{api}/io/micronaut/coherence/annotation/View.html[@View] 注解。
+视图是底层缓存数据的一个子集，由 link:{coherenceApi}/com/tangosol/util/Filter.html[Filter] 控制。
+
+[source,java]
+----
+@Inject
+@Name("people")
+@View                                    // <1>
+private NamedMap<String, Person> map;
+----
+<1> 注入点标注了 `@View`，因此注入的 `NamedMap` 实际上会是
+`ContinuousQueryCache` 的一个实现。
+
+上例中未指定 `Filter`，因此默认行为是使用
+link:{coherenceApi}/com/tangosol/util/filter/AlwaysFilter.html[AlwaysFilter]。
+这意味着视图将包含底层缓存（通常是分布式缓存）的所有条目。
+由于 `ContinuousQueryCache` 会在本地以反序列化形式持有键与值，这往往比使用副本缓存（replicated cache）更好。
+
+== 指定视图过滤器
+
+视图的过滤器通过特殊的过滤器绑定注解指定。
+这类注解自身标注了元注解
+link:{api}/io/micronaut/coherence/annotation/FilterBinding.html[@FilterBinding]。
+Micronaut Coherence 框架自带一些内置实现，例如
+link:{api}/io/micronaut/coherence/annotation/AlwaysFilter.html[@AlwaysFilter]
+与 link:{api}/io/micronaut/coherence/annotation/WhereFilter.html[@WhereFilter]，
+并且按应用需要实现其他绑定注解也很简单
+（更多细节参见 <<filterBinding,过滤器绑定注解>> 一节）。
+
+例如，假设存在一个名为 "people" 的缓存，包含 `Person` 实例，而应用需要一个只包含 `People` 且其 `lastName` 属性等于 `Simpson` 的视图，则可以使用 `@WhereFilter`
+过滤器绑定注解来指定 `Filter`。
+`@WhereFilter` 注解会产生一个由 Coherence CohQL where 子句创建的 `Filter`，本例中即 `lastName == 'Simpson'`。
+
+[source,java]
+----
+@Inject
+@Name("people")
+@View
+@WhereFilter("lastName = 'Simpson'")
+private NamedMap<String, Person> simpsons;
+----
+
+也可以使用其他内置或自定义的过滤器绑定注解。
+多个过滤器绑定注解可以加到同一个注入点上，以构建更复杂的
+视图。每个过滤器绑定注解产生的 `Filter` 实例会一起收集到
+link:{coherenceApi}/com/tangosol/util/filter/AllFilter.html[AllFilter] 中，逻辑上以 AND 相连。
+
+例如：
+
+[source,java]
+----
+@Inject
+@Name("people")
+@View
+@WhereFilter("lastName = 'Simpson'")
+@WhereFilter("age > 10")
+private NamedMap<String, Person> simpsons;
+----
+
+上面注入的视图将是所有 `People` 中 `lastName` 属性等于 `Simpson` 且 `age`
+属性大于 10 的条目。等价于 `lastName = 'Simpson' && age > 10`。
+
+== 指定视图转换器
+
+视图 map 中的值不必与底层缓存中的值相同，可以使用 link:{coherenceApi}/com/tangosol/util/ValueExtractor.html[ValueExtractor] 把实际缓存值转换为视图中的另一个值。
+视图的 ValueExtractor 通过特殊的提取器绑定注解指定。
+这类注解自身标注了元注解
+link:{api}/io/micronaut/coherence/annotation/ExtractorBinding.html[@ExtractorBinding]。
+Micronaut Coherence 框架自带一些内置实现，例如
+link:{api}/io/micronaut/coherence/annotation/PropertyExtractor.html[@PropertyExtractor]，
+并且按应用需要实现其他绑定注解也很简单
+（更多细节参见 <<valueExtractorBinding,提取器绑定注解>> 一节）。
+
+例如，假设存在一个名为 "people" 的缓存，包含 `Person` 实例，而应用需要的视图的值只是每个 `Person` 的 `age` 属性而非整个缓存值。此时可以使用 `@PropertyExtractor` 注解指定用属性提取器转换值。
+
+[source,java]
+----
+@Inject
+@View                                       // <1>
+@Name("people")                             // <2>
+@PropertyExtractor("age")                   // <3>
+private NamedMap<String, Integer> ages;     // <4>
+----
+<1> `@View` 注解指定注入视图而非原始 `NamedMap`。
+<2> 视图底层 map 的名称为 `people`。
+<3> `@PropertyExtractor` 注解指定用一个 `ValueExtractor` 把底层缓存值转换为视图中的不同值。本例中 `@PropertyExtractor` 注解会产生一个提取 `age` 属性的值提取器。
+<4> 注意此时注入的 map 是一个泛型为 `String` 与 `Integer` 的 `NamedMap<String, Integer>`，因为值已从 `Person` 转换为 `Integer`。
+
+多个提取器绑定可同时应用于注入点，此时视图值将是所提取属性的 `List`。
+
+可以创建自定义提取器绑定注解以满足更复杂的转换。

@@ -1,0 +1,74 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Injecting NamedMap & NamedCache](https://docs.micronaut.io/5.2.x/coherence/#coherence-injectNamedMap)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/injection/injectNamedMap.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: c855382d0479637b364c0c28fd8883b98e1813ec  translated_at: 2026-11-29 -->
+
+Coherence link:{coherenceApi}/com/tangosol/net/NamedMap.html[NamedMap] 与 link:{coherenceApi}/com/tangosol/net/NamedCache.html[NamedCache] 实例可以作为 bean 注入 Micronaut 应用。
+注入 `NamedMap` 或 `NamedCache` bean 的机制完全相同，因此下文示例中对 `NamedMap` 的任何用法都可以替换为 `NamedCache`。其他更专门的 `NamedMap` 与 `NamedCache` 形态也可注入，
+例如两者的异步形态以及视图。
+
+注入 `NamedMap` 的最简方式是用 `@jakarta.inject.Inject` 标注注入点。
+
+[source,java]
+----
+@Inject
+private NamedMap<String, Person> people;
+----
+本例中注入点的字段名用于确定要注入的缓存名，
+因此将注入一个底层缓存名为 `people` 的 `NamedMap` bean。
+
+== 指定 Map/Cache 名称
+
+有时被注入的 map 或缓存的名称需要与注入点名称不同。
+注入方法参数时必然如此，因为到注入点被处理时参数名已经丢失。此时可以使用 link:{api}/io/micronaut/coherence/annotation/Name.html[@Name]
+注解指定底层缓存名。
+
+下面的示例将注入一个使用名为 `people` 的底层缓存的 `NamedMap`。
+
+[source,java]
+----
+@Inject
+@Name("people")
+private NamedMap<String, Person> map;
+----
+
+注入构造器或方法参数时同理：
+[source,java]
+----
+@Singleton
+public class SomeBean {
+    @Inject
+    public SomeBean(@Name("people") NamedMap<String, Person> map) {
+        // ToDo: initialize the bean...
+    }
+}
+----
+
+== 指定所属 Session 名称
+
+虽然多数应用可能只使用单个 Coherence link:{coherenceApi}/com/tangosol/net/Session.html[Session]，但也存在应用拥有
+多个会话的场景。此时注入 `NamedMap` 时，可以用 link:{api}/io/micronaut/coherence/annotation/SessionName.html[@SessionName] 标注注入点来指定具体会话。
+
+在前面的示例中，由于未指定 `@SessionName`，Coherence 会使用默认会话获取缓存。
+
+假设应用配置了多个会话，其中之一名为 `Catalog`，下面的示例
+注入来自 `Catalog` 会话中名为 `products` 的底层缓存的 `NamedMap`。
+
+[source,java]
+----
+@Inject
+@SessionName("Catalog")
+@Name("products")
+private NamedMap<String, Product> map;
+----
+
+同样，该注解也可用于方法参数注入点。
+[source,java]
+----
+@Controller
+public class CatalogController {
+    @Inject
+    public CatalogController(@SessionName("Catalog") @Name("products")
+                             NamedMap<String, Product> products) {
+        // ToDo: initialize the bean...
+    }
+}
+----

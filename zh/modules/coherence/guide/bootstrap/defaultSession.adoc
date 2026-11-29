@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Using the Default Session](https://docs.micronaut.io/5.2.x/coherence/#coherence-defaultSession)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/bootstrap/defaultSession.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: a36dbdaa99ed048cd59a561eb188788db46f8cb5  translated_at: 2026-11-29 -->
+
+最简单的配置适用于只需要单个 `Session` 的多数应用：直接配置并使用默认 `Session`。如果应用是 Coherence 集群成员或 Coherence*Extend 客户端，
+则只需指定 Coherence 配置文件名（即使不指定也可，因为未配置时 Coherence 会使用默认文件名）。
+或者，如果应用是 Coherence gRPC 客户端，可将默认 Session 配置为 gRPC Session
+（参见 Coherence https://github.com/oracle/coherence/blob/main/prj/coherence-grpc/README.adoc[gRPC]）。
+
+如 <<quickStart,快速开始>> 一节所述，默认会话的 Coherence 配置文件名可在 Micronaut 配置中设置，例如在应用配置文件中：
+
+[configuration]
+----
+coherence:
+  sessions:
+    default:
+      config: coherence-config.xml
+----

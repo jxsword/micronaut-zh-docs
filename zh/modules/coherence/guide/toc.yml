@@ -1,0 +1,71 @@
+# > 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Coherence](https://docs.micronaut.io/5.2.x/coherence/#coherence-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/coherence/guide/toc.yml  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 374270c9ca09e423c6ab7fd45e3342bfab13321d  translated_at: 2026-11-29 -->
+
+introduction:
+  title: 介绍
+releaseHistory: 发布历史
+quickStart:
+  title: Coherence 快速开始
+breaks: 破坏性变更
+bootstrap:
+  title: 引导启动 Coherence
+  defaultSession: 使用默认 Session
+  multiple: 配置多个 Session
+  configuration: Session 配置属性
+repository:
+  title: Micronaut Data 与 Coherence
+  limitations:
+    title: 限制
+  started:
+    title: 构建
+  using:
+    title: 使用 Micronaut Data
+injection:
+  title: 将 Coherence 资源注入 Bean
+  injectNamedMap:
+    title: 注入 NamedMap 与 NamedCache
+    injectAsyncNamedMap: 注入 AsyncNamedMap 与 AsyncNamedCache
+    injectViews: 注入视图（CQC）
+  injectNamedTopic:
+    title: 注入 NamedTopic
+    injectTopicPublisher: 注入 NamedTopic Publisher
+    injectTopicSubscriber:
+      title: 注入 NamedTopic Subscriber
+      injectTopicSubscriberFiltered: 过滤主题消息
+      injectTopicSubscriberTransformed: 转换主题消息
+  injectSession: 注入 Session
+events:
+  title: 事件
+  mapEvents:
+    title: MapEvent 监听器
+    eventTypes: 接收特定事件类型
+    filteringEvents: 过滤事件
+    transformingEvents: 转换事件
+  coherenceEvents:
+    title: Coherence 事件拦截器
+    coherenceLifecycleEvent: Coherence 生命周期事件
+    sessionLifecycleEvent: Session 生命周期事件
+    lifecycleEvent: ConfigurableCacheFactory 生命周期事件
+    cacheLifecycleEvent: 缓存生命周期事件
+    entryEvent: 条目事件
+    entryProcessorEvent: EntryProcessor 事件
+    transactionEvent: 分区级事务事件
+    transferEvent: 分区迁移事件
+    unsolicitedCommitEvent: Unsolicited Commit 事件
+messagingWithTopics:
+  title: 基于 Coherence 主题的消息
+  publishers: 定义发布者 - @CoherencePublisher
+  subscribers:
+    title: 定义订阅者 - @CoherenceTopicListener
+    forwarding: 使用 @SendTo 转发消息
+filterBinding:
+  title: 过滤器绑定注解
+valueExtractorBinding:
+  title: 提取器绑定注解
+transientInjection:
+  title: 注入反序列化对象
+coherenceXmlInjection:
+  title: 向 Coherence 配置注入 Bean
+coherenceHttpSessions: 使用 Coherence 存储 HTTP 会话
+cache: 将 Coherence 用作 Micronaut Cache 实现
+distributedConfiguration: 将 Coherence 用作分布式配置提供者

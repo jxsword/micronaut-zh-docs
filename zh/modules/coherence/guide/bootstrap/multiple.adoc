@@ -1,0 +1,41 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Configure Multiple Sessions](https://docs.micronaut.io/5.2.x/coherence/#coherence-multiple)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/bootstrap/multiple.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 8c4fac5564896f9e8249b52e41cb69b28f60df9b  translated_at: 2026-11-29 -->
+
+在上面的配置中，`coherence` 节包含 `sessions` 节，后者是一个或多个会话的配置。
+其格式是一个以会话名作为键的映射。上例中有一个名为 `default` 的会话。
+
+在下面的示例中配置了两个会话，一个名为 `catalog`，另一个名为 `customer`：
+
+[configuration]
+----
+coherence:
+  sessions:
+    catalog:
+      config: catalog-config.xml
+    customer:
+      config: customer-config.xml
+----
+
+NOTE: 只有在未专门配置任何会话、或专门配置了 `default` 会话时，`default` 会话才会存在。
+例如，在下面的配置中不会有 `default` 会话，只有一个名为 `catalog` 的会话。
+
+[configuration]
+----
+coherence:
+  sessions:
+    catalog:
+      config: catalog-config.xml
+----
+
+而在此示例中，将有两个会话：一个名为 `catalog`，以及 `default` 会话。
+
+[configuration]
+----
+coherence:
+  sessions:
+    catalog:
+      config: catalog-config.xml
+    default:
+      config: coherence-config.xml
+----
+

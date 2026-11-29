@@ -1,0 +1,24 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Micronaut Data with Coherence](https://docs.micronaut.io/5.2.x/coherence/#coherence-repository)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/repository.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: c2a537855ff3949771008582b8b5c2af30532927  translated_at: 2026-11-29 -->
+
+Micronaut Data 是一个数据访问工具包，它使用预先（AoT）编译为仓库接口预计算查询，再由一个精简轻量的运行时层执行。
+
+Micronaut Data 的灵感来自 GORM 与 Spring Data，但在这两者之上做了如下改进：
+
+* 无运行时模型——GORM 与 Spring Data 都维护一个运行时元模型，用反射对实体之间的关系建模。
+该模型消耗大量内存，且内存需求随应用规模增长。
+与 Hibernate（它维护自己的元模型）结合使用时问题更严重，因为最终会出现重复的元模型。
+
+* 无查询翻译——GORM 与 Spring Data 都使用正则表达式与模式匹配，配合运行期生成的代理，把 Java 接口上的方法定义翻译成运行期查询。
+Micronaut Data 中不存在这种运行期翻译，这项工作由 Micronaut 编译器在编译期完成。
+
+* 无反射与运行期代理——Micronaut Data 不使用反射与运行期代理，由于完全没有反射缓存，性能更好、堆栈跟踪更小、内存消耗更低（注意，底层实现（例如 Hibernate）可能使用反射）。
+
+* 类型安全——Micronaut Data 会在编译期主动检查仓库方法是否可实现，无法实现则编译失败。
+
+本集成允许将 Coherence 用作 Micronaut https://micronaut-projects.github.io/micronaut-data/latest/guide/#repositories[仓库] 的数据源。
+
+除此之外，本库还提供抽象的同步与异步 https://micronaut-projects.github.io/micronaut-data/latest/guide/#repositories[仓库]，
+在不使用生成查询时也能发挥 Coherence 的能力。
+
+本文档假定你已了解 https://micronaut-projects.github.io/micronaut-data/latest/guide/#introduction[此处] 所述的 Micronaut Data 基本原理。

@@ -39,7 +39,10 @@ MAX_ZH_BYTES = 4 * 1024 * 1024
 RE_PROVENANCE = re.compile(
     r"<!--\s*upstream_file:\s*(\S+)\s+upstream_commit:\s*([0-9a-f]{40})\s+"
     r"upstream_hash:\s*([0-9a-f]{40})\s+translated_at:\s*(\d{4}-\d{2}-\d{2})\s*-->")
-RE_HEADING_LINE = re.compile(r"^(={1,6})\s+(.+)$", re.MULTILINE)
+# 标题正则只允许水平空白：\s+ 会跨行匹配，使裸 ==== 块分隔符与其后内容
+# 伪配成"标题"（COHERENCE-01 实测：==== 后跟不可译属性行 [source, java] 必报
+# ④ 误报）——asciidoc 块分隔符不是标题
+RE_HEADING_LINE = re.compile(r"^(={1,6})[ \t]+(.+)$", re.MULTILINE)
 RE_XREF = re.compile(
     r"(?:xref::?(\S*?)\[[^\]]*\]|<<([^>,\s]+)(?:,[^>]*)?>>)")
 RE_RESIDUAL_PH = re.compile(r"\{\{PROTECTED_[A-Za-z0-9_]+_[0-9a-f]{8}\}\}")

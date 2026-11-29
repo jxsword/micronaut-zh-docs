@@ -1,0 +1,43 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Breaking Changes](https://docs.micronaut.io/5.2.x/coherence/#coherence-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/breaks.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 6fbcdb685af992bdcbb01012000fff26f7b7d2fd  translated_at: 2026-11-29 -->
+
+= 破坏性变更
+
+== 5.2.0
+
+=== Micronaut Data 注解处理器不再是传递依赖
+
+此前，`micronaut-coherence-data` 将 `micronaut-data-processor` 作为 `api` 依赖暴露。
+这可能使某些构建在未显式配置 Micronaut Data 注解处理器的情况下也能正常工作。
+
+从 5.2.0 开始，`micronaut-data-processor` 不再以传递方式暴露，必须显式配置为注解处理器。
+
+Gradle::
+将 Micronaut Data 处理器加入注解处理器路径：
+
+[source,groovy]
+----
+dependencies {
+  annotationProcessor("io.micronaut.coherence.data:coherence-data:${version}")
+  annotationProcessor("io.micronaut.data:micronaut-data-processor:${micronautDataVersion}")
+}
+----
+
+Maven::
+将处理器加入 `maven-compiler-plugin` 的 `annotationProcessorPaths`：
+
+[source,xml]
+----
+<annotationProcessorPaths combine.children="append">
+  <annotationProcessorPath>
+    <groupId>io.micronaut.coherence</groupId>
+    <artifactId>micronaut-coherence-data</artifactId>
+    <version>${version}</version>
+  </annotationProcessorPath>
+  <annotationProcessorPath>
+    <groupId>io.micronaut.data</groupId>
+    <artifactId>micronaut-data-processor</artifactId>
+    <version>${micronaut.data.version}</version>
+  </annotationProcessorPath>
+</annotationProcessorPaths>
+----

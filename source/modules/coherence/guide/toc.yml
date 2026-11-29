@@ -1,0 +1,68 @@
+introduction:
+  title: Introduction
+releaseHistory: Release History
+quickStart:
+  title: Coherence Quick Start
+breaks: Breaking Changes
+bootstrap:
+  title: Bootstrapping Coherence
+  defaultSession: Using the Default Session
+  multiple: Configure Multiple Sessions
+  configuration: Session Configuration Properties
+repository:
+  title: Micronaut Data with Coherence
+  limitations:
+    title: Limitations
+  started:
+    title: Build
+  using:
+    title: Using Micronaut Data
+injection:
+  title: Inject Coherence Resources into Beans
+  injectNamedMap:
+    title: Injecting NamedMap & NamedCache
+    injectAsyncNamedMap: Injecting AsyncNamedMap & AsyncNamedCache
+    injectViews: Injecting Views (CQC)
+  injectNamedTopic:
+    title: Injecting NamedTopic
+    injectTopicPublisher: Injecting a NamedTopic Publisher
+    injectTopicSubscriber:
+      title: Injecting a NamedTopic Subscriber
+      injectTopicSubscriberFiltered: Filtering Topic Messages
+      injectTopicSubscriberTransformed: Transforming Topic Messages
+  injectSession: Injecting a Session
+events:
+  title: Events
+  mapEvents:
+    title: MapEvent Listeners
+    eventTypes: Receive Specific Event Types
+    filteringEvents: Filtering Events
+    transformingEvents: Transforming Events
+  coherenceEvents:
+    title: Coherence Event Interceptors
+    coherenceLifecycleEvent: Coherence Lifecycle Events
+    sessionLifecycleEvent: Session Lifecycle Events
+    lifecycleEvent: ConfigurableCacheFactory Lifecycle Events
+    cacheLifecycleEvent: Cache Lifecycle Events
+    entryEvent: Entry Events
+    entryProcessorEvent: EntryProcessor Events
+    transactionEvent: Partition Level Transaction Events
+    transferEvent: Partition Transfer Events
+    unsolicitedCommitEvent: Unsolicited Commit Events
+messagingWithTopics:
+  title: Messaging with Coherence Topics
+  publishers: Define Publishers - @CoherencePublisher
+  subscribers:
+    title: Define Subscribers - @CoherenceTopicListener
+    forwarding: Forwarding Messages with @SendTo
+filterBinding:
+  title: Filter Binding Annotations
+valueExtractorBinding:
+  title: Extractor Binding Annotations
+transientInjection:
+  title: Injection into Deserialized Objects
+coherenceXmlInjection:
+  title: Injecting Beans into Coherence Configuration
+coherenceHttpSessions: Using Coherence to store HTTP sessions
+cache: Using Coherence as Micronaut Cache implementation
+distributedConfiguration: Using Coherence as a Distributed Configuration provider

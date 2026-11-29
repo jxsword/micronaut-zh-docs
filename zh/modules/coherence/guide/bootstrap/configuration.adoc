@@ -1,0 +1,78 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Session Configuration Properties](https://docs.micronaut.io/5.2.x/coherence/#coherence-configuration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/bootstrap/configuration.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: f2bc1d26ac717c6309ab3cc65c58957efc8eb6d7  translated_at: 2026-11-29 -->
+
+有多个字段可用于配置 `Session`，它们都是可选的。
+
+=== 配置文件名
+
+如前所述，最常见的配置是 Coherence 配置文件名。
+通过 `config` 属性设置。
+若未指定，默认值为 `coherence-cache-config.xml`。
+
+[configuration]
+----
+coherence:
+  sessions:
+    default:
+      config: coherence-config.xml
+----
+
+=== 作用域名称
+
+作用域名称通常用于 Coherence 集群成员拥有多个会话的应用中。
+作用域名称用于区分各会话。作用域名称会应用于会话底层的
+`ConfigurableCacheFactory`，并用于限定 Coherence 服务的作用域。这样，多个会话配置可以使用相同的服务名，并以作用域保持彼此分离。
+在 Coherence 集群成员上，每个会话应具有唯一的作用域名称。
+
+在客户端应用（例如 gRPC 客户端）中，作用域名称用于将客户端会话映射到服务端相应的作用域会话。
+
+[configuration]
+----
+coherence:
+  sessions:
+    catalog:
+      scope: Catalog
+      config: catalog-config.xml
+    customer:
+      scope: Customer
+      config: customer-config.xml
+----
+
+上例中有两个会话：`catalog` 与 `customer`。`catalog` 会话的作用域名称为 `Catalog`，而 `customer` 会话` has the scope name `Customer`。
+
+在客户端应用中可能只有单个默认会话，但该会话需要连接到配置了多个会话的服务器。
+此时作用域名称用于标识服务端会话。
+
+例如，假设服务器使用了上述配置，有两个会话 `catalog` 与 `customer`。
+客户端应用只需连接 `catalog` 会话，因此可以这样配置默认会话：
+
+[configuration]
+----
+coherence:
+  sessions:
+    default:
+      scope: Catalog
+      config: client-config.xml
+----
+
+=== 会话类型
+
+可配置三种不同类型的会话：
+
+* `server` 表示启用存储的集群成员会话。
+* `client` 表示禁用存储的集群成员或 Coherence*Extend 客户端会话。
+* `grpc` 是 gRPC 客户端会话（参见 Coherence https://github.com/oracle/coherence/blob/main/prj/coherence-grpc/README.adoc[gRPC] 文档）。
+
+会话类型会影响引导 API 启动会话的方式。会话类型通过 `type`
+属性配置：
+
+[configuration]
+----
+coherence:
+  sessions:
+    default:
+      type: client
+      scope: Catalog
+      config: client-config.xml
+----
+- 在本例中默认会话为客户端会话。
