@@ -180,7 +180,7 @@
     "acme": {
       "title": "ACME",
       "group": "Misc",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-acme",
       "branch": "5.2.x",
       "batch_prefix": null,
       "page": "acme.html"
@@ -188,15 +188,15 @@
     "aot": {
       "title": "AOT",
       "group": "Build",
-      "repo": null,
-      "branch": "5.2.x",
+      "repo": "micronaut-projects/micronaut-aot",
+      "branch": "3.1.x",
       "batch_prefix": null,
       "page": "aot.html"
     },
     "aws": {
       "title": "AWS",
       "group": "Cloud",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-aws",
       "branch": "5.2.x",
       "batch_prefix": null,
       "page": "aws.html"
@@ -204,7 +204,7 @@
     "azure": {
       "title": "Azure",
       "group": "Cloud",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-azure",
       "branch": "5.2.x",
       "batch_prefix": null,
       "page": "azure.html"
@@ -260,8 +260,8 @@
     "crac": {
       "title": "CRaC",
       "group": "Misc",
-      "repo": null,
-      "branch": "5.2.x",
+      "repo": "micronaut-projects/micronaut-crac",
+      "branch": "3.2.x",
       "batch_prefix": null,
       "page": "crac.html"
     },
@@ -276,7 +276,7 @@
     "discovery-client": {
       "title": "Discovery Client",
       "group": "Cloud",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-discovery-client",
       "branch": "5.2.x",
       "batch_prefix": null,
       "page": "discovery-client.html"
@@ -316,8 +316,8 @@
     "gcp": {
       "title": "GCP",
       "group": "Cloud",
-      "repo": null,
-      "branch": "5.2.x",
+      "repo": "micronaut-projects/micronaut-gcp",
+      "branch": "6.2.x",
       "batch_prefix": null,
       "page": "gcp.html"
     },
@@ -450,8 +450,8 @@
     "kubernetes": {
       "title": "Kubernetes",
       "group": "Cloud",
-      "repo": null,
-      "branch": "5.2.x",
+      "repo": "micronaut-projects/micronaut-kubernetes",
+      "branch": "9.2.x",
       "batch_prefix": null,
       "page": "kubernetes.html"
     },
@@ -538,8 +538,8 @@
     "object-storage": {
       "title": "Object Storage",
       "group": "Cloud",
-      "repo": null,
-      "branch": "5.2.x",
+      "repo": "micronaut-projects/micronaut-object-storage",
+      "branch": "3.1.x",
       "batch_prefix": null,
       "page": "object-storage.html"
     },
@@ -570,7 +570,7 @@
     "oracle-cloud": {
       "title": "Oracle Cloud",
       "group": "Cloud",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-oracle-cloud",
       "branch": "5.2.x",
       "batch_prefix": null,
       "page": "oracle-cloud.html"
