@@ -1,0 +1,39 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Forwarding Messages with @SendTo](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaSendTo)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaSendTo.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 0b7309a5be782ca04b1bbf35c1572b4bd78b63fe  translated_at: 2026-11-29 -->
+
+在任何返回值的 `@KafkaListener` 方法上，都可以使用 https://docs.micronaut.io/latest/api/io/micronaut/messaging/annotation/SendTo.html[@SendTo] 注解把返回值转发到 `@SendTo` 注解指定的一个或多个主题。
+
+转发消息时会以原始 `ConsumerRecord` 的键作为键。
+
+.用 @SendTo 转发
+
+snippet::io.micronaut.kafka.docs.consumer.sendto.ProductListener[tags=method, indent=0]
+
+
+<1> 订阅的主题是 `awesome-products`
+<2> 结果发送到的主题是 `product-quantities`
+<3> 返回值用于指示要转发的值
+
+也可以用响应式编程实现同样的效果：
+
+.响应式转发（@SendTo）
+
+snippet::io.micronaut.kafka.docs.consumer.sendto.ProductListener[tags=reactive, indent=0]
+
+<1> 订阅的主题是 `awesome-products`
+<2> 结果发送到的主题是 `product-quantities`
+<3> 返回值是从 Single 映射到该值的结果
+
+在响应式情况下，`poll` 循环会继续，不会等待记录发送完成——除非你用 ann:core.annotation.Blocking[] 显式标注该方法。
+
+要启用消息的事务性发送，需要在 `@KafkaListener` 中定义 `producerTransactionalId`。
+
+.事务性消费者-生产者
+
+snippet::io.micronaut.kafka.docs.consumer.sendto.WordCounter[tags=transactional, indent=0]
+
+
+<1> 用于加载额外配置属性的生产者 id
+<2> 启用事务处理所需的事务 id
+<3> 启用偏移量策略以把偏移量提交到事务
+<4> 消费者读消息隔离

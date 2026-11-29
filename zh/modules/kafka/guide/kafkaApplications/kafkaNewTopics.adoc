@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Creating New Topics](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaNewTopics)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaApplications/kafkaNewTopics.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: e604e8fcf3adfec8191c5fdf41f6b3fae66b37b2  translated_at: 2026-11-29 -->
+
+
+应用启动时可以自动向 broker 添加主题。为此，为每个要创建的主题添加一个 link:{kafkaapi}/org/apache/kafka/clients/admin/NewTopic[`NewTopic`] 类型的 bean。`NewTopic` 实例允许你指定名称、分区数、副本因子、副本分配以及要与新主题关联的配置属性。此外，还可以添加一个 link:{kafkaapi}/org/apache/kafka/clients/admin/CreateTopicsOptions[`CreateTopicsOptions`] 类型的 bean，在创建新主题时使用。
+
+.带选项创建新 Kafka 主题
+
+snippet::io.micronaut.kafka.docs.admin.MyTopicFactory[tags = 'imports,clazz']
+
+NOTE: 创建主题不是事务性操作，可能对部分主题成功、对另一些失败。该操作也是异步执行的，可能需要数秒所有 broker 才会知晓主题已创建。
+
+如果需要检查操作是否完成，可以 `@Inject` 或从应用上下文获取 api:io.micronaut.configuration.kafka.admin.KafkaNewTopics[] bean，然后获取创建主题时 Kafka 返回的 link:{kafkaapi}/org/apache/kafka/clients/admin/CreateTopicsResult[操作结果]。
+
+.检查主题创建是否完成
+
+snippet::io.micronaut.kafka.docs.admin.MyTopicFactoryTest[tags = 'result']

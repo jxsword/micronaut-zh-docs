@@ -1,0 +1,79 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Kafka Batch Processing](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaListenerBatch)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaListenerBatch.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 4354ee52c8f6e0820f453a73901d8bda591fa05e  translated_at: 2026-11-29 -->
+
+默认情况下，ann:configuration.kafka.annotation.KafkaListener[] 监听器方法会逐条接收每个 link:{kafkaapi}/org/apache/kafka/clients/consumer/ConsumerRecord.html[ConsumerRecord]。
+
+有些情况下你可能希望一次性接收 link:{kafkaapi}/org/apache/kafka/clients/consumer/ConsumerRecords.html[ConsumerRecords] 持有对象中的全部 link:{kafkaapi}/org/apache/kafka/clients/consumer/ConsumerRecord.html[ConsumerRecord] 数据。
+
+为此，你可以把 ann:configuration.kafka.annotation.KafkaListener[] 的 `batch` 成员设为 `true`，并指定一个容器类型（通常是 `List`）来接收全部数据：
+
+.接收一批记录
+
+snippet::io.micronaut.kafka.docs.consumer.batch.BookListener[tags="imports,clazz,method,endclazz", indent=0]
+
+<1> ann:configuration.kafka.annotation.KafkaListener[] 注解的 `batch` 成员设为 `true`
+<2> 方法声明接收一个 `Book` 实例列表
+<3> 方法处理整批数据
+
+注意在前一种情况下，默认当方法无错误返回时，整批的偏移量会被自动提交。
+
+== 批处理时手动提交偏移量
+
+与逐条消息处理一样，如果把 `OffsetStrategy` 设为 api:configuration.kafka.annotation.OffsetStrategy#DISABLED[]，提交偏移量就成了你的责任。
+
+如果你想在处理过程中一次性提交整批偏移量，最简单的方式是添加一个类型为 link:{apimicronaut}messaging/Acknowledgement.html[Acknowledgement] 的参数，并调用 `ack()` 方法同步提交整批偏移量：
+
+.用 ack() 手动提交一批偏移量
+
+snippet::io.micronaut.kafka.docs.consumer.batch.ack.BookListener[tags=method, indent=0]
+
+<1> 自动提交偏移量已禁用
+<2> 监听器方法指定了类型为 link:{apimicronaut}messaging/Acknowledgement.html[Acknowledgement] 的参数
+<3> 记录处理完成后调用 `ack()` 方法
+
+在批处理时你还可以更细致地控制偏移量提交——指定一个除批次外还接收偏移量的方法：
+
+.批处理时手动提交偏移量
+
+snippet::io.micronaut.kafka.docs.consumer.batch.manual.BookListener[tags=method, indent=0]
+
+<1> 自动提交偏移量已禁用
+<2> 方法以消费者记录列表的形式接收这批 books
+<3> 逐条处理记录
+<4> 读取该记录的偏移量、分区与主题
+<5> 提交偏移量
+
+这个示例相当简单——它在一批中每处理完一条记录就提交偏移量，但你可以例如每处理 10 条或 100 条提交一次，或按对你的应用合理的任何方式来提交。
+
+== 接收 ConsumerRecords
+
+批处理时你可以直接接收正在监听的整个 `ConsumerRecords` 对象。此时应为 `ConsumerRecords` 的键与值指定合适的泛型类型，以便 Micronaut 为两者各选出正确的反序列化器。
+
+当需要按分区处理或提交记录时这很有用，因为 `ConsumerRecords` 对象已经按分区对记录分组：
+
+.每个分区只提交一次
+
+snippet::io.micronaut.kafka.docs.consumer.batch.manual.BookListener[tags=consumerRecords, indent=0]
+
+<1> 自动提交偏移量已禁用
+<2> 方法以 `ConsumerRecords` 持有对象的形式接收这批 books
+<3> 遍历每个分区
+<4> 处理该分区的每条记录
+<5> 保存该分区最后读取的偏移量
+<6> 每个分区只提交一次偏移量
+
+== 响应式批处理
+
+批处理监听器还支持定义响应式类型（Reactor `Flux` 或 RxJava rx:Flowable[]）作为方法参数。
+
+向应用依赖添加 https://micronaut-projects.github.io/micronaut-reactor/latest/guide/[Micronaut Reactor] 或 https://micronaut-projects.github.io/micronaut-rxjava3/latest/guide/[Micronaut RxJava 3]。
+
+此时方法会收到一个可作为返回值的响应式类型，从而支持非阻塞地处理批次：
+
+.响应式处理批次记录
+
+snippet::io.micronaut.kafka.docs.consumer.batch.BookListener[tags=reactive, indent=0]
+
+记住，与非批处理时一样，响应式类型会在另一个线程上被订阅，且偏移量会被自动提交——很可能在响应式类型被订阅之前。
+
+因此只应在消息持久性不是必要条件时使用响应式处理，并且你可能希望实现失败时的消息重投。

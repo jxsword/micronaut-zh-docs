@@ -1,0 +1,163 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Kafka Streams](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaStreams)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaStreams.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: e0a46077ae8f3820f8444247164ef3999e9d08d6  translated_at: 2026-11-29 -->
+
+[TIP]
+.使用 CLI
+====
+如果你正使用 Micronaut CLI 创建项目，提供 `kafka-streams` 特性即可在项目中包含一个简单的 Kafka Streams 配置：
+----
+$ mn create-app my-app --features kafka-streams
+----
+====
+
+https://kafka.apache.org/documentation/streams/[Kafka Streams] 是一个构建实时流应用的平台。
+
+配合 Kafka Stream 使用 Micronaut 时，你的应用将获得 Micronaut 的全部特性（配置管理、AOP、DI、健康检查等），从而简化 Kafka Stream 应用的构建。
+
+由于 Micronaut 的 DI 与 AOP 是编译期的，你可以轻松构建低开销的流应用。
+
+== 定义 Kafka Streams
+
+要定义 Kafka Streams，首先应将 `kafka-streams` 配置加入构建。
+
+dependency:micronaut-kafka-streams[groupId="io.micronaut.kafka"]
+
+最低要求的配置是设置 Kafka bootstrap 服务器：
+
+.配置 Kafka
+[configuration]
+----
+kafka:
+    bootstrap:
+        servers: localhost:9092
+----
+
+
+随后你应为你的流定义一个 ann:context.annotation.Factory[]，其中的 bean 会向注入的 `ConfiguredStreamBuilder` 注册拓扑组件。这些 bean 可以返回 `KStream`、`KTable` 或 `GlobalKTable`，取决于你构建的拓扑。例如，实现 Kafka Streams 文档中的 Word Count 示例：
+
+NOTE: 如果流拓扑仅由 `KTable` 或 `GlobalKTable` 组成，请把该 bean 声明为 eager（例如用 ann:context.annotation.Context[]），让 Micronaut 在对应的 `KafkaStreams` bean 被解析之前初始化拓扑。
+
+.Kafka Streams Word Count
+
+snippet::io.micronaut.kafka.docs.streams.WordCountStream[tags="imports, clazz, wordCountStream"]
+
+<1> 注入一个 api:configuration.kafka.streams.ConfiguredStreamBuilder[] 实例，允许修改配置
+<2> 输入主题
+<3> 将 count 流物化并保存到状态存储
+<4> 输出主题
+
+NOTE: 使用 Kafka streams 时，键与值的 `Serdes`——即序列化器/反序列化器——必须是无参构造器的类。如果你想用 JSON（反）序列化，可以继承 api:configuration.kafka.serde.JsonObjectSerde[] 来定义你的 `Serdes`
+
+你可以使用 ann:configuration.kafka.annotation.KafkaClient[] 注解发送一个句子，交由上面的流处理：
+
+.定义 Kafka Client
+
+snippet::io.micronaut.kafka.docs.streams.WordCountClient[tags="imports, clazz", indent=0]
+
+你还可以定义一个 ann:configuration.kafka.annotation.KafkaListener[] 来监听 word count 流的结果：
+
+.定义 Kafka Listener
+
+snippet::io.micronaut.kafka.docs.streams.WordCountListener[tags="imports, clazz", indent=0]
+
+== 配置 Kafka Streams
+
+.在 Micronaut 应用上配置单个 Stream。
+如果你的 Micronaut 服务只配置了一个 Kafka Stream，则应使用配置中的 `default` 键。
+
+[configuration]
+----
+kafka:
+    streams:
+       default:
+          processing.guarantee: "exactly_once"
+          auto.offset.reset: "earliest"
+----
+
+上面的配置示例设置了 `default` Stream 的 `processing.guarantee` 与 `auto.offset.reset` 设置。大多数配置属性会直接传递给正在初始化的 `KafkaStreams` 实例。
+
+除这些标准属性外，你可能还想通过 `close-timeout` 自定义等待 Kafka Streams 关机的时长。
+
+Micronaut Kafka 将 Kafka Streams 集成到 Micronaut 的优雅关闭生命周期中。应用停止时，Micronaut 会等待已配置的流关闭，`close-timeout` 定义 Micronaut 等待每个流多久才记录超时。
+
+例如，下面会让 Micronaut Kafka 最多等待 10 秒来关闭默认流：
+
+[configuration]
+----
+kafka:
+    streams:
+        default:
+            close-timeout: 10s
+----
+
+要在流优雅关闭时显式离开消费者组，为该流设置 `leave-group-on-close`。其默认值为 `false`，因此其他流保持既有关机行为。这是 Micronaut 的关机选项，不是 Kafka Streams 客户端属性：
+
+[configuration]
+----
+kafka:
+    streams:
+        application-security-factors:
+            leave-group-on-close: true
+            close-timeout: 3s
+        another-stream:
+            leave-group-on-close: false
+----
+
+.在同一个 Micronaut 服务上配置多个 Stream 定义。
+你可以在同一个 Micronaut 应用上定义多个 Kafka Streams，各自拥有独立配置。
+为此应使用 `kafka.streams.[STREAM-NAME]` 定义配置。
+如果想显式配置主（无限定符）流，使用 `default` 键，再为其他具名流定义 `kafka.streams.[STREAM-NAME]`。
+每个流定义还应设置自己唯一的 `application.id`。
+
+例如在 `application.yml` 中：
+
+[configuration]
+----
+kafka:
+    streams:
+        default:
+          application.id: my-app-default-stream
+          num:
+            stream:
+              threads: 1
+        my-stream:
+          application.id: my-app-my-stream
+          num:
+            stream:
+              threads: 2
+        my-other-stream:
+          application.id: my-app-other-stream
+          num:
+            stream:
+              threads: 10
+----
+
+上面的配置为 `default` 流设置了 `application.id` 为 `my-app-default-stream`、`num.stream.threads` 为 `1`。它还配置了具名流 `my-stream` 与第二个具名流 `my-other-stream`，各自拥有自己的 `application.id` 与 `num.stream.threads` 设置。
+
+随后你可以用 `jakarta.inject.Named` 专门为上述配置注入 `api:configuration.kafka.streams.ConfiguredStreamBuilder[]`：
+
+snippet::io.micronaut.kafka.docs.streams.WordCountStream[tags="myOtherStream", indent=0]
+
+NOTE: `@Named` 限定符必须应用于注入的 `ConfiguredStreamBuilder` 参数，Micronaut 才能把该拓扑绑定到匹配的 `kafka.streams.*` 配置。如果你有多个拓扑 bean 而未限定 `ConfiguredStreamBuilder`，它们将共享默认配置（如客户端 id 与应用 id）。
+
+.Kafka Streams Word Count
+
+snippet::io.micronaut.kafka.docs.streams.WordCountStream[tags="namedStream", indent=0]
+
+.禁用 Kafka Streams 集成
+
+如果应用包含 `kafka-streams` 模块但在某个环境中不应初始化任何 Kafka Streams bean，把 `kafka.streams.enabled` 设为 `false`。
+
+.为测试配置 Kafka Streams
+编写不启动实际 Kafka 服务器的测试时，可以指示 Micronaut 不启动 Kafka Streams。为此创建一个以环境名为后缀的配置文件（例如 `application-test.yml`），并把 `kafka.streams.[STREAM-NAME].start-kafka-streams` 设为 `false`。
+
+
+例如在 `application-test.yml` 中：
+
+[configuration]
+----
+kafka:
+    streams:
+        default:
+            start-kafka-streams: false
+----

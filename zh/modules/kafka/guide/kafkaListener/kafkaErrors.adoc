@@ -1,0 +1,115 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Handling Consumer Exceptions](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaErrors)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaErrors.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 631caed41bcfcf9bd1f25a6893b0b6b4bb4d03cc  translated_at: 2026-11-29 -->
+
+=== 消费者错误策略
+
+可以使用 `errorStrategy` 属性为 ann:configuration.kafka.annotation.KafkaListener[] 定义不同的错误策略：
+
+.指定错误策略
+snippet::io.micronaut.kafka.docs.consumer.errors.StrategyProductListener[tags = annotation, indent = 0]
+
+设置错误策略后，你可以从下一个偏移量恢复，或让消费者寻址（出错即停）到失败的偏移量以便出错时重试。
+
+可以选择以下错误策略之一：
+
+- `RETRY_ON_ERROR` - 出错时停止消费后续记录，默认会尝试重新消费当前记录一次。可由 `retryDelay` 定义重试延迟，由 `retryCount` 定义重试次数。
+
+- `RETRY_EXPONENTIALLY_ON_ERROR` - 出错时停止消费后续记录，默认会尝试重新消费当前记录一次。消费尝试之间按指数增长的时间间隔用 `n * 2^(k - 1)` 公式计算，其中初始延迟 `n` 即 `retryDelay`，重试次数为 `retryCount`。
+
+- `RETRY_CONDITIONALLY_ON_ERROR` - 出错时停止消费后续记录，默认会尝试重新消费当前记录一次。重试行为可被覆盖。可由 `retryDelay` 定义重试延迟，由 `retryCount` 定义重试次数。
+
+- `RETRY_CONDITIONALLY_EXPONENTIALLY_ON_ERROR` - 出错时停止消费后续记录，默认会尝试重新消费当前记录一次。重试行为可被覆盖。消费尝试之间按指数增长的时间间隔用 `n * 2^(k - 1)` 公式计算，其中初始延迟 `n` 即 `retryDelay`，重试次数为 `retryCount`。
+
+- `RESUME_AT_NEXT_RECORD` - 该策略忽略当前错误并从下一个偏移量恢复；此时建议配置自定义异常处理器，把失败的消息移入错误队列。
+
+- `LOG_AND_RESUME_AT_NEXT_RECORD` - 该策略把失败的记录发布到死信主题，调用异常处理器，并从下一个偏移量恢复。必须通过 `dlq` 配置目标主题。
+
+- `RETRY_TOPIC_ON_ERROR` - 该策略把失败的记录发布到派生的重试主题，并从原主题的下一个偏移量恢复。用 `retryTopicSuffixes` 与 `retryTopicDelays` 配置重试主题。重试主题耗尽后，Micronaut 可选地把记录发布到 `dlq`。
+
+- `NONE` - 该错误策略在消费者遇到错误时跳过当前 poll 中从当前偏移量开始的全部记录。该选项已弃用，仅为与不支持错误策略的旧版 Micronaut Kafka 保持一致行为而保留。
+
+NOTE: 对批处理监听器，支持 `LOG_AND_RESUME_AT_NEXT_RECORD`。其他错误策略只适用于非批处理的消息处理。
+
+NOTE: `RETRY_TOPIC_ON_ERROR` 要求直接的主题名，不能用 `@Topic` 模式。重试主题必须已存在于 Kafka 中。
+
+NOTE: 在响应式消费者方法上使用重试错误策略时，需要给该响应式消费者方法添加 `@Blocking` 注解。
+
+对重试错误策略，设置 `stopOnExhaustedRetry = true` 可在最后一次可重试失败后暂停受影响的主题分区，而不是跳过失败记录继续。消费者在暂停前会回寻到失败的偏移量，之后你可以通过 api:configuration.kafka.ConsumerRegistry[] 恢复它。
+
+当 `LOG_AND_RESUME_AT_NEXT_RECORD` 把失败的记录发布到死信主题时，原始的键、值与头都会保留。Micronaut 还会添加以下头，让下游消费者可以查看失败上下文：
+
+- `micronaut-kafka-exception-class`
+- `micronaut-kafka-exception-message`
+- `micronaut-kafka-original-topic`
+- `micronaut-kafka-original-partition`
+- `micronaut-kafka-original-offset`
+
+你还可以通过 `retryCountValue` 让重试次数可配置：
+
+.动态配置重试
+
+snippet::io.micronaut.kafka.docs.consumer.errors.RetryProductListener[tags = annotation, indent = 0]
+
+NOTE: 若两者同时设置，`retryCountValue` 会被 `retryCount` 覆盖。
+
+==== 指定要重试的异常
+
+可以定义只在哪些异常发生时重试。
+
+.指定要重试的异常
+
+snippet::io.micronaut.kafka.docs.consumer.errors.ExceptionProductListener[tags = annotation, indent = 0]
+
+NOTE: 指定要重试的异常只对 `RETRY_ON_ERROR` 与 `RETRY_EXPONENTIALLY_ON_ERROR` 错误策略生效。
+
+==== 条件重试
+
+当错误策略为 `RETRY_CONDITIONALLY_ON_ERROR` 或 `RETRY_CONDITIONALLY_EXPONENTIALLY_ON_ERROR` 时，可以基于抛出的异常有条件地重试消息。
+
+.在监听器上指定条件重试行为
+
+snippet::io.micronaut.kafka.docs.consumer.errors.ConditionalRetryListener[tags = annotation, indent = 0]
+
+当 ann:configuration.kafka.annotation.KafkaListener[] 未实现 ann:configuration.kafka.retry.ConditionalRetryBehaviourHandler[] 时，会使用 ann:configuration.kafka.exceptions.DefaultConditionalRetryBehaviourHandler[]，所有处理失败的消息都会被重试。
+
+如果希望对所有 ann:configuration.kafka.annotation.KafkaListener[] 应用相同的条件重试策略，可以定义一个实现 `ConditionalRetryBehaviourHandler` 的 bean，并使用 Micronaut 的 link:https://docs.micronaut.io/latest/guide/#replaces[Bean 替换] 特性替换默认 bean：`@Replaces(DefaultConditionalRetryBehaviourHandler.class)`。
+
+NOTE: 条件重试行为只对 `RETRY_CONDITIONALLY_ON_ERROR` 与 `RETRY_CONDITIONALLY_EXPONENTIALLY_ON_ERROR` 错误策略生效。
+
+==== 非阻塞重试主题
+
+`RETRY_TOPIC_ON_ERROR` 通过把失败的记录重新发布到派生的重试主题来实现非阻塞重试。`retryTopicSuffixes` 中的每个重试主题后缀都必须在 `retryTopicDelays` 中有对应的延迟。
+
+.向源主题发布的客户端
+snippet::io.micronaut.kafka.docs.consumer.errors.RetryTopicProductClient[tags = client, indent = 0]
+
+.处理源主题与派生重试主题的监听器
+snippet::io.micronaut.kafka.docs.consumer.errors.RetryTopicProductListener[tags = listener, indent = 0]
+
+.死信主题的监听器
+snippet::io.micronaut.kafka.docs.consumer.errors.RetryTopicProductDltListener[tags = dlt, indent = 0]
+
+在本例中，Micronaut 从源主题 `products` 派生出 `products-retry-5s` 与 `products-retry-30s`。同一个监听器处理首次投递与重试主题，且 `micronaut-kafka-retry-attempt` 只在记录被重试时才有值。
+
+当 Micronaut 把失败的记录发布到重试主题时，它会保留记录的键、值与头，更新失败元数据头，并添加：
+
+- `micronaut-kafka-retry-attempt`
+- `micronaut-kafka-retry-due-timestamp`
+
+当记录在到期时间戳之前从重试主题到达时，Micronaut 会暂停该重试分区，直到配置的延迟过期后再处理该记录。
+
+当所有重试主题耗尽后，Micronaut 会把记录发布到配置的死信主题，并在死信头中保留原始主题元数据。
+
+=== 异常处理器
+
+ann:configuration.kafka.annotation.KafkaListener[] 方法发生异常时，默认只是记录日志。这由 api:configuration.kafka.exceptions.DefaultKafkaListenerExceptionHandler[] 处理。
+
+以下是配置默认 Kafka 监听器异常处理器的可用选项：
+
+include::{includedir}configurationProperties/io.micronaut.configuration.kafka.config.DefaultKafkaListenerExceptionHandlerConfigurationProperties.adoc[]
+
+如果你希望用其他实现替换该默认异常处理，可以使用 Micronaut 的 link:https://docs.micronaut.io/latest/guide/#replaces[Bean 替换] 特性定义一个替换 bean：`@Replaces(DefaultKafkaListenerExceptionHandler.class)`。
+
+你还可以在你的 ann:configuration.kafka.annotation.KafkaListener[] 类中实现 api:configuration.kafka.exceptions.KafkaListenerExceptionHandler[] 接口，定义每 bean 的异常处理逻辑。
+
+api:configuration.kafka.exceptions.KafkaListenerExceptionHandler[] 接收类型为 api:configuration.kafka.exceptions.KafkaListenerException[] 的异常，可据此访问原始 `ConsumerRecord`，如可用。

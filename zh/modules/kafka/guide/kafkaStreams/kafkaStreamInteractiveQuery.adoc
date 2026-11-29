@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Interactive Query Service](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaStreamInteractiveQuery)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaStreams/kafkaStreamInteractiveQuery.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: fffb5c451fda7c7b066eba1aa03ad5e39eb54fbe  translated_at: 2026-11-29 -->
+
+使用 streams 时，你可以用 store builder 为流设置状态存储，并让流把数据存入其中。在上面的 Kafka Streams Word Count 示例中，输出被物化到一个具名存储，之后可以通过交互式查询服务（Interactive Query Service）取回。Apache Kafka 文档 https://kafka.apache.org/10/documentation/streams/developer-guide/interactive-queries.html#querying-local-key-value-stores[见此处]。
+
+你可以注入 api:configuration.kafka.streams.InteractiveQueryService[]，并使用 `getQueryableStore(String storeName, QueryableStoreType<T> storeType)` 方法从状态存储中取值。
+
+
+下面包含一个包装 `InteractiveQueryService` 的示例服务。这里用于说明：调用 `getQueryableStore` 方法时必须提供存储名称，且最好提供要检索的键与值的类型。
+
+snippet::io.micronaut.kafka.docs.streams.InteractiveQueryServiceExample[tags="imports, clazz", indent=0]

@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Kafka Distributed Tracing](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaTracing)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaApplications/kafkaTracing.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: b664fb28afd21583f4af9dd23721998c8e3c4f0b  translated_at: 2026-11-29 -->
+
+分布式追踪通过 https://micronaut-projects.github.io/micronaut-tracing/latest/guide[Micronaut Tracing] 模块 https://micronaut-projects.github.io/micronaut-tracing/latest/guide/#kafka[使用 Open Telemetry] 支持。

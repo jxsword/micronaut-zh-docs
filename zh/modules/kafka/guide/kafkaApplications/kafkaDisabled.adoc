@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Disabling Micronaut-Kafka](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaDisabled)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaApplications/kafkaDisabled.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 7558bb4974eaff0f8bf49df73142adb8d44f7812  translated_at: 2026-11-29 -->
+
+如果想完全禁用 micronaut-kafka，可以在 `application.yml` 中将 `kafka.enabled` 设为 `false`。
+
+这会阻止所有 Kafka 相关 bean 的实例化。
+
+但你必须为所有 `@KafkaClient` 接口提供自己的替代实现：
+
+.创建替代的 KafkaClient 实现
+
+snippet::io.micronaut.kafka.docs.producer.fallback.MessageClientFallback[tags = 'imports,clazz']
+
+<1> 仅当 `kafka.enabled` 设为 `false` 时实例化
+<2> 替换 `@KafkaClient` 接口
+<3> 实现该接口
+<4> 为所有客户端方法提供替代实现

@@ -1,0 +1,26 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Handling Uncaught Exceptions](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaStreamExceptions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaStreams/kafkaStreamExceptions.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: c195302b5ae2ae40e92f7b6e4c87e18cb034ed3e  translated_at: 2026-11-29 -->
+
+自 2.8.0 版起，Kafka 允许你 https://kafka.apache.org/28/javadoc/org/apache/kafka/streams/errors/StreamsUncaughtExceptionHandler.html[处理流中可能抛出的未捕获异常]。该处理器必须根据抛出的异常返回应采取的动作。
+
+有三种可能的 https://kafka.apache.org/28/javadoc/org/apache/kafka/streams/errors/StreamsUncaughtExceptionHandler.StreamThreadExceptionResponse.html[响应]：`REPLACE_THREAD`、`SHUTDOWN_CLIENT` 或 `SHUTDOWN_APPLICATION`。
+
+TIP: 关于该机制的更多细节见 https://developer.confluent.io/tutorials/error-handling/confluent.html[这里]。
+
+如果每次都想采取相同动作，可以把应用属性 `kafka.streams.[STREAM-NAME].uncaught-exception-handler` 设为一个有效动作，例如 `REPLACE_THREAD`。
+
+例如在 `application-test.yml` 中：
+
+[configuration]
+----
+kafka:
+    streams:
+        my-stream:
+            uncaught-exception-handler: REPLACE_THREAD
+----
+
+如果处理器返回 `SHUTDOWN_APPLICATION`，Micronaut 会请求应用关机，Kafka Streams 参与 Micronaut 的优雅关闭阶段。这意味着应用生命周期被停止、健康端点可相应转变状态，且 Micronaut 会用每个流的 `close-timeout` 等待配置的流关闭。
+
+要实现自己的处理器，可以监听应用事件 api:io.micronaut.configuration.kafka.streams.event.BeforeKafkaStreamStart[]，并用你的业务逻辑配置 streams：
+
+snippet::io.micronaut.kafka.docs.streams.uncaught.MyStreamsUncaughtExceptionHandler[tags="imports,clazz", indent=0]

@@ -1,0 +1,28 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Kafka Health Checks](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaHealth)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaApplications/kafkaHealth.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: e92507c9704d95d42c6be9a497e5758bd518ef15  translated_at: 2026-11-29 -->
+
+除 `http-server-netty` 之外，如果添加了 `management` 依赖，则可以使用 Micronaut 的 link:https://docs.micronaut.io/latest/guide/#healthEndpoint[Health 端点] 暴露 Kafka 消费者应用的健康状态。
+
+例如，Kafka 不可用时 `/health` 端点将返回：
+
+[source,json]
+----
+{
+    "status": "DOWN",
+    "details": {
+        ...
+        "kafka": {
+            "status": "DOWN",
+            "details": {
+                "error": "java.util.concurrent.ExecutionException: org.apache.kafka.common.errors.TimeoutException: Timed out waiting for a node assignment."
+            }
+        }
+    }
+}
+----
+
+NOTE: 默认情况下，上表可见的详细信息只向已认证用户展示。如何配置该设置参见 link:https://docs.micronaut.io/latest/guide/#healthEndpoint[Health 端点] 文档。
+
+以下是配置 Kafka 健康指示器的可用选项：
+
+include::{includedir}configurationProperties/io.micronaut.configuration.kafka.config.KafkaHealthConfigurationProperties.adoc[]

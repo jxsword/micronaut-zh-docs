@@ -1,0 +1,48 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Kafka Stream Health Checks](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaStreamHealth)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaStreams/kafkaStreamHealth.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: ad46095243d36dd2b4ad2d8f20dfd1cbd74bf276  translated_at: 2026-11-29 -->
+
+除 `http-server-netty` 之外，如果添加了 `management` 依赖，则可以使用 Micronaut 的 link:https://docs.micronaut.io/latest/guide/#healthEndpoint[Health 端点] 暴露 Kafka streams 应用的健康状态。
+
+例如，`/health` 端点将返回如下流健康信息：
+
+[source,json]
+----
+{
+  "status": "UP",
+  "details": {
+    "kafkaStreams": {
+      "name": "my-application",
+      "status": "UP",
+      "details": {
+        "named-stream": {
+          "name": "my-application",
+          "status": "UP",
+          "details": {
+            "adminClientId": "my-consumer-id-admin",
+            "restoreConsumerClientId": "my-consumer-id-StreamThread-1-restore-consumer",
+            "threadState": "RUNNING",
+            "producerClientIds": [
+              "my-consumer-id-StreamThread-1-producer"
+            ],
+            "consumerClientId": "my-consumer-id-StreamThread-1-consumer",
+            "threadName": "my-consumer-id-StreamThread-1"
+          }
+        }
+      }
+    },
+    ...
+  }
+}
+----
+
+NOTE: 默认情况下，上表可见的详细信息只向已认证用户展示。如何配置该设置参见 link:https://docs.micronaut.io/latest/guide/#healthEndpoint[Health 端点] 文档。
+
+如果希望在使用 `management` 依赖的同时禁用 Kafka streams 健康检查，可以在应用配置中将属性 `kafka.health.streams.enabled` 设为 `false`。
+
+[configuration]
+----
+kafka:
+    health:
+        streams:
+            enabled: false
+----

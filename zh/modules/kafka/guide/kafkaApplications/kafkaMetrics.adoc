@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Kafka Metrics](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaMetrics)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaApplications/kafkaMetrics.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: a16fe087dbb43be3a972aecec3945b7b620db0bf  translated_at: 2026-11-29 -->
+
+可以通过启用 https://micronaut-projects.github.io/micronaut-micrometer/latest/guide[Micrometer Metrics] 来开启 Kafka 指标收集。
+
+如果不想收集 Kafka 指标，可以在 `application.yml` 中将 `micronaut.metrics.binders.kafka.enabled` 设为 `false`。
+对 Kafka Streams 指标，可改用 `micronaut.metrics.binders.kafka.streams.enabled`。
+
+对消费者与生产者客户端指标，Micronaut Kafka 5 默认使用 Micrometer 兼容的指标名称。例如，`bytes-consumed-total` 导出为 `kafka.consumer.fetch.manager.bytes.consumed.total`。
+
+这与早期 Micronaut Kafka 版本相比是一项破坏性变更——早期版本导出 `kafka.consumer.bytes-consumed-total` 这类旧名称。
+
+如果迁移期间需要保留旧版 Micronaut 指标名称，请显式配置指标名称风格：
+
+[configuration]
+----
+micronaut:
+  metrics:
+    binders:
+      kafka:
+        metric-name-style: legacy
+----

@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Running Kafka Applications](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaApplications)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaApplications.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: fdd6eb5540578fb81818e074ebf8add405e7ffd0  translated_at: 2026-11-29 -->
+
+Micronaut Kafka 应用可以在有或没有 HTTP 服务器的情况下运行。
+
+如果你的应用不带 `http-server-netty` 依赖运行，启动时会看到类似如下的输出：
+
+[source,bash]
+----
+11:06:22.638 [main] INFO  io.micronaut.runtime.Micronaut - Startup completed in 402ms. Server Running: 4 active message listeners.
+----
+
+不会暴露任何端口，但 Kafka 消费者已激活并运行。进程会注册一个关闭钩子，确保服务器关闭时 `KafkaConsumer` 实例被正确关闭。
+
+应用上下文停止时，`@KafkaListener` 消费者会在 link:{apimicronaut}context/event/ShutdownEvent.html[ShutdownEvent] 发布后立即停止——早于任何 bean 被销毁。每个消费者会处理完其已 poll 到的记录，并按其 `OffsetStrategy` 提交偏移量，因此监听器可以继续使用它们依赖的 bean（例如 `DataSource` 或 Kafka 生产者）直到处理完成。上下文最多等待每个消费者 30 秒完成后再继续关机。已停止的消费者仍可被其他 `ShutdownEvent` 监听器通过 `ConsumerRegistry` 查找。
+
+如果通过 `micronaut.lifecycle.graceful-shutdown.enabled` 启用了 https://docs.micronaut.io/latest/guide/#gracefulShutdown[优雅关闭]，消费者会先在配置的宽限期内排空，之后仍在运行的消费者以同样的方式停止。
