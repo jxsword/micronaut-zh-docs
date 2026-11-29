@@ -1,0 +1,17 @@
+introduction: Introduction
+releaseHistory: Release History
+configuration:
+  title: Configuration
+challenges:
+  title: Challenge Types
+  http:
+    title: HTTP-01
+  tls:
+    title: TLS-APLN-01
+  dns:
+    title: DNS-01
+cli:
+  title: CLI
+  usage:
+    title: Usage
+repository: Repository

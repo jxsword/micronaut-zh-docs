@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut ACME 官方文档（3.1.x 分支基线，2026-11-30 锁定） [ACME – Repository](https://docs.micronaut.io/5.2.x/acme/#acme-repository)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/acme/guide/repository.adoc  upstream_commit: f81840c487455492cd92be7a5508705fbd596e38  upstream_hash: f10e226dd6738bf53249fb9cae8bb07bf715b274  translated_at: 2026-11-30 -->
+
+你可以在这个仓库中找到本项目的源代码：
+
+https://github.com/{githubSlug}[https://github.com/{githubSlug}]

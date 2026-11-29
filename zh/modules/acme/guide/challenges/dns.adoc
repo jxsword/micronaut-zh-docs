@@ -1,0 +1,36 @@
+> 本文翻译自 Micronaut ACME 官方文档（3.1.x 分支基线，2026-11-30 锁定） [ACME – DNS-01](https://docs.micronaut.io/5.2.x/acme/#acme-dns)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/acme/guide/challenges/dns.adoc  upstream_commit: f81840c487455492cd92be7a5508705fbd596e38  upstream_hash: 354ae887a6d84feb620b16d50498ee5c86daba07  translated_at: 2026-11-30 -->
+
+使用 `dns` 挑战类型可以通过 DNS TXT 记录条目进行验证。
+目前应用会输出如下消息：
+
+.DNS 输出
+[source]
+----
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+							CREATE DNS `TXT` ENTRY AS FOLLOWS
+				_acme-challenge.example.com with value 79ZNJaxlcLYIFootHL6Rrbh2VUCfFGgPeurVyjoRrS8
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+----
+
+输出后，你需要登录到你的 DNS 提供商并创建一个具有以下键和值的 TXT 记录。
+
+* key: `_acme-challenge.example.com`
+* value: `79ZNJaxlcLYIFootHL6Rrbh2VUCfFGgPeurVyjoRrS8`
+
+由于这是一个手动过程，你还需要增加 `acme.auth.pause` 持续时间，以便在重试之间和手动输入/DNS 传播之间有足够的时间。
+
+.src/main/resources/application.yml
+[source,yaml]
+----
+acme:
+  challenge-type: 'dns'
+  auth:
+    # Due to the current manual nature in which the dns validation has to be done currently
+    # we change the amount of time we wait before trying to authorize again to make sure there
+    # is time for us logging into the dns interface, setting a TXT record and waiting for it
+    # to propagate.
+    pause: 2m
+----

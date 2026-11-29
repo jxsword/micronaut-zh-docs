@@ -128,6 +128,7 @@
 | discovery-client | DISCOVERY-02 | 4+toc | 374 | 384 | — | current（discovery-client 收口 100%） |
 | aot | AOT-01 | 6+toc | 1624 | 1637 | — | current（aot 单批收口 100%，ref 3.1.x） |
 | crac | CRAC-01 | 17+toc | 855 | 864 | — | current（crac 单批收口 100%，ref 3.1.x） |
+| acme | ACME-01 | 10+toc | 910 | 926 | — | current（acme 单批收口 100%，ref 5.2.x） |
 | kubernetes | KUBERNETES-01 | 8 | 3334 | 3411 | — | current（ref 9.2.x） |
 | kubernetes | KUBERNETES-02 | 5 | 3413 | 3500 | — | current |
 | kubernetes | KUBERNETES-03 | 8+toc | 2017 | 2082 | — | current（kubernetes 收口 100%） |

@@ -1,0 +1,74 @@
+> 本文翻译自 Micronaut ACME 官方文档（3.1.x 分支基线，2026-11-30 锁定） [ACME – Configuration](https://docs.micronaut.io/5.2.x/acme/#acme-configuration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/acme/guide/configuration.adoc  upstream_commit: f81840c487455492cd92be7a5508705fbd596e38  upstream_hash: ab7523e9bc20ca9355a641245bbc88d23e7704ce  translated_at: 2026-11-30 -->
+
+需要 Micronaut 1.3.0 或更高版本，且必须在类路径上有 `micronaut-acme` 依赖：
+
+dependency:micronaut-acme[version="{version}", groupId="io.micronaut.acme"]
+
+`micronaut-acme` 模块传递依赖 `org.shredzone.acme4j:acme4j-client` 和 `org.shredzone.acme4j:acme4j-utils`。
+
+.src/main/resources/application.yml
+[source,yaml]
+----
+micronaut:
+    server:
+        port : 80 //<1>
+        dual-protocol: true //<2>
+        ssl:
+            enabled: true // <3>
+acme:
+    enabled: true // <4>
+    tos-agree: true // <5>
+    cert-location: /path/to/store/certificates // <6>
+    domains: //<7>
+      - stage.domain.com
+      - test.domain.com
+    refresh:
+        delay: 1m // <8>
+        frequency: 24h // <9>
+    domain-key: | // <10>
+        -----BEGIN RSA PRIVATE KEY-----
+        MIIEowIBAAKCAQEAi32GgrNvt5sYonmvFRs1lYMdUTsoFHz33knzsTvBRb+S1JCc
+        al86zAx3dRdFiLyWw4/lXmS6oS5B/NT1w9R7nW3vd0oi4ump/QjWjOd8SxCBqMcR
+        ....
+        MIIEowIBAAKCAQEAi32GgrNvt5sYonmvFRs1lYMdUTsoFHz33knzsTvBRb+S1JCc
+        al86zAx3dRdFiLyWw4/lXmS6oS5B/NT1w9R7nW3vd0oi4ump/QjWjOd8SxCBqMcR
+        -----END RSA PRIVATE KEY-----
+    account-key: | // <11>
+        -----BEGIN RSA PRIVATE KEY-----
+        MIIEowIBAAKCAQEAi32GgrNvt5sYonmvFRs1lYMdUTsoFHz33knzsTvBRb+S1JCc
+        al86zAx3dRdFiLyWw4/lXmS6oS5B/NT1w9R7nW3vd0oi4ump/QjWjOd8SxCBqMcR
+        ....
+        MIIEowIBAAKCAQEAi32GgrNvt5sYonmvFRs1lYMdUTsoFHz33knzsTvBRb+S1JCc
+        al86zAx3dRdFiLyWw4/lXmS6oS5B/NT1w9R7nW3vd0oi4ump/QjWjOd8SxCBqMcR
+        -----END RSA PRIVATE KEY-----
+    acme-server: acme://server.com // <12>
+    order:
+        pause: 3s // <13>
+        refresh-attempts: 10 // <14>
+    auth:
+        pause: 1m // <15>
+        refresh-attempts: 10 // <16>
+    renew-within: 30 // <17>
+    challenge-type: tls // <18>
+    timeout: 10s //<19>
+----
+<1> 设置 micronaut 的 http 端口。如果使用 http challenge-type，这必须设置为端口 80，除非使用负载均衡器或其他代理，例如 Let's Encrypt 只向端口 80 发送请求。
+<2> 启用双端口模式，允许同时绑定 http 和 https。默认值为 `false`。
+<3> 启用 ssl。默认值为 `false`。
+<4> 启用 ACME 集成。默认值为 `false`。
+<5> 同意 ACME 提供商的服务条款。默认值为 `false`。
+<6> 存储证书的服务器位置。
+<7> 证书的域名。可以是 1 个或多个域名，甚至是通配符域名。
+<8> 等待服务器启动 ACME 后台进程的时间。默认为 `24 hours`。
+<9> 服务器检查新 ACME 证书并按需刷新的频率。默认为 `24 hours`。
+<10> 用于加密证书的私钥。其他选项包括 `classpath:/path/to/key.pem` 或 `file:/path/to/key.pem`。建议不要将其签入源代码控制，因为这是处理域名加密的秘密。
+<11> 与 ACME 提供商建立账户时使用的私钥。其他选项包括 `classpath:/path/to/key.pem` 或 `file:/path/to/key.pem`。建议不要将其签入源代码控制，因为这是你的账户标识符。
+<12> ACME 服务器的 URL（例如 acme://letsencrypt.org/staging）
+<13> 向 ACME 服务器发起 HTTP 调用时的连接/读取超时。默认值见 https://shredzone.org/maven/acme4j/acme4j-client/apidocs/src-html/org/shredzone/acme4j/connector/NetworkSettings.html#line.61。
+<14> 轮询 ACME 服务器订单状态的次数。默认为 `10`。
+<15> 轮询 ACME 服务器授权状态的时间间隔。默认为 `3 seconds`。
+<16> 轮询 ACME 服务器授权状态的次数。默认为 `10`。
+<17> 从 ACME 提供商尝试刷新证书前等待的天数。默认为 `30 days`。
+<18> 要使用的挑战类型。默认为 `tls`。可选值：http、tls、dns
+<19> 向 ACME 服务器发起 HTTP 调用时的连接/读取超时。默认值见 https://shredzone.org/maven/acme4j/acme4j-client/apidocs/src-html/org/shredzone/acme4j/connector/NetworkSettings.html#line.61。

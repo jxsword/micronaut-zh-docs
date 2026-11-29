@@ -1,0 +1,115 @@
+> 本文翻译自 Micronaut ACME 官方文档（3.1.x 分支基线，2026-11-30 锁定） [ACME – Usage](https://docs.micronaut.io/5.2.x/acme/#acme-usage)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/acme/guide/cli/usage.adoc  upstream_commit: f81840c487455492cd92be7a5508705fbd596e38  upstream_hash: 7c3187dc0a785c1f28674198433777bbaabea821  translated_at: 2026-11-30 -->
+
+要使用这些功能，你必须首先在应用中启用 `acme` 特性。
+
+== 新应用
+
+创建时，你需要选择 `acme` 特性。
+
+使用 Micronaut CLI 在创建时选择 `acme` 特性。
+
+[source,bash]
+----
+mn create-app --features acme hello-world
+----
+
+或者使用 https://micronaut.io/launch/[Micronaut Launch]，在下载预构建应用前只需选择 `acme` 特性。
+
+== 现有应用
+
+使用 micronaut cli 对现有应用执行 `feature-diff`，查看启用该特性所需的更改。
+
+CLI Feature Diff 示例
+[source,bash]
+----
+cd <project directory>
+mn feature-diff --features acme
+----
+
+== 创建密钥对
+
+帮助创建密钥对的实用工具。这类似于使用 openssl 执行如下操作：
+
+[source,bash]
+----
+$ openssl genrsa -out /tmp/mydomain.com-key.pem 4096
+----
+
+这些密钥对将同时用于 ACME 账户，每个域名也需要定义自己的密钥对。
+
+用法：
+
+[source,bash]
+----
+Usage: mn create-key [-fhvVx] [-k=<keyDir>] -n=<keyName> [-s=<keySize>]
+Creates an keypair for use with ACME integration
+  -f, --force                Whether to overwrite existing files
+  -h, --help                 Show this help message and exit.
+  -k, --key-dir=<keyDir>     Custom location on disk to put the key to be used
+                               with this account.
+                               Default: src/main/resources
+  -n, --key-name=<keyName>   Name of the key to be created
+  -s, --key-size=<keySize>   Size of the key to be generated
+                               Default: 4096
+  -v, --verbose              Create verbose output.
+  -V, --version              Print version information and exit.
+  -x, --stacktrace           Show full stack trace when exceptions occur.
+----
+
+== 创建账户
+
+为给定的 ACME 提供商创建一个新账户。此命令要么为你创建新的账户密钥对，要么你可以将使用 `mn create-key` 或 `openssl` 或其他方式生成的账户密钥对作为参数传入。
+
+https://certbot.eff.org/[Certbot] 或其他工具也可以完成此步骤，如果你不想使用此工具。
+
+用法：
+
+[source,bash]
+----
+Usage: mn create-acme-account (-u=<serverUrl> | --lets-encrypt-prod | --lets-encrypt-staging)
+                              [-fhvVx] -e=<email> [-k=<keyDir>] -n=<keyName> [-s=<keySize>]
+Creates a new account on the given ACME server
+  -e, --email=<email>        Email address to create account with.
+  -f, --force                Whether to overwrite existing files
+  -h, --help                 Show this help message and exit.
+  -k, --key-dir=<keyDir>     Custom location on disk to put the key to be used with this
+                               account.
+                               Default: src/main/resources
+  -n, --key-name=<keyName>   Name of the key to be created
+  -s, --key-size=<keySize>   Size of the key to be generated
+                               Default: 4096
+  -v, --verbose              Create verbose output.
+  -V, --version              Print version information and exit.
+  -x, --stacktrace           Show full stack trace when exceptions occur.
+ACME server URL
+      --lets-encrypt-prod    Use the Let's Encrypt prod URL.
+      --lets-encrypt-staging Use the Let's Encrypt staging URL
+  -u, --url=<serverUrl>      URL of ACME server to use
+----
+
+== 注销账户
+
+根据创建账户时使用的账户密钥停用指定账户。
+
+用法：
+
+[source,bash]
+----
+Usage: mn deactivate-acme-account (-u=<serverUrl> | --lets-encrypt-prod |
+                                  --lets-encrypt-staging) [-fhvVx] [-k=<keyDir>] [-n=<keyName>]
+Deactivates an existing ACME account
+  -f, --force                Whether to overwrite existing files
+  -h, --help                 Show this help message and exit.
+  -k, --key-dir=<keyDir>     Directory to find the key to be used for this account.
+                               Default: src/main/resources
+  -n, --key-name=<keyName>   Name of the key to be used
+                               Default: null
+  -v, --verbose              Create verbose output.
+  -V, --version              Print version information and exit.
+  -x, --stacktrace           Show full stack trace when exceptions occur.
+ACME server URL
+      --lets-encrypt-prod    Use the Let's Encrypt prod URL.
+      --lets-encrypt-staging Use the Let's Encrypt staging URL
+  -u, --url=<serverUrl>      URL of ACME server to use
+----
