@@ -1,0 +1,115 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Configuring @KafkaListener beans](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaListenerConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaListenerConfiguration.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 03cd9aa7364ffe1060c5e7e8bcd1f3fee2dc84e6  translated_at: 2026-11-29 -->
+
+=== @KafkaListener 与消费者组
+
+用 `@KafkaListener` 创建的 Kafka 消费者默认运行在一个消费者组内，组名为 `micronaut.application.name` 的值——除非你显式指定 `groupId` 或 `value`，或提供用作组回退的 `id`。例如：
+
+.指定消费者组
+
+snippet::io.micronaut.kafka.docs.consumer.config.ConsumerGroupListener[tags=annotation, indent=0]
+
+或
+
+.指定消费者组的替代方式
+
+snippet::io.micronaut.kafka.docs.consumer.config.ConsumerGroupIdListener[tags=annotation, indent=0]
+
+上面的示例会让该消费者运行在名为 `myGroup` 的消费者组内。
+此时每条记录会被消费者组中的一个消费者实例消费。
+
+NOTE: 在 Micronaut 绑定监听器方法参数之前，Kafka 按消费者组投递记录。如果多个 `@KafkaListener` 方法以不同的组 id 订阅同一主题，每个组都会收到发布到该主题的每条记录。
+
+TIP: 你可以使用占位符使消费者组可配置：`@KafkaListener("${my.consumer.group:myGroup}")`
+
+`id` 成员用于从 `kafka.consumers.*` 解析消费者专属配置。
+未指定 `id` 时，Micronaut 回退到 `groupId`。
+若 `groupId` 未指定，Micronaut 会把 `id` 用作 Kafka 消费者组——除非配置中已定义 `group.id`。
+
+要让所有消费者实例都能消费记录（每个实例属于一个唯一的消费者组），可以把 `uniqueGroupId` 设为 `true`：
+
+.唯一组 ID
+
+snippet::io.micronaut.kafka.docs.consumer.config.ConsumerUniqueGroupIdListener[tags=annotation, indent=0]
+
+更多信息参见例如 https://kafka.apache.org/intro#intro_consumers
+
+.配置关机时删除的唯一组 ID
+
+要实现该行为，uniqueGroupId 标志与 uniqueGroupIdDeleteOnShutdown 标志必须都设为 true。这确保消费者实例关机时，其关联的消费者组会被自动删除。
+
+snippet::io.micronaut.kafka.docs.consumer.config.ConsumerUniqueGroupIdDeleteOnShutdownListener[tags=annotation, indent=0]
+
+=== @KafkaListener 与消费者属性
+
+有多种方式可以把配置属性传给 `KafkaConsumer`。可以用 `application.yml` 中的 `kafka.consumers.default` 设置默认消费者属性：
+
+.应用默认配置
+[configuration]
+----
+kafka:
+    consumers:
+        default:
+            session:
+                timeout:
+                    ms: 30000
+----
+
+上面的示例会设置默认的 `session.timeout.ms`——Kafka 用它判断消费者是否存活——并应用于所有创建的 `KafkaConsumer` 实例。
+
+你还可以提供特定于某个监听器 id 的配置。例如考虑如下配置：
+
+.应用监听器专属配置
+[configuration]
+----
+kafka:
+    consumers:
+        myGroup:
+            session:
+                timeout:
+                    ms: 30000
+----
+
+上述配置只会把属性传给 `id = "myGroup"` 的 `@KafkaListener` bean，或未指定 `id` 时 `groupId` 为 `myGroup` 的监听器。
+
+最后，ann:configuration.kafka.annotation.KafkaListener[] 注解自身提供了 `properties` 成员，可用于设置消费者专属属性：
+
+.用 @KafkaListener 配置消费者属性
+
+snippet::io.micronaut.kafka.docs.consumer.config.ProductListener[tags="imports,clazz", indent=0]
+
+=== @KafkaListener 与反序列化器
+
+如前所述，定义 `@KafkaListener` 方法时，Micronaut 会尝试为方法签名选出合适的反序列化器。这通过 api:configuration.kafka.serde.CompositeSerdeRegistry[] bean 完成。
+
+TIP: 你可以通过定义 `@Replaces(CompositeSerdeRegistry.class)` 的 bean，用自己的实现替换默认的 api:configuration.kafka.serde.SerdeRegistry[] bean。参见 link:https://docs.micronaut.io/latest/guide/#replaces[Bean 替换] 一节。
+
+所有常见的 `java.lang` 类型（`String`、`Integer`、基本类型等）都受支持，对 POJO 默认使用基于 Jackson 的 JSON 反序列化器。
+
+不过，你可以在 `application.yml` 中提供相应配置，显式覆盖所用 `Deserializer`：
+
+.应用默认配置
+[configuration]
+----
+kafka:
+    consumers:
+        myGroup:
+            value:
+                deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+----
+
+例如当你选择 Avro 或 Protobuf 等替代反序列化格式时，可能就需要这样做。
+
+完整的生产者、消费者与测试配置示例见 xref:kafkaSerialization[使用 Avro 与 Protobuf 序列化消息一节]。
+
+=== 事务属性
+
+有一些选项只在事务处理中启用：
+
+==== 隔离级别
+
+使用 `isolation` 成员定义是否要接收尚未提交的消息。
+
+==== 自定义偏移量策略
+
+有一个特殊的偏移量策略 `OffsetStrategy.SEND_TO_TRANSACTION`，只能在关联了生产者时使用，且仅在 `SendTo` 时适用。

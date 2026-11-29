@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Manually Assigning Offsets from a Consumer Method](https://docs.micronaut.io/5.2.x/kafka/#kafka-manuallyAssigningOffsetsFromAConsumerMethod)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaSeek/manuallyAssigningOffsetsFromAConsumerMethod.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 13d0b595ef726ac86f7d9579d8eda832aad7aeb7  translated_at: 2026-11-29 -->
+
+在某些场景中，你可能会发现需要在消费另一条记录的同时 `seek` 到不同的偏移量。
+
+为支持这一用例，你的消费者方法可以接收一个 api:configuration.kafka.seek.KafkaSeekOperations[] 实例作为参数：
+
+snippet::io.micronaut.kafka.docs.seek.ops.ProductListener[]
+
+<1> api:configuration.kafka.seek.KafkaSeekOperations[] 的实例会被注入方法
+<2> 可以推迟任意数量的 `seek` 操作。在这个简单示例中我们只寻址到分区末尾。
+
+这些 `seek` 操作会由 Micronaut 自动执行——当消费者方法成功完成时，可能在通过 `OffsetStrategy.AUTO` 提交偏移量之后。
+
+TIP: 这些操作决定了 `poll` 获取的下一个偏移量。请注意，即使 `seek` 操作执行成功，你的消费者方法可能仍会收到上一次调用缓存的记录。你可以配置 `max.poll.records` 来控制单次 `poll` 调用返回的最大记录数。

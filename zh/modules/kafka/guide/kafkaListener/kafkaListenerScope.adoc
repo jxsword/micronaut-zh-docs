@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Scoping Beans to a Kafka Listener Invocation](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaListenerScope)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaListenerScope.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 3396257b81ba4d24cbaec8487d86b8b9a0d3274f  translated_at: 2026-11-29 -->
+
+如果你需要一个作用域为单次 Kafka 监听器调用的 bean 实例，请用 ann:configuration.kafka.annotation.KafkaScope[] 标注该 bean。
+
+该作用域在监听器方法执行期间的 Kafka 消费者线程上处于活动状态：
+
+- 对常规监听器，每消费一条记录就创建一个新的作用域 bean。
+- 对批处理监听器，每消费一批记录就创建一个新的作用域 bean。
+
+在同一监听器调用中解析的所有协作者共享同一个作用域 bean 实例。
+
+.声明 Kafka 作用域 bean
+snippet::io.micronaut.kafka.docs.consumer.scope.ProductListener[tags="imports,scope", indent=0]
+
+.把作用域 bean 注入监听器
+snippet::io.micronaut.kafka.docs.consumer.scope.ProductListener[tags="listener", indent=0]
+
+作用域 bean 在监听器调用完成后销毁，因此适合承载每条消息的状态，例如派生的元数据、关联数据，或应在单次监听器执行期间保持稳定的值。

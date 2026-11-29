@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Manual Offsets with Multiple Topics](https://docs.micronaut.io/5.2.x/kafka/#kafka-manualOffsetsWithMultipleTopics)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaSeek/manualOffsetsWithMultipleTopics.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: c0e89d9efd2f43a07c8fd74e7cc0c105ebfb3d6f  translated_at: 2026-11-29 -->
+
+单个 `@KafkaListener` bean 可以表示多个消费者。如果你有不止一个标注 `@Topic` 的方法，`setKafkaConsumer` 会为每个底层消费者被调用多次。
+
+
+建议在手动寻址偏移量的场景下，每个消费者使用单个监听器 bean；另一种做法是在内部用 `Set` 保存与特定监听器关联的所有消费者，并在 `onPartitionsAssigned` 中用分区分配数据手动查找正确的监听器。
+
+WARNING: 不这样做会导致 `ConcurrentModificationException` 错误。

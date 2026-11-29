@@ -279,6 +279,15 @@ def check_xrefs(zh_rel: str, zh_text: str, errors: List[str],
             f"{doc_prefix}/{fpart}" if doc_prefix else fpart)
         src_file = (SOURCE_DIR / rel_of if fpart
                     else SOURCE_DIR / zh_rel)
+        if not src_file.exists() and fpart and doc_prefix:
+            # 模块内页级 xref 按 asciidoc 相对语义以引用文件所在目录解析：
+            # doc_prefix 拼接会丢 guide/<子目录> 层（KAFKA-02 实测：
+            # kafkaListener/kafkaOffsets.adoc 的 xref:kafkaErrors.adoc[]
+            # 同目录目标被误判不存在）
+            same_dir = SOURCE_DIR / Path(zh_rel).parent / fpart
+            if same_dir.exists():
+                rel_of = str(Path(zh_rel).parent / fpart)
+                src_file = same_dir
         if not src_file.exists():
             errors.append(f"⑤ xref 目标文件不存在于上游：{fpart or zh_rel}")
             continue

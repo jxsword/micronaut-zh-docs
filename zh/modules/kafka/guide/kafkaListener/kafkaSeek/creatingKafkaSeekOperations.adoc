@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Creating Kafka Seek Operations](https://docs.micronaut.io/5.2.x/kafka/#kafka-creatingKafkaSeekOperations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaSeek/creatingKafkaSeekOperations.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: c58da675ffe86c1993692260328266eafe31ca9c  translated_at: 2026-11-29 -->
+
+KafkaSeekOperation.api:configuration.kafka.seek.KafkaSeekOperation[] 接口提供了多个静态方法来创建 `seek` 操作：
+
+* `seek`：创建绝对寻址操作。
+* `seekRelativeToBeginning`：创建相对开头的寻址操作。
+* `seekToBeginning`：创建寻址到开头的操作。
+* `seekRelativeToEnd`：创建相对末尾的寻址操作。
+* `seekToEnd`：创建寻址到末尾的操作。
+* `seekForward`：创建前向寻址操作。
+* `seekBackward`：创建后向寻址操作。
+* `seekToTimestamp`：创建寻址到时间戳的操作。

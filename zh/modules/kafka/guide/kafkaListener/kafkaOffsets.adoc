@@ -1,0 +1,73 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Commiting Kafka Offsets](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaOffsets)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaOffsets.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 9a39745df8ad75945e2d691368c8f897a2bdf429  translated_at: 2026-11-29 -->
+
+=== 自动提交偏移量
+
+ann:configuration.kafka.annotation.KafkaListener[] bean 处理偏移量的方式由 api:configuration.kafka.annotation.OffsetStrategy[] 枚举定义。
+
+下表汇总了枚举值及其行为：
+
+.Kafka 消息注解
+|===
+|值 |描述
+
+|api:configuration.kafka.annotation.OffsetStrategy#AUTO[]
+|自动提交偏移量。把 `enable.auto.commit` 设为 `true`
+
+|api:configuration.kafka.annotation.OffsetStrategy#DISABLED[]
+|禁用自动提交偏移量。把 `enable.auto.commit` 设为 `false`
+
+|api:configuration.kafka.annotation.OffsetStrategy#SYNC[]
+|在每个 `poll()` 循环结束时手动同步提交偏移量（无异常时）。把 `enable.auto.commit` 设为 `false`
+
+|api:configuration.kafka.annotation.OffsetStrategy#ASYNC[]
+|在每个 `poll()` 循环结束时手动异步提交偏移量（无异常时）。把 `enable.auto.commit` 设为 `false`
+
+|api:configuration.kafka.annotation.OffsetStrategy#SYNC_PER_RECORD[]
+|每条 `ConsumerRecord` 处理完成后手动同步提交偏移量。把 `enable.auto.commit` 设为 `false`
+
+|api:configuration.kafka.annotation.OffsetStrategy#ASYNC_PER_RECORD[]
+|每条 `ConsumerRecord` 处理完成后异步提交偏移量。把 `enable.auto.commit` 设为 `false`
+
+|api:configuration.kafka.annotation.OffsetStrategy#SEND_TO_TRANSACTION[]
+|仅在为 `@SendTo` 启用事务性生产者时可用。使用 `org.apache.kafka.clients.producer.Producer` 的 `sendOffsetsToTransaction` 方法把偏移量发送到事务。
+
+|===
+
+根据你的可靠性偏好或持久化要求，可以调整偏移量提交的方式与时机。
+
+对 `SYNC_PER_RECORD` 与 `ASYNC_PER_RECORD`，Micronaut 在调用监听器之前记录下一个偏移量，并在当前记录的处理流程结束后才提交它。
+
+- 如果监听器正常完成，当前记录会立即提交。
+- 如果监听器抛出异常且错误策略从下一条记录继续（`RESUME_AT_NEXT_RECORD` 或 `LOG_AND_RESUME_AT_NEXT_RECORD`），Micronaut 会处理该异常，然后提交失败记录的偏移量，使消费从下一个偏移量继续。
+- 如果监听器抛出异常且重试策略安排了另一次尝试，Micronaut 会回寻到失败的偏移量，并在重试期间不提交它。
+- 如果监听器抛出异常且重试策略耗尽了重试次数，Micronaut 会停止重试该记录，当前这一次尝试会越过它提交——除非设置了 `stopOnExhaustedRetry = true`；此时 Micronaut 回寻到失败的偏移量并暂停受影响的分区，不提交该记录。
+- 如果监听器抛出异常且使用了已弃用的 `NONE` 策略，Micronaut 会停止当前 `poll()` 循环，不对失败记录执行额外的每条记录提交。
+
+各错误策略的含义参见 xref:kafkaErrors.adoc[错误策略] 一节。
+
+=== 手动提交偏移量
+
+如果把 `OffsetStrategy` 设为 api:configuration.kafka.annotation.OffsetStrategy#DISABLED[]，提交偏移量就成了你的责任。
+
+有几种实现方式。
+
+最简单的方式是定义一个类型为 api:configuration.kafka.annotation.KafkaClient.Acknowledge[] 的参数，并调用 `ack()` 方法同步提交偏移量：
+
+.用 `ack()` 提交偏移量
+
+snippet::io.micronaut.kafka.docs.consumer.offsets.ack.ProductListener[tags="clazz"]
+
+<1> 自动提交偏移量已禁用
+<2> 监听器方法指定了类型为 api:configuration.kafka.annotation.KafkaClient.Acknowledge[] 的参数
+<3> 记录处理完成后调用 `ack()` 方法
+
+或者，你可以提供一个 `KafkaConsumer` 方法参数，并在准备好提交偏移量时自行调用 `commitSync` 或 `commitAsync`：
+
+.用 `KafkaConsumer` API 提交偏移量
+
+snippet::io.micronaut.kafka.docs.consumer.offsets.manual.ProductListener[tags="imports,clazz"]
+
+<1> 自动提交偏移量已禁用
+<2> 监听器方法声明接收偏移量数据与一个 `KafkaConsumer`
+<3> 记录处理完成后调用 `commitSync()` 方法

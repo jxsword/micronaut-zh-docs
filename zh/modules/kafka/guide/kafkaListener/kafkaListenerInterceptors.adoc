@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Intercepting Consumed Records](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaListenerInterceptors)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaListenerInterceptors.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: ccd9cdfeca85125c631563f55b293ca89a7bca3a  translated_at: 2026-11-29 -->
+
+要在 Micronaut 把被消费的记录绑定到 ann:configuration.kafka.annotation.KafkaListener[] 方法之前检查、过滤或包装它们，可以定义一个实现 api:configuration.kafka.ConsumerRecordInterceptor[] 的 bean。
+
+拦截器在监听器调用作用域内运行——对单条记录监听器在参数绑定之前，对批处理监听器在 Micronaut 构建批次参数之前。如果存在多个拦截器 bean，Micronaut 会按顺序应用它们。
+
+重写 `matches(..)` 方法可以把拦截器限定到特定监听器 bean 或方法。`intercept(..)` 方法接收一个 `InterceptionContext`，它暴露当前的 `ConsumerRecord` 以及监听器元数据，例如客户端 id、组 id、主题、分区与偏移量。
+
+拦截器可以：
+
+* 返回同一个 `ConsumerRecord`
+* 返回一个保留了原主题、分区与偏移量的包装 `ConsumerRecord`
+* 返回 `null` 以跳过该被消费记录的监听器调用
+
+Micronaut 继续使用被消费记录的坐标进行监听器路由、重试与偏移量管理，因此包装记录必须保留原主题、分区与偏移量。当 Micronaut 管理提交时，返回 `null` 仍会让配置的偏移量策略为该被消费记录推进。这使拦截器 API 适合基于头的过滤，而无需依赖可能干扰每条记录提交处理的 Kafka 消费者拦截器。
+
+如果你需要对底层 Kafka 客户端本身进行插桩，仍可使用 `BeanCreatedEventListener<Consumer<?, ?>>`。若目标是在绑定之前改变监听器所见的内容，优先使用 api:configuration.kafka.ConsumerRecordInterceptor[]。

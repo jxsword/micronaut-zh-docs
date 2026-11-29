@@ -1,0 +1,28 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Manually Assigning Offsets to a Consumer Bean](https://docs.micronaut.io/5.2.x/kafka/#kafka-manuallyAssigningOffsetsToAConsumerBean)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaSeek/manuallyAssigningOffsetsToAConsumerBean.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: dea5b113118cbdda6ec4affcb788265df64684ad  translated_at: 2026-11-29 -->
+
+有时你可能希望精确控制从哪个位置恢复消费消息。
+
+例如，如果你把偏移量存储在数据库中，可能希望消费者启动时从数据库读取偏移量，并从数据库中存储的位置开始读取。
+
+为支持这一用例，你的消费者 bean 可以实现 api:configuration.kafka.ConsumerSeekAware[] 接口：
+
+.用 `ConsumerSeekAware` API 手动寻址偏移量
+
+snippet::io.micronaut.kafka.docs.seek.aware.ProductListener[]
+
+<1> 实现 `ConsumerSeekAware` 接口
+<2> `onPartitionsRevoked` 可用于保存偏移量
+<3> `onPartitionsAssigned` 可用于读取偏移量并寻址到特定位置。在这个简单示例中我们只寻址到偏移量 1（跳过第一条记录）。
+
+TIP: api:configuration.kafka.ConsumerSeekAware[] 提供了便捷的 api:configuration.kafka.seek.KafkaSeeker[] 对象，可用于立即在底层消费者上执行 api:configuration.kafka.seek.KafkaSeekOperation[]。
+
+当需要对 Kafka 消费者进行更细粒度的访问时，你的消费者 bean 可以改为实现 link:{kafkaapi}/org/apache/kafka/clients/consumer/ConsumerRebalanceListener.html[ConsumerRebalanceListener] 与 api:configuration.kafka.ConsumerAware[] 接口：
+
+.用 `KafkaConsumer` API 手动寻址偏移量
+
+snippet::io.micronaut.kafka.docs.seek.rebalance.ProductListener[]
+
+<1> api:configuration.kafka.ConsumerAware[] 的 `setKafkaConsumer` 允许访问底层消费者
+<2> `onPartitionsRevoked` 可用于保存偏移量
+<3> `onPartitionsAssigned` 可用于读取偏移量并寻址到特定位置。在这个简单示例中我们只寻址到偏移量 1（跳过第一条记录）。

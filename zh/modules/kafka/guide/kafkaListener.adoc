@@ -1,0 +1,56 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Kafka Consumers Using @KafkaListener](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaListener)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: e97c21c2c4562c959fb9df2011e53c932dc9a1e6  translated_at: 2026-11-29 -->
+
+快速开始一节展示了 ann:configuration.kafka.annotation.KafkaListener[] 注解可实现功能的简单示例。
+
+使用 `@KafkaListener` 注解时，Micronaut 会构建一个 link:{kafkaapi}/org/apache/kafka/clients/consumer/KafkaConsumer.html[KafkaConsumer]，通过在特殊的 `consumer` 线程池中运行 `KafkaConsumer` 来启动 `poll` 循环。你可以根据应用中消费者的数量在 `application.yml` 中按需配置该线程池的大小：
+
+.配置 `consumer` 线程池
+[configuration]
+----
+micronaut:
+    executors:
+        consumer:
+            type: fixed
+            nThreads: 25
+----
+
+`KafkaConsumer` 实例是单线程的，因此你定义的每个 `@KafkaListener` 方法都会新建一个线程来执行 `poll` 循环。
+
+你可能希望扩展监听某个特定主题的消费者数量。有几种实现方式。例如，你可以运行应用的多个实例，每个 JVM 各含一个消费者。
+
+或者，你也可以按线程扩展。通过设置特定消费者 bean 将创建的 `threads` 数量：
+
+.按线程扩展
+
+snippet::io.micronaut.kafka.docs.consumer.threads.ScalingThreadsListener[tags="annotation", indent=0]
+
+上面的示例会创建 10 个 link:{kafkaapi}/org/apache/kafka/clients/consumer/KafkaConsumer.html[KafkaConsumer] 实例，每个都在独立线程中运行并加入 `myGroup` 消费者组。
+
+NOTE: @KafkaListener bean 默认是 singleton。使用多线程时，你必须同步对本地状态的访问，或将 bean 声明为 `@Prototype`。
+
+你还可以通过 `threadsValue` 让线程数可配置：
+
+.动态配置线程
+
+snippet::io.micronaut.kafka.docs.consumer.threads.DynamicThreadsListener[tags="annotation", indent=0]
+
+NOTE: 若两者同时设置，`threads` 会被 `threadsValue` 覆盖。
+
+默认情况下，Micronaut 会检查标注 `@Topic`、用于监听 `ConsumerRecord` 实例的方法签名，并从类型推断出合适的键与值 link:{kafkaapi}/org/apache/kafka/common/serialization/Deserializer.html[Deserializer]。
+
+.应用配置
+[configuration]
+----
+kafka:
+    consumers:
+        default:
+            allow.auto.create.topics: true
+        product:
+            bootstrap:
+              servers: localhost:9098
+----
+
+`kafka.consumers.default` 之下的属性作为共享默认值，应用于所有 link:{kafkaapi}/org/apache/kafka/clients/consumer/ConsumerConfig.html[ConsumerConfig] 兼容的消费者；而 `kafka.consumers.<id>` 之下的属性只应用于 `id` 匹配的消费者（未设置 `id` 时回退到 `groupId`）。上面的示例通过 `default` 键为所有消费者启用主题自动创建，并只为声明了 `@KafkaListener(id = "product")` 的监听器设置自定义 bootstrap 服务器。
+
+TIP: 更多信息参见指南 https://guides.micronaut.io/latest/testing-micronaut-kafka-listener-using-testcontainers.html[Testing Kafka Listener using Testcontainers with the Micronaut Framework]。

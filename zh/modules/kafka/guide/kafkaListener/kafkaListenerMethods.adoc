@@ -1,0 +1,143 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Defining @KafkaListener Methods](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaListenerMethods)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaListener/kafkaListenerMethods.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 7b6c8da387761e4ef470b9ccbe83739bf3f9a591  translated_at: 2026-11-29 -->
+
+到目前为止 ann:configuration.kafka.annotation.KafkaListener[] 注解的示例都比较简单，但在可定义的方法签名类型上，Micronaut 提供了很大灵活性。
+
+以下小节详细介绍受支持用例的示例。
+
+== 指定主题
+
+ann:configuration.kafka.annotation.Topic[] 注解可用于方法或类级别，指定监听哪些主题。
+
+在类级别使用 ann:configuration.kafka.annotation.Topic[] 时需要小心：标注了 ann:configuration.kafka.annotation.KafkaListener[] 的类的每个公共方法都会成为 Kafka 消费者，这可能并非所愿。
+
+TIP: 你可以使用占位符使主题名可配置：`@Topic("${my.topic.name:myTopic}")`
+
+你可以指定多个要监听的主题：
+
+.指定多个主题
+
+snippet::io.micronaut.kafka.docs.consumer.topics.ProductListener[tags=multiTopics, indent=0]
+
+你还可以指定一个或多个正则表达式来监听：
+
+.用正则表达式匹配主题
+
+snippet::io.micronaut.kafka.docs.consumer.topics.ProductListener[tags=patternTopics, indent=0]
+
+默认情况下，Micronaut 为每个标注 `@Topic` 的监听器方法创建一个 Kafka 消费者，即使多个方法位于同一个 ann:configuration.kafka.annotation.KafkaListener[] 类中。要为整个监听器创建单个消费者并按主题把记录路由到方法，请在 ann:configuration.kafka.annotation.KafkaListener[] 上设置 `consumerCreationStrategy = ConsumerCreationStrategy.PER_CLASS`。
+
+== 在一个主题上处理多种载荷类型
+
+Kafka 不会按 `@MessageBody` 类型路由记录。如果一个主题有意承载多种事件类型，更好的做法是使用单个监听器方法消费公共超类型，并在应用代码中按具体载荷分支处理。
+
+.消费公共超类型
+
+snippet::io.micronaut.kafka.docs.consumer.topics.FavoriteEventListener[tags=commonSupertype, indent=0]
+
+== 可用注解
+
+有多个注解可用于指定方法参数的绑定方式。
+
+下表汇总了这些注解及其用途，并附示例：
+
+.Kafka 消息注解
+|===
+|注解 |描述 |示例
+
+|https://docs.micronaut.io/latest/api/io/micronaut/messaging/annotation/MessageBody.html[@MessageBody]
+| 允许显式指明消息体
+|`@MessageBody Product product`
+
+|https://docs.micronaut.io/latest/api/io/micronaut/messaging/annotation/MessageHeader.html[@MessageHeader]
+| 允许把参数绑定到消息头
+|`@MessageHeader("X-My-Header") String myHeader`
+
+|ann:configuration.kafka.annotation.KafkaKey[]
+| 允许把参数绑定到消息键
+|`@KafkaKey String messageKey`
+
+|ann:configuration.kafka.annotation.KafkaPartition[]
+| 允许把参数绑定到接收消息的分区
+|`@KafkaPartition Integer partition`
+
+|===
+
+例如，可以使用 https://docs.micronaut.io/latest/api/io/micronaut/messaging/annotation/MessageHeader.html[@MessageHeader] 注解把参数值绑定到 `ConsumerRecord` 中包含的头。
+
+
+== 主题、分区与偏移量
+
+如果你需要引用主题、分区或偏移量，只需为每一项定义一个参数。
+
+下表汇总了示例参数及其与所处理 `ConsumerRecord` 的关系：
+
+.@KafkaListener 方法参数
+|===
+|参数 |描述
+
+|`String topic`
+| 主题名称
+
+|`long offset`
+| `ConsumerRecord` 的偏移量
+
+|`int partition`
+| `ConsumerRecord` 的分区
+
+|`long timestamp`
+| `ConsumerRecord` 的时间戳
+
+|===
+
+作为示例，下面的监听器方法将接收上述全部参数：
+
+.为偏移量、主题等指定参数
+
+snippet::io.micronaut.kafka.docs.consumer.config.ProductListener[tags=method, indent=0]
+
+<1> Kafka 键
+<2> 消息体
+<3> `ConsumerRecord` 的偏移量
+<4> `ConsumerRecord` 的分区
+<5> 主题。注意 `@Topic` 注解支持多个主题。
+
+== 接收 ConsumerRecord
+
+如果你愿意，也可以直接接收正在监听的整个 `ConsumerRecord` 对象。此时应为 `ConsumerRecord` 的键与值指定合适的泛型类型，以便 Micronaut 为两者各选出正确的反序列化器。
+
+考虑如下示例：
+
+.为偏移量、主题等指定参数
+
+snippet::io.micronaut.kafka.docs.consumer.config.ProductListener[tags=consumeRecord, indent=0]
+
+<1> 方法签名接受一个 `ConsumerRecord`，其键类型指定为 `String`、值类型指定为 POJO（`Product`）。
+<2> `value()` 方法用于获取值
+<3> `key()` 方法用于获取键
+
+== 接收与返回响应式类型
+
+除常见 Java 类型与 POJO 之外，你还可以定义接收响应式类型（例如 rx:Single[] 或 Reactor `Mono`）的监听器方法。
+
+向应用依赖添加 https://micronaut-projects.github.io/micronaut-reactor/latest/guide/[Micronaut Reactor] 或 https://micronaut-projects.github.io/micronaut-rxjava3/latest/guide/[Micronaut RxJava 3]。
+
+例如，使用 Reactor：
+
+.使用响应式类型
+
+snippet::io.micronaut.kafka.docs.consumer.reactive.ProductListener[tags=method, indent=0]
+
+<1> `@KafkaKey` 注解用于指示键
+<2> 用 `Mono` 接收消息体
+<3> `doOnSuccess` 方法用于处理结果
+
+注意此时方法返回 `Mono`，向 Micronaut 表示 `poll` 循环应继续；且当 `enable.auto.commit` 设为默认值 `true` 时，偏移量会被提交——可能在 `doOnSuccess` 被调用之前。
+
+这里的思路是你能编写不阻塞的消费者；但必须小心 `doOnSuccess` 方法中发生错误的情况，否则消息可能丢失。例如你可以在出错时重新投递该消息。
+
+或者，你可以使用 https://micronaut-projects.github.io/micronaut-core/latest/api/io/micronaut/core/annotation/Blocking.html[@Blocking] 注解告诉 Micronaut 以阻塞方式订阅返回的响应式类型——这会阻塞 `poll` 循环，阻止偏移量自动提交：
+
+.阻塞式响应式消费者
+
+snippet::io.micronaut.kafka.docs.consumer.reactive.ProductListener[tags=blocking, indent=0]
