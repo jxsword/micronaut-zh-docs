@@ -1,0 +1,10 @@
+# > 本文翻译自 Micronaut MongoDB 官方文档（5.2.x 分支基线，2026-11-29 锁定） [MongoDB – MongoDB](https://docs.micronaut.io/5.2.x/mongodb/#mongodb-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/mongodb/guide/toc.yml  upstream_commit: 9f5c6ac426225593739c4e9ffd89029768503dcb  upstream_hash: 3002ef47f20605eb52f7eb7f2cc017d97f90111e  translated_at: 2026-11-29 -->
+
+introduction: 介绍
+releaseHistory: 发布历史
+breaks: 破坏性变更
+setup: 设置 Mongo 驱动
+config: 配置 Mongo 驱动
+testing: MongoDB 与测试
+repository: 仓库

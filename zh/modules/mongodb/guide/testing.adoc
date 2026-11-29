@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut MongoDB 官方文档（5.2.x 分支基线，2026-11-29 锁定） [MongoDB – MongoDB and Testing](https://docs.micronaut.io/5.2.x/mongodb/#mongodb-testing)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mongodb/guide/testing.adoc  upstream_commit: 9f5c6ac426225593739c4e9ffd89029768503dcb  upstream_hash: 515355385cc1e906e0354271c12ade2e483a37e6  translated_at: 2026-11-29 -->
+
+[[testing]]
+https://micronaut-projects.github.io/micronaut-test-resources/latest/guide/#modules-mongodb[Micronaut Test Resources] 中的 MongoDb 支持（其使用 Java 版 Testcontainers 库）是测试 Mongo 交互的推荐方式。
+
+也可以直接使用 https://www.testcontainers.org/[Testcontainers for Java] 来测试 Mongo 交互。对 Spock 测试而言，这很简单：
+
+[source,groovy]
+----
+@Shared @AutoCleanup GenericContainer mongo =
+        new GenericContainer("mongo:4.0")
+                .withExposedPorts(27017)
+
+def setupSpec() {
+    mongo.start()
+}

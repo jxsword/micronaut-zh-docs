@@ -1,0 +1,13 @@
+The MongoDb support in https://micronaut-projects.github.io/micronaut-test-resources/latest/guide/#modules-mongodb[Micronaut Test Resources] – which uses the Testcontainers library for Java – is the recommended way to test Mongo interaction.
+
+Alternatively, https://www.testcontainers.org/[Testcontainers for Java] can be used directly to test Mongo interaction. For Spock tests this is a simple matter of:
+
+[source,groovy]
+----
+@Shared @AutoCleanup GenericContainer mongo =
+        new GenericContainer("mongo:4.0")
+                .withExposedPorts(27017)
+
+def setupSpec() {
+    mongo.start()
+}

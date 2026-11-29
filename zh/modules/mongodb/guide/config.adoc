@@ -1,0 +1,61 @@
+> 本文翻译自 Micronaut MongoDB 官方文档（5.2.x 分支基线，2026-11-29 锁定） [MongoDB – Configuring the Mongo Driver](https://docs.micronaut.io/5.2.x/mongodb/#mongodb-config)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mongodb/guide/config.adoc  upstream_commit: 9f5c6ac426225593739c4e9ffd89029768503dcb  upstream_hash: 426e6f8b616fe49f3ac48182cf83053924e978b0  translated_at: 2026-11-29 -->
+
+阻塞式客户端与非阻塞式客户端在驱动层面的配置选项有所不同。
+
+要配置阻塞式客户端选项，可以使用 `mongodb.options` 设置，它允许你配置 `MongoClientOptions.Builder` 类的任意属性。例如在 `application.yml` 中：
+
+.配置阻塞式驱动选项
+[source,yaml]
+----
+mongodb:
+    ...
+    options:
+        maxConnectionIdleTime: 10000
+        readConcern: majority
+----
+
+可用配置选项的更多信息请参见 api:configuration.mongo.reactive.DefaultMongoConfiguration[] 的 API。
+
+对于响应式驱动，api:configuration.mongo.reactive.DefaultReactiveMongoConfiguration[] 暴露了配置 Reactive Streams 驱动的选项。例如：
+
+
+.配置 Reactive Streams 驱动
+[source,yaml]
+----
+mongodb:
+    ...
+    cluster:
+        maxWaitQueueSize: 5
+    connectionPool:
+        maxSize: 20
+----
+
+==== 多个 MongoDB 驱动
+
+你可以使用 `mongodb.servers` 设置创建多个 MongoDB 连接。例如在 `application.yml` 中：
+
+.配置多个 MongoDB 驱动
+[source,yaml]
+----
+mongodb:
+    servers:
+        another:
+            uri: mongodb://localhost:27018
+----
+
+上述配置就绪后，可以使用名称 `another` 注入 `MongoClient`：
+
+[source,java]
+----
+import com.mongodb.reactivestreams.client.*;
+import jakarta.inject.*;
+...
+@Inject @Named("another") MongoClient mongoClient;
+----
+
+==== MongoDB 健康检查
+
+`mongo-reactive` 模块激活后，api:configuration.mongo.reactive.health.MongoHealthIndicator[] 会被激活，由 `/health` 端点与 api:health.CurrentHealthStatus[] 接口负责解析 MongoDB 连接的健康状况。
+
+更多信息参见 https://docs.micronaut.io/latest/guide/index.html#healthEndpoint[Health 端点] 一节。

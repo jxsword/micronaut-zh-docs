@@ -1,0 +1,64 @@
+schema: v1
+upstream:
+  remote: https://github.com/micronaut-projects/micronaut-mongodb
+  baseline_commit: 9f5c6ac426225593739c4e9ffd89029768503dcb
+  snapshot_date: '2026-11-29'
+files:
+- file: modules/mongodb/guide/breaks.adoc
+  blob_sha: 29d6719e05c093d41729bcfdfdebfc6644aa66bc
+  size: 166
+  status: current
+  zh: zh/modules/mongodb/guide/breaks.adoc
+  paragraphs: 2
+  updated_at: '2026-11-29'
+- file: modules/mongodb/guide/config.adoc
+  blob_sha: 426e6f8b616fe49f3ac48182cf83053924e978b0
+  size: 1893
+  status: current
+  zh: zh/modules/mongodb/guide/config.adoc
+  paragraphs: 21
+  updated_at: '2026-11-29'
+- file: modules/mongodb/guide/introduction.adoc
+  blob_sha: 2de9a5986e09c45d89172395944d3fa7506b2225
+  size: 755
+  status: current
+  zh: zh/modules/mongodb/guide/introduction.adoc
+  paragraphs: 3
+  updated_at: '2026-11-29'
+- file: modules/mongodb/guide/releaseHistory.adoc
+  blob_sha: 27a32c8d794821198b94792d5480f7985d5dce77
+  size: 161
+  status: current
+  zh: zh/modules/mongodb/guide/releaseHistory.adoc
+  paragraphs: 2
+  updated_at: '2026-11-29'
+- file: modules/mongodb/guide/repository.adoc
+  blob_sha: c44680d761fc97722ba730443c2296b49e60755a
+  size: 130
+  status: current
+  zh: zh/modules/mongodb/guide/repository.adoc
+  paragraphs: 2
+  updated_at: '2026-11-29'
+- file: modules/mongodb/guide/setup.adoc
+  blob_sha: 44da921fc1cf4b78e84617dfa2c8555921921c50
+  size: 2822
+  status: current
+  zh: zh/modules/mongodb/guide/setup.adoc
+  paragraphs: 32
+  updated_at: '2026-11-29'
+- file: modules/mongodb/guide/testing.adoc
+  blob_sha: 515355385cc1e906e0354271c12ade2e483a37e6
+  size: 601
+  status: current
+  zh: zh/modules/mongodb/guide/testing.adoc
+  paragraphs: 4
+  updated_at: '2026-11-29'
+- file: modules/mongodb/guide/toc.yml
+  blob_sha: 3002ef47f20605eb52f7eb7f2cc017d97f90111e
+  size: 208
+  status: current
+  zh: zh/modules/mongodb/guide/toc.yml
+  paragraphs: 1
+  updated_at: '2026-11-29'
+ref: 5.2.x
+locked_at: '2026-11-29'

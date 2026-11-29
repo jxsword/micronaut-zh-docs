@@ -1,0 +1,64 @@
+> 本文翻译自 Micronaut MongoDB 官方文档（5.2.x 分支基线，2026-11-29 锁定） [MongoDB – Setting up the Mongo Driver](https://docs.micronaut.io/5.2.x/mongodb/#mongodb-setup)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mongodb/guide/setup.adoc  upstream_commit: 9f5c6ac426225593739c4e9ffd89029768503dcb  upstream_hash: 44da921fc1cf4b78e84617dfa2c8555921921c50  translated_at: 2026-11-29 -->
+
+[TIP]
+.使用 CLI
+====
+如果你正使用 Micronaut CLI 创建项目，提供 `mongo-reactive` 特性即可在项目中配置原生 MongoDB 驱动：
+----
+$ mn create-app my-app --features mongo-reactive
+----
+====
+
+Micronaut 内置了自动配置原生 MongoDB Java 驱动的配置。要使用该配置，请向应用添加以下依赖：
+
+dependency:micronaut-mongo-reactive[groupId="io.micronaut.mongodb"]
+
+然后在 `application.yml` 中配置 MongoDB 服务器的 URI：
+
+.配置 MongoDB 服务器
+[source,yaml]
+----
+mongodb:
+    uri: mongodb://username:password@localhost:27017/databaseName
+----
+
+TIP: `mongodb.uri` 遵循 https://docs.mongodb.com/manual/reference/connection-string[MongoDB 连接字符串] 格式。
+
+随后即可通过依赖注入使用非阻塞的 Reactive Streams（响应式流）http://mongodb.github.io/mongo-java-driver-reactivestreams/1.8/javadoc/com/mongodb/reactivestreams/client/MongoClient.html[MongoClient]。
+
+要使用阻塞式驱动，请向应用添加 `micronaut-mongo-sync` 模块的依赖。
+
+dependency:micronaut-mongo-sync[groupId="io.micronaut.mongodb"]
+
+然后阻塞式 https://mongodb.github.io/mongo-java-driver/4.0/apidocs/com/mongodb/client/MongoClient.html[MongoClient] 即可用于注入。
+
+
+==== 使用 GORM for MongoDB
+
+[TIP]
+.使用 CLI
+====
+如果你正使用 Micronaut CLI 创建项目，提供 `mongo-gorm` 特性即可在项目中配置 GORM for MongoDB：
+----
+$ mn create-app my-app --features mongo-gorm
+----
+====
+
+对 Groovy 用户与熟悉 Grails 的用户，Micronaut 为使用 http://gorm.grails.org/latest/mongodb/manual[GORM for MongoDB] 提供了专门支持。
+
+要加入 GORM for MongoDB 支持，先按前文说明配置 MongoDB 连接，再向应用添加以下依赖：
+
+.build.gradle
+[source,groovy]
+----
+compile "io.micronaut.configuration:micronaut-mongo-gorm"
+----
+
+WARNING: 对于 GORM for MongoDB，你需要单独配置数据库名称，即在 `application.yml` 中设置 `grails.mongodb.databaseName` 属性。
+
+在 Micronaut 中使用 GORM for MongoDB 还需注意以下几点：
+
+* 你希望作为 GORM 实体的每个类都应标注 `grails.gorm.annotation.Entity` 注解。
+* 每个与 GORM 交互的方法都应标注 GORM 的 `grails.gorm.transactions.Transactional`，以确保会话存在。你也可以在类上添加 `@Transactional` 注解。
+* 默认情况下，Micronaut 会相对于你的 `Application` 类扫描实体。如需自定义，可在启动应用时通过 api:context.ApplicationContextBuilder[] 指定额外的包。

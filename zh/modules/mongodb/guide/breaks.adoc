@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut MongoDB 官方文档（5.2.x 分支基线，2026-11-29 锁定） [MongoDB – Breaking Changes](https://docs.micronaut.io/5.2.x/mongodb/#mongodb-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mongodb/guide/breaks.adoc  upstream_commit: 9f5c6ac426225593739c4e9ffd89029768503dcb  upstream_hash: 29d6719e05c093d41729bcfdfdebfc6644aa66bc  translated_at: 2026-11-29 -->
+
+=== 5.0.0 版本
+
+已移除对使用 `flapdoodle` 进行测试的支持。请改用 `test-containers`，详见 xref:#testing[MongoDB 与测试]。

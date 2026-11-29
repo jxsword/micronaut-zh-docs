@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut MongoDB 官方文档（5.2.x 分支基线，2026-11-29 锁定） [MongoDB – Introduction](https://docs.micronaut.io/5.2.x/mongodb/#mongodb-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mongodb/guide/introduction.adoc  upstream_commit: 9f5c6ac426225593739c4e9ffd89029768503dcb  upstream_hash: 2de9a5986e09c45d89172395944d3fa7506b2225  translated_at: 2026-11-29 -->
+
+本项目包含 Micronaut 与 MongoDB 之间的集成。
+
+注意，本项目只提供对 MongoDB 客户端驱动（同步与响应式两者）的低层访问。如果你想要更完整的体验（包括对数据访问仓库的支持），请参阅 https://micronaut-projects.github.io/micronaut-data/latest/guide/#mongo[Micronaut Data MongoDB] 文档，以及这些实用指南：
+
+* https://guides.micronaut.io/latest/micronaut-data-mongodb-synchronous.html[了解如何使用 Micronaut Data 与 MongoDB Sync 驱动访问 MongoDB 数据库。]
+* https://guides.micronaut.io/latest/micronaut-data-mongodb-asynchronous.html[了解如何异步访问 MongoDB 数据库（基于 Micronaut Data）。]
