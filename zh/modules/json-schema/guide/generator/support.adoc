@@ -1,0 +1,67 @@
+> 本文翻译自 Micronaut JSON Schema 官方文档（2.3.x 分支基线，2026-11-30 锁定） [JSON Schema – Supported JSON Schema Keywords and Limitations](https://docs.micronaut.io/5.2.x/json-schema/#json-schema-support)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/json-schema/guide/generator/support.adoc  upstream_commit: 2fff3c1bcb81f5929c1764b3ca65a72e5cceb376  upstream_hash: eb26a8da15d6480b756195589b02242526281a02  translated_at: 2026-11-30 -->
+
+生成过程会处理以下 JSON schema 关键字：
+
+[cols="2,1,4", options="header"]
+|===
+| JSON Schema 关键字 | 支持 | 说明或限制
+| `$id` | ✅ |
+| `$schema` | ✅ |
+| `type` | ✅ | 接受的类型关键字为：`array`、`boolean`、`null`、`number`、`integer`、`object` 与 `string`。type 关键字可以接受类型值数组。但当存在多个非 null 类型时，生成的类型将是 `java.lang.Object` 或所选语言中的等价物。
+| `title` | ✅ |
+| `description` | ✅ |
+| `properties` | ✅ |
+| `$comment` | ❌ |
+| `$ref` | ✅ | 接受 self、local、remote 与 url 引用。但对于远程引用，生成需要在配置时给出顶层本地输入目录。
+| `$dynamicRef` | ❌ |
+| `$defs` | ✅ | 也接受 `definitions` 关键字。
+| `format` | ✅ | 给定 format 时，以最接近的既有类决定对象的类型。例如，对 `""type": "string", "format": "date""` schema，在 Java 中创建 `LocalDate` 对象。受支持的 format 关键字为：`date`、`date-time`、`time`、`duration`、`ipv4`、`ipv6`、`uuid`、`uri`、`iri` 与 `json-pointer`。
+| `const` | ✅ |
+| `enum` | ✅ |
+| `items` | ✅ |
+| `oneOf` | ✅ | 只有顶层的 `oneOf` 关系才作为继承关系处理。若包含基本类型，则被丢弃。在 properties 或 definitions 内给出的 `oneOf` 关键字会被丢弃。任何被丢弃关系的类型将为 `java.lang.Object` 或所选语言中的等价物。
+| `allOf` | ✅ |
+| `anyOf` | ✅ | 从 anyOf 关键字选择的策略：为空时返回 null；单 schema 时返回该 schema；两个 schema 但其中一个类型为 "NULL" 时，返回非 null 的 schema；所有 schema 类型相同时，合并全部并返回；否则返回空 Object schema。
+| `discriminator`、`propertyName`、`mapping` | ✅ | 这些关键字实际上不属于 JSON schema，但常被使用（与 `oneOf` 一起）。它们定义于一个类似的 https://swagger.io/docs/specification/v3_0/data-models/inheritance-and-polymorphism/#discriminator[specification] 中。
+| `additionalProperties` | ✅ |
+| `patternProperties` | ❌ |
+| `unevaluatedProperties` | ❌ |
+| `defaultValue`、`default` | ❌ | 尽管默认值通常被丢弃，但它们在 `enum` 类型中受支持。
+| `deprecated` | ❌ |
+| `readOnly` | ❌ |
+| `writeOnly` | ❌ |
+| `examples` | ❌ |
+| `not` | ❌ |
+| `if-then-else` | ❌ |
+|===
+
+NOTE: 源码生成根据 schema 的值决定用哪种对象类型表示 schema。接口用于表示 `oneOf` 关系。使用 `enum` 关键字时创建枚举类。当对象属于继承关系、属性过多不适合 record（255+）、具有 `const` 属性或具有 additional properties 时，创建类对象。其余带属性的对象情形创建 record。
+
+校验条件通过 `jakarta.validation.constraints` 注解保留在生成的 bean 上。以下是受支持的 JSON schema 校验关键字及其对应注解的列表：
+[cols="2,1,2, 2", options="header"]
+|===
+| 校验关键字 | 支持 | 等价注解 | 说明
+| `required` | ✅ | `NotNull` |
+| `dependentRequired` | ❌ | |
+| `nullable` | ✅ | `jakarta.annotation.Nullable` |
+| `multipleOf` | ❌ | |
+| `minimum` | ✅ | `Min` 或 `DecimalMin` | 取决于类型是整数还是浮点数。
+| `maximum` | ✅ | `Max` 或 `DecimalMax` | 取决于类型是整数还是浮点数。
+| `exclusiveMinimum` | ✅ | `Min` 或 `DecimalMin` | 取决于类型是整数还是浮点数。
+| `exclusiveMaximum` | ✅ | `Max` 或 `DecimalMax` | 取决于类型是整数还是浮点数。
+| `maxLength` | ✅ | `Size` |
+| `minLength` | ✅ | `Size` |
+| `maxItems` | ✅ | `Size` |
+| `minItems` | ✅ | `Size` |
+| `uniqueItems` | ✅ | | 为 true 时生成 Set 对象而非默认的 List 对象。
+| `maxContains` | ✅ | `Size` |
+| `minContains` | ✅ | `Size` |
+| `contains` | ✅ | | 仅当未找到 `array` 的 `items` 关键字时处理该关键字。与 JSON schema 描述不同，`contains` 关键字会对数组中的所有条目校验。
+| `pattern` | ✅ | `Pattern` | 对字符串完全支持，对数值类型支持有限。数值类型上的 pattern 信息可帮助判断值为正、零或负。
+| `email` | ✅ | `Email` | `format\'s email` 关键字。
+| `prefixItems` | ❌ | |
+| `propertyNames` | ❌ | |
+| `minProperties` | ❌ | |
+| `maxProperties` | ❌ | |
+|===

@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut JSON Schema 官方文档（2.3.x 分支基线，2026-11-30 锁定） [JSON Schema – Introduction](https://docs.micronaut.io/5.2.x/json-schema/#json-schema-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/json-schema/guide/introduction.adoc  upstream_commit: 0fcb6fee7f332b6ac46393d534aa95cf3df0ff72  upstream_hash: 506a89c187ad1e98c79b99ba7f871272b11b12ce  translated_at: 2026-11-30 -->
+
+link:https://json-schema.org/[JSON Schema] 是一种人类可读的数据交换格式，还能保障 JSON 数据的一致性、有效性与互操作性。
+
+Micronaut JSON Schema 协助在您的应用中进行 schema 与 bean 之间的相互转换。
+
+它还包含一个配置校验器，可以针对类路径（classpath）上的 JSON Schema 校验 Micronaut 配置。

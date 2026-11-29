@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Programmatic JSON-B Configuration](https://docs.micronaut.io/5.2.x/serde/#serde-programmaticConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/jsonbAnnotations/programmaticConfiguration.adoc  upstream_commit: a83363f9102ff790b250d679ffcc3aee30e9e842  upstream_hash: ff767a103a3620f305d4025f56c2c4e899e08052  translated_at: 2026-11-30 -->
+
+通过定义 `JsonbConfig` bean 可以支持编程式 JSON-B 配置。
+
+snippet::example.ProgrammaticJsonbConfigFactory[project-base="doc-examples/example-jsonb", source="main"]
+
+配置的序列化器、反序列化器与适配器按传给 `JsonbConfig` 的顺序应用。如果多个回调匹配同一类型，第一个匹配的已配置回调胜出。
+
+当您提供自定义 `JsonbConfig` bean 时，它会替换 Micronaut 提供的、收集扩展 bean 的默认配置。请在该配置上注册应用所需的每个 JSON-B 运行时定制。
+
+编程式配置使用的序列化器与反序列化器是普通的 JSON-B 回调实现：
+
+snippet::example.ProgrammaticCodeSerializer[project-base="doc-examples/example-jsonb", source="main"]
+
+snippet::example.ProgrammaticCodeDeserializer[project-base="doc-examples/example-jsonb", source="main"]

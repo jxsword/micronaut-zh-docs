@@ -1,0 +1,38 @@
+> 本文翻译自 Micronaut Jackson XML 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Jackson XML – Example](https://docs.micronaut.io/5.2.x/jackson-xml/#jackson-xml-example)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jackson-xml/guide/example.adoc  upstream_commit: d351f922b794878f16c93b4d9e41d7ed96a56c08  upstream_hash: 36db894bb8fa77d12455283e8c5375f43c34914e  translated_at: 2026-11-30 -->
+
+要发送如下 XML 文档：
+
+[source,xml]
+----
+<book>
+    <name>Huckleberry Finn</name>
+</book>
+----
+
+您可以定义如下 POJO：
+
+snippet::io.micronaut.xml.jackson.docs.Book[]
+
+要返回如下 XML 文档：
+
+[source,xml]
+----
+<book isbn="f594e59e-6c2d-41b3-ba77-a3aabafceae4">
+    <name>Huckleberry Finn</name>
+</book>
+----
+
+
+您可以定义如下 POJO：
+
+snippet::io.micronaut.xml.jackson.docs.BookSaved[]
+
+要在 Micronaut Controller 中接收与发送 XML，您可以用
+https://docs.micronaut.io/latest/api/io/micronaut/http/annotation/Produces.html[`@Produces`] 与 https://docs.micronaut.io/latest/api/io/micronaut/http/annotation/Consumes.html[`@Consumes`] 注解指定 `Accept` HTTP 头与响应的 `Content-Type`。
+
+snippet::io.micronaut.xml.jackson.docs.BookController[]
+
+此外，您还可以用 Micronaut HTTP 客户端发送与接收 XML。
+
+snippet::io.micronaut.xml.jackson.docs.BookClient[]

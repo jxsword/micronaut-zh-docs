@@ -1,0 +1,181 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – YAML](https://docs.micronaut.io/5.2.x/serde/#serde-yamlQuick)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/quickStart/yamlQuick.adoc  upstream_commit: bf522caf5c0550241d8776575dc1fec1c8e39ded  upstream_hash: 93b81951b27957a248cd84c63bd9b0a771e9d442  translated_at: 2026-11-30 -->
+
+Micronaut Serialization 通过 `micronaut-serde-yaml` 模块支持读写 YAML 文档。
+
+将以下构件添加到 `dependencies` 块：
+
+dependency:micronaut-serde-yaml[groupId="io.micronaut.serde",scope="implementation"]
+
+NOTE: `micronaut-serde-yaml` 仅将 `snakeyaml-engine` 的事件式解析器与发射器用作令牌源与汇。对象映射由 Micronaut Serialization 的构建期序列化器与反序列化器执行，不涉及 SnakeYAML 的对象构造，也不涉及 Jackson Databind。
+
+YAML mapper 以具名 api:serde.ObjectMapper[] bean 暴露。当您想读写 YAML 数据时，用 `yaml` 限定符（qualifier）注入，或按其具体类型 api:serde.yaml.YamlObjectMapper[] 注入。当 `micronaut-serde-jackson` 也存在时，Jackson 仍是主要的 JSON mapper：
+
+snippet::example.YamlReportService[project-base="doc-examples/example", source="main"]
+
+依赖配置正确后，定义一个可序列化的类型：
+
+snippet::example.YamlLibrary[project-base="doc-examples/example", source="main"]
+
+该 mapper 读写 Micronaut Serialization 支持的相同类型。示例模型写为：
+
+[source,yaml]
+----
+name: City Library
+books:
+- The Stand
+- VALIS
+----
+
+以下可执行示例写入并读取该模型：
+
+snippet::example.YamlQuickStartTest[project-base="doc-examples/example"]
+
+== 读取 YAML
+
+文档的根节点可以是映射、序列或标量，因此 `List<Book>` 从顶层序列读取，`String` 从裸标量读取。只读取一个文档：显式的 `---` 起始标记与 `...` 结束标记是可接受的，但同一输入中的第二个文档会被拒绝。空输入同样会被拒绝。
+
+纯标量按 YAML 1.2 core schema 定型。带引号的标量始终是字符串；整数可用十进制、八进制（`0o17`）或十六进制（`0x1F`）记法书写；`.inf`、`-.inf` 与 `.nan` 会被读取为非有限浮点值。不适合 `long` 或 `double` 的数字在读入 `BigInteger` 或 `BigDecimal` 时保留精度。映射键必须是标量；用 `?` 指示符写的复杂键会被拒绝。
+
+锚点、别名与合并键在读取时解析：
+
+[source,yaml]
+----
+defaults: &defaults
+  timeout: 30
+  retries: 3
+service:
+  <<: *defaults
+  retries: 5
+----
+
+别名会重放被锚定的节点，包括其中已解析的别名或合并。合并键 `<<` 会把被引用映射的条目（或被引用序列中每个映射的条目）拼接进外围映射。映射自身定义的键始终优先于合并来的键，无论它写在映射的哪个位置；合并序列中靠前的映射也按合并键规范要求优先于其后的映射。未知属性（包括嵌套映射与序列）会被跳过，与 JSON 相同。
+
+NOTE: 由于映射定义的键只有在该映射结束时才全部已知，合并条目会在外围映射的末尾读取。这对 bean 与 record 是不可见的，只会改变从使用合并键的映射中读取的 `Map` 的迭代顺序。Jackson Databind 则允许合并键覆盖写在合并键之前的键；Micronaut Serialization 此处遵循规范。
+
+== 读取特性
+
+YAML 读取行为在 `micronaut.serde.format.yaml.read-features` 下配置：
+
+[configuration]
+----
+micronaut:
+  serde:
+    format:
+      yaml:
+        read-features:
+          boolean-as-strings: true
+          empty-string-as-null: true
+          code-point-limit: 3145728
+----
+
+`boolean-as-strings`:: 启用时，`yes`、`no`、`on` 与 `off` 等旧式 YAML 布尔类值会被读取为字符串。规范的 `true` 与 `false` 值仍为布尔。禁用它可将旧式值解释为布尔。
+
+`empty-string-as-null`:: 启用时，`key:` 这类空纯标量会读取为 `null`。禁用它则读取为空字符串。带引号的空字符串仍为字符串。
+
+`code-point-limit`:: 单个 YAML 输入可包含的最大字符数。超限输入在解析前被拒绝，从而约束不可信文档可占用的内存。默认值为 3 MiB。文档的嵌套深度像其他格式一样受 `micronaut.serde.maximum-nesting-depth` 约束。别名展开同样有上限——按每个别名与整个文档计量——递归文档、指数扩张文档以及简单重复别名指向大锚定节点的文档会失败，而不是消耗内存。
+
+== 写入特性
+
+YAML 写入行为在 `micronaut.serde.format.yaml.write-features` 下配置。所有可用设置可以如下一并配置；通常只需指定与默认值不同的设置：
+
+[configuration]
+----
+micronaut:
+  serde:
+    format:
+      yaml:
+        write-features:
+          write-style: BLOCK
+          indent: 2
+          explicit-start: false
+          explicit-end: false
+          minimize-quotes: true
+          literal-block-style: false
+          split-lines: true
+          canonical-output: false
+          indent-arrays: false
+          indent-arrays-with-indicator: false
+          allow-long-keys: false
+          use-yaml-nonfinite-notation: true
+----
+
+=== 文档与集合布局
+
+`write-style`:: 选择 `BLOCK` 或 `FLOW` 集合输出。例如 flow 风格会把包含序列的映射写为 `{values: [A, B]}`。
+
+`indent`:: 控制每个嵌套映射层级使用的空格数。默认值为 2。
+
+`explicit-start` 与 `explicit-end`:: 分别添加 YAML 文档标记 `---` 与 `...`：
+
+[source,yaml]
+----
+---
+key: value
+...
+----
+
+`canonical-output`:: 强制规范化 YAML 输出。集合使用显式 flow 语法，标量加引号，映射键使用 `?`，文档以 `---` 开头：
+
+[source,yaml]
+----
+---
+{
+  ? "key"
+  : "value",
+}
+----
+
+`indent-arrays`:: 在块序列指示符前添加一个空格：
+
+[source,yaml]
+----
+values:
+ - A
+ - B
+----
+
+`indent-arrays-with-indicator`:: 将序列指示符缩进两个空格，并在对齐嵌套序列内容时包含该偏移。两个数组缩进特性都启用时，此设置优先：
+
+[source,yaml]
+----
+values:
+  - A
+  - B
+----
+
+`allow-long-keys`:: 将简单键上限从 128 提高到 1024 个字符。不启用时，更长的键以 YAML 显式 `?` 键语法写出；启用后，符合条件的长键保持 `key: value` 形式。
+
+=== 标量格式化
+
+`minimize-quotes`:: 在 YAML 允许时省略字符串的引号。否则会被读回为其他类型的字符串（例如 `true`、`null` 或 `123`）以及包含 YAML 指示符的字符串保持引号。禁用它会把 `hello world` 这类字符串写为 `"hello world"`。多行字符串在引号最小化的同时以字面块风格写出。
+
+`literal-block-style`:: 即使 `minimize-quotes` 禁用，也以 YAML 字面块风格写出多行字符串：
+
+[source,yaml]
+----
+text: |-
+  Hello
+  World
+----
+
+`split-lines`:: 允许长的双引号字符串跨行折行。当引号字符串必须保持在单行输出时禁用。
+
+`use-yaml-nonfinite-notation`:: 将非有限浮点值写为 `.nan`、`.inf` 与 `-.inf`。禁用它则以 `NaN`、`Infinity` 与 `-Infinity` 写出，以兼容面向 Java 的消费者。
+
+文档始终以 `\n` 换行符写出，因此在任何平台上输出都一致。
+
+== HTTP
+
+该模块为 `application/yaml` 即 RFC 9512，以及旧式 `application/x-yaml` 媒体类型注册了消息体处理器，因此控制器与客户端可以消费与产出 YAML 请求体：
+
+snippet::example.YamlBookController[project-base="doc-examples/example", source="main"]
+
+提供常量 api:serde.yaml.YamlMediaTypes[]#APPLICATION_YAML 与 api:serde.yaml.YamlMediaTypes[]#APPLICATION_X_YAML 以便使用。JSON 仍是内容协商的默认值；YAML 由请求的 `Content-Type` 与 `Accept` 头选择。
+
+== 限制
+
+* 每个输入只支持一个文档。
+* 映射键必须是标量。
+* 核心 schema 类型（`!!str`、`!!int`、`!!float`、`!!bool`、`!!null`）的显式 YAML 标签会被遵循；其他标签读取为字符串，且不写出任何标签。
+* 不写出锚点与别名。重复对象引用被序列化为副本，Jackson 的 `USE_NATIVE_OBJECT_ID` 与 `USE_NATIVE_TYPE_ID` 特性没有等价物。

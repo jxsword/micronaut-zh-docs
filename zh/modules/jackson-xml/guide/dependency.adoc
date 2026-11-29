@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut Jackson XML 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Jackson XML – Dependency](https://docs.micronaut.io/5.2.x/jackson-xml/#jackson-xml-dependency)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jackson-xml/guide/dependency.adoc  upstream_commit: d351f922b794878f16c93b4d9e41d7ed96a56c08  upstream_hash: d300a2f82c538064c0e2431079d1612033dd0e2c  translated_at: 2026-11-30 -->
+
+要使用 Micronaut Jackson XML，请添加以下依赖：
+
+dependency:micronaut-jackson-xml[groupId="io.micronaut.xml"]
+
+更多信息请参阅 https://github.com/FasterXML/jackson-dataformat-xml[Jackson XML] 文档。

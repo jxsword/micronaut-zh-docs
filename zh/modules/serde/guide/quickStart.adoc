@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Quick Start](https://docs.micronaut.io/5.2.x/serde/#serde-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/quickStart.adoc  upstream_commit: bf522caf5c0550241d8776575dc1fec1c8e39ded  upstream_hash: 3032e8e9a0485340665282aa13b4b837409d3087  translated_at: 2026-11-30 -->
+
+使用 Micronaut Serialization 有多种方式，包括注解模型与运行时的选择。
+
+不过第一步是配置必要的注解处理器依赖：
+
+dependency:micronaut-serde-processor[groupId="io.micronaut.serde",scope="annotationProcessor"]
+
+NOTE: 对于 Kotlin，请在 https://docs.micronaut.io/4.4.3/guide/#kaptOrKsp[kapt or ksp scope] 中添加 `micronaut-serde-processor` 依赖；对于 Groovy，请在 compileOnly 作用域添加 `micronaut-serde-processor`；对于 Python，请按上所示将其添加到 `pyproject.toml` 的 `build` 依赖中。
+
+然后您应当选择您想要的「基于注解的编程模型 + 运行时实现」组合。

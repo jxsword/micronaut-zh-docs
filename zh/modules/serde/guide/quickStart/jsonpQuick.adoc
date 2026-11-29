@@ -1,0 +1,44 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – JSON-B Annotations & JSON-P](https://docs.micronaut.io/5.2.x/serde/#serde-jsonpQuick)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/quickStart/jsonpQuick.adoc  upstream_commit: bf522caf5c0550241d8776575dc1fec1c8e39ded  upstream_hash: 08482f10e832d2cf11f8d5c44592fe68e3e30409  translated_at: 2026-11-30 -->
+
+要完全移除对 Jackson Databind 的全部依赖，并在源代码中使用 JSON-B 注解、在运行时使用 JSON-P，请将 `micronaut-jackson-databind` 替换为 Micronaut Serialization。
+
+Micronaut Serialization 提供三个用途各异的 Jakarta JSON 构件：
+
+* `micronaut-serde-jsonp` 是由 Eclipse Parsson 支持的既有 JSON-P 流集成。
+* `micronaut-serde-jsonp-impl` 是 Micronaut 原生的 JSON-P provider。它实现 `jakarta.json.spi.JsonProvider` 而不依赖 Parsson，且不使用反射。
+* `micronaut-serde-jsonb` 是由 Micronaut Serialization 支持的 JSON-B 运行时 provider。它实现 `jakarta.json.bind.spi.JsonbProvider`；当 Micronaut 内省与序列化元数据无法满足规范要求的运行时类型时，JSON-B 兼容行为仅作为隔离的回退使用反射。
+
+将以下构件添加到 `dependencies` 块：
+
+dependency:micronaut-serde-jsonp[groupId="io.micronaut.serde",scope="implementation"]
+
+当您的应用或库直接调用 Jakarta JSON-P provider API 时，使用 Micronaut 原生的 JSON-P provider：
+
+dependency:micronaut-serde-jsonp-impl[groupId="io.micronaut.serde",scope="implementation"]
+
+当您的应用或库调用 `JsonbBuilder` 或 `JsonbProvider` 时，使用 JSON-B 运行时 provider：
+
+dependency:micronaut-serde-jsonb[groupId="io.micronaut.serde",scope="implementation"]
+
+这些 provider 通过标准的 Jakarta service loader 文件加载：
+
+* `META-INF/services/jakarta.json.spi.JsonProvider`
+* `META-INF/services/jakarta.json.bind.spi.JsonbProvider`
+
+WARNING: 如果您的第三方依赖直接依赖 Jackson Databind，那么省略它可能不是一个可选项。
+
+依赖配置正确后，您就可以定义一个要序列化的对象：
+
+snippet::example.Book[project-base="doc-examples/example-jsonb", source="main"]
+
+<1> 该类型标注了 ann:serde.annotation.Serdeable[]，以启用序列化/反序列化
+<2> 您可以使用 JSON-B 注解中的 `@JsonbProperty`
+<3> 您可以使用 JSON-B 注解中的 `@JsonbCreator`
+
+[.lang-python]
+NOTE: 第三个 callout 没有 Python 对应物：`@dataclass` 会生成 creator，因此没有可供 `@JsonbCreator` 注解的内容。
+
+一旦有了可序列化与反序列化的类型，您就可以使用 api:serde.ObjectMapper[] 接口来进行：
+
+snippet::example.BookTest[project-base="doc-examples/example"]

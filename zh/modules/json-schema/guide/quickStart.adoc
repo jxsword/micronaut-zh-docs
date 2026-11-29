@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut JSON Schema 官方文档（2.3.x 分支基线，2026-11-30 锁定） [JSON Schema – Quick Start](https://docs.micronaut.io/5.2.x/json-schema/#json-schema-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/json-schema/guide/quickStart.adoc  upstream_commit: 98bba9ec944c42b4dfde2603739393873f14db78  upstream_hash: 8795c853c6e3d6beba0195b58ab22913aacee401  translated_at: 2026-11-30 -->
+
+用 link:{api}/io/micronaut/jsonschema/JsonSchema.html[JsonSchema] 注解标注 bean，以在构建期触发为它创建
+schema：
+
+snippet::io.micronaut.jsonschema.test.Llama[]
+
+<1> 添加 link:{api}/io/micronaut/jsonschema/JsonSchema.html[JsonSchema] 注解。
+<2> （可选）要使用 Micronaut Serialization 作为应用的序列化方案，请参阅
+    link:https://micronaut-projects.github.io/micronaut-serialization/latest/guide/[Micronaut Serialization]
+    文档并为 bean 添加 `Serdeable` 注解。
+<3> 为 bean 添加其他必需的注解。受支持的注解见后续章节。
+<4> JavaDoc 会作为 schema 描述添加。
+
+类路径上将创建以下文件：`META-INF/schemas/llama.schema.json`。
+
+[source,json]
+----
+include::json-schema-validation/src/test/resources/expected-llama.schema.json[]
+----
+
+它可以在您的应用中使用，并会包含进 jar 文件。

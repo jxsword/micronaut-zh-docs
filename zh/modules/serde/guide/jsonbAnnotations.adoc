@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – JSON-B Support](https://docs.micronaut.io/5.2.x/serde/#serde-jsonbAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/jsonbAnnotations.adoc  upstream_commit: a83363f9102ff790b250d679ffcc3aee30e9e842  upstream_hash: 0b039ccf3ed99e78631779b23f66b48c6727abd8  translated_at: 2026-11-30 -->
+
+Micronaut Serialization 通过编译期序列化器元数据支持 JSON-B 注解，并在 `micronaut-serde-jsonb` 模块中提供 JSON-B 运行时 provider。
+
+如果您只在通过 Micronaut Serialization API 序列化的类上使用 JSON-B 注解，请将 `jakarta.json.bind-api` 作为仅编译期（compile-only）依赖引入。如果您需要 `jakarta.json.bind.Jsonb` 运行时 API、JSON-B 序列化器、JSON-B 反序列化器、适配器、可见性策略或编程式 `JsonbConfig`，请添加 Micronaut JSON-B 运行时 provider：
+
+dependency:micronaut-serde-jsonb[groupId="io.micronaut.serde",scope="implementation"]
+
+由上下文创建的 `Jsonb` bean 默认使用生成的 Micronaut Serialization 元数据，并在运行时 JSON-B 定制需要时自动启用 JSON-B 兼容 provider。

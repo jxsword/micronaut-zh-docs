@@ -1,0 +1,33 @@
+introduction:
+  title: Introduction
+dependencies: Dependencies
+quickStart:
+  title: Quick Start
+processor:
+  title: Creating Schema From Beans
+  globalConfiguration: JSON Schema Configuration
+  configuration:
+    title: JSON Schema Annotation Members
+  serving:
+    title: Serving JSON Schemas
+  loading:
+    title: Loading JSON Schemas
+  validation:
+    title: JSON Schema Validation
+  sources:
+    title: Supported Information Sources
+    javadoc: JavaDoc
+    validationAnnotations: Validation Annotations
+    jacksonAnnotations: Jackson Annotations
+generator:
+  title: Generating Beans from Schema
+  registration: Build-time Generation Configuration
+  usage: Run-time Generation Configuration
+  records: Record Generation From Discovered Schemas
+  oracle: Oracle Discovery and Plugins
+  support: Supported JSON Schema Keywords and Limitations
+  example: Example Output of Generation
+configurationValidator:
+  title: Validating Configuration Against Schemas
+repository: Repository
+releaseHistory: Release History

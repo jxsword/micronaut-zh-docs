@@ -1,0 +1,63 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – JSON-B Annotations](https://docs.micronaut.io/5.2.x/serde/#serde-annotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/jsonbAnnotations/annotations.adoc  upstream_commit: a83363f9102ff790b250d679ffcc3aee30e9e842  upstream_hash: 20b66ada4e6edb0d755e4d642ebc1493cadf23cf  translated_at: 2026-11-30 -->
+
+Micronaut Serialization 为生成的序列化元数据与 JSON-B 运行时兼容特性提供 JSON-B 注解支持。
+
+snippet::example.Book[project-base="doc-examples/example-jsonb", source="main"]
+
+|===
+|JSON-B API |支持 |说明
+
+|link:{jsonbApi}/JsonbCreator.html[@JsonbCreator]
+|是
+|
+
+|link:{jsonbApi}/JsonbDateFormat.html[@JsonbDateFormat]
+|是
+|
+
+|link:{jsonbApi}/JsonbNillable.html[@JsonbNillable]
+|是
+|
+
+|link:{jsonbApi}/JsonbNumberFormat.html[@JsonbNumberFormat]
+|是
+|
+
+|link:{jsonbApi}/JsonbProperty.html[@JsonbProperty]
+|是
+|
+
+|link:{jsonbApi}/JsonbPropertyOrder.html[@JsonbPropertyOrder]
+|是
+|
+
+|link:{jsonbApi}/JsonbTransient.html[@JsonbTransient]
+|是
+|
+
+|link:{jsonbApi}/JsonbTypeAdapter.html[@JsonbTypeAdapter]
+|是
+|由 JSON-B 运行时兼容 provider 支持。
+
+|link:{jsonbApi}/JsonbTypeDeserializer.html[@JsonbTypeDeserializer]
+|是
+|由 JSON-B 运行时兼容 provider 支持。
+
+|link:{jsonbApi}/JsonbTypeInfo.html[@JsonbTypeInfo]
+|是
+|子类型别名从 `@JsonbSubtype` 声明读取。
+
+|link:{jsonbApi}/JsonbSubtype.html[@JsonbSubtype]
+|是
+|与 `@JsonbTypeInfo` 配合使用。
+
+|link:{jsonbApi}/JsonbTypeSerializer.html[@JsonbTypeSerializer]
+|是
+|由 JSON-B 运行时兼容 provider 支持。
+
+|link:{jsonbApi}/JsonbVisibility.html[@JsonbVisibility]
+|是
+|由 JSON-B 运行时兼容 provider 支持。
+
+|===

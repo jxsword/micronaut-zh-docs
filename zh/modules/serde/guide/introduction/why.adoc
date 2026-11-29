@@ -1,0 +1,67 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Why Micronaut Serialization?](https://docs.micronaut.io/5.2.x/serde/#serde-why)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/introduction/why.adoc  upstream_commit: abcb1ca975232cce56584e74f2d77626a4ff0efb  upstream_hash: 64376fefa48fd85909c18a197d6b76bab7e74aff  translated_at: 2026-11-30 -->
+
+该项目的目标是成为 Jackson Databind 的几乎完整的构建期替代品，它不依赖反射且运行时占用更小。提供 Jackson 替代品的原因如下。
+
+==== 内存性能
+
+Micronaut Serialization 消耗更少的内存，运行时组件也要小得多。作为对比，Micronaut Serialization 是一个 380kb 的 JAR 文件，而 Jackson Databind 远超 2mb。对于 native image 构建，这意味着镜像体积减少 5MB。
+
+消除反射与更小的占用也带来了运行期内存消耗的降低。
+
+==== 运行期性能
+
+`UserBeanSerdeBenchmark` JMH 基准测试比较了 Jackson Databind、Jackson Databind with Blackbird、使用生成的序列化器/反序列化器的 Micronaut Serialization，以及禁用生成序列化器/反序列化器的 Micronaut Serialization。在 OpenJDK 25 上完整本地运行 `UserBeanSerdeBenchmark`，采用 3 个 fork、5 轮预热迭代、5 轮测量迭代，每次迭代 1 秒，并使用 `-prof gc`。
+
+|===
+| 操作 | Jackson Databind | Jackson Databind Blackbird | Micronaut Serialization 生成版 | Micronaut Serialization 运行时回退
+
+| 序列化吞吐量
+| 386,554 ops/s
+| 389,268 ops/s
+| 553,140 ops/s
+| 418,342 ops/s
+
+| 反序列化平均耗时
+| 3,366 ns/op
+| 3,213 ns/op
+| 3,052 ns/op
+| 3,129 ns/op
+
+| 往返平均耗时
+| 6,469 ns/op
+| 6,398 ns/op
+| 4,923 ns/op
+| 5,379 ns/op
+
+| 序列化分配
+| 6,176 B/op
+| 6,176 B/op
+| 2,968 B/op
+| 2,990 B/op
+
+|===
+
+image::user-bean-benchmark-results.svg[UserBeanSerdeBenchmark local results]
+
+在此次运行中，生成版 Micronaut Serialization 拥有最高的序列化吞吐量，比 Jackson Databind 快约 43.1%，比运行时回退快约 32.2%，同时每个序列化载荷分配的字节数不到一半。它也是最快的反序列化路径，比 Jackson Databind 快约 9.3%，比运行时回退快约 2.5%，并且是最快的「序列化+反序列化」合并往返路径，比 Jackson Databind 快约 23.9%，比运行时回退快约 8.5%。运行时回退在所有测量操作中都比生成版 Micronaut Serialization 更慢，这是预期行为，因为它使用运行时序列化器/反序列化器选择，而非生成的类。
+
+==== 安全性
+
+与 Jackson 不同，您不能将任意对象序列化或反序列化为 JSON。允许任意序列化常常是现代应用中安全问题的来源。使用 Micronaut Serialization 时，要允许某个类型被序列化或反序列化，您必须执行以下操作之一：
+
+1. 在源代码的类型级别声明 ann:serde.annotation.Serdeable[] 注解，以允许该类型被序列化或反序列化。
+2. 如果您无法修改源代码且该类型是外部类型，您可以使用 ann:serde.annotation.SerdeImport[] 导入该类型。注意，这种方式只考虑 public 成员。
+3. 定义一个 api:serde.Serializer[] 类型的 bean 用于序列化，和/或一个 api:serde.Deserializer[] 类型的 bean 用于反序列化。
+
+==== 类型安全
+
+Jackson 提供基于注解的编程模型，其中包含许多开发者需要留意的规则，违反这些规则可能导致运行期异常。
+
+Micronaut Serialization 为 JSON 绑定注解的使用增加了编译期正确性检查。
+
+==== 运行时可移植性
+
+Micronaut Serialization 将运行时与源代码级别的注解模型解耦，而 Jackson 与 Jackson 注解耦合。这意味着您可以使用相同的运行时，但选择是使用 https://fasterxml.github.io/jackson-annotations/javadoc/2.12/com/fasterxml/jackson/annotation/package-summary.html[Jackson annotations]、link:{jsonbApi}/package-summary.html[JSON-B 注解] 还是 https://mongodb.github.io/mongo-java-driver/3.5/javadoc/?org/bson/codecs/pojo/annotations/package-summary.html[BSON annotations]
+
+这带来更低的内存消耗，因为如果您的 web 层使用 JSON 且同时使用 MongoDB 这类文档数据库，就无需多个 JSON 解析器与基于反射的元模型。

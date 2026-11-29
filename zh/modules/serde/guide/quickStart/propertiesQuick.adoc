@@ -1,0 +1,45 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Java Properties](https://docs.micronaut.io/5.2.x/serde/#serde-propertiesQuick)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/quickStart/propertiesQuick.adoc  upstream_commit: bf522caf5c0550241d8776575dc1fec1c8e39ded  upstream_hash: 4f5499d3a0012d81f7085856c615edc94c8bc0e8  translated_at: 2026-11-30 -->
+
+Micronaut Serialization 通过 `micronaut-serde-properties` 模块支持读写 Java `+*.properties+` 文档。
+
+将以下构件添加到 `dependencies` 块：
+
+dependency:micronaut-serde-properties[groupId="io.micronaut.serde",scope="implementation"]
+
+`+*.properties+` mapper 以具名 api:serde.ObjectMapper[] bean 暴露。当您想读写 `+*.properties+` 数据时，用 `properties` 限定符（qualifier）注入：
+
+snippet::example.PropertiesBookService[project-base="doc-examples/example", source="main"]
+
+一旦有了可序列化与反序列化的类型，该 mapper 会把对象路径展平为属性键：
+
+[source,properties]
+----
+book.title=The Stand
+book.authors[0].name=Stephen King
+book.authors[0].age=60
+book.authors[1].name=JRR Tolkien
+book.authors[1].age=81
+----
+
+默认情况下，数组使用从零开始的方括号索引，例如 `authors[0]`。
+您可以改为配置从 1 开始的点分索引：
+
+[configuration]
+----
+micronaut:
+  serde:
+    format:
+      properties:
+        array-index-style: DOTTED
+----
+
+使用点分索引时，同样的数组路径写为：
+
+[source,properties]
+----
+book.authors.1.name=Stephen King
+book.authors.2.name=JRR Tolkien
+----
+
+NOTE: Java `+*.properties+` 文档要求有键。根对象可以写为属性，但根数组与根标量值无法直接写出。

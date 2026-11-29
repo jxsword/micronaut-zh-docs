@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Jackson XML 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Jackson XML – Introduction](https://docs.micronaut.io/5.2.x/jackson-xml/#jackson-xml-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jackson-xml/guide/introduction.adoc  upstream_commit: d351f922b794878f16c93b4d9e41d7ed96a56c08  upstream_hash: 5a29e01e62504747d9da384b376e5d14665fcb2a  translated_at: 2026-11-30 -->
+
+将此库添加到 Micronaut 应用后，它会创建必要的 bean，以支持 XML 的序列化与反序列化。客户端与服务器都以与标准 JSON 支持类似的方式获得支持。Jackson 用于完成 XML 与对象之间的转换。
+
+由于 XML 没有数组边界，整个请求体必须先缓冲进内存才能进行反序列化。标准请求体大小限制在此同样适用。

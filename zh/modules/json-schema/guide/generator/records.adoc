@@ -1,0 +1,182 @@
+> 本文翻译自 Micronaut JSON Schema 官方文档（2.3.x 分支基线，2026-11-30 锁定） [JSON Schema – Record Generation From Discovered Schemas](https://docs.micronaut.io/5.2.x/json-schema/#json-schema-records)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/json-schema/guide/generator/records.adoc  upstream_commit: f2aea78529bbe521bcf82a56bac05032081f11ad  upstream_hash: d52e8950c7da405dbc1d0e0e6dfd00e305f14406  translated_at: 2026-11-30 -->
+
+JSON Schema records 管线在构建期发现 JSON Schema 文档，并从中生成 Java 或 Kotlin 源文件。
+当 schema 不作为项目文件存储、而是由数据库元数据或另一 schema registry 等其他事实源拥有时，这很有用。
+
+管线有四个主要步骤：
+
+* 解析配置的发现源
+* 通过 provider 实现发现 JSON Schema 文档
+* 将发现的 schema 与 manifest 写入缓存目录
+* 生成 Java record/类或 Kotlin 数据类到配置的输出目录
+
+生成是可选加入（opt-in）的。
+Gradle task 与 Maven goal 默认不绑定常规编译，但运行时会把生成的源码目录加入当前构建，使生成的类型能在同一次调用中编译。
+当应用了 Gradle 的 `org.jetbrains.kotlin.jvm` 插件且 `language = "KOTLIN"` 时，生成的目录也会注册到主 Kotlin 源集。
+对于 Maven，goal 的 `skip` 选项默认为 `true`；当需要运行生成时，配置 `<skip>false</skip>` 或传入 `-DjsonSchemaRecords.skip=false`。
+
+== 源配置
+
+构建配置一个或多个发现源。
+每个源有一个稳定名称、一个 provider id，以及 provider 专属选项：
+
+[source,groovy]
+----
+jsonSchemaRecords {
+    targetPackage = "example.generated"
+    language = "JAVA"
+    sources = [
+        [
+            name: "domains",
+            provider: "oracle-domains",
+            options: [
+                owner: "APP",
+                include: "CUSTOMER_JSON"
+            ]
+        ]
+    ]
+}
+----
+
+`name` 用于诊断、缓存布局与 manifest 条目。
+`provider` 选择发现 provider。
+`options` 仅由所选的 provider 解释。
+
+内建 provider id 包括：
+
+[cols="2,4", options="header"]
+|===
+| Provider id
+| 描述
+
+| `oracle-domains`
+| 发现声明了 JSON 校验规则的 Oracle SQL 域。
+
+| `oracle-duality-views`
+| 发现 Oracle JSON Relational Duality Views。
+|===
+
+provider 专属的 JDBC 设置、Oracle owner 作用域与受支持的 Oracle 选项，请参阅 Oracle 发现指南。
+
+== Provider SPI（提供者 SPI）
+
+发现 provider 实现 `io.micronaut.jsonschema.generator.discovery.SchemaDiscoveryProvider`。
+provider 暴露稳定 id 并返回发现的 schema 条目：
+
+[source,java]
+----
+public interface SchemaDiscoveryProvider {
+
+    String providerId();
+
+    DiscoveryResult discover(SchemaDiscoveryContext context,
+                             SourceSpec source) throws Exception;
+}
+----
+
+内建 provider 按其已知 provider id 解析。
+自定义 provider 从插件/provider 类路径（classpath）以 Java `ServiceLoader` 加载。
+对自定义 provider，配置的 `provider` 值必须与 `SchemaDiscoveryProvider.providerId()` 匹配。
+
+Gradle 自定义 provider 添加到 `jsonSchemaRecordsProviders` 配置。
+Maven 自定义 provider 作为插件依赖添加。
+provider jar 必须包含：
+
+[source]
+----
+META-INF/services/io.micronaut.jsonschema.generator.discovery.SchemaDiscoveryProvider
+----
+
+该 service 文件包含 provider 实现类的类名。
+
+== 生成的类型
+
+管线把源码生成委托给既有 JSON Schema 生成器，并尽可能保持其行为。
+records 配置在生成的 record/类语义需要比默认生成器更严格时，应用少量附加规则。
+特别地，可选标量属性装箱，`required` 控制属性存在性，JSON Schema 可空性控制值可空性。
+属性级 `oneOf` 或 `anyOf` 恰好含一个 `null` 分支与一个具体分支时，records 配置按可空等价处理；更宽泛的 `oneOf` 与 `anyOf` 形态仍回退为 `Object` 并产生诊断。
+在发现的 schema 根部，`oneOf` 与 `anyOf` 委托给既有的多态生成路径。
+嵌套枚举类型名使用生成的类型名净化器（sanitizer）派生。
+对普通属性名，这与默认生成器一致；但对于合法 Java 成员却难以成为 Java 类型名的少见属性名，可以产生比默认生成器更整洁的嵌套枚举类型名。
+
+`language` 选择生成的源语言。受支持的取值为默认值 `JAVA` 与 `KOTLIN`。
+
+对 Java，`languageLevel` 选项控制是否可以产出 record：
+
+* `languageLevel >= 16`：当 schema 形态可以表示为有效 record 时优先产出 record。
+* `languageLevel < 16`：生成类。
+* 如果 schema 形态无法产出为有效 record，生成器可能产出类。
+
+对 Kotlin，可 record 化的 schema 产出为 Kotlin `data class` 声明。`languageLevel` 不影响 Kotlin 输出；需要时在消费构建中配置 Kotlin 编译器的语言版本。
+
+生成的文件写在 `outputDir` 之下。
+配置的 `targetPackage` 用作生成的顶层类型的包名。
+
+生成的类型标注 `@Serdeable`，生成的 record、类与接口还标注 `@JsonSchema`，因此消费构建需要在编译类路径上有 Micronaut Serde 与 `micronaut-json-schema-annotations` 模块。
+
+当 `generatedAnnotation` 选项设为 `true` 时，生成的类型还标注 `@GeneratedFromJsonSchema`。
+该选项默认为 `false`。
+该注解与 `@JsonSchema` 位于同一个 `micronaut-json-schema-annotations` 模块，因此无需额外依赖。
+`@GeneratedFromJsonSchema` 会保留在 class 文件中，使 JaCoCo 等代码覆盖率工具跳过生成的类型。
+与 `io.micronaut.core.annotation.Generated` 不同，它不会阻止 Micronaut 注解处理器为生成的类型创建 bean 内省。
+
+[source,groovy]
+----
+jsonSchemaRecords {
+    targetPackage = "example.generated"
+    generatedAnnotation = true
+}
+----
+
+对 Maven，配置 `<generatedAnnotation>true</generatedAnnotation>` 或传入 `-DjsonSchemaRecords.generatedAnnotation=true`。
+
+== 缓存与 Manifest
+
+发现的 JSON Schema 文档写在 `schemaCacheDir` 之下。
+同一目录还包含 `manifest.json`，记录实际生效的生成输入与输出。
+
+manifest 包括：
+
+* 生成器身份与时间戳
+* 净化后的源元数据
+* 实际生效的参数
+* 发现的 schema 文件
+* 生成的 Java 文件
+* 警告与跳过的输入
+
+机密不得写入 manifest。
+内建 Oracle provider 在 JDBC 元数据持久化之前先做净化。
+
+== 错误处理
+
+默认情况下，当配置的源不可用、未发现任何输入、schema 无法获取或检测到生成的 Java 名称冲突时，生成失败。
+
+两个选项控制出错后继续多少工作：
+
+[cols="2,4", options="header"]
+|===
+| 选项
+| 行为
+
+| `failOnMissingSource`
+| 控制源级发现失败，例如源不可用或未选中任何输入。
+
+| `skipOnError`
+| 允许在获取或生成失败时跳过单个发现的输入。
+|===
+
+警告与跳过的输入写入 `manifest.json`，并以稳定的机器可读代码记录日志。
+
+== 确定性
+
+管线对管线拥有的输出与诊断使用稳定排序，包括发现的输入处理、schema 缓存条目、manifest 条目、生成文件规划、警告、跳过条目与冲突诊断。
+
+当排序会改变既有 JSON Schema 到 Java 生成器产出的 API 时，这不要求对 Java 成员、record 组件、JSON Schema `properties` 或 `$defs` 排序。
+
+== 限制
+
+第一版聚焦于从配置的 provider 进行构建期源码生成。
+远程 `$ref` 获取、超出受支持本地引用的任意 JSON Pointer 解析，以及文档化 provider 选项之外的 provider 专属凭据机制，都不在第一版范围内。
+
+provider 专属限制由各 provider 指南记录。

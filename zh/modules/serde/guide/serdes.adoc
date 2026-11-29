@@ -1,0 +1,57 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Custom Serializers & Deserializers](https://docs.micronaut.io/5.2.x/serde/#serde-serdes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/serdes.adoc  upstream_commit: 8dbdb67b50ad10d32bd529e61ed4fed773a2cf48  upstream_hash: 4bc8cbc299850dc5174b4dede65346ab665ba454  translated_at: 2026-11-30 -->
+
+[[serdes]]
+可以通过分别实现 api:serde.Serializer[] 与 api:serde.Deserializer[] 接口、并定义能够处理特定类型的 bean，为类型编写自定义序列化器与反序列化器。
+
+例如，给定以下类：
+
+snippet::example.Point[project-base="doc-examples/example", source="main"]
+
+自定义 serde（序列化器与反序列化器的组合）可以这样实现：
+
+snippet::example.PointSerde[project-base="doc-examples/example", source="main"]
+
+<1> api:serde.Serde[] 通过标注 `@Singleton` 作用域成为 bean。
+<2> api:serde.Serde[] 接口针对给定类型实现。
+<3> api:serde.Decoder[] 接口用 `try-with-resources` 开始解码数组
+<4> 返回解码后的对象
+<5> `value` 可以为 `null`，解码器应处理是否允许 `null`
+<6> api:serde.Encoder[] 接口用 `try-with-resources` 通过 `encodeArray` 方法开始编码数组。
+
+现在您可以序列化与反序列化 `Point` 类型的类：
+
+snippet::example.PointTest[project-base="doc-examples/example"]
+
+=== 序列化器选择
+
+注意，如果存在多个 api:serde.Serializer[] bean，您会得到 `NonUniqueBeanException`，此时您有几种选择：
+
+1. 为您的序列化器添加 `@Primary`，使其被选中
+2. 为其添加具有更高优先级值的 `@Order`，使其被选中
+
+=== 反序列化器选择
+
+在反序列化时有多个可能的反序列化器选项是很常见的。例如一个 `HashSet` 既可以反序列化为 `Collection` 也可以反序列化为 `Set`。
+
+在这些情况下，您应声明具有更高优先级值的 `@Order` 注解，以控制默认选择哪个反序列化器。
+
+=== 属性级序列化器或反序列化器
+
+您还可以使用 `@Serializable(using=..)` 和/或 `@Deserializable(using=..)` 注解，按字段、构造器、方法等粒度定制序列化器和/或反序列化器。
+
+NOTE: 这种情况下您经常会为给定类型准备不止一个序列化器/反序列化器，此时应使用 `@Primary` 或 `@Secondary` 定制 bean 属性，使其中一个默认被选中。
+
+例如，假设您添加另一个次级 `Serde`，以相反顺序存储前面的 `Point` 示例：
+
+snippet::example.ReversePointSerde[project-base="doc-examples/example", source="main"]
+
+<1> 该 bean 被设为 `@Secondary`，因此主 `Serde` 默认以正确顺序序列化
+<2> 坐标以相反顺序存储
+
+之后您可以在字段、参数、方法等级别定义注解，仅为该场景定制序列化/反序列化：
+
+snippet::example.Place[project-base="doc-examples/example", source="main"]
+
+<1> `@Serializable(using=..)` 指示使用 `ReversePointSerde` 序列化坐标
+<2> `@Serializable(using=..)` 指示使用 `ReversePointSerde` 反序列化坐标

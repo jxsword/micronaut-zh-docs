@@ -1,0 +1,79 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Breaking Changes](https://docs.micronaut.io/5.2.x/serde/#serde-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/breaks.adoc  upstream_commit: 5eada81a3802a1b2b5f1980d573d2a2468ff7b3b  upstream_hash: fc7b3f6e14e344bb52a754640e49f42dc0ed91db  translated_at: 2026-11-30 -->
+
+本节记录 Micronaut Serialization 各版本之间的破坏性变更：
+
+=== Micronaut Serialization 3.2.0 版本
+
+==== 反序列化
+
+- 解码器执行哪些强转现在是可配置的，参见 <<coercion>>。所有强转默认保持启用，因此给定属性接受的形状不变。
+
+- `char` 无论格式如何、值是否被缓冲，都以相同方式读取。单字符字符串是其自然形状，在任何模式下都被接受；数字读取为其码点；浮点数截断为码点，而不是给出其文本的首字符——Jackson 解码器过去对 `9.75` 与 `true` 就是这么做的。
+
+- 因多态鉴别器或 creator 参数出现在文档后面而先被缓冲再读取的属性，现在与内联读取的属性完全一致地强转。此前缓冲路径拒绝读入数值属性的字符串、以及读入 `String` 属性的数字，而内联路径接受它们，因此文档是否被接受取决于其属性顺序。
+
+- 当参数或属性的任何访问器显式标注了 `@JsonProperty` 时，字段、getter 或 setter 上的 `@JsonIgnore` 不再忽略同名 `@JsonCreator` 参数，与 Jackson Databind 一致。此前 creator 参数总是被忽略并收到 `null`。该参数现在会绑定，因此其类型必须可反序列化。要继续忽略它，请从参数与该属性的访问器上移除 `@JsonProperty`。参见 <<jacksonAnnotations>>。
+
+=== Micronaut Serialization 3.0.0 版本
+
+==== 反序列化
+
+Micronaut Serialization 3.0 将这些反序列化默认值与最常用的 Jackson Databind 行为对齐，使 Jackson Databind 与 Micronaut Serialization 之间的迁移更可预测。
+
+- `micronaut.serde.deserialization.subtypes-require-default-impl` 的默认值从 `false` 改为 `true`。
+当多态反序列化目标无法解析为子类型时，Micronaut Serialization 现在要求配置默认实现，而不是默认回退到超类型。
+
+- 未标注为可空（nullable）的 bean 属性不再跳过输入中的显式 `null` 值。
+对引用属性而言，这意味着显式 `null` 会应用到属性上；缺失的属性继续使用既有的默认值处理。
+
+- 基本类型属性或显式非空属性的显式 `null` 值现在默认使反序列化失败。
+对基本类型属性，这与 Jackson Databind 的 `FAIL_ON_NULL_FOR_PRIMITIVES` 默认一致。设置 `micronaut.serde.deserialization.fail-on-null-for-primitives=false` 可改为将显式 `null` 的基本类型值反序列化为 Java 基本类型默认值。
+
+- `io.micronaut.serde.Deserializer.deserialize(Decoder, DecoderContext, Argument<? super T>)` 方法现在返回非 null 值。
+接受可空输入值的调用方应改用 `deserializeNullable(Decoder, DecoderContext, Argument<? super T>)`，支持可空值的反序列化器应重写 `deserializeNullable` 或实现 `io.micronaut.serde.util.NullableDeserializer`。
+
+==== 弃用移除
+
+- `io.micronaut.serde.bson.BsonJsonMapper` 之前弃用的以下构造器已被移除。
+请改用 `BsonJsonMapper(SerdeRegistry, SerdeConfiguration)`。
+** `BsonJsonMapper(SerdeRegistry)`
+** `BsonJsonMapper(SerdeRegistry, Class<?>)`
+
+- 类 `io.micronaut.serde.support.serdes.CoreSerdes` 已被移除。它未被显式弃用，但其所有成员都已弃用，且已不再使用。
+
+- 接口方法 `io.micronaut.serde.Deserializer.allowNull()` 之前弃用的已被移除。
+请改用默认方法或重写 `deserializeNullable(Decoder, DecoderContext, Argument<? super T>)`
+
+- 方法 `io.micronaut.serde.util.CustomizableDeserializer.allowNull()` 已被移除。该方法在超接口 `Deserializer` 中被弃用并移除。它此前被调用时会抛出 `IllegalStateException`。
+
+- `io.micronaut.serde.support.DefaultSerdeRegistry` 之前弃用的所有静态字段已被移除。它们是内部类 `io.micronaut.serde.support.serdes.Serdes` 中所定义常量的别名，不应以其他方式暴露。
+
+- `DefaultSerdeRegistry` 之前弃用的以下 Singleton 构造器已被移除。
+改用剩余的构造器 `DefaultSerdeRegistry(BeanContext, SerdeIntrospections, ConversionService, SerdeConfiguration, SerializationConfiguration, DeserializationConfiguration)`。
+** `DefaultSerdeRegistry(BeanContext, ObjectSerializer, ObjectDeserializer, Serde<Object[]>, SerdeIntrospections, ConversionService, SerdeConfiguration, SerializationConfiguration, DeserializationConfiguration)`
+** `DefaultSerdeRegistry(BeanContext, ObjectSerializer, ObjectDeserializer, Serde<Object[]>, SerdeIntrospections, ConversionService)`
+
+- `io.micronaut.serde.json.stream.JsonStreamMapper` 之前弃用的以下 Singleton 构造器已被移除。
+改用剩余的构造器 `JsonStreamMapper(SerdeRegistry, SerdeConfiguration)`。
+** `JsonStreamMapper(SerdeRegistry)`
+** `JsonStreamMapper(SerdeRegistry, Class<?>)`
+
+- 内部类构造器 `io.micronaut.serde.support.deserializers.ObjectDeserializer(SerdeIntrospections, DeserializationConfiguration, SerdeDeserializationPreInstantiateCallback)` 之前弃用的已被移除。
+改用 `ObjectDeserializer(SerdeIntrospections, DeserializationConfiguration, SerdeConfiguration, SerdeDeserializationPreInstantiateCallback)`。
+
+- 内部类构造器 `io.micronaut.serde.support.serializers.ObjectSerializer(SerdeIntrospections, BeanContext)` 之前弃用的已被移除。
+改用 `ObjectSerializer(SerdeIntrospections, SerdeConfiguration, SerializationConfiguration, BeanContext)`。
+
+- `io.micronaut.serde.oracle.jdbc.json.OracleJdbcJsonBinaryObjectMapper` 之前弃用的以下构造器已被移除。
+改用内部构造器 `OracleJdbcJsonBinaryObjectMapper(SerdeRegistry registry, SerdeConfiguration)`。
+** `OracleJdbcJsonBinaryObjectMapper(SerdeRegistry)`
+** `OracleJdbcJsonBinaryObjectMapper(SerdeRegistry, Class<?>)`
+
+- `io.micronaut.serde.oracle.jdbc.json.OracleJdbcJsonTextObjectMapper` 之前弃用的以下构造器已被移除。
+改用内部构造器 `OracleJdbcJsonTextObjectMapper(SerdeRegistry registry, SerdeConfiguration)`。
+** `OracleJdbcJsonTextObjectMapper(SerdeRegistry)`
+** `OracleJdbcJsonTextObjectMapper(SerdeRegistry, Class<?>)`
+
+- `io.micronaut.serde.oracle.jdbc.json.serde.OracleJsonBinarySerde()` 之前弃用的 Singleton 构造器已被移除。
+改用 `OracleJsonBinarySerde(Serde<byte[]>)`。

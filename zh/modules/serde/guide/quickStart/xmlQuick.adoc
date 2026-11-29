@@ -1,0 +1,181 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – XML](https://docs.micronaut.io/5.2.x/serde/#serde-xmlQuick)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/quickStart/xmlQuick.adoc  upstream_commit: bf522caf5c0550241d8776575dc1fec1c8e39ded  upstream_hash: 259dec04d80d865b0d85eacc161da985a1a9db89  translated_at: 2026-11-30 -->
+
+要使用 Micronaut Serialization 序列化与反序列化 XML，可选择 JDK StAX 运行时或 Woodstox 运行时。两者都提供具名的 XML api:serde.ObjectMapper[] bean，并使用与 JSON、JSON-P、BSON 运行时相同的编译期序列化元数据。
+
+对于 JDK 内置的 StAX 实现，将以下构件添加到 `dependencies` 块：
+
+dependency:micronaut-serde-stax-xml[groupId="io.micronaut.serde",scope="implementation"]
+
+对于 Woodstox，请改用以下构件。它传递性地包含 StAX 集成，并选择 Woodstox 作为 XML 输入/输出工厂实现：
+
+dependency:micronaut-serde-woodstox-xml[groupId="io.micronaut.serde",scope="implementation"]
+
+如果您的源代码使用 `@JacksonXmlProperty` 或 `@JacksonXmlElementWrapper` 等 Jackson XML 注解，请将 Jackson XML 注解类型保留在编译类路径（classpath）上。Micronaut Serialization 在编译期映射这些注解；XML 序列化仍经由 Micronaut Serialization 的具名 XML mapper，而非 Jackson Databind 的 `XmlMapper`。
+
+=== Jakarta XML Binding 注解
+
+Micronaut Serialization 还能在编译期识别常见的 Jakarta XML Binding 4 注解。只需将注解 API 添加到编译类路径；无需 JAXB 运行时或 `JAXBContext`：
+
+dependency:jakarta.xml.bind:jakarta.xml.bind-api[scope="compileOnly"]
+
+`@XmlRootElement`、`@XmlType`、`@XmlAccessorOrder`、`@XmlAccessorType` 与 `@XmlEnum` 会自动使类型 serdeable。仅属性级 JAXB 注解要求包含它的类型显式 serdeable，或具有上述类级别注解之一。`Supported members` 列是穷尽的；未列出的成员会被忽略。
+
+[cols="1,1,3", options="header"]
+|===
+|注解
+|支持的成员
+|XML 行为
+
+|`@XmlRootElement`
+|`name`、`namespace`
+|使类型 serdeable 并设置文档根名称与命名空间。`##default` 名称由类名去大写推导；`##default` namespace 不添加显式命名空间。
+
+|`@XmlElement`
+|`name`、`namespace`、`defaultValue`、`nillable`、`type`
+|更改属性元素名称与命名空间。集合与数组默认使用内联重复元素。`defaultValue` 仅在元素存在但为空时生效；缺失、仅空白与 `xsi:nil` 元素保持其正常行为。`nillable = true` 将 null 元素与集合条目写为 `xsi:nil="true"`；`false` 省略它们。`type` 通过共享 serde 类型元数据选择兼容的标量或集合项 serde。`required` 被忽略。
+
+|`@XmlAttribute`
+|`name`、`namespace`
+|以属性形式写入并读取该属性，使用配置的名称与命名空间。属性排列在子元素之前。`required` 被忽略。
+
+|`@XmlElementWrapper`
+|`name`、`namespace`、`nillable`
+|将集合或数组包装在 XML 元素中。与 `@XmlElement` 组合以设置条目名称与命名空间。`nillable = true` 将 null 集合写为 `xsi:nil="true"` 包装器；`false` 省略它。非 null 空集合写出空包装器。`required` 被忽略。
+
+|`@XmlElements`
+|`value`——`@XmlElement` 取值：`name`、`type`
+|声明非包裹的多态元素选项。元素名称在反序列化时选择已声明的子类型，运行时子类型在序列化时选择其元素。每个选项的 `namespace` 与 `required` 成员被忽略。
+
+|`@XmlElementRef`
+|`name`、`type`
+|声明一个非包裹的多态元素引用。名称与类型选择 XML 元素和子类型。`namespace` 与 `required` 被忽略。不支持 `JAXBElement` 引用。
+
+|`@XmlElementRefs`
+|`value`——`@XmlElementRef` 取值：`name`、`type`
+|声明多个非包裹的多态元素引用。每个选项的行为与 `@XmlElementRef` 一致；`namespace` 与 `required` 被忽略。
+
+|`@XmlSeeAlso`
+|`value`
+|为 serde 处理与子类型解析注册列出的子类型。它不添加 XML 类型鉴别器；当元素名称选择子类型时，与 `@XmlElements`、`@XmlElementRef` 或 `@XmlElementRefs` 组合使用。
+
+|`@XmlValue`
+|无
+|将该属性写为其所属元素的直接文本内容。最多支持一个值属性。
+
+|`@XmlTransient`
+|无
+|忽略被注解的字段或属性。用在类型上时，除非 Micronaut 或 Jackson 注解显式绑定该类型，它会阻止 JAXB 自动绑定。
+
+|`@XmlType`
+|`propOrder`
+|使类型 serdeable 并应用非默认的属性顺序。`name`、`namespace`、`factoryClass` 与 `factoryMethod` 被忽略。
+
+|`@XmlAccessorOrder`
+|`value = ALPHABETICAL`
+|使类型 serdeable 并按字母顺序排列属性。`UNDEFINED` 保持正常属性顺序不变。
+
+|`@XmlAccessorType`
+|`value`
+|使类型 serdeable 并选择字段或属性内省。`FIELD` 包含全部字段，`PROPERTY` 与 `PUBLIC_MEMBER` 使用 public JavaBean 属性，`NONE` 只包含 JAXB 注解的成员。
+
+|`@XmlID`
+|无
+|将某个 `String` 属性标记为 `@XmlIDREF` 引用所使用的身份。该 ID 保持其正常的元素或属性表示。
+
+|`@XmlIDREF`
+|无
+|将对象引用写为目标对象的 `@XmlID` 字符串。不支持对象引用、前向引用与引用集合的反序列化。
+
+|`@XmlEnum`
+|无
+|使枚举 serdeable。schema 基类型 `value` 被忽略。
+
+|`@XmlEnumValue`
+|`value`
+|为枚举常量设置序列化与反序列化所用的词法值。
+|===
+
+名称、transient 属性、顺序、枚举词法值与 `type` 覆盖使用共享 serde 元数据，因此可能影响其他格式的实现。JAXB 默认值与 nil 策略仅限 XML。当显式的 Micronaut 或 Jackson 配置与 JAXB 元数据冲突时，前者优先。不支持的 JAXB 特性包括包级 `@XmlSchema`、适配器、`JAXBElement`、schema 生成与 `JAXBContext`；不支持的注解成员包括所有 `required` 标志、`@XmlType.name`、`@XmlType.namespace`、`@XmlType.factoryClass`、`@XmlType.factoryMethod` 与 `@XmlEnum.value`。
+
+[.lang-python]
+NOTE: Jakarta XML Binding 注解支持 Java、Kotlin 与 Groovy 类型。它们没有 Python 示例：写为 nil 元素的 `@XmlElement(defaultValue = "...")` 属性读回时是 `None` 而非声明的默认值，因此从 Python 请使用下面展示的 Jackson XML 注解。
+
+依赖配置正确后，您可以定义一个可 XML 序列化的类型：
+
+snippet::example.Book[project-base="doc-examples/example-stax-xml", source="main"]
+
+<1> 该类型标注了 ann:serde.annotation.Serdeable[]，以启用序列化/反序列化。
+<2> `@JsonRootName` 自定义 XML 文档根元素。
+<3> `@JacksonXmlProperty(isAttribute = true)` 以 XML 属性形式写入并读取该值。
+<4> `@JacksonXmlProperty(localName = "...")` 自定义元素或属性名称。
+<5> `@JacksonXmlElementWrapper(localName = "...")` 将集合条目包装在具名 XML 元素中。
+<6> `@JacksonXmlProperty(localName = "...")` 自定义每个集合条目所用的 XML 元素名称。
+
+=== 支持的 XML 注解
+
+Micronaut Serialization 支持 `tools.jackson.dataformat.xml.annotation` 包中的每个注解。标准的 Jackson `@JsonRootName` 与 `@JsonProperty` 注解也为 XML mapper 提供名称与命名空间。支持的 XML 专属成员如下所述。
+
+[cols="1,1,3", options="header"]
+|===
+|注解
+|支持的成员
+|XML 行为
+
+|`@JacksonXmlProperty`
+|`isAttribute`、`localName`、`namespace`
+|默认情况下属性是 XML 元素。设置 `isAttribute = true` 可将其作为属性写入与读取。`localName` 更改元素或属性名称，`namespace` 提供其命名空间 URI。
+
+|`@JacksonXmlElementWrapper`
+|`useWrapping`、`localName`、`namespace`
+|控制数组或集合的容器元素。默认启用包装，`localName` 为空时使用属性名。设置 `useWrapping = false` 可将条目直接写在父元素之下；`localName` 与 `namespace` 在启用包装时配置包装器。
+
+|`@JacksonXmlRootElement`
+|`localName`、`namespace`
+|更改文档根元素名称与命名空间。它只影响根值。该注解在 Jackson 3 中已弃用；除非 XML 根必须与其他格式不同，否则请改用 `@JsonRootName`。
+
+|`@JacksonXmlText`
+|`value`
+|当为默认值 `value = true` 时，将该属性写为其所属元素内的直接文本。该元素上可以有属性。设置 `value = false` 可恢复正常的属性元素处理。
+
+|`@JacksonXmlCData`
+|`value`
+|当为默认值 `value = true` 时，将 `String` 属性与 `String` 集合条目写为 CDATA。可与 `@JacksonXmlText` 组合以产生直接 CDATA 内容。反序列化同时接受 CDATA 与普通字符数据。设置 `value = false` 可使用普通转义文本。
+
+|`@JsonRootName`
+|`value`、`namespace`
+|`value` 更改文档根元素名称，`namespace` 提供其命名空间 URI。
+
+|`@JsonProperty`
+|`value`、`namespace`
+|对 XML 而言，`value` 更改属性元素或属性名称，`namespace` 提供其命名空间 URI。可与 `@JacksonXmlProperty(isAttribute = true)` 组合创建具名、带命名空间的属性。其余 `@JsonProperty` 行为与非 XML 运行时共享。
+|===
+
+空的 `localName` 或 `value` 保留推断出的属性或类型名称。空的 `namespace` 表示不应用显式命名空间 URI。
+
+XML mapper 在两种运行时中都注册为具名 bean。用 `XmlObjectMapper.XML_MAPPER_NAME` 以 `@Named` 注入它，或使用字面名称 `xml`：
+
+snippet::example.BookTest[project-base="doc-examples/example-stax-xml"]
+
+XML 专属行为可在 `micronaut.serde.format.xml` 下配置：
+
+[configuration]
+----
+micronaut:
+  serde:
+    format:
+      xml:
+        maximum-input-size: 10MB
+        repairing-namespaces: true
+        automatic-empty-elements: false
+        xml-read-features:
+          EMPTY_ELEMENT_AS_NULL: true
+----
+
+`maximum-input-size` 默认为 `10MB`，在达到该输入字节数后停止 XML 解析。仅在受信任载荷确实超过默认值时才增大它；传输层请求限制应保持启用，作为第一道防线。
+
+`repairing-namespaces` 默认为 `true`，当属性或根元素具有命名空间时，允许 XML 写入器声明命名空间前缀。仅当预期 XML 流写入器会收到已有效的命名空间绑定时才设为 `false`。
+
+`automatic-empty-elements` 默认为 `false`。启用它可在配置的 StAX 实现支持该特性时，允许 XML 输出工厂写出 `<book/>` 这类自闭合空元素。
+
+`xml-read-features.EMPTY_ELEMENT_AS_NULL` 默认为 `false`。当空 XML 元素应反序列化为 `null` 而不是空字符串或空 bean 时启用它。

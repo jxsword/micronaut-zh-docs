@@ -1,0 +1,9 @@
+# > 本文翻译自 Micronaut Jackson XML 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Jackson XML – Jackson XML](https://docs.micronaut.io/5.2.x/jackson-xml/#jackson-xml-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/jackson-xml/guide/toc.yml  upstream_commit: bcc40b84735b52688d874d25fb41596c6a155c97  upstream_hash: 5431883274c72082005483e3f650c85e84d84ee4  translated_at: 2026-11-30 -->
+
+introduction: 引言
+dependency: 依赖
+example: 示例
+releaseHistory: 发布历史
+repository: 仓库
+breaks: 破坏性变更

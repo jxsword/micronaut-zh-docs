@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – BSON Annotations](https://docs.micronaut.io/5.2.x/serde/#serde-bsonAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/bsonAnnotations.adoc  upstream_commit: 0e9fcbe8cc7e064254af3479352ddaf9f729a516  upstream_hash: c8698578462813b365aa4b44864b2eb3b86378b5  translated_at: 2026-11-30 -->
+
+支持完整的 https://mongodb.github.io/mongo-java-driver/3.5/javadoc/?org/bson/codecs/pojo/annotations/package-summary.html[BSON annotations] 集合。
+
+注意，使用 BSON 时，您可以通过注入 api:serde.bson.BsonBinaryMapper[]（Binary）或 api:serde.bson.BsonJsonMapper[]（JSON）之一，将对象编码为 JSON 或 BSON Binary。

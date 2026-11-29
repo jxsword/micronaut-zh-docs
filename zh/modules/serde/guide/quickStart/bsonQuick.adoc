@@ -1,0 +1,25 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – BSON Annotations and BSON](https://docs.micronaut.io/5.2.x/serde/#serde-bsonQuick)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/quickStart/bsonQuick.adoc  upstream_commit: bf522caf5c0550241d8776575dc1fec1c8e39ded  upstream_hash: cff11598c3ca5059d21189a8427159901cb3e79d  translated_at: 2026-11-30 -->
+
+要完全移除对 Jackson 的全部依赖，并在源代码中使用 https://mongodb.github.io/mongo-java-driver/3.5/javadoc/?org/bson/codecs/pojo/annotations/package-summary.html[BSON annotations]、在运行时使用 BSON，您应当将应用中的 `micronaut-jackson-databind` 与 `micronaut-jackson-core` 模块替换为 `micronaut-serde-bson`。
+
+将以下构件添加到 `dependencies` 块：
+
+dependency:micronaut-serde-bson[groupId="io.micronaut.serde",scope="implementation"]
+
+WARNING: 如果您的第三方依赖直接依赖 Jackson Databind，那么省略它可能不是一个可选项。
+
+依赖配置正确后，您就可以定义一个要序列化的对象：
+
+snippet::example.Book[project-base="doc-examples/example-bson", source="main"]
+
+<1> 该类型标注了 ann:serde.annotation.Serdeable[]，以启用序列化/反序列化
+<2> 您可以使用 BSON 注解中的 `@BsonProperty`
+<3> 您可以使用 BSON 注解中的 `@BsonCreator`
+
+[.lang-python]
+NOTE: 第三个 callout 没有 Python 对应物：`@dataclass` 会生成 creator，因此没有可供 `@BsonCreator` 注解的内容。
+
+一旦有了可序列化与反序列化的类型，您就可以使用 api:serde.ObjectMapper[] 接口来进行：
+
+snippet::example.BookTest[project-base="doc-examples/example"]

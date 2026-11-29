@@ -1,0 +1,28 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Builders](https://docs.micronaut.io/5.2.x/serde/#serde-builders)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/builders.adoc  upstream_commit: a181ff86e3ea101bad03cf71f57e6dce3157acc5  upstream_hash: 48bb858e24ec365e60fa24efb783b9c0d1cb119a  translated_at: 2026-11-30 -->
+
+Micronaut Serialization 可以通过构建器（builder）而不是构造器或 setter 来反序列化不可变类型。
+当类型以 `@Introspected(builder = ...)` 声明构建器，或用会被映射为相同构建期元数据的 `jackson-databind`
+`@JsonDeserialize(builder = ...)` 注解声明构建器时，就会使用该构建器。
+
+构建器按严格模式处理：构建器的每个属性都参与与通过构造器参数或 setter 填充的属性相同的必填与默认值规则。
+在调用 build 方法之前，输入中缺失的属性会被最终确定：
+
+* 以 `@JsonProperty(required = true)` 声明为必需的属性，在输入中缺失或存在但为 `null` 时使反序列化失败，
+* 以 `@JsonProperty(defaultValue = "...")` 或 `@Bindable(defaultValue = "...")` 声明默认值的属性会用该值初始化构建器，
+* 其余属性保持不动，从而保留构建器自身的默认值。
+
+以下基于构建器的类型声明了一个必需属性和一个带默认值的属性：
+
+snippet::example.ReleaseRequest[project-base="doc-examples/example", source="main"]
+
+<1> `service` 必须出现在输入中
+<2> `owner` 在输入缺失时回退到声明的默认值
+<3> `notes` 没有序列化元数据，因此由构建器决定其值
+
+反序列化随后会拒绝省略 `service` 的输入，并应用 `owner` 声明的默认值：
+
+snippet::example.StrictBuilderExampleTest[project-base="doc-examples/example"]
+
+NOTE: 输入中缺失且既无必需声明也无默认值声明的属性永远不会调用
+构建器，这保留了构建器自行赋的值，例如 Lombok 的 `@Builder.Default` 字段。

@@ -1,0 +1,64 @@
+schema: v1
+upstream:
+  remote: https://github.com/micronaut-projects/micronaut-jackson-xml
+  baseline_commit: 4cf2600b1268489d45e383390d31777f07d6f26e
+  snapshot_date: '2026-11-30'
+files:
+- file: modules/jackson-xml/guide/breaks.adoc
+  blob_sha: c9041f2ea9fba17df1e06fa2e6931d3a98588db3
+  size: 156
+  status: current
+  zh: zh/modules/jackson-xml/guide/breaks.adoc
+  paragraphs: 1
+  updated_at: '2026-11-30'
+  upstream_commit: bcc40b84735b52688d874d25fb41596c6a155c97
+- file: modules/jackson-xml/guide/dependency.adoc
+  blob_sha: d300a2f82c538064c0e2431079d1612033dd0e2c
+  size: 231
+  status: current
+  zh: zh/modules/jackson-xml/guide/dependency.adoc
+  paragraphs: 3
+  updated_at: '2026-11-30'
+  upstream_commit: d351f922b794878f16c93b4d9e41d7ed96a56c08
+- file: modules/jackson-xml/guide/example.adoc
+  blob_sha: 36db894bb8fa77d12455283e8c5375f43c34914e
+  size: 976
+  status: current
+  zh: zh/modules/jackson-xml/guide/example.adoc
+  paragraphs: 14
+  updated_at: '2026-11-30'
+  upstream_commit: d351f922b794878f16c93b4d9e41d7ed96a56c08
+- file: modules/jackson-xml/guide/introduction.adoc
+  blob_sha: 5a29e01e62504747d9da384b376e5d14665fcb2a
+  size: 483
+  status: current
+  zh: zh/modules/jackson-xml/guide/introduction.adoc
+  paragraphs: 2
+  updated_at: '2026-11-30'
+  upstream_commit: d351f922b794878f16c93b4d9e41d7ed96a56c08
+- file: modules/jackson-xml/guide/releaseHistory.adoc
+  blob_sha: f5c7f786e6ee63fca702773f23492b991c588fb0
+  size: 160
+  status: current
+  zh: zh/modules/jackson-xml/guide/releaseHistory.adoc
+  paragraphs: 2
+  updated_at: '2026-11-30'
+  upstream_commit: aff97ca2c1c01a3fbbdaacc7e998b2907466d831
+- file: modules/jackson-xml/guide/repository.adoc
+  blob_sha: c44680d761fc97722ba730443c2296b49e60755a
+  size: 130
+  status: current
+  zh: zh/modules/jackson-xml/guide/repository.adoc
+  paragraphs: 2
+  updated_at: '2026-11-30'
+  upstream_commit: 58da4ba4ca644e3130123376ebf33464af69d8f9
+- file: modules/jackson-xml/guide/toc.yml
+  blob_sha: 5431883274c72082005483e3f650c85e84d84ee4
+  size: 147
+  status: current
+  zh: zh/modules/jackson-xml/guide/toc.yml
+  paragraphs: 1
+  updated_at: '2026-11-30'
+  upstream_commit: bcc40b84735b52688d874d25fb41596c6a155c97
+ref: 5.2.x
+locked_at: '2026-11-30'

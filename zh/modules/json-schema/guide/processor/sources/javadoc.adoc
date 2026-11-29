@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut JSON Schema 官方文档（2.3.x 分支基线，2026-11-30 锁定） [JSON Schema – JavaDoc](https://docs.micronaut.io/5.2.x/json-schema/#json-schema-javadoc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/json-schema/guide/processor/sources/javadoc.adoc  upstream_commit: 87634bd552c4004b128ce2c25091051b73d6ff49  upstream_hash: 4709a859498fe4db607f2980be6ac03fcfda33da  translated_at: 2026-11-30 -->
+
+类型与属性上的 JavaDoc 会添加到 schema 的 description 属性中。包括类描述、属性描述与 record 参数描述。

@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Jackson XML 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Jackson XML – Release History](https://docs.micronaut.io/5.2.x/jackson-xml/#jackson-xml-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jackson-xml/guide/releaseHistory.adoc  upstream_commit: aff97ca2c1c01a3fbbdaacc7e998b2907466d831  upstream_hash: f5c7f786e6ee63fca702773f23492b991c588fb0  translated_at: 2026-11-30 -->
+
+您可以在以下位置找到本项目的发布版本列表（含发布说明）：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]

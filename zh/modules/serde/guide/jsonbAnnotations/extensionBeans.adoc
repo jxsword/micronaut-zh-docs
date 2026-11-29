@@ -1,0 +1,31 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – JSON-B Extension Beans](https://docs.micronaut.io/5.2.x/serde/#serde-extensionBeans)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/jsonbAnnotations/extensionBeans.adoc  upstream_commit: a83363f9102ff790b250d679ffcc3aee30e9e842  upstream_hash: d31c72e514c9ea628ddc28a8f98ec30ae4b844a5  translated_at: 2026-11-30 -->
+
+当应用使用 `micronaut-serde-jsonb` 中的 `Jsonb` bean 时，JSON-B 扩展类型可以注册为 Micronaut bean。
+
+默认的 `JsonbConfig` bean 会收集以下 bean 类型：
+
+* `JsonbSerializer<T>`
+* `JsonbDeserializer<T>`
+* `JsonbAdapter<T, R>`
+* `PropertyVisibilityStrategy`
+
+使用 `jakarta.annotation.Priority` 对多个序列化器、反序列化器或适配器 bean 排序。优先级值越小越先被选中。如果多个 JSON-B 回调匹配同一类型，则使用 bean 顺序中第一个匹配的回调。
+
+以下序列化器会被发现为 bean：
+
+snippet::example.ColorSerializer[project-base="doc-examples/example-jsonb", source="main"]
+
+同一类型也可以存在优先级更低的序列化器：
+
+snippet::example.LowerPriorityColorSerializer[project-base="doc-examples/example-jsonb", source="main"]
+
+`ColorSerializer` 上较低的 `@Priority` 值意味着它先注册，并对 `Color` 胜出。
+
+反序列化器与适配器以相同方式注册：
+
+snippet::example.ColorDeserializer[project-base="doc-examples/example-jsonb", source="main"]
+
+snippet::example.MilesAdapter[project-base="doc-examples/example-jsonb", source="main"]
+
+`PropertyVisibilityStrategy` 是单个 JSON-B 配置值。如果您将其暴露为 bean，则适用 Micronaut 的常规单 bean 选择规则。

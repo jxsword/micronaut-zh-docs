@@ -1,0 +1,87 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – CBOR](https://docs.micronaut.io/5.2.x/serde/#serde-cborQuick)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/quickStart/cborQuick.adoc  upstream_commit: bf522caf5c0550241d8776575dc1fec1c8e39ded  upstream_hash: ce0ed3223cd8fc4d5b12cde596dda48cc387b359  translated_at: 2026-11-30 -->
+
+要将对象序列化与反序列化为 https://www.rfc-editor.org/rfc/rfc8949.html[CBOR]（Concise Binary Object Representation），请添加以下依赖：
+
+dependency:micronaut-serde-jackson-cbor[groupId="io.micronaut.serde",scope="implementation"]
+
+NOTE: `micronaut-serde-jackson-cbor` 仅将 Jackson 的 **流式** CBOR 工厂（factory，`jackson-dataformat-cbor`）用作令牌解析器/生成器。对象映射由 Micronaut Serialization 的构建期序列化器与反序列化器执行。**不**使用 Jackson Databind（已排除 dataformat 模块的传递性 databind 依赖）。
+
+TIP: 添加该模块还会引入 `micronaut-serde-jackson`，用于共享的流式编码器/解码器桥接。当两者同时存在时，Jackson 仍是主要的 JSON `JsonMapper`。CBOR 请注入 api:serde.cbor.CborObjectMapper[]。不依赖 `micronaut-serde-jackson-cbor` 的纯 JSON 应用永远不会加载 CBOR bean。
+
+依赖就位后，您可以定义一个要序列化的对象：
+
+snippet::example.Book[project-base="doc-examples/example-jackson-cbor", source="main"]
+
+<1> 该类型标注了 ann:serde.annotation.Serdeable[]，以启用序列化/反序列化
+
+使用 api:serde.cbor.CborObjectMapper[] 读写 CBOR 字节：
+
+snippet::example.BookTest[project-base="doc-examples/example-jackson-cbor"]
+
+=== 与 JSON 共存
+
+|===
+| 需求 | 注入 / 使用
+
+| 默认 JSON
+| `JsonMapper` / `ObjectMapper`，存在 Jackson 时以 Jackson 为主
+
+| CBOR
+| `CborObjectMapper` 或 HTTP 媒体类型 `application/cbor`
+|===
+
+两种格式共享相同的 `@Serdeable` 类型与生成的序列化器。
+
+=== 二进制数据
+
+对于 CBOR，`byte[]` 默认使用原生 **字节串**，即 RFC 8949 major type 2，而非全局 JSON 旧式数字数组编码。这由 `micronaut.serde.cbor.write-binary-as-array` 控制（默认 `false`），且不会改变 JSON 行为。
+
+要为 CBOR 强制使用数字数组：
+
+[configuration]
+----
+micronaut:
+  serde:
+    cbor:
+      write-binary-as-array: true
+----
+
+=== HTTP
+
+该模块为 `application/cbor` 注册了消息体处理器。控制器与客户端可以使用：
+
+snippet::example.BookController[project-base="doc-examples/example-jackson-cbor", source="main"]
+
+提供常量 api:serde.cbor.CborMediaTypes[]#APPLICATION_CBOR 以便使用。当 Micronaut Core 增加 `MediaType.APPLICATION_CBOR` 时，该常量仍将是同一媒体类型字符串（`application/cbor`）的稳定别名。
+
+=== 安全与限制
+
+CBOR 解析与写入遵循 `micronaut.serde.maximum-nesting-depth` 及相关的流限制，以约束嵌套结构的栈使用。对不可信输入建议保持限制启用。超大字节串受可用堆限制；照常在服务器端应用 HTTP 请求体大小限制。
+
+=== 流式工厂特性
+
+可选的 CBOR 与流特性映射到 Jackson 的流式配置：
+
+[configuration]
+----
+micronaut:
+  serde:
+    cbor:
+      cbor-write-features:
+        WRITE_MINIMAL_INTS: true
+      cbor-read-features: {}
+      stream-read-features: {}
+      stream-write-features: {}
+----
+
+NOTE: 这些控制令牌编码细节（例如最小整数宽度）。它们**不**实现完整的规范化/确定性 CBOR（排序映射键等）。
+
+=== 限制与路线图
+
+* 映射键为文本字符串（不做 Serde SPI 更改则不支持整数映射键）。
+* 不应用 CBOR 标签（date/time、bigfloats 等）；temporal 类型使用既有的 Micronaut Serde 编码。
+* 不定长编码遵循流式库默认值。
+* 完整的确定性/规范化 CBOR 不是内建模式。
+* 响应式（Reactive）解析（`createReactiveParser`）在解析前缓冲，并使用面向 JSON 的词法分析器切分块，因此只有当每个 `byte[]` 块是完整的 CBOR 值时才可靠。分块输入请使用字节数组或流 API。
+* 读入 `JsonNode` 树或无类型 `Object` 的 `byte[]` 在树中变为 base64 字符串（Micronaut Serde 用于二进制的树表示），在无类型情形下变为 `byte[]`。

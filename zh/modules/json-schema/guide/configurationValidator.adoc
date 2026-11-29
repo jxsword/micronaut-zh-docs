@@ -1,0 +1,259 @@
+> 本文翻译自 Micronaut JSON Schema 官方文档（2.3.x 分支基线，2026-11-30 锁定） [JSON Schema – Validating Configuration Against Schemas](https://docs.micronaut.io/5.2.x/json-schema/#json-schema-configurationValidator)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/json-schema/guide/configurationValidator.adoc  upstream_commit: b267a82e8b6391dffd85f2519c71cf6228d304cd  upstream_hash: 4a6b2f07baab3f3313e038edebef64f3e06c87e8  translated_at: 2026-11-30 -->
+
+[[configurationValidator]]
+
+Micronaut JSON Schema 配置校验器针对类路径上发现的 JSON Schema 校验应用配置。
+
+它面向：
+
+* CI 检查（提交无效配置时使构建失败）
+* 本地故障排查（带文件/行/片段信息的人类可读 HTML 报告）
+* 校验 Micronaut 随附的配置 schema 以及从 `@ConfigurationProperties` 生成的 schema
+
+=== 依赖
+
+dependency:micronaut-json-schema-configuration-validator[groupId="io.micronaut.jsonschema"]
+
+您可以使用 api:jsonschema.configuration.validator.ConfigurationErrors[] API 访问配置校验错误。
+
+=== schema 如何被发现
+
+校验器通过 api:jsonschema.utils.JsonSchemaClassPathResourceLoader[] 加载 schema：
+
+* Micronaut 随附的配置 schema `META-INF/micronaut-configuration-schemas/`
+* 类路径上生成的配置 schema（使用 Micronaut JSON Schema 注解处理器时）
+
+schema 按 Micronaut 元数据前缀（`x-micronaut.prefix`）分组。
+
+=== 占位符解析
+
+配置从 Micronaut 的 api:context.env.Environment[] 读取；占位符值（例如 `${some.other.property}`）在 Micronaut 解析之后校验。
+
+=== 字节大小值
+
+Micronaut 以 `@ReadableBytes` 绑定的属性（例如 `micronaut.server.max-request-size`）使用 `readable-bytes` schema 格式。校验器接受与 Micronaut 相同的值：整数字节数，或带大小写不敏感的 `KB`、`MB` 或 `GB` 后缀的整数（例如 `10MB`）。值在检查 `minimum`/`maximum` 约束之前先转换为字节数。其他值（例如 `6.5MB` 或 `6TB`）会报告为错误。
+
+=== 已弃用属性
+
+如果 schema 属性标记为已弃用（`"deprecated": true`），校验器在该属性存在时发出 WARNING。
+
+=== 未知属性与抑制
+
+默认情况下未知属性被视为错误（某些 schema 还通过 `additionalProperties: false` 强制此行为）。
+
+内建抑制模式会静默已知的框架托管属性，例如 `micronaut.home`、`micronaut.processing` 与 `micronaut.test-resources*`。
+
+您可以通过配置自己的抑制模式（例如 `micronaut.http.*`）把匹配的错误降级为警告。
+
+=== 报告
+
+CLI 将报告写入输出目录：
+
+* `configuration-errors.json`
+* `configuration-errors.html`
+
+如果错误来自可解析的文件（例如 `application.properties`、`application.yml`、`application.toml`），校验器会尝试包含：
+
+* 来源位置
+* 1 起始的行号
+* 一小段代码片段
+
+HTML 报告包含带语法高亮的可展开片段预览。JSON 报告只包含行号。
+
+=== 依赖注入校验
+
+除 schema/属性校验外，校验器还可以执行仅基于元数据的依赖注入检查。
+
+这能在应用启动前捕获接线问题，包括：
+
+* 缺失的 bean 依赖
+* 循环依赖
+* 被禁用的候选 bean（带 `@Requires` 原因）
+* 会在运行期以非唯一 bean 错误失败的歧义候选
+* `@Factory` 产生 bean 的未解析依赖
+
+==== CLI 用法
+
+通过添加 `--validate-dependency-injection` 启用 DI 校验：
+
+[source,bash]
+----
+java -cp <full-classpath> io.micronaut.jsonschema.configuration.validator.cli.ConfigurationJsonSchemaValidatorCli \
+  --classpath <full-classpath> \
+  --environments test \
+  --out build/reports/config-schema \
+  --format both \
+  --suppress-inject-errors com.example.LegacyBean,com.example.generated.* \
+  --validate-dependency-injection
+----
+
+启用后，控制台、JSON 与 HTML 输出包含专属的 DI 部分（错误 + 依赖失败路径）。
+
+使用 `--suppress-inject-errors` 抑制特定 bean 类或包的 DI 错误。模式支持精确的全限定类名与 `*` 通配符（例如 `com.example.LegacyBean` 或 `com.example.generated.*`）。
+
+使用 `--dependency-injection-validation-strategy` 控制校验范围：
+
+* 默认值 `reachable`：只校验可达的根，即 `@Context`、控制器、启动监听器与入口点
+* `application-beans`：只校验当前项目中生成的应用 bean 定义（忽略依赖 JAR 的 bean 定义）
+* `all-beans`：校验类路径上的全部 bean 定义（最慢的选项）
+
+JSON 报告（`configuration-errors.json`）添加 `dependencyInjectionErrors` 数组，包含如下条目：
+
+* `rootBean`
+* `bean`
+* `injectionPoint`
+* `details`
+* 如适用时的 `disabledReason`
+* `failingPath`
+
+==== 运行期 API 与 management 集成
+
+当 `micronaut-management` 存在且 DI 校验启用时，模块还在运行期暴露 DI 结果：
+
+* api:jsonschema.configuration.validator.DependencyInjectionErrors[] API
+* management 端点 id `injecterrors`，属性为 `micronaut.jsonschema.configuration.validator.injecterrors.endpoint.enabled`
+* 健康指示器 id `injecterrors`，属性为 `endpoints.health.injecterrors.enabled`
+
+端点配置示例：
+
+[configuration]
+----
+micronaut:
+  jsonschema:
+    configuration:
+      validator:
+        dependency-injection:
+          enabled: true
+          validation-strategy: reachable
+        injecterrors:
+          endpoint:
+            enabled: true
+endpoints:
+  all:
+    sensitive: false
+  injecterrors:
+    sensitive: false
+  health:
+    injecterrors:
+      enabled: true
+----
+
+=== 运行期集成（可选）
+
+除 CLI 外，配置校验器模块还提供可选的运行期集成：
+
+* 访问当前配置校验错误的运行期 API
+* 健康指示器（配置有错误时报 DOWN）
+* 暴露校验错误的 management 端点
+
+这些运行期集成默认启用，但健康指示器与端点只在应用包含可选的 `micronaut-management` 依赖时加载。
+
+NOTE: 无效配置常导致应用启动失败（例如必需配置缺失，或组件因无效值在初始化期间失败）。这些情况下应用可能无法启动，运行期 bean（包括 management 端点与健康指示器）将不可用。
+
+==== 运行期 API
+
+模块暴露一个 api:jsonschema.configuration.validator.ConfigurationErrors[] 类型的 bean，返回当前校验错误的快照：
+
+snippet::io.micronaut.jsonschema.test.ConfigurationErrorsExample[tags=runtime-api]
+
+默认情况下，第一次计算的校验结果在应用上下文的生命周期内缓存。
+
+==== 配置
+
+全部运行期配置位于 `micronaut.jsonschema.configuration.validator` 前缀之下：
+
+
+include::{includedir}configurationProperties/io.micronaut.jsonschema.configuration.validator.ConfigurationValidatorConfiguration.adoc[]
+
+==== Management 端点
+
+要使用配置错误 management 端点与健康指示器，请添加：
+
+dependency:micronaut-management[groupId="io.micronaut"]
+
+端点可通过 `endpoints.configurationerrors.enabled` 属性启用或禁用（默认：`true`）。
+
+启用时，management 端点在 id `configurationerrors` 下可用，返回包含 `errors` 命名空间的 JSON 响应。
+
+NOTE: Management 端点默认是敏感的。测试与本地开发中您可能希望禁用敏感性：
+
+[configuration]
+----
+endpoints:
+  all:
+    sensitive: false
+  configurationerrors:
+    sensitive: false
+    enabled: true
+----
+
+==== 健康指示器
+
+include::{includedir}configurationProperties/io.micronaut.jsonschema.configuration.validator.HealthConfiguration.adoc[]
+
+启用时，存在任何配置校验错误时健康指示器报告 `DOWN`。
+它还在响应详情中包含失败属性与消息的有界样本。
+
+=== 自定义校验规则（ServiceLoader）
+
+有些校验规则无法仅用 JSON Schema 关键字表达，例如校验相互依赖的配置项。
+
+配置校验器通过 api:jsonschema.configuration.validator.ConfigurationRule[] SPI 支持自定义规则。
+实现使用 `ServiceLoader` 从加载配置 schema 的同一类加载器发现。
+
+==== 规则 API
+
+规则接收一个 api:jsonschema.configuration.validator.ConfigurationValidationContext[]，包括：
+
+* `Environment`
+* 被校验的 `prefix`
+* 已加载的 api:jsonschema.configuration.validator.model.ConfigurationSchema[]
+* 正被校验的 api:jsonschema.configuration.validator.model.ConfigurationSchemaProperty[]
+* 计算出的嵌套 `instanceMap`
+
+对 `@EachProperty` schema，`prefix` 是完全限定的条目前缀（例如 `test.executors.alpha`）。
+
+==== 示例：依赖配置
+
+以下示例要求在 `jpa.default.properties` 存在时必须有 `datasources.default.url`：
+
+snippet::io.micronaut.jsonschema.test.ConfigurationRuleExample[tags=rule]
+
+要注册该规则，添加一个 `ServiceLoader` 条目：
+
+[source]
+----
+META-INF/services/io.micronaut.jsonschema.configuration.validator.ConfigurationRule
+----
+
+并在该文件中列出您的实现类名。
+
+=== CLI
+
+==== 全类路径入口点
+
+如果进程类路径已包含全部运行期依赖，调用：
+
+[source,bash]
+----
+java -cp <full-classpath> io.micronaut.jsonschema.configuration.validator.cli.ConfigurationJsonSchemaValidatorCli \
+  --classpath <full-classpath> \
+  --environments test \
+  --out build/reports/config-schema \
+  --format both
+----
+
+==== 最小类路径引导入口点
+
+如果您想用只包含配置校验器模块的最小进程类路径运行，调用：
+
+[source,bash]
+----
+java -cp <validator-module-only> io.micronaut.jsonschema.configuration.validator.cli.ConfigurationJsonSchemaValidatorCliBootstrap \
+  --classpath <full-runtime-classpath> \
+  --environments test \
+  --out build/reports/config-schema
+----
+
+引导入口点只解析 `--classpath`，并把其余全部参数转发给 `ConfigurationJsonSchemaValidatorCli`。

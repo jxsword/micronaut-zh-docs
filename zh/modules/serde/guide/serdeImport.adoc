@@ -1,0 +1,27 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Enabling Serialization of External Classes](https://docs.micronaut.io/5.2.x/serde/#serde-serdeImport)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/serdeImport.adoc  upstream_commit: c8d14e78826ab9fefe081b16028020238e411fd1  upstream_hash: 55cbefd5b3c01a3efec46d96b9ab60da22e59ab5  translated_at: 2026-11-30 -->
+
+与 Jackson 不同，Micronaut Serialization 不允许对任意类型进行序列化。如上一节 <<serdes, 自定义序列化器>> 所述，序列化外部类型的一个选项是定义自定义序列化器，此外还可以在编译期使用 ann:serde.annotation.SerdeImport[] 注解导入类型。
+
+例如，考虑以下类型：
+
+snippet::example.Product[project-base="doc-examples/example", source="main"]
+
+该类型上没有任何序列化注解，尝试序列化它会导致错误。
+
+要解决此问题，您可以在项目的中心位置（通常是 `Application` 类）添加 ann:serde.annotation.SerdeImport[]：
+
+[source,java]
+----
+@SerdeImport(Product.class)
+----
+
+注意，如果您想对导入的类应用定制，还可以额外提供一个 mixin 类。例如：
+
+snippet::example.ProductMixin[project-base="doc-examples/example", source="main"]
+
+然后在声明 `SerdeImport` 时即可使用该 mixin：
+
+snippet::example.Application[project-base="doc-examples/example", source="main"]
+
+<1> ann:serde.annotation.SerdeImport[] 用于使 `Product` 类可序列化

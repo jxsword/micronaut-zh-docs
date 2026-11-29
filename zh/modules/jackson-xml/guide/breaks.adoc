@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Jackson XML 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Jackson XML – Breaking Changes](https://docs.micronaut.io/5.2.x/jackson-xml/#jackson-xml-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jackson-xml/guide/breaks.adoc  upstream_commit: bcc40b84735b52688d874d25fb41596c6a155c97  upstream_hash: c9041f2ea9fba17df1e06fa2e6931d3a98588db3  translated_at: 2026-11-30 -->
+
+Micronaut Jackson XML BOM 模块的坐标已从 `io.micronaut.xml:micronaut-jackson-bom` 更改为 `io.micronaut.xml:micronaut-jackson-xml-bom`。

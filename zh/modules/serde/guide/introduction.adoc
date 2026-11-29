@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Introduction](https://docs.micronaut.io/5.2.x/serde/#serde-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/introduction.adoc  upstream_commit: 0bbbf51175e831087a742e652aac7727d34e46aa  upstream_hash: bbf2d5c19d7425591c5c6118c5b95bf305b24b16  translated_at: 2026-11-30 -->
+
+Micronaut Serialization 是一个库，允许将对象序列化与反序列化为 JSON 等常见序列化格式。
+
+它使用构建期的 https://docs.micronaut.io/latest/guide/#introspection[Bean Introspections]（不使用反射）实现这一点，并允许使用多种常见注解模型，包括 https://fasterxml.github.io/jackson-annotations/javadoc/2.12/com/fasterxml/jackson/annotation/package-summary.html[Jackson annotations]、JSON-B 注解或 https://mongodb.github.io/mongo-java-driver/3.5/javadoc/?org/bson/codecs/pojo/annotations/package-summary.html[BSON annotations]。
+
+Micronaut Serialization 可用于替换 Micronaut 应用中对 Jackson Databind 的使用，并允许在多种不同的编码运行时之上进行序列化，包括 Jackson Core、JSON-P、BSON、CBOR 或 YAML。

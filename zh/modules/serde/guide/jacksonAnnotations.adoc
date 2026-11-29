@@ -1,0 +1,215 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Jackson Annotations](https://docs.micronaut.io/5.2.x/serde/#serde-jacksonAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/jacksonAnnotations.adoc  upstream_commit: bf522caf5c0550241d8776575dc1fec1c8e39ded  upstream_hash: 47d09ff7e8d7f052908cd3a36f6d6f4a5b006985  translated_at: 2026-11-30 -->
+
+[[jacksonAnnotations]]
+Micronaut Serialization 支持可用的 link:{jacksonAnnotationJavadoc}/package-summary.html[Jackson Annotations] 的一个子集。
+
+主要区别是 Micronaut Serialization 使用构建期的 https://docs.micronaut.io/latest/guide/#introspection[Bean Introspections]，这意味着只支持可访问的 getter 与 setter（以及 Java 17 record），且不能使用 link:{jacksonAnnotationJavadoc}/JsonAutoDetect.html[@JsonAutoDetect] 定制映射。
+
+TIP: 不过，您可以使用 `AccessKind` 字段启用字段包含。请参阅 https://docs.micronaut.io/latest/guide/#introspection[Bean Introspections] 文档的 "Bean Fields" 一节。
+
+受支持的 Jackson 注解与成员的完整列表见下表。
+
+NOTE: 如果使用了不受支持的注解或成员，将导致编译错误。
+
+|===
+|Jackson 注解 |支持 |说明
+
+|link:{jacksonAnnotationJavadoc}/JsonAlias.html[@JsonAlias]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JacksonInject.html[@JacksonInject]
+|❌
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonAnyGetter.html[@JsonAnyGetter]
+|✅
+|不支持的成员：`enabled`
+
+|link:{jacksonAnnotationJavadoc}/JsonAnyGetter.html[@JsonAnySetter]
+|✅
+|不支持的成员：`enabled`
+
+|link:{jacksonAnnotationJavadoc}/JsonAutoDetect.html[@JsonAutoDetect]
+|❌
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonBackReference.html[@JsonBackReference]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonClassDescription.html[@JsonClassDescription]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonCreator.html[@JsonCreator]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonEnumDefaultValue.html[@JsonEnumDefaultValue]
+|✅
+|对使用 `@JsonFormat(with = JsonFormat.Feature.READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE)` 的枚举属性提供支持
+
+|link:{jacksonAnnotationJavadoc}/JsonFilter.html[@JsonFilter]
+|✅
+|仅支持类型级别，请实现 io.micronaut.serde.PropertyFilter 接口
+
+|link:{jacksonAnnotationJavadoc}/JsonFormat.html[@JsonFormat]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonGetter.html[@JsonGetter]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonIdentityInfo.html[@JsonIdentityInfo]
+|✅
+|仅限类型级别且仅限 `ObjectIdGenerators.PropertyGenerator`；不支持的成员：`scope`、`resolver`。前向引用对可设置属性会解析；creator 参数必须引用已读取的对象
+
+|link:{jacksonAnnotationJavadoc}/JsonIdentityReference.html[@JsonIdentityReference]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonIgnore.html[@JsonIgnore]
+|✅
+|不支持的成员：`enabled`
+
+|link:{jacksonAnnotationJavadoc}/JsonIgnoreProperties.html[@JsonIgnoreProperties]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonIgnoreType.html[@JsonIgnoreType]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonInclude.html[@JsonInclude]
+|✅
+|不支持的成员：`contentFilter`、`valueFilter`
+
+|link:{jacksonAnnotationJavadoc}/JsonKey.html[@JsonKey]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonManagedReference.html[@JsonManagedReference]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonMerge.html[@JsonMerge]
+|✅
+|支持在 `ObjectMapper.updateValue` 与 `updateValueFromTree` 期间进行显式属性级合并；未提供公开的 `readerForUpdating` API。
+
+|link:{jacksonAnnotationJavadoc}/JsonProperty.html[@JsonProperty]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonPropertyDescription.html[@JsonPropertyDescription]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonPropertyOrder.html[@JsonPropertyOrder]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonRawValue.html[@JsonRawValue]
+|❌
+|出于安全原因不支持
+
+|link:{jacksonAnnotationJavadoc}/JsonRootName.html[@JsonRootName]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonSetter.html[@JsonSetter]
+|✅
+|不支持的成员：`null` 与 `contentNull`
+
+|link:{jacksonAnnotationJavadoc}/JsonSubTypes.html[@JsonSubTypes]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonTypeId.html[@JsonTypeId]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonTypeInfo.html[@JsonTypeInfo]
+|✅
+|`use` 仅支持 `CLASS`、`MINIMAL_CLASS`、`NAME` 与 `DEDUCTION`。
+
+|link:{jacksonAnnotationJavadoc}/JsonTypeName.html[@JsonTypeName]
+|✅
+|
+
+|link:{jacksonAnnotationJavadoc}/JsonUnwrapped.html[@JsonUnwrapped]
+|✅
+|不支持的成员：`enabled`
+
+|link:{jacksonAnnotationJavadoc}/JsonValue.html[@JsonValue]
+|✅
+|不支持的成员：`value`
+
+|link:{jacksonAnnotationJavadoc}/JsonView.html[@JsonView]
+|✅
+|
+|===
+
+=== `@JsonIgnore` 与 creator 参数
+
+`@JsonCreator` 构造器或工厂方法参数会与具有相同 Java 名称的 bean 属性匹配，并且该属性的字段、getter 或 setter 上的 `@JsonIgnore` 会以与 Jackson Databind 相同的方式应用于参数：
+
+- 如果参数或该属性的任何访问器显式标注了 `@JsonProperty`，则仅丢弃被忽略的访问器，creator 参数仍然绑定。
+- 否则整个属性被忽略，creator 参数收到 `null` 或其默认值。
+- 标注了 `@JsonIgnore` 的 record 组件始终被忽略，即使它同时标注了 `@JsonProperty`。
+
+`@JsonIgnoreProperties` 与 `@JsonProperty(access = READ_ONLY)` 等访问限制像以前一样应用于 creator 参数。
+
+具有相同 Java 名称但显式 `@JsonProperty` 名称不同的属性是不同的 JSON 属性，其注解不会应用于 creator 参数。
+例如，子类可以用 `@JsonProperty("valuesView") @JsonIgnore` 重命名并忽略继承的 getter，而以同一 bean 属性命名但标注了 `@JsonProperty("values")` 的 creator 参数仍然绑定 `values` JSON 属性。
+
+=== `@JsonMerge`
+
+link:{jacksonAnnotationJavadoc}/JsonMerge.html[@JsonMerge] 注解在使用 api:serde.ObjectMapper[] 更新现有可变对象时启用合并行为。
+
+没有 `@JsonMerge` 时，传入的嵌套对象会替换当前属性值。有 `@JsonMerge` 时，Micronaut Serialization 会尽可能更新现有嵌套值：更新中存在的 JSON 字段替换匹配字段，更新中缺失的字段保留其当前值。
+
+例如，以下发布配置在嵌套的部署窗口与 labels 映射上使用 `@JsonMerge`：
+
+snippet::example.ReleaseConfiguration[project-base="doc-examples/example", source="main"]
+
+更新 JSON 之后可以只包含应更改的值：
+
+snippet::example.JsonMergeExampleTest[project-base="doc-examples/example"]
+
+在嵌套对象情形下，更新会更改部署日期但保留现有时区。
+如果 `deploymentWindow` 属性未标注 `@JsonMerge`，传入对象会替换当前对象，缺失的时区值会丢失。
+在映射情形下，传入的 labels 更新匹配键并添加新键，更新中缺失的键保留在映射中。
+
+`@JsonMerge` 是显式的且作用域为单个属性。
+它支持可变的可读 bean 属性、可变映射、可变集合与数组属性。
+不可变、仅 creator、仅 builder 与 record 类的值无法原位更新。
+显式的 JSON `null` 值遵循正常的 null 处理规则，而不是尝试合并。
+Micronaut Serialization 不提供 Jackson 风格的公开 `readerForUpdating` API；请使用 `ObjectMapper.updateValue(...)` 或 `updateValueFromTree(...)` 更新现有值。
+
+此外，为在同时需要 `jackson-databind` 与 Micronaut Serialization 支持的情形下保持可移植性，还包含对 3 个 `jackson-databind` 注解的有限支持：
+
+
+|===
+|注解 |说明
+
+|https://fasterxml.github.io/jackson-databind/javadoc/2.13/com/fasterxml/jackson/databind/annotation/JsonNaming.html[@JsonNaming]
+| 仅限内建的 https://fasterxml.github.io/jackson-databind/javadoc/2.13/com/fasterxml/jackson/databind/PropertyNamingStrategies.html[naming strategies]
+
+|https://fasterxml.github.io/jackson-databind/javadoc/2.13/com/fasterxml/jackson/databind/annotation/JsonSerialize.html[@JsonSerialize]
+| 仅 `as` 成员
+
+|https://fasterxml.github.io/jackson-databind/javadoc/2.13/com/fasterxml/jackson/databind/annotation/JsonDeserialize.html[@JsonDeserialize]
+| 仅 `as` 成员
+|===
+
+注意，使用这些注解时建议将 `jackson-databind` 设为 `compileOnly` 依赖，即 Maven 的 `provided`，因为运行时不需要它：
+
+dependency:jackson-databind[groupId="com.fasterxml.jackson.core",scope="compileOnly"]
+
+=== 控制器上的 `@JsonView`
+
+Micronaut HTTP 服务器支持在控制器上声明 Jackson `@JsonView` 注解，以配置要序列化的字段子集。通过
+`jackson.json-view.enabled` 或 `micronaut.serde.json-view-enabled` 配置属性启用后，`micronaut-serialization` 支持该特性。

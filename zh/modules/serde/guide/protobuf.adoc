@@ -1,0 +1,132 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Protocol Buffers](https://docs.micronaut.io/5.2.x/serde/#serde-protobuf)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/protobuf.adoc  upstream_commit: bf522caf5c0550241d8776575dc1fec1c8e39ded  upstream_hash: 658271fa5f77c32a1bc7b20fb560ea3defcc4eae  translated_at: 2026-11-30 -->
+
+WARNING: Protocol Buffers 支持是实验性原型。API、注解与线上映射可能在任何版本中更改或移除。
+
+Micronaut Serialization 可以为普通 `@Serdeable` 类型读写 Protocol Buffers 二进制线上格式，无需 `.proto` 文件、无需生成的消息类，构建中也无需 `protoc`。
+
+dependency:micronaut-serde-protobuf[groupId="io.micronaut.serde"]
+
+== 分配字段编号
+
+Protobuf 以编号标识字段；名称从不在线上传输。编号通过 ann:serde.protobuf.annotation.ProtoField[] 给定，可以是注解的 value，也可以是其 `position` ——两者互为别名，`@ProtoField(3)` 与 `@ProtoField(position = 3)` 是一回事。
+
+以一个由电池供电设备发送的传感器读数为例：
+
+snippet::example.SensorReading[project-base="doc-examples/example-protobuf", source="main", tags="clazz"]
+
+<1> 冰点以下的温度为负值，因此 `sint32` 是正确的表示——见下方 <<protobufWireTypes,选择线上表示>>。
+<2> `List` 会成为 packed 的 `repeated` 字段，对标量打包进单次连续存储。
+<3> 可空属性为 null 时直接从载荷中省略，这正是 protobuf 表示未设置字段的方式。
+
+[.lang-python]
+NOTE: Python 的 `int` 映射到 Java 的 `int`，因此 64 位属性以 `java.lang.Long` 声明，即 `recordedAt: Annotated[Long, ProtoField(2)]`，以匹配 Java 示例中的 `long`。
+
+snippet::example.Coordinates[project-base="doc-examples/example-protobuf", source="main", tags="clazz"]
+
+<1> 以微度表示的坐标总是很大的数字，因此固定四字节形式绝不会比 varint 更差，且解码更便宜。
+
+两者合在一起等价于以下 schema，并产生逐字节相同的输出：
+
+[source,protobuf]
+----
+syntax = "proto3";
+
+message Coordinates {
+  sfixed32 latitudeMicros = 1;
+  sfixed32 longitudeMicros = 2;
+}
+
+message SensorReading {
+  string deviceId = 1;
+  int64 recordedAt = 2;
+  sint32 temperatureMilliCelsius = 3;
+  repeated int32 signalStrengths = 4;
+  Coordinates location = 5;
+  bool batteryLow = 6;
+}
+----
+
+schema 在类型首次使用时检查。缺失、重复、越界或保留的字段编号会以指名属性的消息报告，而不是默默产出一个别人无法读取的载荷。
+
+== 读取与写入
+
+按具体类型注入 api:serde.protobuf.ProtobufMapper[]。该 bean 仅以该具体类型暴露，因此不会被选为应用的 JSON mapper。
+
+snippet::example.ReadingCodec[project-base="doc-examples/example-protobuf", source="main", tags="clazz"]
+
+<1> `ProtobufMapper` 实现 api:serde.ObjectMapper[]，因此 `writeValueAsBytes` 与 `readValue` 的用法与 JSON 相同。
+
+snippet::example.SensorReadingTest[project-base="doc-examples/example-protobuf", tags="roundTrip"]
+
+选择它的理由是体积。同样的读数明显小于其 JSON 等价物，且数值与重复数据越多差距越大：
+
+snippet::example.SensorReadingTest[project-base="doc-examples/example-protobuf", tags="size"]
+
+<1> 线上 73 字节。
+<2> 相比之下，同一对象以 JSON 表示为 207 字节。
+
+== 按声明顺序编号
+
+未指定位置的属性，其编号取自它在消息属性中的次序：第一个是 1，第二个是 2，依此类推。完全没有注解的属性也按同样方式编号，因此普通 `@Serdeable` 类型无需任何添加：
+
+snippet::example.Telemetry[project-base="doc-examples/example-protobuf", source="main", tags="clazz"]
+
+<1> 按位置编号为 1、2、3。注解只在选择线上表示时出现，而非用于提供编号。
+
+显式与推导编号可以混用。显式编号先被占用，剩下的属性仍从自身位置起算，因此属性的推导编号只取决于它的位置——不取决于邻居声明了什么。如果推导编号与同级属性显式声明的编号冲突，schema 会被拒绝，并同时指名两个属性。
+
+WARNING: 推导编号很方便，但也很脆弱。插入、删除或重排属性会默默改变其后所有属性的编号，早期版本写出的载荷随后会被读进错误的属性。它适合写方与读方一起部署的消息。任何比单次部署更长寿的东西——存储的载荷、发布的 API、队列上的消息——都应显式编号其字段。
+
+[[protobufWireTypes]]
+== 选择线上表示
+
+一个 Java 类型映射到多种 protobuf 表示，这个选择值得斟酌。Java 的 `int` 默认是 `int32`，它会把负值符号扩展到整整十个字节。`sint32` 改用 zig-zag 编码，使开销随数值大小而非符号变化：
+
+snippet::example.Temperature[project-base="doc-examples/example-protobuf", tags="clazz"]
+
+snippet::example.WireRepresentationTest[project-base="doc-examples/example-protobuf", tags="negative"]
+
+<1> 一个标签字节加十个字节的符号扩展 varint。
+<2> 一个标签字节加两个字节的 zig-zag varint。
+
+对正值 `p`，`sint32` 写出 `2p`。它通常与 `int32` 占用相同字节数，但在 varint 边界处可能多出一个字节。当负值常见时使用它，不要想当然认为它对正值是免费的。`fixed32` 与 `fixed64` 是另外两个有用的选择：无论数值如何都是四或八字节，对通常很大的数字更划算。完整集合见 ann:serde.protobuf.annotation.ProtoType[]。
+
+== 演进消息
+
+由于契约是编号而非名称，服务可以在不等待读方重新部署的情况下添加字段。不知道某字段编号的读方会跳过它：
+
+snippet::example.SchemaEvolutionTest[project-base="doc-examples/example-protobuf", tags="forward"]
+
+<1> `LegacyReading` 只声明字段 1 到 3；载荷中的其余内容都会被跳过。
+
+反过来也一样：新的读方能处理在额外字段存在之前写出的载荷。Protobuf 没有 null，因此缺失的字段以该属性本应持有的默认值到达。
+
+snippet::example.SchemaEvolutionTest[project-base="doc-examples/example-protobuf", tags="backward"]
+
+<1> `location` 与 `signalStrengths` 返回 `null`，`batteryLow` 返回 `false`。
+
+这依赖的唯一规则：**绝不复用字段编号**。删除一个属性并把它的编号给另一个属性，会默默误读旧载荷。Protobuf 自身为此提供 `reserved`；在这里这是纪律问题。
+
+== 不支持的内容
+
+Protobuf 载荷不是自描述的。在线上，一个长度定界的值可能是字符串、字节数组、嵌套消息或打包的重复字段，只有 schema 能区分它们。因此以下内容无法工作，会以明确的消息失败而非给出错误答案：
+
+* 读入 `Object`、api:json.tree.JsonNode[] 或任何没有 ann:serde.protobuf.annotation.ProtoField[] 编号的类型。
+* `@JsonAnySetter` 及其他兜底属性。
+* 响应式解析，它需要自定界载荷。
+* 映射与多态类型。
+* 顶层消息为 null。Protobuf 没有能将其与有效空消息区分的线上表示。
+
+== 读取不可信载荷
+
+解码器要求完整载荷在内存中并单遍读取，因此调用方必须自行约束载荷大小。通过 HTTP 时，服务器的最大请求大小做到了这一点；在 Kafka、Pulsar 或任何调用方拥有缓冲区的传输上，请在那里设置限制。
+
+在载荷内部，解码器约束自身的工作量。长度前缀不能越过包含它的结构，因此嵌套消息不能声索属于其父级的字节。组编码（group encoding，该后端不支持的 proto2 专属特性）会被拒绝而不是跳过。无效 UTF-8 的 `string` 字段会被拒绝而不是默默替换。任意精度数字以文本传输且上限 1000 字符，因为解析长十进制字符串的开销远超其长度所示。而且由于每个嵌套消息在读取前都会规范化为新数组，花在这些副本上的总量相对于载荷自身大小有上限——嵌套到每层几乎与父层一样大的载荷会被拒绝，而不是允许内存随深度倍增。
+
+有两个行为差异值得了解：
+
+* proto3 会省略持有类型默认值的字段，因此读方无法区分缺失字段与空字符串或零。Micronaut Serialization 视为必需的属性，在参考实现认为有效的载荷上可能失败。
+* 未知字段被跳过而非保留，因此消息读取后再写回时它们不会被重新发出。
+
+当标量的存在性很重要时，使用 `Optional`、`OptionalInt`、`OptionalLong` 或 `OptionalDouble`。空的 optional 会省略该字段，而存在的 optional 即使值是标量默认值也会保留其值。

@@ -1,0 +1,58 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Jackson Runtime Configuration](https://docs.micronaut.io/5.2.x/serde/#serde-jacksonConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/jacksonConfiguration.adoc  upstream_commit: abcb1ca975232cce56584e74f2d77626a4ff0efb  upstream_hash: 5326469254cd2f5fa448101c2a48f52c13199e40  translated_at: 2026-11-30 -->
+
+使用 `micronaut-serde-jackson` 模块时，底层的 Jackson Core `JsonFactory` 可以通过 `micronaut.serde.jackson` 前缀下的配置进行调整。默认无需任何配置；这些属性的存在是为了在载荷需要时调整 Jackson 的解析与生成行为。
+
+支持以下属性：
+
+[cols="2,1,3"]
+|===
+| 属性 | 类型 | 描述
+
+| `micronaut.serde.jackson.pretty-print`
+| `boolean`
+| 写出带缩进、人类可读的 JSON 输出。默认为 `false`。
+
+| `micronaut.serde.jackson.json-read-features`
+| `Map`
+| 针对 JSON 专属解析行为的 https://javadoc.io/doc/tools.jackson.core/jackson-core/latest/tools.jackson.core/tools/jackson/core/json/JsonReadFeature.html[JsonReadFeature] 覆盖，例如接受注释或单引号。
+
+| `micronaut.serde.jackson.json-write-features`
+| `Map`
+| 针对 JSON 专属生成行为的 https://javadoc.io/doc/tools.jackson.core/jackson-core/latest/tools.jackson.core/tools/jackson/core/json/JsonWriteFeature.html[JsonWriteFeature] 覆盖，例如转义非 ASCII 字符。
+
+| `micronaut.serde.jackson.stream-read-features`
+| `Map`
+| 与格式无关的 https://javadoc.io/doc/tools.jackson.core/jackson-core/latest/tools.jackson.core/tools/jackson/core/StreamReadFeature.html[StreamReadFeature] 覆盖，例如严格重复检测或在错误位置包含源内容。
+
+| `micronaut.serde.jackson.stream-write-features`
+| `Map`
+| 与格式无关的 https://javadoc.io/doc/tools.jackson.core/jackson-core/latest/tools.jackson.core/tools/jackson/core/StreamWriteFeature.html[StreamWriteFeature] 覆盖，例如以纯记法写 `BigDecimal` 值。
+
+| `micronaut.serde.jackson.json-factory-features`
+| `Map`
+| 针对工厂级行为的 https://javadoc.io/doc/tools.jackson.core/jackson-core/latest/tools.jackson.core/tools/jackson/core/TokenStreamFactory.Feature.html[TokenStreamFactory.Feature] 覆盖，例如属性名驻留（interning）与规范化。
+|===
+
+每个映射以 Jackson 特性常量名为键、布尔值为值。例如：
+
+[configuration]
+----
+micronaut:
+  serde:
+    jackson:
+      pretty-print: false
+      json-read-features:
+        ALLOW_JAVA_COMMENTS: true
+        ALLOW_SINGLE_QUOTES: true
+      json-write-features:
+        ESCAPE_NON_ASCII: true
+      stream-read-features:
+        INCLUDE_SOURCE_IN_LOCATION: true
+      stream-write-features:
+        WRITE_BIGDECIMAL_AS_PLAIN: true
+----
+
+未配置的特性保持其 Jackson Core 默认值。
+
+NOTE: Jackson Core 的默认值已针对现代 JVM 的性能调优。特别地，`StreamReadFeature.USE_FAST_DOUBLE_PARSER` 默认启用；在项目本地基准测试中，启用 `StreamWriteFeature.USE_FAST_DOUBLE_WRITER` 在近期 JDK 上的实测比内建的 JDK `Double.toString` 实现更慢，因此最好保持禁用。

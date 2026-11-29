@@ -1,0 +1,25 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Jackson Annotations & Jackson Core](https://docs.micronaut.io/5.2.x/serde/#serde-jacksonQuick)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/quickStart/jacksonQuick.adoc  upstream_commit: bf522caf5c0550241d8776575dc1fec1c8e39ded  upstream_hash: e0172f741eb006d93657e588caa8ff3f87099306  translated_at: 2026-11-30 -->
+
+要替换 Jackson Databind，但继续使用 https://fasterxml.github.io/jackson-annotations/javadoc/2.12/com/fasterxml/jackson/annotation/package-summary.html[Jackson Annotations] 作为编程模型、Jackson Core 作为运行时，请将应用中的 `micronaut-jackson-databind` 模块替换为 `micronaut-serde-jackson`。
+
+将以下构件添加到 `dependencies` 块：
+
+dependency:micronaut-serde-jackson[groupId="io.micronaut.serde",scope="implementation"]
+
+依赖配置正确后，您就可以定义一个要序列化的对象：
+
+snippet::example.Book[project-base="doc-examples/example", source="main"]
+
+<1> 该类型标注了 ann:serde.annotation.Serdeable[]，以启用序列化/反序列化
+<2> 您可以使用 Jackson 注解中的 `@JsonProperty`
+<3> 您可以使用 Jackson 注解中的 `@JsonCreator`
+
+[.lang-python]
+NOTE: 第三个 callout 没有 Python 对应物：`@dataclass` 会生成 creator，因此没有可供 `@JsonCreator` 注解的内容。
+
+TIP: 如果您不想添加 Micronaut Serialization 注解，也可以添加类型级别的 Jackson 注解，例如 `@JsonClassDescription`、`@JsonRootName` 或 `@JsonTypeName`
+
+一旦有了可序列化与反序列化的类型，您就可以使用 api:serde.ObjectMapper[] 接口来进行：
+
+snippet::example.BookTest[project-base="doc-examples/example"]

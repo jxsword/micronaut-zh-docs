@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut JSON Schema 官方文档（2.3.x 分支基线，2026-11-30 锁定） [JSON Schema – Serving JSON Schemas](https://docs.micronaut.io/5.2.x/json-schema/#json-schema-serving)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/json-schema/guide/processor/serving.adoc  upstream_commit: 7edb5b638342594ef9acbb2e2c1948e2a523bf46  upstream_hash: 9e984bc9cc7a0bfb8f50ede19be38b8ee1e73181  translated_at: 2026-11-30 -->
+
+要从运行中的应用暴露生成的 JSON Schema 输出，请添加 https://docs.micronaut.io/latest/guide/#staticResources[static resources] 配置。
+
+[configuration]
+----
+micronaut:
+  router:
+    static-resources:
+      jsonschema:
+        paths: classpath:META-INF/schemas
+        mapping: /schemas/**
+  jsonschema:
+    validation:
+      baseUri: https://example.com/schemas
+----
+
+<1> schema 暴露在 `/schemas` 路径上，可按需定制。
+<2> schema 从 `META-INF/schemas` 类路径文件夹读取。

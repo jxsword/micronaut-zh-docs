@@ -1,0 +1,64 @@
+The goal of this project is to be an almost complete build-time replacement for Jackson Databind, that does not rely on reflection and has a smaller runtime footprint. The reasons to provide an alternative to Jackson are outlined below.
+
+==== Memory Performance
+
+Micronaut Serialization consumes less memory and has a much smaller runtime component. As a way of comparison Micronaut Serialization is a 380kb JAR file, compared to Jackson Databind which is well over 2mb. This results in a reduction of 5MB in terms of image size for native image builds.
+
+The elimination of reflection and smaller footprint also results in reduced runtime memory consumption.
+
+==== Runtime Performance
+
+The `UserBeanSerdeBenchmark` JMH benchmark compares Jackson Databind, Jackson Databind with Blackbird, Micronaut Serialization using generated serializers/deserializers, and Micronaut Serialization with generated serializers/deserializers disabled. A full local `UserBeanSerdeBenchmark` run on OpenJDK 25 used 3 forks, 5 warmup iterations, and 5 measurement iterations with 1-second iterations and `-prof gc`.
+
+|===
+| Operation | Jackson Databind | Jackson Databind Blackbird | Micronaut Serialization generated | Micronaut Serialization runtime
+
+| Serialize throughput
+| 386,554 ops/s
+| 389,268 ops/s
+| 553,140 ops/s
+| 418,342 ops/s
+
+| Deserialize average time
+| 3,366 ns/op
+| 3,213 ns/op
+| 3,052 ns/op
+| 3,129 ns/op
+
+| Round-trip average time
+| 6,469 ns/op
+| 6,398 ns/op
+| 4,923 ns/op
+| 5,379 ns/op
+
+| Serialize allocation
+| 6,176 B/op
+| 6,176 B/op
+| 2,968 B/op
+| 2,990 B/op
+
+|===
+
+image::user-bean-benchmark-results.svg[UserBeanSerdeBenchmark local results]
+
+In this run, generated Micronaut Serialization had the highest serialization throughput, about 43.1% faster than Jackson Databind and about 32.2% faster than the runtime fallback, while also allocating less than half as many bytes per serialized payload. It was also the fastest deserialization path, about 9.3% faster than Jackson Databind and about 2.5% faster than the runtime fallback, and the fastest combined serialize-and-deserialize round trip, about 23.9% faster than Jackson Databind and about 8.5% faster than the runtime fallback. The runtime fallback remained slower than generated Micronaut Serialization across all measured operations, which is expected because it uses runtime serializer/deserializer selection instead of generated classes.
+
+==== Security
+
+Unlike Jackson, you cannot serialize or deserialize arbitrary objects to JSON. Allowing arbitrary serialization is often a source of security issues in modern applications. Instead with Micronaut Serialization to allow a type to be serialized or deserialized you must do one of the following:
+
+1. Declare the ann:serde.annotation.Serdeable[] annotation at the type level in your source code to allow the type to be serialized or deserialized.
+2. If you cannot modify the source code and the type is an external type you can use ann:serde.annotation.SerdeImport[] to import the type. Note that with this approach only public members are considered.
+3. Define a bean of type api:serde.Serializer[] for serialization and/or a bean of type api:serde.Deserializer[] for deserialization.
+
+==== Type Safety
+
+Jackson provides an annotation-based programming model that includes many rules developers need to be aware of and can lead to runtime exceptions if these rules are violated.
+
+Micronaut Serialization adds compile-time checking for correctness when using JSON binding annotations.
+
+==== Runtime Portability
+
+Micronaut Serialization decouples the runtime from the actual source code level annotation model whilst Jackson is coupled to Jackson annotations. This means you can use the same runtime, but choose whether to use https://fasterxml.github.io/jackson-annotations/javadoc/2.12/com/fasterxml/jackson/annotation/package-summary.html[Jackson annotations], link:{jsonbApi}/package-summary.html[JSON-B annotations] or https://mongodb.github.io/mongo-java-driver/3.5/javadoc/?org/bson/codecs/pojo/annotations/package-summary.html[BSON annotations]
+
+This leads to less memory consumption since there is no need to have multiple JSON parsers and reflection-based meta-models if you using both JSON in your webtier plus a document database like MongoDB.

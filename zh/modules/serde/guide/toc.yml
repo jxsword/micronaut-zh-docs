@@ -1,0 +1,35 @@
+# > 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Serialization](https://docs.micronaut.io/5.2.x/serde/#serde-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/serde/guide/toc.yml  upstream_commit: bb87206d2194773f5202d0a6874343f43bf1e6e5  upstream_hash: 8aa433fe3d087d12c323db5dc5aaca8443365e8b  translated_at: 2026-11-30 -->
+
+introduction:
+  title: 引言
+  why: 为什么选择 Micronaut Serialization？
+releaseHistory: 发布历史
+quickStart:
+  title: 快速开始
+  jacksonQuick: Jackson 注解与 Jackson Core
+  jsonpQuick: JSON-B 注解与 JSON-P
+  bsonQuick: BSON 注解与 BSON
+  cborQuick: CBOR
+  yamlQuick: YAML
+  tomlQuick: TOML
+  propertiesQuick: Java Properties
+  xmlQuick: XML
+jacksonAnnotations:
+  title: Jackson 注解
+  jacksonFilter: 自定义属性过滤器
+jacksonConfiguration: Jackson 运行时配置
+jsonbAnnotations:
+  title: JSON-B 支持
+  annotations: JSON-B 注解
+  extensionBeans: JSON-B 扩展 bean
+  programmaticConfiguration: 编程式 JSON-B 配置
+bsonAnnotations: BSON 注解
+protobuf: Protocol Buffers
+coercion: 类型强转
+builders: 构建器
+serdes: 自定义序列化器与反序列化器
+serdeImport: 启用外部类的序列化
+keys: 自定义键转换器
+breaks: 破坏性变更
+repository: 仓库

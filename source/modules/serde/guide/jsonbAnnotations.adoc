@@ -1,0 +1,7 @@
+Micronaut Serialization supports JSON-B annotations through the compile-time serializer metadata and provides a JSON-B runtime provider in the `micronaut-serde-jsonb` module.
+
+If you only use JSON-B annotations on classes serialized through Micronaut Serialization APIs, include `jakarta.json.bind-api` as a compile-only dependency. If you need the `jakarta.json.bind.Jsonb` runtime API, JSON-B serializers, JSON-B deserializers, adapters, visibility strategies, or programmatic `JsonbConfig`, add the Micronaut JSON-B runtime provider:
+
+dependency:micronaut-serde-jsonb[groupId="io.micronaut.serde",scope="implementation"]
+
+The context-created `Jsonb` bean uses generated Micronaut Serialization metadata by default and automatically enables the JSON-B compatibility provider when runtime JSON-B customizations require it.

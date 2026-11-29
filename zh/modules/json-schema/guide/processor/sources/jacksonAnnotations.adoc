@@ -1,0 +1,51 @@
+> 本文翻译自 Micronaut JSON Schema 官方文档（2.3.x 分支基线，2026-11-30 锁定） [JSON Schema – Jackson Annotations](https://docs.micronaut.io/5.2.x/json-schema/#json-schema-jacksonAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/json-schema/guide/processor/sources/jacksonAnnotations.adoc  upstream_commit: c910f176eb5d4b4bba68caa6eaad0861472a56f2  upstream_hash: db141809b719978b3831d176c6b2875ca3edf094  translated_at: 2026-11-30 -->
+
+支持以下 `com.fasterxml.jackson.annotation` 注解：
+
+[cols="2,1,4", options="header"]
+|===
+| Jackson 注解 | 支持 | 说明
+| `JacksonInject` | ✅ | 该注解无效果
+| `JsonAnyGetter` | ✅ |
+| `JsonAnySetter` | ✅ |
+| `JsonClassDescription` | ✅ |
+| `JsonGetter` | ✅ |
+| `JsonIgnore` | ✅ |
+| `JsonIgnoreProperties` | ✅ |
+| `JsonIgnoreType` | ✅ |
+| `JsonInclude` | ✅ |
+| `JsonIncludeProperties` | ✅ |
+| `JsonMerge` | ✅ | 该注解无效果
+| `JsonProperty` | ✅ |
+| `JsonPropertyDescription` | ✅ |
+| `JsonSetter` | ✅ |
+| `JsonSubTypes` | ✅ |
+| `JsonTypeInfo` | ✅ | `include` 取值 `WRAPPER_ARRAY` 与 `EXTERNAL_PROPERTY` 不受支持
+| `JsonTypeName` | ✅ |
+| `JsonUnwrapped` | ✅ |
+| `JsonPropertyOrder` | ✅ | 该注解无效果
+| `JsonAlias` | ❌ |
+| `JsonAutoDetect` | ❌ |
+| `JsonBackReference` | ❌ |
+| `JsonCreator` | ❌ |
+| `JsonEnumDefaultValue` | ❌ |
+| `JsonFilter` | ❌ | 无法支持*
+| `JsonFormat` | ❌ |
+| `JsonIdentityInfo` | ❌ |
+| `JsonIdentityReference` | ❌ |
+| `JsonKey` | ❌ |
+| `JsonManagedReference` | ❌ |
+| `JsonRawValue` | ❌ |
+| `JsonRootName` | ❌ |
+| `JsonTypeId` | ❌ |
+| `JsonValue` | ❌ |
+| `JsonView` | ❌ |
+|===
+
+Jackson data binding（`tools.jackson.databind.annotation.JsonNaming`）的 `@JsonNaming` 注解也受支持。
+当命名策略是 `PropertyNamingStrategies` 中声明的策略之一（例如 `SnakeCaseStrategy`）时，属性名遵循该命名策略。以 `@JsonProperty`、`@JsonGetter` 或 `@JsonSetter`
+设置的名称保持原样。自定义命名策略无法在构建期应用：属性名保持不变，并报告警告。
+
+NOTE: *无法支持自定义序列化器与反序列化器，因为该信息是特定于实现的，
+在构建期不可用。这也适用于其他一些特性，例如允许定义自定义过滤器的 `JsonFilter` 注解。

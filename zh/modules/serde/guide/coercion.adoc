@@ -1,0 +1,103 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – Type Coercion](https://docs.micronaut.io/5.2.x/serde/#serde-coercion)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/coercion.adoc  upstream_commit: bf522caf5c0550241d8776575dc1fec1c8e39ded  upstream_hash: 5d3073e69a8cdfe02819b1e75f90b5e6d31ddbcf  translated_at: 2026-11-30 -->
+
+[[coercion]]
+当文档中的值不具备目标属性的形状时，解码器会进行强转（coerce）。JSON 字符串会读入 `int` 属性，数字会读入 `String` 属性，浮点数会截断为整数属性：
+
+[source,json]
+----
+{"id": "1234", "name": 42, "count": 9.75}
+----
+
+snippet::example.Item[project-base="doc-examples/example", source="main"]
+
+上面的文档会读入 `id = 1234`、`name = "42"` 与 `count = 9`：
+
+snippet::example.CoercionTest[project-base="doc-examples/example"]
+
+这是历史行为并保持为默认，既有应用不受影响。更希望拒绝形状错误的输入的应用——例如应以 `400` 应答而不是默默截断值的公共 API——可以限制允许哪些强转。
+
+=== 拒绝所有强转
+
+将强转模式设为 `STRICT`，要求每个值都具备其目标属性的形状：
+
+[configuration]
+----
+micronaut:
+  serde:
+    deserialization:
+      coercion-mode: STRICT
+----
+
+在上述配置下，顶部文档中的三个属性都会以 `InvalidFormatException` 拒绝并指名违规值，而 `{"id": 1234, "name": "42", "count": 9}` 仍可读取。
+
+=== 选择个别强转
+
+每个强转也可以单独开启或关闭。单个设置始终优先于模式，因此严格的应用可以只放行它需要的强转：
+
+[configuration]
+----
+micronaut:
+  serde:
+    deserialization:
+      coercion-mode: STRICT
+      accept-string-as-number: true
+----
+
+可用设置全部位于 `micronaut.serde.deserialization` 之下，且全部默认启用：
+
+|===
+|属性 |禁用后拒绝
+
+|`accept-float-as-int`
+|`9.75` 读入 `int`、`long`、`short`、`byte`、`char` 或 `BigInteger`
+
+|`accept-string-as-number`
+|`"42"` 读入任何数值类型
+
+|`accept-boolean-as-number`
+|`true` 读入任何数值类型，作为 `1`
+
+|`accept-number-as-boolean`
+|`1` 读入 `boolean`，任何非零值
+
+|`accept-string-as-boolean`
+|`"true"` 读入 `boolean`
+
+|`accept-scalar-as-string`
+|`42` 或 `true` 读入 `String`
+
+|`unwrap-single-value-arrays`
+|`[42]` 读入单个 `int`
+|===
+
+NOTE: `unwrap-single-value-arrays` 与 `accept-single-value-as-array` 方向相反，后者把单个值读入集合属性。
+
+=== 作用范围
+
+该设置适用于每种格式：经 Jackson 的 JSON、CBOR、JSON-P、JSON-B、BSON 与 Oracle JDBC JSON 都从相同配置读取它，且无论值以何种方式到达属性它都成立，包括因多态鉴别器或 creator 参数出现在文档后面而先被缓冲的值。
+
+XML 不受影响，因为 XML 文档中的每个标量都是文本，没有可供强转的形状。
+
+自定义 api:serde.Decoder[] 会以接收流限制的同样方式接收解析后的 api:serde.config.CoercionPolicy[]，并在读取形状与请求类型不符的值时参考它：
+
+[source,java]
+----
+if (!coercionPolicy.isAllowed(CoercionPolicy.Coercion.STRING_AS_NUMBER)) {
+    throw createDeserializationException(CoercionPolicy.Coercion.STRING_AS_NUMBER.message(), text);
+}
+----
+
+对于读取许多值的解码器，`CoercionPolicy` 会为每个目标类型预计算其接受的形状集合，使检查只需一次掩码测试：
+
+[source,java]
+----
+// once, when the decoder is created
+this.integerShapes = coercionPolicy.allowedShapes(CoercionPolicy.Target.INTEGER);
+// per value
+if ((integerShapes & shape.bit()) == 0) {
+    throw ...;
+}
+----
+
+在同一数据上创建另一个解码器的解码器，特别是在 `decodeBuffer()` 中，必须传递其策略，使文档的接受与否不取决于最终是哪个解码器读取了给定值。

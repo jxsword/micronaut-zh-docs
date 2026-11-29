@@ -1,0 +1,40 @@
+The source generation from JSON schema can also be used during run-time with the api:jsonschema.generator[] package. The following code snippet shows how `SourceGenerator` object can be used to generate beans of your desired language from JSON schema.
+
+snippet::io.micronaut.jsonschema.generator.usage.RuntimeGenerationTest[project-base="test-suite-generator", tags=generate, indent=0]
+
+<1> Setting up `allowedUrlPatterns` would provide a check for all URL references inside the schema.
+<2> The input file name does not need to be specified. It is usually extracted from the given URL, file, or folder. This name might be used while deciding on the same of the top level schema if there is no `title` available in the schema.
+<3> Calling the ``SourceGenerator``'s `generate(SourceGeneratorConfig config)` function will generate beans inside the given config's output location. The function will return the generated File object of the top level schema when there is a single input schema. Otherwise (a folder of schemas), the function would return null regardless of generation completion status.
+
+NOTE: The generator produces Java or Kotlin sources (`"JAVA"` or `"KOTLIN"`). Groovy and Python applications consume the generated Java beans as ordinary classes on the classpath.
+
+The `SourceGeneratorConfigBuilder` methods are similar to that of `BeanGeneratorTask`'s configuration explained in the previous section. There are explained below:
+
+[cols="2", options="header"]
+|===
+| Option | Description
+| `withInputStream(InputStream inputStream)`
+| Loads a valid JSON schema from given an InputStream.
+| `withJsonUrl(String jsonUrl)`
+| Loads a valid JSON schema from the given input URL.
+| `withJsonFile(File jsonFile)`
+| Loads a valid JSON schema from the given input File.
+| `withInputFolder(Path inputFolder)`
+| Loads all valid JSON schemas from the given input folder.
+| `withOutputFolder(Path outputFolder)`
+| The path where source files are generated.
+| `withOutputPackageName(String outputPackageName)`
+| The package name of the generated source files.
+| `withOutputFileName(String outputFileName)`
+| The file name of the generated source file. This field is taken into account when there is only one bean generated. If not specified, schema's title or schema file's name is considered for the generated file.
+| `withGeneratedAnnotation(boolean generatedAnnotation)`
+| Whether to annotate the generated types with `@GeneratedFromJsonSchema`. Defaults to `false`. See the note below.
+|===
+
+<1> It is important to note that one of input options (`inputStream`, `jsonURL`, `jsonFile`, and `inputFile`) must be stated. In case multiple inputs are given, only one will be accepted following the order: `inputFolder`, `inputStream`, `jsonURL`, and `jsonFile`.
+
+`@GeneratedFromJsonSchema` is retained in the class files, which makes code coverage tools such as JaCoCo skip the generated types. Unlike `io.micronaut.core.annotation.Generated`, which makes Micronaut annotation processors skip the type, it does not prevent the bean introspections of the generated `@Serdeable` types from being created.
+
+The annotation lives in the `micronaut-json-schema-annotations` module, which must be on the compile classpath of the generated sources when `withGeneratedAnnotation(true)` is used. The annotation is not needed at runtime, so a compile-only dependency is enough:
+
+dependency:micronaut-json-schema-annotations[scope="compileOnly", groupId="io.micronaut.jsonschema"]

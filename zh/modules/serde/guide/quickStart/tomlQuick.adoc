@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Serialization 官方文档（3.2.x 分支基线，2026-11-30 锁定） [Serialization – TOML](https://docs.micronaut.io/5.2.x/serde/#serde-tomlQuick)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/serde/guide/quickStart/tomlQuick.adoc  upstream_commit: adcafd820909453b207d47b8f4cde621d68f5b95  upstream_hash: 4eb95c7f1d90cfaf1bd9a8264e6faab5f3f25098  translated_at: 2026-11-30 -->
+
+TOML 序列化支持由 https://github.com/micronaut-projects/micronaut-toml[Micronaut TOML] 项目通过 `micronaut-toml-serde` 模块提供。
+
+依赖配置、具名的 TOML api:serde.ObjectMapper[] bean、源码支撑的示例、mapper 配置与 TOML 输出布局，请参阅 https://micronaut-projects.github.io/micronaut-toml/latest/guide/#tomlQuick[Micronaut TOML serialization documentation]。

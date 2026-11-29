@@ -1,0 +1,336 @@
+> 本文翻译自 Micronaut JSON Schema 官方文档（2.3.x 分支基线，2026-11-30 锁定） [JSON Schema – Oracle Discovery and Plugins](https://docs.micronaut.io/5.2.x/json-schema/#json-schema-oracle)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/json-schema/guide/generator/oracle.adoc  upstream_commit: f0b97c8cae20c975ccace51bdc888ba78218a3b4  upstream_hash: 90774e7e8593a792ddd361d2f90525f289ba8513  translated_at: 2026-11-30 -->
+
+Micronaut JSON Schema 还可以直接从 Oracle 元数据发现 JSON Schema 定义，并从发现的 schema 生成 Java record。
+
+当前 Oracle 发现管线支持：
+
+* 声明了 JSON 校验规则的 Oracle SQL 域
+* Oracle JSON Relational Duality Views
+
+该 Oracle 流程通过本项目内建的通用 `jsonSchemaRecords` Gradle 与 Maven 插件集成提供。
+
+内建 Oracle 发现 provider 按 provider id 配置：
+
+* `oracle-domains`
+* `oracle-duality-views`
+
+每个配置的源声明：
+
+* `name`
+* `provider`
+* provider 专属的 `options`
+
+== Gradle
+
+应用插件并配置目标包与一个或多个发现源：
+
+[source,groovy]
+----
+plugins {
+    id "io.micronaut.jsonschema.records"
+}
+
+jsonSchemaRecords {
+    providers {
+        oracle {
+            jdbcUrl = project.providers.environmentVariable("DB_URL")
+            username = project.providers.environmentVariable("DB_USER")
+            password = project.providers.environmentVariable("DB_PASSWORD")
+        }
+    }
+    targetPackage = "example.oracle.generated"
+    sources = [
+        [
+            name: "domains",
+            provider: "oracle-domains",
+            options: [
+                owner: "APP",
+                include: "APP_JSON"
+            ]
+        ],
+        [
+            name: "views",
+            provider: "oracle-duality-views",
+            options: [
+                owner: "APP",
+                include: "APP_VIEW"
+            ]
+        ]
+    ]
+}
+----
+
+如果任务尚不能看到 Oracle JDBC 驱动，请通过 `jdbcClasspath` 提供。
+
+[source,groovy]
+----
+configurations {
+    jsonSchemaRecordsJdbc
+}
+
+dependencies {
+    jsonSchemaRecordsJdbc "com.oracle.database.jdbc:ojdbc11:<version>"
+}
+
+jsonSchemaRecords {
+    jdbcClasspath.from(configurations.jsonSchemaRecordsJdbc)
+}
+----
+
+自定义发现 provider 可以通过专属的 `jsonSchemaRecordsProviders` 配置添加：
+
+[source,groovy]
+----
+dependencies {
+    jsonSchemaRecordsProviders project(":oracle-schema-providers")
+}
+
+jsonSchemaRecords {
+    sources = [
+        [
+            name: "legacy",
+            provider: "legacy-oracle",
+            options: [
+                tablePattern: "LEGACY_%"
+            ]
+        ]
+    ]
+}
+----
+
+自定义 provider 由 `provider` 选择，它必须与 provider 实现返回的 provider id 匹配。
+provider jar 必须存在于 `jsonSchemaRecordsProviders` 上，实现 `io.micronaut.jsonschema.generator.discovery.SchemaDiscoveryProvider`，并以 Java `ServiceLoader` 在 `META-INF/services/io.micronaut.jsonschema.generator.discovery.SchemaDiscoveryProvider` 下注册实现。
+
+内建 provider 当前支持以下源选项：
+
+[cols="2,3", options="header"]
+|===
+| Provider id
+| 受支持的选项
+
+| `oracle-domains`
+| `owner`、`include`、`exclude`
+
+| `oracle-duality-views`
+| `owner`、`include`、`exclude`
+|===
+
+对内建 provider，`owner`、`include` 与 `exclude` 被解释为不带引号的 Oracle 标识符，并在字典过滤、会话用户比较与发现/缓存文件命名之前规范化为大写。带引号或混合大小写的 Oracle 标识符不在第一版范围内。
+
+生成的 Java temporal 类型首先基于标准 JSON Schema 关键字。例如，带 `"type": "string"` 与 `"format": "date-time"` 的 schema 属性映射到 `java.time.ZonedDateTime`。
+当发现的 Oracle schema 没有标准 `format` 时，records 配置还会使用 Oracle `extendedType` 元数据作为类型映射提示：
+
+[cols="2,3", options="header"]
+|===
+| Oracle `extendedType`
+| Java 类型
+
+| `date`、`timestamp`
+| `java.time.LocalDateTime`
+
+| `timestampTz`
+| `java.time.ZonedDateTime`
+
+| `dsInterval`
+| `java.time.Duration`
+
+| `ymInterval`
+| `java.time.Period`
+
+| `double`
+| `double` / `java.lang.Double`
+
+| `float`
+| `float` / `java.lang.Float`
+
+| `binary`
+| `byte[]`
+|===
+
+配置 `owner` 时，内建 provider 首先尝试带 `OWNER` 过滤的 `ALL_` 与 `DBA_` 字典视图。
+当这些跨 schema 视图不可查询时，仅当配置的 `owner` 与 Oracle 会话用户匹配时，provider 才回退到 `USER_` 字典视图。
+该回退会发出 `OWNER_SCOPE_FALLBACK`；否则源以 `PRIVILEGE_DENIED` 不可用。
+
+=== Gradle 凭据
+
+Gradle 插件可以从显式扩展值、Gradle 属性或环境变量解析连接设置。
+
+[cols="2,2", options="header"]
+|===
+| 值 | 受支持的名称
+| JDBC URL
+| `providers.oracle.jdbcUrl`、`jsonSchemaRecords.jdbcUrl`、`DB_URL`、`JSON_SCHEMA_RECORDS_JDBC_URL`
+| 用户名
+| `providers.oracle.username`、`jsonSchemaRecords.username`、`DB_USER`、`JSON_SCHEMA_RECORDS_USERNAME`
+| 密码
+| `providers.oracle.password`、`jsonSchemaRecords.password`、`DB_PASSWORD`、`JSON_SCHEMA_RECORDS_PASSWORD`
+|===
+
+这使项目可以把机密保存在 `build.gradle` 之外，例如 `~/.gradle/gradle.properties`：
+
+[source,properties]
+----
+jsonSchemaRecords.jdbcUrl=jdbc:oracle:thin:@localhost:1521/FREEPDB1
+jsonSchemaRecords.username=app
+jsonSchemaRecords.password=secret
+----
+
+同样的值也可以用 Gradle project properties 为单次调用提供：
+
+[source,bash]
+----
+./gradlew generateFromJsonSchemaSources \
+  -PjsonSchemaRecords.jdbcUrl=jdbc:oracle:thin:@localhost:1521/FREEPDB1 \
+  -PjsonSchemaRecords.username=app \
+  -PjsonSchemaRecords.password=secret
+----
+
+`generateFromJsonSchemaSources` 只写 Java 源文件。
+要在同一次 Gradle 调用中生成并编译发现的类型，请请求两个 task：
+
+[source,bash]
+----
+./gradlew generateFromJsonSchemaSources compileJava \
+  -PjsonSchemaRecords.jdbcUrl=jdbc:oracle:thin:@localhost:1521/FREEPDB1 \
+  -PjsonSchemaRecords.username=app \
+  -PjsonSchemaRecords.password=secret
+----
+
+== Maven
+
+Maven 插件可以像其他 mojo 一样在构建中配置：
+goal 的 `skip` 选项默认为 `true`，因此当需要运行生成时，在插件配置中设置 `<skip>false</skip>` 或传入 `-DjsonSchemaRecords.skip=false`。
+
+[source,xml]
+----
+<plugin>
+  <groupId>io.micronaut.jsonschema</groupId>
+  <artifactId>micronaut-json-schema-maven-plugin</artifactId>
+  <executions>
+    <execution>
+      <goals>
+        <goal>generate-from-json-schema-sources</goal>
+      </goals>
+    </execution>
+  </executions>
+  <configuration>
+    <skip>false</skip>
+    <providers>
+      <oracle>
+        <jdbcUrl>${env.DB_URL}</jdbcUrl>
+        <username>${env.DB_USER}</username>
+        <password>${env.DB_PASSWORD}</password>
+      </oracle>
+    </providers>
+    <targetPackage>example.oracle.generated</targetPackage>
+    <sources>
+      <source>
+        <name>domains</name>
+        <provider>oracle-domains</provider>
+        <options>
+          <owner>APP</owner>
+          <include>APP_JSON</include>
+        </options>
+      </source>
+      <source>
+        <name>views</name>
+        <provider>oracle-duality-views</provider>
+        <options>
+          <owner>APP</owner>
+          <include>APP_VIEW</include>
+        </options>
+      </source>
+    </sources>
+  </configuration>
+</plugin>
+----
+
+自定义发现 provider 从 Maven 插件类路径（classpath）加载，因此请将它们作为插件依赖添加：
+
+[source,xml]
+----
+<plugin>
+  <groupId>io.micronaut.jsonschema</groupId>
+  <artifactId>micronaut-json-schema-maven-plugin</artifactId>
+  <dependencies>
+    <dependency>
+      <groupId>example.oracle</groupId>
+      <artifactId>oracle-schema-providers</artifactId>
+      <version>1.0.0</version>
+    </dependency>
+  </dependencies>
+  <configuration>
+    <sources>
+      <source>
+        <name>legacy</name>
+        <provider>legacy-oracle</provider>
+        <options>
+          <tablePattern>LEGACY_%</tablePattern>
+        </options>
+      </source>
+    </sources>
+  </configuration>
+</plugin>
+----
+
+与 Gradle 相同，配置的 `provider` 必须与通过 Java `ServiceLoader` 在 Maven 插件类路径上注册的 `SchemaDiscoveryProvider` 实现匹配。
+
+=== 自定义 provider 故障排查
+
+如果自定义 provider 在运行期未被解析，请先检查以下几点：
+
+* provider jar 在插件类路径上。
+* Gradle 使用 `jsonSchemaRecordsProviders`。
+* Maven 使用插件 `<dependencies>`，而非常规项目依赖。
+* provider 实现具有 public 无参构造器。
+* provider 与插件使用兼容的 `micronaut-json-schema` 版本。
+* provider 所需的任何传递性库也在同一插件类路径上可见。
+
+=== Maven 凭据
+
+Maven 插件支持 provider 族配置、直接属性、环境变量与 Maven `settings.xml` 服务器查找。
+
+您可以在命令行上直接传递连接设置：
+
+[source,bash]
+----
+mvn generate-sources \
+  -DjsonSchemaRecords.skip=false \
+  -DjsonSchemaRecords.jdbcUrl=jdbc:oracle:thin:@localhost:1521/FREEPDB1 \
+  -DjsonSchemaRecords.username=app \
+  -DjsonSchemaRecords.password=secret \
+  -DjsonSchemaRecords.targetPackage=example.oracle.generated
+----
+
+为了更好地处理机密，请配置 Maven server 并只传递 `serverId`：
+
+[source,xml]
+----
+<settings>
+  <servers>
+    <server>
+      <id>jsonschema</id>
+      <username>app</username>
+      <password>secret</password>
+    </server>
+  </servers>
+</settings>
+----
+
+[source,bash]
+----
+mvn generate-sources \
+  -DjsonSchemaRecords.skip=false \
+  -DjsonSchemaRecords.jdbcUrl=jdbc:oracle:thin:@localhost:1521/FREEPDB1 \
+  -DjsonSchemaRecords.serverId=jsonschema \
+  -DjsonSchemaRecords.targetPackage=example.oracle.generated
+----
+
+凭据解析顺序为：
+
+* 显式插件配置或 `-DjsonSchemaRecords.username` / `-DjsonSchemaRecords.password`
+* `providers.oracle`
+* 从 Maven `settings.xml` 查找 `serverId`
+* `DB_URL`、`DB_USER`、`DB_PASSWORD`
+* JDBC 支持的 provider 在必需连接设置仍缺失时失败
