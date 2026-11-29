@@ -1,0 +1,44 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-serviceDiscoveryConsulConsulWatch)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/serviceDiscoveryConsulConsulWatch.adoc  upstream_commit: 071e092eb88f746c8736cc9ddc5c1ed2b45501fd  upstream_hash: b45f772800988d41efccd8af77f95cbbafd6ffc7  translated_at: 2026-11-30 -->
+
+= Consul Watch 版本
+
+监听器调用 https://developer.hashicorp.com/consul/api-docs/kv[KV Store API] 来监视用于分布式配置的所有键，
+使用 https://developer.hashicorp.com/consul/api-docs/features/blocking[阻塞查询]
+以等待这些键上的任何变更。
+如果在 `max-wait-duration` 内未发生变更，查询将在 `delay-duration` 后重新执行。
+当检测到用于配置的 KV 发生变更时，
+相应的 `PropertySource` 将被更新并发布 `RefreshEvent` 事件。
+
+更多详情请参阅 https://docs.micronaut.io/latest/guide/index.html#refreshable[Micronaut > Refreshable Scope]。
+
+旧版监听器可以通过以下方式配置：
+
+.Consul Watch 配置
+[configuration]
+----
+micronaut:
+  application:
+    name: hello-world
+  config-client:
+    enabled: true
+
+consul:
+  client:
+    defaultZone: "${CONSUL_HOST:localhost}:${CONSUL_PORT:8500}"
+    config:
+      format: YAML
+      path: /config
+    watch:
+      enabled: true
+    blocking-queries:
+      max-wait-duration: 10m
+      delay-duration: 50ms
+----
+
+支持的格式有：
+
+- `NATIVE`
+- `JSON`
+- `PROPERTIES`
+- `YAML`

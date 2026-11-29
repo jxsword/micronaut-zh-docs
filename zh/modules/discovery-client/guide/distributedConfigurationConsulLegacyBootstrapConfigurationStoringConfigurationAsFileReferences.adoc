@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-distributedConfigurationConsulLegacyBootstrapConfigurationStoringConfigurationAsFileReferences)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/distributedConfigurationConsulLegacyBootstrapConfigurationStoringConfigurationAsFileReferences.adoc  upstream_commit: 071e092eb88f746c8736cc9ddc5c1ed2b45501fd  upstream_hash: 06662669cf35d48dfdcfd519a00d3a244e678025  translated_at: 2026-11-30 -->
+
+= 以文件引用形式存储配置
+
+另一种选择是使用 https://github.com/breser/git2consul[git2consul] 等工具将 Git 仓库镜像到 Consul 中。
+
+在此设置中，Consul 中的键代表文件，例如 `/config/application.yml` 或 `/config/hello-world-test.json`。将旧版 bootstrap 集成配置为使用 `FILE` 格式：
+
+[configuration]
+----
+consul:
+  client:
+    config:
+      format: FILE
+----

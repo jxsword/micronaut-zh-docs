@@ -1,0 +1,40 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-serviceDiscoveryConsulAutoRegisteringWithConsul)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/serviceDiscoveryConsulAutoRegisteringWithConsul.adoc  upstream_commit: 071e092eb88f746c8736cc9ddc5c1ed2b45501fd  upstream_hash: 5e6d9e4e9f6024e484c61dd8376f6049c3f7c0aa  translated_at: 2026-11-30 -->
+
+= 向 Consul 自动注册
+
+要向 Consul 注册 Micronaut 应用，只需添加必要的 api:discovery.consul.ConsulConfiguration[]。最小示例如下所示：
+
+.向 Consul 自动注册
+[configuration]
+----
+micronaut:
+    application:
+        name: hello-world
+consul:
+  client:
+    registration:
+      enabled: true
+    defaultZone: "${CONSUL_HOST:localhost}:${CONSUL_PORT:8500}"
+----
+
+TIP: 使用 Micronaut CLI 你可以通过以下方式快速创建带有 Consul 的新服务设置：`mn create-app my-app --features discovery-consul`
+
+`consul.client.defaultZone` 设置接受默认使用的 Consul 服务器列表。
+
+NOTE: 你也可以直接设置 `consul.client.host` 和 `consul.client.port`，然而 api:discovery.consul.ConsulConfiguration[] 允许你为负载均衡的目的指定每个区域的发现服务。一个区域映射到 AWS 可用区或 Google Cloud 区域。
+
+默认情况下，向 Consul 注册是禁用的，因此你应将 `consul.client.registration.enabled` 设置为 `true`。注意，你可能希望仅在生产环境配置中这样做。
+
+WARNING: 运行同一服务的多个实例可能需要额外的配置参数。见下文。
+
+如果你在不同服务器上运行相同的应用且端口相同，则设置 `micronaut.application.instance.id` 属性很重要，否则你会遇到实例注册冲突。
+
+[configuration]
+----
+micronaut:
+  application:
+    name: hello-world
+    instance:
+      id: ${random.shortuuid}
+----

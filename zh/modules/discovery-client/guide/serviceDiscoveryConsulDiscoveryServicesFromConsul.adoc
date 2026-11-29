@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-serviceDiscoveryConsulDiscoveryServicesFromConsul)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/serviceDiscoveryConsulDiscoveryServicesFromConsul.adoc  upstream_commit: 5f427de02df8b3664a15cb5308c6417dd747d71a  upstream_hash: ceb54c55c1a95f0ccff9f8db9b623742708a00be  translated_at: 2026-11-30 -->
+
+= 从 Consul 发现服务
+
+要发现其他服务，你可以手动与 link:{micronautapi}discovery/DiscoveryClient[DiscoveryClient] 交互，但通常的做法是使用 https://docs.micronaut.io/latest/guide/index.html#clientAnnotation[Client Annotation] 来声明 HTTP 客户端如何映射到服务。
+
+例如，上一节的配置为 `micronaut.application.name` 声明了 `hello-world` 的值。这就是向 Consul 注册时使用的服务 ID。
+
+其他服务可以通过声明如下客户端来发现 `hello-world` 服务的实例：
+
+snippet::io.micronaut.discovery.docs.HelloClient[tags="imports,class", project-base="test-suite-docs", title="Using @Client to Discover Services"]
+
+或者，你也可以使用 link:{micronautapi}http/client/annotation/Client[@Client] 作为限定符，将 `@Inject` 注入为 link:{micronautapi}http/client/HttpClient[HttpClient] 的实例：
+
+snippet::io.micronaut.discovery.docs.HelloService[tags="imports,class", project-base="test-suite-docs", title="Using @Client to Discover Services"]

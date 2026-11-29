@@ -1,0 +1,65 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Introduction](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/introduction.adoc  upstream_commit: bfa3e3e9bd3a8f55ba5c78b2d80999acdf2fd472  upstream_hash: bf0934d0a071d39d36ff2f65e97254c97fe1b978  translated_at: 2026-11-30 -->
+
+[TIP]
+.使用 CLI
+====
+如果你使用 Micronaut CLI 创建项目，请提供 `discovery-consul` 或 `discovery-eureka` 特性之一以在项目中启用服务发现：
+----
+$ mn create-app my-app --features discovery-consul
+----
+====
+
+服务发现使微服务能够在不必知道关联服务的物理位置或 IP 地址的情况下相互发现。
+
+实现服务发现有多种方式，包括：
+
+* 手动使用 DNS 实现服务发现，无需第三方工具或组件。
+* 使用发现服务器，如 https://github.com/Netflix/eureka[Eureka]、https://www.consul.io[Consul] 或 https://zookeeper.apache.org[ZooKeeper]。
+* 将工作委托给容器运行时，例如 https://kubernetes.io[Kubernetes]。
+
+考虑到这一点，Micronaut 致力于灵活支持所有这些方法。截至目前，Micronaut 为流行的服务发现服务器提供了集成支持：
+
+* Eureka
+* Consul
+
+要在你的应用中启用服务发现，第一步是添加 `discovery-client` 依赖到你的应用中：
+
+dependency:micronaut-discovery-client[groupId=io.micronaut.discovery]
+
+`discovery-client` 依赖提供了 link:{micronautapi}discovery/DiscoveryClient[DiscoveryClient] 接口的实现。
+
+它还为 Consul、Vault 和 Spring Cloud Config Server 提供了分布式配置集成。消费这些远程配置源的首选方式是使用显式的 `micronaut.config.import` URI，而不是已弃用的 bootstrap `ConfigurationClient` 路径。
+
+详见 <<distributedConfiguration, 分布式配置>> 了解共享概览，以及针对 Consul、Vault 和 Spring Cloud Config Server 的特定章节。
+
+link:{micronautapi}discovery/DiscoveryClient[DiscoveryClient] 相当简单，提供两个主要入口点：
+
+* link:{micronautapi}discovery/DiscoveryClient.html#getServiceIds--[DiscoveryClient.getServiceIds()] - 返回所有已发现的服务 ID
+* link:{micronautapi}discovery/DiscoveryClient.html#getInstances-java.lang.String-[DiscoveryClient.getInstances(java.lang.String)] - 返回给定服务 ID 的所有 link:{micronautapi}discovery/ServiceInstance[ServiceInstance] 对象
+
+这两个方法都返回 rs:Publisher[] 实例，因为检索服务 ID 信息的操作可能会根据底层实现产生阻塞性网络调用。
+
+如果你使用 Micronaut 的缓存模块，`DiscoveryClient` 接口的默认实现是 link:{cacheapi}cache/discovery/CachingCompositeDiscoveryClient[CachingCompositeDiscoveryClient]，它将所有其他 `DiscoveryClient` bean 合并为单个 bean 并提供方法结果的缓存。默认行为是缓存 30 秒。可以在应用配置中禁用此缓存：
+
+.禁用发现客户端缓存
+[configuration]
+----
+micronaut:
+  caches:
+    discovery-client:
+      enabled: false
+----
+
+或者，你可以更改缓存的过期策略：
+
+.配置发现客户端缓存
+[configuration]
+----
+micronaut:
+  caches:
+    discovery-client:
+      expire-after-access: 60s
+----
+
+可用配置选项请参阅 link:{cacheapi}cache/discovery/DiscoveryClientCacheConfiguration[DiscoveryClientCacheConfiguration] 类。

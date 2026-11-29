@@ -1,0 +1,27 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-distributedConfigurationConsulLegacyBootstrapConfigurationStoringConfigurationInYamlJsonOrPropertiesFormat)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/distributedConfigurationConsulLegacyBootstrapConfigurationStoringConfigurationInYamlJsonOrPropertiesFormat.adoc  upstream_commit: 071e092eb88f746c8736cc9ddc5c1ed2b45501fd  upstream_hash: 9b215777e5021d331587c1dfcce2ee44234febcc  translated_at: 2026-11-30 -->
+
+= 以 YAML、JSON 或 Properties 格式存储配置
+
+某些 Consul 设置以结构化 Blob 而非单个键的形式存储配置。旧版 bootstrap 集成支持 YAML、JSON 和 Java properties 格式。
+
+请使用 `consul.client.config.format` 配置格式。例如，要使用 JSON：
+
+[configuration]
+----
+consul:
+  client:
+    config:
+      format: JSON
+----
+
+然后将配置以 JSON 形式写入 Consul：
+
+.使用 cURL 写入 JSON
+[source,bash]
+----
+curl -X PUT localhost:8500/v1/kv/config/application \
+-d @- << EOF
+{ "foo": { "bar": "myvalue" } }
+EOF
+----

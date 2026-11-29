@@ -1,0 +1,39 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-distributedConfigurationConsulLegacyBootstrapConfigurationStoringConfigurationAsKeyValuePairs)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/distributedConfigurationConsulLegacyBootstrapConfigurationStoringConfigurationAsKeyValuePairs.adoc  upstream_commit: 071e092eb88f746c8736cc9ddc5c1ed2b45501fd  upstream_hash: ff9b55b9f40c5b1ebb30d3a33a50f25d5254c1a1  translated_at: 2026-11-30 -->
+
+= 以键值对形式存储配置
+
+一种选择是直接在 Consul 中存储键值对。在此模式下，Micronaut 默认在 Consul 的 `/config` 目录中查找配置。
+
+TIP: 你可以通过设置 `consul.client.config.path` 来更改该路径。
+
+在配置的路径下，Micronaut 按以下优先级顺序从以下目录解析值：
+
+.旧版 Consul 配置解析优先级
+|===
+|Directory|Description
+
+|`/config/application`
+|所有应用共享的配置
+
+|`/config/application,prod`
+|特定于 `prod` 环境的所有应用共享的配置
+
+|`/config/[APPLICATION_NAME]`
+|特定于应用的配置，例如 `/config/hello-world`
+
+|`/config/[APPLICATION_NAME],prod`
+|特定于活动环境的特定于应用的配置
+|===
+
+`APPLICATION_NAME` 的值来自 `micronaut.application.name` 中的 `bootstrap` 配置。
+
+例如，以下 cURL 命令将 `foo.bar=myvalue` 存储在 `/config/application` 中：
+
+.使用 cURL 写入值
+[source,bash]
+----
+curl -X PUT -d @- localhost:8500/v1/kv/config/application/foo.bar <<< myvalue
+----
+
+启用旧版 bootstrap 集成后，`@Value("${foo.bar}")` 和 `environment.getProperty(..)` 即可从 Consul 解析该值。

@@ -1,0 +1,93 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Eureka Support](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-serviceDiscoveryEureka)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/serviceDiscoveryEureka.adoc  upstream_commit: d91e023e0af4eda5724b048734fb6d02af0d6918  upstream_hash: 7d903ee0753dc0f200b280177c63dc369d14bf60  translated_at: 2026-11-30 -->
+
+https://github.com/Netflix/eureka[Netflix Eureka] 是像 Netflix 这样大规模组织部署的流行发现服务器。
+
+Micronaut 提供了一个原生非阻塞的 api:discovery.eureka.client.v2.EurekaClient[]，作为 `discovery-client` 模块的一部分，它不需要任何额外的第三方依赖，并基于 Micronaut 对 https://docs.micronaut.io/latest/guide/index.html#clientAnnotation[声明式 HTTP 客户端] 的支持构建而成。
+
+== 启动 Eureka
+
+启动 Eureka 服务器最快的方法是使用 https://spring.io/guides/gs/service-registration-and-discovery/#initial[Spring Boot 的 Eureka starters]。
+
+NOTE: 截至目前，Eureka 的官方 Docker 镜像已严重过时，因此建议按照上述步骤创建 Eureka 服务器。
+
+== 向 Eureka 自动注册
+
+将 Micronaut 应用向 Eureka 注册的过程与 Consul 非常相似，如上一节所述，只需添加必要的 api:discovery.eureka.EurekaConfiguration[]。最小示例如下所示：
+
+.向 Eureka 自动注册 (application.yml)
+[configuration]
+----
+micronaut:
+  application:
+    name: hello-world
+eureka:
+  client:
+    registration:
+      enabled: true
+    defaultZone: "${EUREKA_HOST:localhost}:${EUREKA_PORT:8761}"
+----
+
+== 自定义 Eureka 服务注册
+
+你可以使用 api:discovery.eureka.EurekaConfiguration[] 自定义向 Eureka 注册的各个方面。注意 `EurekaConfiguration` 扩展了 api:discovery.client.DiscoveryClientConfiguration[]，后者又扩展了 link:{micronautapi}http/client/HttpClientConfiguration[HttpClientConfiguration]，允许你自定义 Eureka 客户端的设置，包括读取超时、代理配置等。
+
+.示例 Eureka 配置
+[configuration]
+----
+eureka:
+  client:
+    readTimeout: 5s
+    registration:
+      asgName: myAsg
+      countryId: 10
+      vipAddress: 'myapp'
+      leaseInfo:
+        durationInSecs: 60
+      metadata:
+        foo: bar
+      retry-count: 10
+      retry-delay: 5s
+      appname: some-app-name
+      hostname: foo.example.com
+      ip-addr: 1.2.3.4
+      port: 9090
+----
+
+- `asgName` 自动伸缩组名称
+- `countryId` 国家 ID
+- `vipAddress` Eureka VIP 地址
+- `durationInSecs` 租约信息
+- `metadata` 任意实例元数据
+- `retry-count` 重试次数
+- `retry-delay` 重试间隔时长
+- `appname`——可选：Eureka 实例应用名称，默认为 ${micronaut.application.name}
+- `hostname`——可选：暴露的 Eureka 实例主机名，适用于 Docker 桥接网络环境
+- `ip-addr`——可选：暴露的 Eureka 实例 IP 地址，适用于 Docker 桥接网络环境
+- `port`——可选：暴露的 Eureka 实例端口，适用于 Docker 桥接网络环境
+
+== Eureka 基本认证
+
+你可以在 `defaultZone` 中指定的 URI 中自定义 Eureka 凭证。
+
+例如：
+
+.向 Eureka 自动注册
+[configuration]
+----
+eureka:
+  client:
+    defaultZone: "https://${EUREKA_USERNAME}:${EUREKA_PASSWORD}@localhost:8761"
+----
+
+上述示例将 Eureka 的用户名和密码配置外部化为名为 `EUREKA_USERNAME` 和 `EUREKA_PASSWORD` 的环境变量。
+
+== Eureka 健康检查
+
+与 Consul 类似，api:discovery.eureka.registration.EurekaAutoRegistration[] 会将 Micronaut 应用的 link:{micronautapi}health/HealthStatus[HealthStatus] 作为 link:{micronautapi}health/HeartbeatEvent[HeartbeatEvent] 实例发送给 Eureka。
+
+link:{micronautapi}management/health/monitor/HealthMonitorTask[HealthMonitorTask] 默认会通过运行健康检查持续监控应用的 link:{micronautapi}health/HealthStatus[HealthStatus]，并将 link:{micronautapi}health/CurrentHealthStatus[CurrentHealthStatus] 发送给 Eureka。
+
+== 与 Eureka 的安全通信
+
+如果你希望配置 HTTPS，并让客户端发现 Eureka 实例并通过 HTTPS 通信，则应将 `eureka.client.discovery.use-secure-port` 选项设置为 `true`，以确保服务通信通过 HTTPS 进行，并为每个实例适当配置 https://docs.micronaut.io/latest/guide/index.html#https[HTTPS]。

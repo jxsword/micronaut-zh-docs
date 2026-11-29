@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Distributed Configuration](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-distributedConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/distributedConfiguration.adoc  upstream_commit: bfa3e3e9bd3a8f55ba5c78b2d80999acdf2fd472  upstream_hash: 83ad195eb874b6c12f5545325278a1fea2be46a8  translated_at: 2026-11-30 -->
+
+[[distributedConfiguration]]
+Micronaut 拥有一套健壮的系统，用于将配置外部化并适配环境。
+
+当多个服务需要共享配置时，该模块为 Consul、Vault 和 Spring Cloud Config Server 提供了 Micronaut 的分布式配置集成。
+
+对于新应用和新集成，推荐的方式是使用 https://docs.micronaut.io/latest/guide/index.html#configImport[配置导入]，通过 `micronaut.config.import` 实现，而不是依赖 bootstrap 上下文。配置导入在正常的属性源解析过程中加载远程或共享配置，自定义远程源可以通过 https://docs.micronaut.io/latest/guide/index.html#customPropertySourceImporter[`PropertySourceImporter`] 实现来集成。
+
+遗留的 bootstrap 模型仍可用于兼容性和迁移。在该模型中，api:discovery.config.ConfigurationClient[] 实现会在 bootstrap 阶段解析远程属性源，并发射零个或多个 api:context.env.PropertySource[] 实例。
+
+你可以自行实现 api:discovery.config.ConfigurationClient[]，或使用本模块提供的集成。对于新工作，建议优先使用配置导入支持和基于导入器的集成。以下章节介绍可用的分布式配置选项。
+
+NOTE: bootstrap 上下文仍为遗留场景提供支持，但它不再是分布式配置的推荐默认方式。如果你仍在 bootstrap 阶段加载分布式配置，应用需要来自 `io.micronaut.discovery:micronaut-discovery-client` 的发现客户端基础设施，且参与解析该配置的任何 bean 必须保持 bootstrap 兼容。更多内容请参阅 https://docs.micronaut.io/latest/guide/index.html#bootstrap[Bootstrap 配置]。

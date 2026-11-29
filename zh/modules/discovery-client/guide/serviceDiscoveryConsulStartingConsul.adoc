@@ -1,0 +1,14 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-serviceDiscoveryConsulStartingConsul)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/serviceDiscoveryConsulStartingConsul.adoc  upstream_commit: 071e092eb88f746c8736cc9ddc5c1ed2b45501fd  upstream_hash: e40354d01df77295c95e868ec369ebea18afb245  translated_at: 2026-11-30 -->
+
+= 启动 Consul
+
+最快开始使用 Consul 的方式是通过 Docker：
+
+.使用 Docker 启动 Consul
+[source,bash]
+----
+docker run -p 8500:8500 consul
+----
+
+或者你可以 https://www.consul.io/docs/install/index.html[安装并运行本地 Consul 实例]。

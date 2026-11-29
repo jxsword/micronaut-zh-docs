@@ -1,0 +1,36 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-serviceDiscoveryConsulCustomizingConsulServiceRegistration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/serviceDiscoveryConsulCustomizingConsulServiceRegistration.adoc  upstream_commit: 071e092eb88f746c8736cc9ddc5c1ed2b45501fd  upstream_hash: 5eb675ec978de0d26961cd441cd7a765427d344a  translated_at: 2026-11-30 -->
+
+= 自定义 Consul 服务注册
+
+api:discovery.consul.ConsulConfiguration[] 类提供了一系列自定义选项，用于调整实例向 Consul 注册的方式。你可以自定义标签、重试次数、快速失败行为等。
+
+还请注意，`ConsulConfiguration` 扩展了 api:discovery.client.DiscoveryClientConfiguration[]，后者又扩展了 link:{micronautapi}http/client/HttpClientConfiguration[HttpClientConfiguration]，允许你自定义 Consul 客户端的设置，包括读取超时、代理配置等。
+
+例如：
+
+.自定义 Consul 注册配置
+[configuration]
+----
+micronaut:
+    application:
+        name: hello-world
+consul:
+  client:
+    registration:
+      enabled: true
+      tags:
+        - hello
+        - world
+      meta:
+        some: value
+        instance_type: t2.medium
+      retry-count: 5
+      fail-fast: false
+    defaultZone: "${CONSUL_HOST:localhost}:${CONSUL_PORT:8500}"
+----
+
+- `tags` 修改标签
+- `meta` 修改元数据
+- `retry-count` 修改重试次数
+- `fail-fast` 修改快速失败行为

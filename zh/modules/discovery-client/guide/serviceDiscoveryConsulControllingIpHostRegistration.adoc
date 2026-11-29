@@ -1,0 +1,36 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-serviceDiscoveryConsulControllingIpHostRegistration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/serviceDiscoveryConsulControllingIpHostRegistration.adoc  upstream_commit: 071e092eb88f746c8736cc9ddc5c1ed2b45501fd  upstream_hash: c508ea560e4709b9db9bf53de5d47ccf141396f0  translated_at: 2026-11-30 -->
+
+= 控制 IP/主机注册
+
+根据部署环境，你可能希望注册 IP 地址而非主机名，因为默认情况下 Micronaut 会使用 `HOST` 环境变量的值或通过 `micronaut.server.host` 配置的值，向 Consul 注册主机名。
+
+你可以使用 `consul.client.registration.prefer-ip-address` 设置来指示希望使用 IP 地址进行注册。
+
+Micronaut 默认会执行 IP 查找以尝试确定 IP 地址，不过你可以使用 `consul.client.registration.ip-addr` 设置直接指定服务的 IP 地址。
+
+.Consul HTTP 检查配置
+[configuration]
+----
+consul:
+  client:
+    registration:
+      ip-addr: <your base container ip>
+      prefer-ip-address: true
+----
+
+这将告知 Consul 注册其他实例可用于访问你的服务的 IP 地址，而不是其运行所在的 NAT IP 地址（或 127.0.0.1）。
+
+如果你使用 HTTP 健康检查（见上一节），则 Consul 将使用配置的 IP 地址来检查 Micronaut `/health` 端点。
+
+.Consul HTTP 检查配置
+[configuration]
+----
+consul:
+  client:
+    registration:
+      ip-addr: <your base container ip>
+      prefer-ip-address: true
+      check:
+        http: true
+----

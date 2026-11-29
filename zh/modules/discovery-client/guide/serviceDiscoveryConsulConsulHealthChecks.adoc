@@ -1,0 +1,26 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-serviceDiscoveryConsulConsulHealthChecks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/serviceDiscoveryConsulConsulHealthChecks.adoc  upstream_commit: 071e092eb88f746c8736cc9ddc5c1ed2b45501fd  upstream_hash: 98db665357f9af6c642823c01d46ab4d05b1a500  translated_at: 2026-11-30 -->
+
+= Consul 健康检查
+
+默认情况下，当向 Consul 注册时，Micronaut 会注册一个 https://www.consul.io/docs/agent/checks.html[TTL 检查]。TTL 检查基本上意味着如果应用在一段时间内未向 Consul 发送心跳，服务将被置于失败状态。
+
+Micronaut 应用具有 link:{micronautapi}health/HeartbeatConfiguration[HeartbeatConfiguration]，它使用 link:{micronautapi}health/HeartbeatTask[HeartbeatTask] 启动一个线程，该线程触发 link:{micronautapi}health/HeartbeatEvent[HeartbeatEvent] 实例。
+
+api:discovery.consul.registration.ConsulAutoRegistration[] 类会监听这些事件，并向 Consul 提供的 https://www.consul.io/api/agent/check.html[/agent/check/pass/:check_id] 端点发送回调，从而有效地保持服务存活。
+
+通过这种安排，定期向 Consul 发送 TTL 回调的责任在于 Micronaut 应用。
+
+如果你愿意，可以通过注册 HTTP 检查将健康检查的责任推给 Consul 本身：
+
+.Consul HTTP 检查配置
+[configuration]
+----
+consul:
+  client:
+    registration:
+       check:
+         http: true
+----
+
+有了此配置选项，Consul 将承担调用 Micronaut 应用 https://docs.micronaut.io/latest/guide/index.html#healthEndpoint[Health Endpoint] 的责任。

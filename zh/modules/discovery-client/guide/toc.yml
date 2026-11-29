@@ -1,0 +1,29 @@
+# > 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/discovery-client/guide/toc.yml  upstream_commit: 071e092eb88f746c8736cc9ddc5c1ed2b45501fd  upstream_hash: 37be94d9a84b703a5517eb2a2cb478a16e9267b0  translated_at: 2026-11-30 -->
+
+introduction: 引言
+releaseHistory: 发布历史
+distributedConfiguration: 分布式配置
+serviceDiscoveryConsul:
+  title: Consul 支持
+  serviceDiscoveryConsulStartingConsul: 启动 Consul
+  serviceDiscoveryConsulAutoRegisteringWithConsul: 向 Consul 自动注册
+  serviceDiscoveryConsulCustomizingConsulServiceRegistration: 自定义 Consul 服务注册
+  serviceDiscoveryConsulDiscoveryServicesFromConsul: 从 Consul 发现服务
+  serviceDiscoveryConsulConsulHealthChecks: Consul 健康检查
+  serviceDiscoveryConsulControllingIpHostRegistration: 控制 IP/主机注册
+  distributedConfigurationConsul:
+    title: Consul 分布式配置
+    distributedConfigurationConsulImportingConsulConfiguration: 导入 Consul 配置
+    distributedConfigurationConsulConsulImportUriReference: Consul 导入 URI 参考
+    distributedConfigurationConsulLegacyBootstrapConfiguration:
+      title: 旧版 Bootstrap 配置
+      distributedConfigurationConsulLegacyBootstrapConfigurationStoringConfigurationAsKeyValuePairs: 以键值对形式存储配置
+      distributedConfigurationConsulLegacyBootstrapConfigurationStoringConfigurationInYamlJsonOrPropertiesFormat: 以 YAML、JSON 或 Properties 格式存储配置
+      distributedConfigurationConsulLegacyBootstrapConfigurationStoringConfigurationAsFileReferences: 以文件引用形式存储配置
+  serviceDiscoveryConsulConsulWatch: Consul Watch
+serviceDiscoveryEureka: Eureka 支持
+springCloudConfigServer: Spring Cloud Config Server 支持
+distributedConfigurationVault: HashiCorp Vault 支持
+breaks: 破坏性变更
+repository: 仓库

@@ -1,0 +1,58 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Discovery Client](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-distributedConfigurationConsulImportingConsulConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/distributedConfigurationConsulImportingConsulConfiguration.adoc  upstream_commit: 071e092eb88f746c8736cc9ddc5c1ed2b45501fd  upstream_hash: 2a07cec862172764e845a0943b7b2b2d7c2d9db1  translated_at: 2026-11-30 -->
+
+= 导入 Consul 配置
+
+首选方式是使用 `micronaut.config.import` 显式导入 Consul KV 路径：
+
+.使用 micronaut.config.import 导入 Consul 配置
+[configuration]
+----
+micronaut:
+  config:
+    import: "consul://localhost:8500/config/application"
+----
+
+要从显式命名空间加载结构化数据：
+
+.导入结构化 Consul 配置
+[configuration]
+----
+micronaut:
+  config:
+    import: "consul://localhost:8500/config/application?format=json"
+----
+
+对于启用 ACL 的 Consul 实例，优先使用 URI user-info：
+
+.使用 ACL token 导入 Consul 配置
+[configuration]
+----
+micronaut:
+  config:
+    import: "consul://token@localhost:8500/config/application"
+----
+
+查询参数形式的 ACL token 在迁移期间也受支持：
+
+.使用 ACL token 查询参数导入 Consul 配置
+[configuration]
+----
+micronaut:
+  config:
+    import: "consul://localhost:8500/config/application?acl-token=token"
+----
+
+要为显式导入路径启用刷新，请添加 `watch=true`：
+
+.启用刷新的 Consul 配置导入
+[configuration]
+----
+micronaut:
+  config:
+    import: "consul://localhost:8500/config/application?watch=true"
+----
+
+当使用 `watch=true` 时，Consul 变更通知会触发环境刷新，导入的配置会被重新加载，并发布 `RefreshEvent` 事件。
+
+包含嵌入式凭证的导入 URI 视为敏感值，请妥善存储。

@@ -1,0 +1,166 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Spring Cloud Config Server Support](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-springCloudConfigServer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/springCloudConfigServer.adoc  upstream_commit: bfa3e3e9bd3a8f55ba5c78b2d80999acdf2fd472  upstream_hash: 69462b33d5d28320a8fadaf50b0543464bcb199c  translated_at: 2026-11-30 -->
+
+[[distributedConfigurationSpringCloud]]
+https://github.com/spring-cloud/spring-cloud-config[Spring Cloud Config Server] 为分布式系统中的外部化配置提供服务端和客户端支持。有了 Config Server，你就有了一个中心位置来管理所有环境下应用的外部属性。
+
+Micronaut 包含原生的 Spring Cloud Config 客户端支持，用于消费 Spring Cloud Config Server 的配置。
+
+旧版 bootstrap `ConfigurationClient` 方式已弃用。新应用和迁移请优先使用 `micronaut.config.import`。
+
+== 设置
+
+启动 Spring Cloud Config Server 最快的方法是使用 https://github.com/spring-cloud/spring-cloud-config#quick-start[Spring Boot 的快速入门]。
+
+== 从配置服务器加载配置
+
+在 Micronaut 应用中从 Spring Cloud Config Server 消费配置的首选方式是使用显式导入 URI：
+
+.从 Spring Cloud Config Server 导入配置
+[configuration]
+----
+micronaut:
+  config:
+    import: "springcloud://configserver:9000/hello-world/default"
+----
+
+要指定多个 profile 或 Git 标签：
+
+.导入带多个 profile 和标签的配置
+[configuration]
+----
+micronaut:
+  config:
+    import: "springcloud://configserver:9000/hello-world/first,second?label=main"
+----
+
+对于安全服务器，优先在 URI 权威部分提供凭证：
+
+.从安全的 Spring Cloud Config Server 导入
+[configuration]
+----
+micronaut:
+  config:
+    import: "springcloud://user:password@configserver:9000/hello-world/default"
+----
+
+迁移期间也支持查询参数形式的凭证，但推荐使用 URI user-info：
+
+.使用查询参数从安全的 Spring Cloud Config Server 导入
+[configuration]
+----
+micronaut:
+  config:
+    import: "springcloud://configserver:9000/hello-world/default?username=user&password=secret"
+----
+
+包含嵌入式凭证的导入 URI 视为敏感值，请妥善存储。
+
+=== Spring Cloud Config 导入 URI 参考
+
+[cols="1,1,3"]
+|===
+|ConnectionString part |Example |Meaning
+
+|Scheme
+|`springcloud://`
+|选择 Spring Cloud Config 导入器。
+
+|User info
+|`springcloud://user:password@configserver:9000/...`
+|可选的 Basic 认证凭证。`username` 和 `password` 查询参数也受支持，但优先使用 user-info。
+
+|Host and port
+|`configserver:9000`
+|Spring Cloud Config Server 的主机与端口。
+
+|Path
+|`/hello-world/default`
+|必需。路径的第一段是应用名，第二段是 profile 列表。多个 profile 可用逗号分隔。
+
+|Query string
+|`?label=main&fail-fast=false`
+|可选的导入器设置。
+
+|===
+
+[cols="1,1,3"]
+|===
+|Option |Example |Description
+
+|`label`
+|`?label=main`
+|从 Config Server 请求的可选 Git 标签或分支。
+|`fail-fast`
+|`?fail-fast=false`
+|失败是否应立即中止启动。
+
+|`username`
+|`?username=user`
+|可选的 Basic-auth 用户名。优先使用 URI user-info。
+
+|`password`
+|`?password=secret`
+|可选的 Basic-auth 密码。优先使用 URI user-info。
+
+|`retry-attempts`
+|`?retry-attempts=3`
+|Micronaut 可重试导入器支持处理的配置导入重试次数。
+
+|`retry-count`
+|`?retry-count=3`
+| `retry-attempts` 的别名。
+
+|`retry-delay`
+|`?retry-delay=1s`
+|重试尝试之间的延迟。
+
+|`retry-max-delay`
+|`?retry-max-delay=30s`
+|最大总重试延迟。
+
+|`retry-multiplier`
+|`?retry-multiplier=2.0`
+|重试间隔应用的延迟乘数。
+
+|`retry-jitter`
+|`?retry-jitter=0.2`
+|从 `0.0` 到 `1.0` 的重试抖动因子。
+
+|`read-timeout`
+|`?read-timeout=5s`
+|远程调用的读取超时。
+
+|`connect-timeout`
+|`?connect-timeout=5s`
+|远程调用的连接超时。
+
+|===
+
+旧版 bootstrap/client 配置在迁移期间仍可用。完整示例如下：
+
+.将应用注册为 Spring Cloud Config 客户端
+[configuration]
+----
+micronaut:
+  application:
+    name: hello-world
+  config-client:
+    enabled: true
+spring:
+  cloud:
+    config:
+      enabled: true
+      uri: "http://configserver:9000"
+      name: filename1,filename2
+
+----
+
+旧版重试设置也受支持：
+
+- `retry-attempts` 指定重试次数
+- `retry-delay` 指定重试间隔
+
+旧版集成使用配置的 `micronaut.application.name` 通过 `spring.cloud.config.uri` 配置的服务器查找属性源。
+
+`name` 字段在旧版配置中是可选的。使用 `micronaut.config.import` 时，应用名与 profile 在 URI 路径中显式指定。服务器设置详情请参阅 https://spring.io/projects/spring-cloud-config/[Spring Cloud Config 文档]。

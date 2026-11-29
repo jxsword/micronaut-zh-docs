@@ -1,0 +1,128 @@
+> 本文翻译自 Micronaut Discovery Client 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Discovery Client – Breaking Changes](https://docs.micronaut.io/5.2.x/discovery-client/#discovery-client-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/discovery-client/guide/breaks.adoc  upstream_commit: fdab213eae0cd7c926ad94dc25b8fe99086d81eb  upstream_hash: e0f09343f34a1958a13f405b97585b9eba5289b2  translated_at: 2026-11-30 -->
+
+本节记录 Micronaut Discovery Client 各版本之间的破坏性变更：
+
+=== Micronaut Discovery Client 5.2.0 版本
+
+Consul 可能将节点、成员或服务地址作为主机名或 IP 地址报告。Consul 客户端模型过去将这些地址映射为 `java.net.InetAddress`，这使得 JSON 库负责解析主机名。Jackson 3.2（由 Micronaut Framework 5.2 管理）仅从 IP 字面量读取 `InetAddress`，不再在反序列化期间执行 DNS 查找，因此包含主机名的响应无法解码。
+
+现在地址会按 Consul 发送的原始字符串保留，并由 Jackson Databind 和 Micronaut Serialization 原样读写：
+
+* api:discovery.consul.client.v1.ConsulCatalogEntry[]：`address` 组件现在是 `String`。接受 `InetAddress` 的构造器已弃用。
+* api:discovery.consul.client.v1.NodeEntry[]、api:discovery.consul.client.v1.MemberEntry[] 与 api:discovery.consul.client.v1.AbstractServiceEntry[]：使用新的 `getHostString()` 访问器。返回 `InetAddress` 的 `getAddress()` 方法已弃用。它们每次调用都会解析地址，可能需要 DNS 查找，失败时抛出 `UncheckedIOException`。
+* `AbstractServiceEntry.address(String)` 不再解析地址，因此无法解析的主机名不再抛出异常。
+* 没有服务地址的 Consul 服务实例现在使用 Consul 报告的节点地址，而不是其主机名解析到的 IP 地址。
+
+=== 分布式配置迁移说明
+
+旧版 bootstrap `ConfigurationClient` 路径的分布式配置现已弃用。请优先使用带显式提供商 URI 的 `micronaut.config.import`，例如：
+
+* `consul://localhost:8500/config/application`
+* `vault://localhost:8200/application`
+* `springcloud://configserver:9000/hello-world/default`
+
+应用可在迁移期间继续使用旧版 bootstrap 路径，但启动时会记录弃用警告，指向基于导入器的替代方案。
+
+=== Micronaut Discovery Client 5.0.0 版本
+
+以下此前已弃用的类现已移除。替代方案如下：
+
+.已弃用的类
+[cols=2*]
+|===
+|*Deprecated Class*
+|*Replacement*
+
+|`io.micronaut.discovery.consul.client.v1.CatalogEntry`
+|api:discovery.consul.client.v1.ConsulCatalogEntry[]
+
+|`io.micronaut.discovery.consul.client.v1.Check`
+|api:discovery.consul.client.v1.ConsulCheck[]
+
+|`io.micronaut.discovery.consul.client.v1.CheckEntry`
+|api:discovery.consul.client.v1.ConsulCheck[]
+
+|`io.micronaut.discovery.consul.client.v1.HealthEntry`
+|api:discovery.consul.client.v1.ConsulHealthEntry[]
+
+|`io.micronaut.discovery.consul.client.v1.HTTPCheck`
+|api:discovery.consul.client.v1.ConsulCheck[]
+
+|`io.micronaut.discovery.consul.client.v1.NewCheck`
+|api:discovery.consul.client.v1.ConsulCheck[]
+
+|`io.micronaut.discovery.consul.client.v1.ServiceEntry`
+|api:discovery.consul.client.v1.ConsulServiceEntry[]
+
+|`io.micronaut.discovery.consul.client.v1.TTLCheck`
+|api:discovery.consul.client.v1.ConsulCheck[]
+|===
+
+此前已弃用的 api:discovery.consul.client.v1.ConsulOperations[] 方法现已移除。替代方案如下。注意部分返回类型已变更。
+
+.`ConsulOperations` 的已弃用方法
+[cols=2*]
+|===
+|*Deprecated Method*
+|*Replacement*
+
+|`Publisher<Boolean> register(CatalogEntry)`
+|`Publisher<Boolean> register(ConsulCatalogEntry)`
+
+|`Publisher<Boolean> deregister(CatalogEntry)`
+|`Publisher<Boolean> deregister(ConsulCatalogEntry)`
+
+|`Publisher<HttpStatus> register(NewServiceEntry)`
+|`Publisher<HttpStatus> register(ConsulNewServiceEntry)`
+
+|`Publisher<Map<String, ServiceEntry>> getServices()`
+|`Publisher<Map<String, ConsulServiceEntry>> findServices()`
+
+|`Publisher<List<HealthEntry>> getHealthyServices(String, Boolean, String, String)`
+|`Publisher<List<ConsulHealthEntry>> findHealthyServices(String, Boolean, String, String)`
+
+|`Publisher<List<HealthEntry>> getHealthyServices(String)`
+|`Publisher<List<ConsulHealthEntry>> findHealthyServices(String)`
+|===
+
+由于移除操作，api:discovery.consul.client.v1.ConsulOperations[] 的以下方法此前未弃用，但其返回类型已变更：
+
+.`ConsulOperations` 的返回类型变更
+[cols=2*]
+|===
+|*Method with changed return type*
+|*Replacement*
+
+|`Publisher<List<CatalogEntry>> getNodes()`
+|`Publisher<List<ConsulCatalogEntry>> getNodes()`
+
+|`Publisher<List<CatalogEntry>> getNodes()`
+|`Publisher<List<ConsulCatalogEntry>> getNodes()`
+|===
+
+由于移除操作，api:discovery.consul.client.v1.NewServiceEntry[] 的以下方法此前未弃用，但其方法签名已变更：
+
+.`NewServiceEntry` 的方法签名变更
+[cols=2*]
+|===
+|*Method with changed method signature*
+|*Replacement*
+
+|`List<NewCheck> getChecks()`
+|`List<ConsulCheck> getChecks()`
+
+|`NewServiceEntry checks(List<NewCheck>)`
+|`NewServiceEntry checks(List<ConsulCheck>)`
+
+|`NewServiceEntry check(NewCheck check)`
+|`NewServiceEntry check(ConsulCheck check)`
+
+|`void setChecks(List<HTTPCheck>)`
+|`void setChecks(List<ConsulCheck>)`
+
+|===
+
+- 此前已弃用的构造器 `io.micronaut.discovery.consul.ConsulServiceInstance(HealthEntry, String)` 现已移除。请改用 `ConsulServiceInstance(ConsulHealthEntry, String)`。
+- 此前已弃用的方法 `io.micronaut.discovery.consul.ConsulServiceInstance.getHealthEntry()` 现已移除。它未被使用且无替代方案。
+- 此前已弃用的方法 `io.micronaut.discovery.consul.registration.ConsulAutoRegistration.customizeServiceEntry(ServiceInstance, ConsulNewServiceEntry)` 现已移除。它未被使用且无替代方案。
