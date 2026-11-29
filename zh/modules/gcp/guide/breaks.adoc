@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Breaking Changes](https://docs.micronaut.io/5.2.x/gcp/#gcp-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/breaks.adoc  upstream_commit: 86321d9be31290a528548c82530cd0835cd9da38  upstream_hash: 90713a442317f88aa603b081cf179a64483e2927  translated_at: 2026-11-30 -->
+
+本节记录 Micronaut GCP 各版本之间的破坏性变更：
+
+=== Micronaut GCP 6.0.0 版本
+
+- 此前已弃用的工厂构造器 `io.micronaut.gcp.credentials.GoogleCredentialsFactory(GoogleCredentialsConfiguration)` 已被移除。
+现改用 `GoogleCredentialsFactory(GoogleCredentialsConfiguration, HttpTransportFactory)`。
+
+- 此前已弃用的 Singleton 构造器 `io.micronaut.gcp.pubsub.bind.PubSubBodyBinder(PubSubMessageSerDesRegistry)` 已被移除。
+现改用 `PubSubBodyBinder(ConversionService, PubSubMessageSerDesRegistry)`。
+
+- 此前已弃用的异常构造器 `io.micronaut.gcp.pubsub.exception.PubSubMessageReceiverException(String, Object, PubSubConsumerState)` 已被移除。
+它此前由框架内部使用，现已不再需要。
+
+- 此前已弃用的异常构造器 `io.micronaut.gcp.pubsub.exception.PubSubMessageReceiverException(String, Throwable, Object, PubSubConsumerState)` 已被移除。
+它此前由框架内部使用，现已不再需要。

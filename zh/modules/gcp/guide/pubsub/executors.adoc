@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Configuring Thread pools](https://docs.micronaut.io/5.2.x/gcp/#gcp-executors)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/executors.adoc  upstream_commit: ee48a0f16c7d98bed537c3247794e44ecfa1fe5b  upstream_hash: 5fd92ab9ba1d9f157b5e2d76fbe68028ca7440fb  translated_at: 2026-11-30 -->
+
+[[executors]]
+框架允许用户为 link:https://googleapis.dev/java/google-cloud-pubsub/latest/com/google/cloud/pubsub/v1/Publisher.html[Publishers] 与 link:https://googleapis.dev/java/google-cloud-pubsub/latest/com/google/cloud/pubsub/v1/Subscriber.html[Subscriber] 配置各自独立的线程池。
+你可以在 <<pubsubProperties, Pub/Sub 配置属性>> 处设置对预定义执行器的引用，或者为 <<publisherProperties, publishers>> 与 <<subscriberProperties, subscribers>> 创建自定义配置。
+Micronaut 支持定义自定义 link:{jdkapi}/java/util/concurrent/ExecutorService.html[ExecutorService] 实现，完整选项列表见 link:{apimicronaut}scheduling/executor/ExecutorConfiguration.html[ExecutorConfiguration]。
+
+IMPORTANT: Pub/Sub 客户端库要求 `Publisher` 与 `Subscriber` 都使用 link:{jdkapi}/java/util/concurrent/ScheduledExecutorService.html[ScheduledExecutorService]，请确保你的自定义执行器是 `scheduled` 类型，否则会抛出错误。
+
+例如：
+
+.配置 `custom` 线程池
+[configuration]
+----
+micronaut:
+    executors:
+        custom:
+            type: scheduled
+            nThreads: 32
+----
+
+如果未提供任何配置，框架将使用默认的名为 `scheduled` 的执行器。

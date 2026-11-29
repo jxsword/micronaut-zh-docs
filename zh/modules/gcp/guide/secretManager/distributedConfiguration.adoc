@@ -1,0 +1,143 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Distributed Configuration](https://docs.micronaut.io/5.2.x/gcp/#gcp-distributedConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/secretManager/distributedConfiguration.adoc  upstream_commit: bfedcdfeadefc879384d667b9e2d425c2c6d6a47  upstream_hash: ea8bc3942d9ac7c869c9e03123f02e5916834d16  translated_at: 2026-11-30 -->
+
+[[distributedConfiguration]]
+你可以通过 `micronaut.config.import` 导入特定 secret，将 https://docs.micronaut.io/latest/guide/index.html#distributedConfiguration[分布式配置] 与 Google Cloud Secret Manager 一起使用。
+
+这是新应用的首选方式，因为它避免了 bootstrap 特定的装配，并让每个导入的 secret 都是显式的。
+
+IMPORTANT: 请确保你已按照 <<setup, 设置 GCP>> 一节配置好凭证，并且所配置的身份能够读取目标 secret。如需更多信息，请参阅官方 link:https://cloud.google.com/secret-manager/docs/access-control[Secret Manager 访问控制] 文档。
+
+== 导入配置 secret
+
+把 YAML、JSON 或 properties 等配置载荷存放到 Secret Manager 的 secret 中。Secret Manager 不保留文件扩展名，因此导入器要么使用配置的 `format`，要么对无扩展名的 secret 默认按 YAML 风格解析。
+
+[source,yaml]
+----
+micronaut:
+  config:
+    import: gcp-secret-manager://application?project-id=my-gcp-project
+----
+
+导入器在启动时加载该 secret，并将其发布为 Micronaut 属性源。
+
+使用标量连接字符串形式时，你可以把额外的导入器选项作为查询参数传入：
+
+[source]
+----
+micronaut.config.import=gcp-secret-manager://application?project-id=my-gcp-project&credentials-location=credentials-file-path
+----
+
+在这种形式中，`credentials-location` 直接映射到同名的导入器选项。如果你需要 `encoded-key`，请优先使用下文的结构化导入形式，这样 Base64 值就不需要 URI 转义。如果两个凭证选项都未提供，导入器会回退到应用默认凭证（Application Default Credentials）。
+
+== 结构化导入声明
+
+如果你需要传入额外选项（例如凭证、项目 ID 或区域位置），请使用结构化导入形式：
+
+[source,yaml]
+----
+micronaut:
+  config:
+    import:
+      provider: gcp-secret-manager
+      path: application
+      project-id: my-gcp-project
+      format: yml
+----
+
+受支持的导入器选项有：
+
+|===
+|Option |Description
+|`path` |要导入的 secret 名称
+|`project-id` |包含该 secret 的 Google Cloud 项目
+|`format` |显式载荷格式，例如 `yml`、`yaml`、`json` 或 `properties`
+|`location` |区域 secret 所用的区域 Secret Manager 位置
+|`version` |要导入的 secret 版本；默认为 `latest`
+|`credentials-location` |仅用于本次导入的服务账号凭证文件路径
+|`encoded-key` |仅用于本次导入的 Base64 编码服务账号凭证
+|`optional` |把导入标记为可选
+|===
+
+当 `credentials-location` 与 `encoded-key` 都不存在时，导入器会回退到 Google 应用默认凭证，使用与 <<setup, 设置 GCP>> 一节相同的解析顺序。
+
+== 重试选项
+
+`gcp-secret-manager` 导入还支持 `RetryablePropertySourceImporter` 提供的标准重试选项。这些选项对标量连接字符串导入与结构化导入声明均适用。
+
+|===
+|Option |Description
+|`retry-attempts` |最大尝试次数
+|`retry-count` | `retry-attempts` 的别名
+|`retry-delay` |尝试之间的延迟
+|`retry-max-delay` |总体重试延迟的上限
+|`retry-multiplier` |尝试之间应用的延迟乘数
+|`retry-jitter` |从 `0.0` 到 `1.0` 的抖动因子
+|===
+
+标量连接字符串形式的示例：
+
+[source,yaml]
+----
+micronaut:
+  config:
+    import: gcp-secret-manager://application?project-id=my-gcp-project&retry-attempts=5&retry-delay=1s&retry-multiplier=1.5
+----
+
+结构化形式的示例：
+
+[source,yaml]
+----
+micronaut:
+  config:
+    import:
+      provider: gcp-secret-manager
+      path: application
+      project-id: my-gcp-project
+      retry-attempts: 5
+      retry-delay: 1s
+      retry-max-delay: 30s
+----
+
+== 区域导入
+
+为满足数据驻留要求，你可以在导入声明中设置 `location`，把导入器指向区域 secret：
+
+[source,yaml]
+----
+micronaut:
+  config:
+    import:
+      provider: gcp-secret-manager
+      path: application
+      project-id: my-gcp-project
+      location: us-central1
+----
+
+== 旧版 bootstrap 集成
+
+基于 bootstrap/config-client 的旧版集成对既有应用仍然可用。它仍支持默认配置解析，例如 `application`、`application_{env}`、`[APPLICATION_NAME]` 与 `[APPLICATION_NAME]_{env}`，外加 `custom-configs` 与 `keys`。
+
+对于新开发，请优先使用 `micronaut.config.import`。仅当你需要旧版默认 secret 解析行为时才使用 bootstrap 配置路径。
+
+== 旧版默认配置解析
+
+使用旧版 bootstrap 配置客户端时，默认会获取以下 secret：
+
+|===
+|Name|Description
+|`application`
+|所有应用共享的配置
+|`application_${env}`
+|特定于环境的配置
+|`[APPLICATION_NAME]`
+|特定于应用的配置
+|`[APPLICATION_NAME]_${env}`
+|特定于环境的特定于应用的配置
+|===
+
+旧版 bootstrap 路径还可以通过 `gcp.secret-manager.default-config-enabled=false` 禁用默认配置解析，通过 `gcp.secret-manager.custom-configs` 把额外的配置 secret 加入白名单，以及通过 `gcp.secret-manager.keys` 把单值 secret 加入白名单。
+
+== Secret 版本管理
+
+Google Cloud Secret Manager 支持 link:https://cloud.google.com/secret-manager/docs/managing-secret-versions[secret 版本管理]。就本模块当前的导入支持而言，配置导入默认加载指定 secret 的 `latest` 版本，但你也可以显式覆盖版本。

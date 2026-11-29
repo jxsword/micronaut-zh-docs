@@ -15,7 +15,7 @@ files:
 - file: modules/gcp/guide/breaks.adoc
   blob_sha: 90713a442317f88aa603b081cf179a64483e2927
   size: 1069
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/breaks.adoc
   paragraphs: 6
   updated_at: '2026-11-30'
@@ -63,7 +63,7 @@ files:
 - file: modules/gcp/guide/cloudStorage.adoc
   blob_sha: aade0838b86cfa2fdad434a618dfd05283ad5fda
   size: 797
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/cloudStorage.adoc
   paragraphs: 5
   updated_at: '2026-11-30'
@@ -71,7 +71,7 @@ files:
 - file: modules/gcp/guide/gcpGuides.adoc
   blob_sha: c4a1ea80c33f74b71a3e92cc570ffd0cbf631ed9
   size: 181
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/gcpGuides.adoc
   paragraphs: 2
   updated_at: '2026-11-30'
@@ -103,7 +103,7 @@ files:
 - file: modules/gcp/guide/pubsub/emulator.adoc
   blob_sha: c4512a9105986356191addb460f1cd4b710c08c6
   size: 1075
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/pubsub/emulator.adoc
   paragraphs: 6
   updated_at: '2026-11-30'
@@ -111,7 +111,7 @@ files:
 - file: modules/gcp/guide/pubsub/executors.adoc
   blob_sha: 5fd92ab9ba1d9f157b5e2d76fbe68028ca7440fb
   size: 1320
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/pubsub/executors.adoc
   paragraphs: 7
   updated_at: '2026-11-30'
@@ -247,7 +247,7 @@ files:
 - file: modules/gcp/guide/pubsub/pushConfiguration.adoc
   blob_sha: 88774e120c22fd4215a978cb868dfa9aceb0d2c1
   size: 365
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/pubsub/pushConfiguration.adoc
   paragraphs: 3
   updated_at: '2026-11-30'
@@ -255,7 +255,7 @@ files:
 - file: modules/gcp/guide/pubsub/pushTesting.adoc
   blob_sha: 13f37edb44ddecfaa49f0e41f5a92d23d92293ef
   size: 792
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/pubsub/pushTesting.adoc
   paragraphs: 5
   updated_at: '2026-11-30'
@@ -287,7 +287,7 @@ files:
 - file: modules/gcp/guide/repository.adoc
   blob_sha: c44680d761fc97722ba730443c2296b49e60755a
   size: 130
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/repository.adoc
   paragraphs: 2
   updated_at: '2026-11-30'
@@ -295,7 +295,7 @@ files:
 - file: modules/gcp/guide/secretManager.adoc
   blob_sha: d0de78fdec48e7651c8873181209cfd57d1270d8
   size: 760
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/secretManager.adoc
   paragraphs: 4
   updated_at: '2026-11-30'
@@ -303,7 +303,7 @@ files:
 - file: modules/gcp/guide/secretManager/distributedConfiguration.adoc
   blob_sha: ea8bc3942d9ac7c869c9e03123f02e5916834d16
   size: 5722
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/secretManager/distributedConfiguration.adoc
   paragraphs: 41
   updated_at: '2026-11-30'
@@ -311,7 +311,7 @@ files:
 - file: modules/gcp/guide/secretManager/secretManagerClient.adoc
   blob_sha: 10a95a0c4cb07e4fef027a9fffcb7b951284d940
   size: 2770
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/secretManager/secretManagerClient.adoc
   paragraphs: 15
   updated_at: '2026-11-30'
@@ -327,7 +327,7 @@ files:
 - file: modules/gcp/guide/toc.yml
   blob_sha: a209c9603a36c0ec9eb954dc7514a91337c77577
   size: 1826
-  status: missing
+  status: current
   zh: zh/modules/gcp/guide/toc.yml
   paragraphs: 1
   updated_at: '2026-11-30'

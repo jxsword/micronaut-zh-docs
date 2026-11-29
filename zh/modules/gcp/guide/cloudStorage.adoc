@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Google Cloud Storage Support](https://docs.micronaut.io/5.2.x/gcp/#gcp-cloudStorage)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/cloudStorage.adoc  upstream_commit: c46e43b5bb8df9b00c9aac2669f59a2e6fc49f57  upstream_hash: aade0838b86cfa2fdad434a618dfd05283ad5fda  translated_at: 2026-11-30 -->
+
+Micronaut 提供了一个跨主流云服务商工作的高层统一对象存储 API：https://micronaut-projects.github.io/micronaut-object-storage/latest/guide/[Micronaut Object Storage]。
+
+开始使用时，请在 https://micronaut.io/launch?features=object-storage-gcp[Micronaut Launch] 中选择 `object-storage-gcp` 特性，或添加以下依赖：
+
+dependency:io.micronaut.objectstorage:micronaut-object-storage-gcp[]
+
+更多信息请查阅 https://micronaut-projects.github.io/micronaut-object-storage/latest/guide/#gcp[Micronaut Object Storage GCP support] 文档。
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-object-storage-gcp.html[使用 Micronaut Object Storage API 在 Google Cloud Storage 中存储文件] 指南。

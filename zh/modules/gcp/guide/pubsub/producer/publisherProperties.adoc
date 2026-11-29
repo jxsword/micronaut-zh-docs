@@ -1,6 +1,8 @@
 > 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Publisher properties](https://docs.micronaut.io/5.2.x/gcp/#gcp-publisherProperties)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/gcp/guide/pubsub/producer/publisherProperties.adoc  upstream_commit: ee48a0f16c7d98bed537c3247794e44ecfa1fe5b  upstream_hash: c8adc87c3a339f06f353de1cb52895204f92e38c  translated_at: 2026-11-30 -->
 
+[[publisherProperties]]
+
 Pub/Sub 允许每个 link:https://googleapis.dev/java/google-cloud-pubsub/latest/com/google/cloud/pubsub/v1/Publisher.html[Publisher] 拥有自己的配置，例如执行器或批处理设置。
 当你需要向使用不同 SLA 的主题发布消息时，这会很有用。
 

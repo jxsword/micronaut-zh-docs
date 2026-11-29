@@ -1,6 +1,8 @@
 > 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Pub/Sub configuration Properties](https://docs.micronaut.io/5.2.x/gcp/#gcp-pubsubProperties)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/gcp/guide/pubsub/pubsubProperties.adoc  upstream_commit: 29802ee5ab5d6e959fa8053b8223ce6e26edd21d  upstream_hash: 322f8b1bd92d345b6d33ccd82238c99d8d5198e5  translated_at: 2026-11-30 -->
 
+[[pubsubProperties]]
+
 你可以自定义客户端的某些方面。
 Pub/Sub 客户端库在消息发布与消费时都会使用 link:{jdkapi}/java.base/java/util/concurrent/ScheduledExecutorService.html[ScheduledExecutorService]。
 

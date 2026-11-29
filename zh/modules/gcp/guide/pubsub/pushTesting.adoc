@@ -1,0 +1,14 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Testing Push Subscribers](https://docs.micronaut.io/5.2.x/gcp/#gcp-pushTesting)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/pushTesting.adoc  upstream_commit: 07c0680a1afd8231292fec8278b3b4fd0709ec24  upstream_hash: 13f37edb44ddecfaa49f0e41f5a92d23d92293ef  translated_at: 2026-11-30 -->
+
+Pub/Sub 模拟器没有提供任何用于模拟 Push 消息的内置支持。话虽如此，测试你的 PushSubscription 端点可以简单地通过使用 Micronaut 的 HttpClient 来模拟 Push 消息的投递完成。
+
+Push 消息遵循 link:https://cloud.google.com/pubsub/docs/push#receive_push[指定的 JSON 格式]，可以使用 api:io.micronaut.gcp.pubsub.push.PushRequest[] record 构造并序列化。
+
+例如：
+
+snippet::io.micronaut.gcp.pubsub.subscriber.ContentTypePushSubscriberSpec[tags="clazzBegin, injectClient, testMethodBegin, testMethodEnd, clazzEnd", source="test"]
+
+<1> 要发送的数据必须编码为 Base64 字符串
+<2> 必须指定全限定订阅名
+<3> 消息被发送到 `/push` 端点
