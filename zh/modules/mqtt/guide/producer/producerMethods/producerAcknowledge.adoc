@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Publisher Acknowledgements](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-producerAcknowledge)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/producer/producerMethods/producerAcknowledge.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 820ad7b3f947099b9d7aeece08374a9161e418b2  translated_at: 2026-11-29 -->
+
+MQTT 支持发布者确认，其行为随所发消息的 qos 而异。broker 会确认消息，进而使发布方法完成。对返回 `void` 的发布者，这意味着方法会阻塞当前线程直到收到确认。对 future 与响应式类型，它们在收到确认后完成。
+
+由于 publisher 是冷的，在流被订阅之前消息并不会真正发布。
+
+例如：
+
+snippet::io.micronaut.mqtt.docs.publisher.acknowledge.ProductClient[tags="imports,clazz"]
+
+<1> 可以返回 `Publisher` 以得知消息何时被确认。只要相应依赖就位，任何其他响应式类型都可以使用。
+<2> 也可以使用 Java future
+
+[.lang-python]
+NOTE: Python 中返回类型提示 `Publisher[None]` 与 `CompletableFuture[None]` 映射到 `Publisher<Void>` 与 `CompletableFuture<Void>`。

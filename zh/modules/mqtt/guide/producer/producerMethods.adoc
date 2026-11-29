@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Defining Publisher Methods](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-producerMethods)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/producer/producerMethods.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 0ab1c086d07a9228f8171fa1937a93b6cda98238  translated_at: 2026-11-29 -->
+
+所有向 MQTT 发布消息的方法必须满足以下条件：
+
+* 方法必须位于标注了 `@MqttPublisher` 的类中。
+* 方法必须提供要发布的主题——通过参数，或方法/类上的主题注解。
+
+IMPORTANT: 如果找不到主题，将抛出异常。若发布方法未返回响应式类型或 future，该操作是阻塞的。

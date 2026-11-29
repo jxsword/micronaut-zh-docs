@@ -1,0 +1,24 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Breaking Changes](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/breaks.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 4ff6c799e044455ee568f26809f703105135326b  translated_at: 2026-11-29 -->
+
+本节记录 Mqtt 的破坏性变更：
+
+== 3.0.0
+
+Mqtt 的注解已移入核心模块，因此包名发生了变化。
+新包名为：
+
+=== Mqtt3
+|===
+| *旧包名* | *新包名*
+| `io.micronaut.mqtt.v3.annotation.MqttPublisher` | `io.micronaut.mqtt.annotation.v3.MqttPublisher`
+|===
+
+=== Mqtt5
+|===
+| *旧包名* | *新包名*
+| `io.micronaut.mqtt.v5.annotation.MqttPublisher`  | `io.micronaut.mqtt.annotation.v5.MqttPublisher`
+| `io.micronaut.mqtt.v5.annotation.MqttProperty`   | `io.micronaut.mqtt.annotation.v5.MqttProperty`
+| `io.micronaut.mqtt.v5.annotation.MqttProperties` | `io.micronaut.mqtt.annotation.v5.MqttProperties`
+|===
+

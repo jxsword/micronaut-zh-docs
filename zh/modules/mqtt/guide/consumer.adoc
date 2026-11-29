@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – MQTT Subscribers](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-consumer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/consumer.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 33d91ca7e0386336c40e1e589992eae3eb8a4e7c  translated_at: 2026-11-29 -->
+
+快速开始中的示例展示了用 ann:mqtt.annotation.MqttSubscriber[] 注解监听消息的类的简单定义。
+
+不过，驱动 `@MqttSubscriber` 的实现（由 api:mqtt.intercept.AbstractMqttSubscriberAdvice[] 类定义）非常灵活，为定义 MQTT 订阅者提供了一系列选项。

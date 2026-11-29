@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Introduction](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/introduction.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 39524f09fa7914aabacba6e9dfa0a92f2f63cb57  translated_at: 2026-11-29 -->
+
+本项目包含 Micronaut 与 MQTT 之间的集成。实际的发布与订阅使用 link:https://www.eclipse.org/paho/index.php?page=clients/java/index.php[Eclipse Paho Client] 完成。
+
+有两种变体，分别支持 MQTT V3 与 V5。

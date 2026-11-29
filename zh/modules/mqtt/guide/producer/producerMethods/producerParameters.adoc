@@ -1,0 +1,5 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Publisher Parameters](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-producerParameters)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/producer/producerMethods/producerParameters.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 459b4bea7b7fde986846d9fb9a3512b599bac02d  translated_at: 2026-11-29 -->
+
+发布消息的所有选项都可设置——通过类或方法注解中的静态值，或方法参数上的注解。
+

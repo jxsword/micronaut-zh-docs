@@ -1,0 +1,54 @@
+# > 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – MQTT](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/mqtt/guide/toc.yml  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 1bbc5945f74a34cb2e9d5d23fd8376e454073be6  translated_at: 2026-11-29 -->
+
+introduction: 介绍
+whatsNew: 发布历史
+releaseNotes: 发行说明
+quickStart:
+  title: MQTT 快速开始
+  mqttPublisher: 用 MqttPublisher 注解创建 MQTT 发布者
+  mqttSubscriber: 用 MqttSubscriber 注解创建 MQTT 订阅者
+  mqttHealthChecks: MQTT 健康检查
+hiveMq:
+  title: MQTT HiveMQ
+  dependency: 使用 HiveMQ 的 MQTT 依赖
+  config: 配置
+v3:
+  title: MQTT V3 Eclipse Paho
+  v3dependency: 使用 Eclipse Paho 的 MQTT v3 依赖
+  v3config: 配置
+v5:
+  title: MQTT V5 Eclipse Paho
+  v5dependency: 使用 Eclipse Paho 的 MQTT v5 依赖
+  v5config: 配置
+  properties: 属性
+ssl: SSL 连接
+producer:
+  title: MQTT 发布者
+  producerMethods:
+    title: 定义发布者方法
+    producerParameters:
+      title: 发布者参数
+      producerTopic: 主题
+      producerQos: Qos
+      producerRetained: Retained
+      producerPayload: 载荷
+    producerAcknowledge: 发布者确认
+consumer:
+  title: MQTT 订阅者
+  consumerMethods:
+    title: 定义 @MqttSubscriber 方法
+    consumerParameters:
+      title: 订阅者参数
+      consumerTopic: 主题
+      consumerPayload: 载荷
+    consumerAcknowledge: 确认消息
+  consumerExceptions: 处理订阅者异常
+  consumerExecutor: 订阅者执行
+customBinding: 定制参数绑定
+serdes:
+  title: 消息序列化/反序列化（SerDes）
+  custom: 自定义 SerDes
+graalvm: GraalVM 支持
+breaks: 破坏性变更
+repository: 仓库

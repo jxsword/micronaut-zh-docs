@@ -1,0 +1,51 @@
+introduction: Introduction
+whatsNew:  Release History
+releaseNotes: Release Notes
+quickStart:
+  title: MQTT Quick Start
+  mqttPublisher: Creating an MQTT Publisher with MqttPublisher annotation
+  mqttSubscriber: Creating an MQTT Subscriber with MqttSubscriber annotation
+  mqttHealthChecks: MQTT Health Checks
+hiveMq:
+  title: MQTT HiveMQ
+  dependency: MQTT Dependency with HiveMQ
+  config: Configuration
+v3:
+  title: MQTT V3 Eclipse Paho
+  v3dependency: MQTT v3 Dependency with Eclipse Paho
+  v3config: Configuration
+v5:
+  title: MQTT V5 Eclipse Paho
+  v5dependency: MQTT v5 Dependency with Eclipse Paho
+  v5config: Configuration
+  properties: Properties
+ssl: SSL Connections
+producer:
+  title: MQTT Publishers
+  producerMethods:
+    title: Defining Publisher Methods
+    producerParameters:
+      title: Publisher Parameters
+      producerTopic: Topic
+      producerQos: Qos
+      producerRetained: Retained
+      producerPayload: Payload
+    producerAcknowledge: Publisher Acknowledgements
+consumer:
+  title: MQTT Subscribers
+  consumerMethods:
+    title: Defining @MqttSubscriber Methods
+    consumerParameters:
+      title: Subscriber Parameters
+      consumerTopic: Topic
+      consumerPayload: Payload
+    consumerAcknowledge: Acknowledging Messages
+  consumerExceptions: Handling Subscriber Exceptions
+  consumerExecutor: Subscriber Execution
+customBinding: Customizing Parameter Binding
+serdes:
+  title: Message Serialization/Deserialization (SerDes)
+  custom: Custom SerDes
+graalvm: GraalVM support
+breaks: Breaking Changes
+repository: Repository

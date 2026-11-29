@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Configuration](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-v3config)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/v3/v3config.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: ac60dbf6a154b1d824f027100acb3f6bc11e6237  translated_at: 2026-11-29 -->
+
+link:{apimqttv3}org/eclipse/paho/client/mqttv3/MqttConnectOptions.html[MqttConnectOptions] 上的所有属性都可以修改——通过配置或 link:{apimicronaut}context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 均可。
+
+可以从配置文件的字符串值转换的属性可以直接配置。
+
+include::{includedir}configurationProperties/io.micronaut.mqtt.v3.config.MqttClientConfigurationProperties.adoc[]
+
+NOTE: 不做任何配置时，将使用 link:{apimqttv3}org/eclipse/paho/client/mqttv3/MqttConnectOptions.html[MqttConnectOptions] 中的默认值。
+
+TIP: 也可以通过 `mqtt.enabled: false` 完全禁用该集成

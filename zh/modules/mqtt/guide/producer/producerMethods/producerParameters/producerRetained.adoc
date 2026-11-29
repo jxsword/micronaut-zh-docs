@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Retained](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-producerRetained)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/producer/producerMethods/producerParameters/producerRetained.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 80a2968c799c85b949e92559c016312490d58019  translated_at: 2026-11-29 -->
+
+发布消息的 retained 标志可以通过 ann:mqtt.annotation.Retained[] 注解设置。该注解也可应用于方法参数，按每次执行设置 retained 标志。
+
+snippet::io.micronaut.mqtt.docs.publisher.retained.ProductClient[tags="imports,clazz"]
+
+<1> retained 标志经 `Retained` 注解设置。
+<2> retained 标志必须按每次执行设置
+
+[.lang-python]
+NOTE: Python 没有方法重载，因此带动态 retained 标志的方法有自己的名称（`send_retained`）。

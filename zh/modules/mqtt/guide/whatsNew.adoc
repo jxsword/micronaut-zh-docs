@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Release History](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-whatsNew)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/whatsNew.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 100811efd9d494a655d0f092f5d500d8f65d95e8  translated_at: 2026-11-29 -->
+
+## 3.0.x
+
+自 Micronaut MQTT 3.0.0 起，你可以使用 <<hiveMq, 基于 HiveMQ MQTT Client 的实现>>

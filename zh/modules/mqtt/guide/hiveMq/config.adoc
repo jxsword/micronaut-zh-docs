@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Configuration](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-config)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/hiveMq/config.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 79a721ca719db8706c21744bea8bd9cdde2b2ef1  translated_at: 2026-11-29 -->
+
+v3 与 v5 客户端通过同一个对象配置，其中 `mqtt.client.mqtt-version` 设为 `3` 或 `5`，默认取 `5`。
+
+include::{includedir}configurationProperties/io.micronaut.mqtt.hivemq.config.MqttClientConfigurationProperties.adoc[]
+
+TIP: 也可以通过 `mqtt.enabled: false` 完全禁用该集成

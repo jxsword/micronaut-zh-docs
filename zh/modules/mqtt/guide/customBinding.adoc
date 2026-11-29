@@ -1,0 +1,74 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Customizing Parameter Binding](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-customBinding)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/customBinding.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 0aec325ef1734a0e2fb4f301102116029b056fb1  translated_at: 2026-11-29 -->
+
+[[customBinding]]
+=== 默认绑定功能
+
+参数绑定通过 api:mqtt.bind.MqttBinderRegistry[] 实现。注册表负责选择由哪个 ann:mqtt.bind.MqttBinder[] 负责绑定参数。有两个方法 `bindFrom` 与 `bindTo`，分别控制绑定到订阅者与发布者。
+
+注册表支持依据应用于参数的注解或参数类型来使用的参数绑定器。所有参数绑定器必须实现 api:mqtt.bind.AnnotatedMqttBinder[] 或 api:mqtt.bind.TypedMqttBinder[]。该规则的例外是 api:mqtt.bind.FallbackMqttBinder[]——当没有其他绑定器支持给定参数时使用它。绑定注册表按一小段步骤序列尝试找到支持该参数的绑定器。
+
+. 在基于注解的绑定器中搜索与参数上任何标注了 link:{apimicronaut}core/bind/annotation/Bindable.html[@Bindable] 的注解匹配的绑定器。
+. 在基于类型的绑定器中搜索与参数类型匹配或是其子类的绑定器。
+. 返回默认绑定器。
+
+默认绑定器检查参数名是否与受支持的属性之一匹配。若不匹配，则把消息体绑定到该参数。
+
+api:mqtt.bind.MqttBindingContext[] 是用于与消息相互绑定数据的上下文。每个实现（v3 与 v5）都有自己的实现。如果你知道自己的绑定器只会与特定实现协作，绑定器可以引用具体实现而非接口。
+
+=== 自定义绑定
+
+要注入自己的参数绑定行为，只需注册一个 bean。现有的绑定注册表会注入它并将其纳入正常处理。
+
+==== 注解绑定
+
+可以创建自定义注解来绑定订阅者参数。然后可以创建使用该注解的自定义绑定器。本例中的注解用于绑定关联数据（correlation data，仅 v5 可用）。
+
+snippet::io.micronaut.mqtt.docs.custom.annotation.Correlation[tags="imports,clazz"]
+
+<1> link:{apimicronaut}core/bind/annotation/Bindable.html[@Bindable] 注解是让注解被纳入绑定考量的必要条件。
+
+[.lang-python]
+NOTE: Python 中自定义注解是一个返回装饰器的函数，以 Java 注解类型的方式做元注解。
+
+snippet::io.micronaut.mqtt.docs.custom.annotation.CorrelationAnnotationBinder[tags="imports,clazz"]
+
+<1> 通过标注 `@Singleton` 把该类变为 bean。
+<2> 自定义注解用作该接口的泛型类型。
+<3> 转换服务被注入实例。
+<4> 从发布者方法的值设置关联数据。
+<5> 返回关联数据以绑定到订阅者方法值。
+
+[.lang-python]
+NOTE: Python 中 `getAnnotationType` 返回生成的注解类型（一个 `java.lang.Class`），通过 `java.type(...)` 获得——因为 Python 注解函数本身不是 Java 类。
+
+现在可以在订阅者方法的参数上使用该注解。
+
+snippet::io.micronaut.mqtt.docs.custom.annotation.ProductListener[tags="imports,clazz"]
+
+在发布者方法中亦可。
+
+snippet::io.micronaut.mqtt.docs.custom.annotation.ProductClient[tags="imports,clazz"]
+
+==== 类型绑定
+
+可以创建自定义绑定器来支持任意参数类型。例如，可以创建如下类从用户属性绑定值（仅 V5）。这一功能可以把「取出并转换属性」的工作集中到一处，而不必在代码中多次重复。
+
+snippet::io.micronaut.mqtt.docs.custom.type.ProductInfo[tags="clazz"]
+
+<1> `size` 参数不是必需的
+<2> `count` 参数是必需的
+<3> `sealed` 参数是必需的
+
+随后可以创建一个类型参数绑定器来构建 `ProductInfo` 实例，与方法参数相互绑定。
+
+snippet::io.micronaut.mqtt.docs.custom.type.ProductInfoTypeBinder[tags="imports,clazz"]
+
+<1> 通过标注 `@Singleton` 把该类变为 bean。
+<2> 自定义类型用作该接口的泛型类型。
+<3> 转换服务被注入实例。
+<4> 发布时把属性填充到用户属性中。
+<5> 读取属性并转换为 `ProductInfo`，绑定到订阅者参数。
+
+[.lang-python]
+NOTE: Python 中 `getArgumentType` 返回带导入 Python 类的 `Argument.of(ProductInfo)`。

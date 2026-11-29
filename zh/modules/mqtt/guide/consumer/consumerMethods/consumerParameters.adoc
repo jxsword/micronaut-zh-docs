@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Subscriber Parameters](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-consumerParameters)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/consumer/consumerMethods/consumerParameters.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 2f5a9070dccde6a9983dc15c9b7e5fbc85b03ef9  translated_at: 2026-11-29 -->
+
+要使订阅者方法被调用，所有参数都必须可满足。要允许以 null 值执行该方法，参数*必须*声明为可空。若参数无法满足，将抛出异常。订阅过程中抛出的异常如何处理，参见 <<consumerExceptions, 消费者异常>> 一节。

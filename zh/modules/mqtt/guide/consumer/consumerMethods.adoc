@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Defining @MqttSubscriber Methods](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-consumerMethods)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/consumer/consumerMethods.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: fcc87ff08f4c4975e6b2fc234613a0c151a50ce5  translated_at: 2026-11-29 -->
+
+所有从 MQTT 消费消息的方法必须满足以下条件：
+
+* 方法必须位于标注了 ann:mqtt.annotation.MqttSubscriber[] 的类中。
+* 方法必须标注一个或多个 ann:mqtt.annotation.Topic[] 注解。
+
+NOTE: 要让本指南中设计的全部功能正常工作，你的类编译时必须设置 parameters 标志为 `true`。如果你的应用是用 Micronaut CLI 创建的，那么已经为你配置好了。

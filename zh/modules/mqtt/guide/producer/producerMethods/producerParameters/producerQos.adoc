@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Qos](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-producerQos)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/producer/producerMethods/producerParameters/producerQos.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 431fae3ad3164510bd24e32b91be233374ca2e3c  translated_at: 2026-11-29 -->
+
+发布消息的服务质量可以通过 ann:mqtt.annotation.Topic[] 或 ann:mqtt.annotation.Qos[] 注解设置。ann:mqtt.annotation.Qos[] 注解可应用于方法参数，按每次执行设置 Qos。
+
+snippet::io.micronaut.mqtt.docs.publisher.qos.ProductClient[tags="imports,clazz"]
+
+<1> Qos 经主题注解设置。若更愿意，也可以通过 `@Qos` 设置。
+<2> Qos 必须按每次执行设置
+
+[.lang-python]
+NOTE: Python 没有方法重载，因此带动态 Qos 的方法有自己的名称（`send_with_qos`）。

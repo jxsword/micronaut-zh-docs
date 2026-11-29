@@ -1,0 +1,5 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – MQTT HiveMQ](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-hiveMq)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/hiveMq.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 6333651d9a183bb3c60b4b13022bb9f09b8f7ab3  translated_at: 2026-11-29 -->
+
+[[hiveMq]]
+本节概述 HiveMQ 客户端实现特有的细节。

@@ -1,0 +1,14 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Handling Subscriber Exceptions](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-consumerExceptions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/consumer/consumerExceptions.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 02bf71c3330691df93660b77744ebd74f92ea830  translated_at: 2026-11-29 -->
+
+[[consumerExceptions]]
+异常可能以多种不同方式出现。可能的问题区域包括：
+
+* 把消息绑定到方法参数
+* 订阅者方法抛出的异常
+* 消息确认导致的异常
+* 尝试订阅主题时抛出的异常
+
+如果订阅者 bean 实现了 api:mqtt.exception.MqttSubscriberExceptionHandler[]，异常会被发送到该方法实现。
+
+如果订阅者 bean 未实现 api:mqtt.exception.MqttSubscriberExceptionHandler[]，异常会路由到主异常处理器 bean。要覆盖默认异常处理器，把 api:mqtt.exception.DefaultMqttSubscriberExceptionHandler[] 替换为你自己的、标注为 `@Primary` 的实现。

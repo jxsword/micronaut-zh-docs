@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – GraalVM support](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-graalvm)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/graalvm.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: e0febd5563435a8ae6ca74980fd5fa347d5e9a69  translated_at: 2026-11-29 -->
+
+
+Micronaut MQTT 兼容 https://www.graalvm.org/[GraalVM]。一切均由本库自动处理，
+用户无需任何特殊配置。
+
+如果使用 `mqtt-ssl` 模块，你唯一需要的额外 GraalVM 配置是加上选项
+`--report-unsupported-elements-at-runtime`。
+
+NOTE: 更多信息请参阅用户指南中 https://docs.micronaut.io/latest/guide/index.html#graal[GraalVM] 一节。

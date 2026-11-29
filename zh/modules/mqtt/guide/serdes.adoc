@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Message Serialization/Deserialization (SerDes)](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-serdes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/serdes.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 4cd5355acd33c4c8b3b4d451892d591989809b61  translated_at: 2026-11-29 -->
+
+[[serdes]]
+消息载荷的序列化与反序列化通过 api:mqtt.serdes.MqttPayloadSerDes[] 实例处理。ser-des（序列化器/反序列化器）负责把 MQTT 消息载荷与发布者及订阅者方法中定义的类型相互转换。
+
+ser-des 由 api:mqtt.serdes.MqttPayloadSerDesRegistry[] 管理。所有 ser-des bean 按顺序注入注册表，需要序列化或反序列化时按序查找。第一个对 api:mqtt.serdes.MqttPayloadSerDes#supports-java.lang.Class-[MqttPayloadSerDes#supports(Class)] 返回 true 的 ser-des 会被选中使用。
+
+默认支持标准 Java lang 类型与 JSON 格式（使用 Jackson）。你可以注册一个类型为 api:mqtt.serdes.MqttPayloadSerDes[] 的 bean 来提供自己的 ser-des。所有 ser-des 都实现 link:{apimicronaut}core/order/Ordered.html[Ordered] 接口，因此自定义实现可以排在默认实现之前、之后或之间。
+

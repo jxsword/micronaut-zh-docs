@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – MQTT Quick Start](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/quickStart.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 9659c0d8f08570c3e777843aee95dd61ebdc25c8  translated_at: 2026-11-29 -->
+
+要为现有项目添加 MQTT 支持，必须先向构建添加 <<hiveMq, Micronaut MQTT HiveMQ 依赖>>，或 Micronaut MQTT Eclipse Paho 的 <<v3dependency, v3>> 或 <<v5dependency, v5>>（取决于你所需的 MQTT 版本）。
+
+IMPORTANT: 如果遇到 `org.eclipse.paho.client.mqttv3.MqttException: Timed out waiting for a response from the server` 异常，请确保在*多于一个核心*的机器上运行程序。Eclipse Paho MQTT 客户端在只有一个核心可用时会遇到连接超时。
+
+
+TIP: 更多信息参见指南 https://guides.micronaut.io/latest/tag-mqtt.html[Publishing and Subscribing to MQTT Topics from a Micronaut Application]。

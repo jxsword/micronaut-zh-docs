@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Topic](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-producerTopic)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/producer/producerMethods/producerParameters/producerTopic.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 8ce7d7744fc6899dd54a6bae721befa3f39369e0  translated_at: 2026-11-29 -->
+
+要设置发布目标主题，把 ann:mqtt.annotation.Topic[] 注解应用于方法或方法的参数。若每次执行的值都相同，把注解应用于类或方法；若值应按每次执行设置，则应用于方法的参数。
+
+snippet::io.micronaut.mqtt.docs.parameters.ProductClient[tags="imports,clazz"]
+
+<1> 主题是静态的
+<2> 主题必须按每次执行设置
+
+[.lang-python]
+NOTE: Python 没有方法重载，因此带动态主题的方法有自己的名称（`send_to_topic`）。

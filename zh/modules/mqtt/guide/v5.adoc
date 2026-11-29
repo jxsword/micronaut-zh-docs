@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – MQTT V5 Eclipse Paho](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-v5)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/v5.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: a3e192851364db48f8792b3a0767101583e9139c  translated_at: 2026-11-29 -->
+
+本节概述 v5 Eclipse Paho 实现特有的细节。

@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – SSL Connections](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-ssl)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/ssl.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: c3e3233caddd11338b87e7f1dbf8d6b9f0d25558  translated_at: 2026-11-29 -->
+
+本库支持经 SSL 连接 MQTT broker。由于该特性需要第三方依赖（Bouncy Castle），相关功能放在一个单独模块中，你必须对其声明依赖。
+
+dependency:micronaut-mqtt-ssl[groupId="io.micronaut.mqtt"]
+
+添加依赖后，必须用适当的证书颁发机构、证书、密钥与密码配置客户端。
+
+include::{includedir}configurationProperties/io.micronaut.mqtt.ssl.MqttCertificateConfiguration.adoc[]
+
+NOTE: 这些文件可以用 `file:` 前缀引用文件系统上的绝对路径，或用 `classpath:` 引用类路径上的文件。
+
+配置就绪后，客户端将通过 SSL 连接。
+
+TIP: 服务器 URI 必须以 `ssl:` 开头。

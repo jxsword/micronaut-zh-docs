@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Acknowledging Messages](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-consumerAcknowledge)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/consumer/consumerMethods/consumerAcknowledge.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 5a08c55baff874c3ca2eea7b74b2400e108c5a67  translated_at: 2026-11-29 -->
+
+如果通过 `mqtt.client.manual-acks` 配置属性启用了手动确认，消息可以手动确认。
+
+对接受类型为 link:{apimicronaut}messaging/Acknowledgement.html[Acknowledgement] 参数的方法，只有调用 `ack` 方法时消息才会被确认。`nack` 方法与 MQTT 无关，不应调用。
+
+=== 确认类型
+
+snippet::io.micronaut.mqtt.docs.consumer.acknowledge.type.ProductListener[tags="imports,clazz"]
+
+<1> 确认参数被注入方法
+<2> 消息被确认

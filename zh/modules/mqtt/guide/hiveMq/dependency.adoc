@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – MQTT Dependency with HiveMQ](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-dependency)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/hiveMq/dependency.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 613090af599656af072a1e19e4f017fc0b32d69e  translated_at: 2026-11-29 -->
+
+以下依赖底层使用 https://github.com/hivemq/hivemq-mqtt-client[HiveMQ MQTT client]。
+
+dependency:micronaut-mqtt-hivemq[groupId="io.micronaut.mqtt"]

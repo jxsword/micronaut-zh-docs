@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – MQTT Publishers](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-producer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/producer.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 72355fef9433e80f940a43e696bd7b3926d1ea5d  translated_at: 2026-11-29 -->
+
+快速开始中的示例展示了用 `@MqttPublisher` 注解自动实现接口的简单定义。
+
+不过，驱动 `@MqttPublisher` 的实现非常灵活，为定义 MQTT 生产者提供了一系列选项。

@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Subscriber Execution](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-consumerExecutor)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/consumer/consumerExecutor.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 97beca3f92c8d6d5c1d76ba6e9e3fa03b5246389  translated_at: 2026-11-29 -->
+
+MQTT 允许为新连接提供 link:{jdkapi}/java/util/concurrent/ExecutorService.html[ExecutorService]。该服务用于执行订阅者。整个应用使用单个连接，并配置为使用名为 `consumer` 的执行器服务。执行器可以通过应用配置。完整选项列表见 link:{apimicronaut}scheduling/executor/ExecutorConfiguration.html[ExecutorConfiguration]。
+
+例如：
+
+.配置 `consumer` 线程池
+[configuration]
+----
+micronaut:
+    executors:
+        consumer:
+            type: scheduled
+            corePoolSize: 25
+----
+
+如果未提供配置，将使用大小为可用处理器数 2 倍的调度线程池。
+
+NOTE: 执行器类型*必须*是 `scheduled`。

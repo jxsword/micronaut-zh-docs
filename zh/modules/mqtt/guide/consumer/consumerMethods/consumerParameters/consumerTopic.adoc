@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut MQTT 官方文档（4.2.x 分支基线，2026-11-29 锁定） [MQTT – Topic](https://docs.micronaut.io/5.2.x/mqtt/#mqtt-consumerTopic)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/mqtt/guide/consumer/consumerMethods/consumerParameters/consumerTopic.adoc  upstream_commit: d9cd376436050ebc6ea817898d143d47f0c15008  upstream_hash: 89656dcc63f3f8cf60c0fc084106f778da6f031e  translated_at: 2026-11-29 -->
+
+方法必须带 ann:mqtt.annotation.Topic[] 注解才能成为 MQTT 消息的订阅者。只需把注解应用于方法并提供你想监听的主题名称即可。提供多个注解即可订阅多个主题。每个主题都可以在注解中设置自己的 qos 值。
+
+snippet::io.micronaut.mqtt.docs.parameters.ProductListener[tags="imports,clazz"]
+
+<1> 主题注解按方法设置。同一个类中可以定义使用不同主题的多个方法。
+<2> 订阅了多个主题，收到的主题作为方法参数。该值随消息发送到的主题而变化。
+
+[.lang-python]
+NOTE: Python 没有方法重载，因此每个订阅者方法都需要自己的名称（`receive_from_topic`）；`@Topic` 这类可重复注解以装饰器形式叠加。

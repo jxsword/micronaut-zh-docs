@@ -1,0 +1,9 @@
+The retained flagg can be set for publishing messages through the ann:mqtt.annotation.Retained[] annotation. The annotation can also be applied to a method argument to set the retained flag per execution.
+
+snippet::io.micronaut.mqtt.docs.publisher.retained.ProductClient[tags="imports,clazz"]
+
+<1> The retained flag is set via the `Retained` annotation.
+<2> The retained flag must be set per execution
+
+[.lang-python]
+NOTE: Python has no method overloading, so the method with the dynamic retained flag gets its own name (`send_retained`).
