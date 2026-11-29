@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Composite Primary Keys](https://docs.micronaut.io/5.2.x/data/#data-mongoCompositeId)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoMapping/mongoCompositeId.adoc  upstream_commit: f65b15106429e9b0281fd56801eb94dc61f01233  upstream_hash: 2d01cd6712f04de38d5961a96b19e3b6e12c9602  translated_at: 2026-11-29 -->
+
+复合主键可以使用 ann:data.annotation.EmbeddedId[] 注解定义。复合 ID 需要一个额外的类来表示该键。该类应定义与组成复合键的集合属性相对应的字段。例如：
+
+snippet::example.ProjectId[project-base="doc-examples/mongo-example", source="main"]
+
+TIP: 建议 ID 类是不可变的，并实现 `equals`/`hashCode`。
+TIP: 使用 Java 时，务必为组成复合键的字段定义 getter。
+
+snippet::example.Project[project-base="doc-examples/mongo-example", source="main"]
+
+TIP: 要修改 ID 的集合属性映射，可以在 `ProjectId` 类内的字段上使用 ann:data.annotation.MappedProperty[] 注解

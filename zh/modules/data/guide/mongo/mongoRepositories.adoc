@@ -1,0 +1,84 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Repositories](https://docs.micronaut.io/5.2.x/data/#data-mongoRepositories)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoRepositories.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 406ceeb740108390021a377cc89284d7f3f6125e  translated_at: 2026-11-29 -->
+
+[[mongoRepositories]]
+如 <<mongoQuickStart, 快速开始>> 所见，Micronaut Data 中的 MongoDB 仓库定义为标注 ann:data.mongodb.annotation.MongoRepository[] 的接口。
+
+在多服务器场景中，可以使用 `serverName` 注解属性指定要使用的数据源配置。默认情况下，Micronaut Data 会查找默认服务器。
+
+例如：
+[source.multi-language-sample,java]
+----
+@MongoRepository(serverName = "inventoryServer") // <1>
+public interface PhoneRepository extends CrudRepository<Phone, Integer> {
+    Optional<Phone> findByAssetId(@NotNull Integer assetId);
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+@MongoRepository(serverName = "inventoryServer") // <1>
+interface PhoneRepository : CrudRepository<Phone, Int> {
+    fun findByAssetId(assetId: Int): Phone?
+}
+----
+
+[source.multi-language-sample,groovy]
+----
+@MongoRepository(serverName = "inventoryServer") // <1>
+interface PhoneRepository extends CrudRepository<Phone, Integer> {
+    Optional<Phone> findByAssetId(@NotNull Integer assetId)
+}
+----
+<1> @MongoRepository 把该接口标记为访问 MongoDB 的入口，并指向服务器配置 inventoryServer
+
+作为查询之根实体的实体，由方法签名或传给 api:data.repository.GenericRepository[] 接口的泛型类型参数确定。
+
+如果无法确定根实体，则会发生编译错误。
+
+JPA 实现支持的同一批接口，MongoDB 也予以支持。
+
+注意，除接口外，你还可以把仓库定义为抽象类：
+
+snippet::example.AbstractBookRepository[project-base="doc-examples/mongo-example", source="main"]
+
+NOTE: 你可以用仓库注解指定 MongoDB 的数据库名：`@MongoRepository(databaseName = "mydb")`，或在连接 url 中指定：`mongodb://username:password@localhost:27017/mydb`
+
+Micronaut Data MongoDB 引入了一个特殊的仓库接口 api:data.mongodb.repository.MongoQueryExecutor[]（以及对应的响应式接口 api:data.mongodb.repository.MongoReactiveQueryExecutor[]），它接受 `Bson`/`List<Bson>` 过滤/管道/更新参数，旨在与 MongoDB DSL API 组合使用：
+
+ - `com.mongodb.client.model.Filters`
+ - `com.mongodb.client.model.Aggregates`
+ - `com.mongodb.client.model.Updates`
+
+Micronaut Data MongoDB 支持的特定 criteria 允许通过检查给定字段在字符串列表或数组中的出现来过滤文档，使用 `ArrayContains` 或 `CollectionContains` criteria。以下是仓库方法声明的示例，它会搜索 interests 字段（字符串列表）包含给定值的人：
+
+snippet::example.PersonRepository[project-base="doc-examples/mongo-example",source="main" tags="method_collection_contains",indent="0"]
+
+Micronaut Data MongoDB 使用 `ArrayContains` 或 `CollectionContains` criteria 支持对单值或多值的数组/列表包含性检查。
+
+Micronaut Data MongoDB 还为 MongoDB GeoJSON 值支持地理空间仓库查找方法与 criteria 谓词。
+MongoDB 仓库应使用 `com.mongodb.client.model.geojson` 中 MongoDB Java 驱动的地理空间类型，例如
+`Point`、`LineString` 与 `Polygon`。
+以下仓库方法片段是受支持的：
+
+* `findByPointGeoWithin(geometry)`
+* `findByPointGeoIntersects(geometry)`
+* `findByPointNear(geometry, distance)`
+
+Micronaut Data 将这些操作翻译为 MongoDB 的地理空间查询操作符：
+
+[cols="1,1"]
+|===
+| 谓词 | MongoDB 查询操作符
+
+| `GeoWithin`
+| `$geoWithin` 与 `$geometry`
+
+| `GeoIntersects`
+| `$geoIntersects` 与 `$geometry`
+
+| `Near`
+| `$near` 与 `$geometry` 和 `$maxDistance`
+|===
+
+`Near` 期望第二个参数是数值型的距离值，并以 `$maxDistance` 写入 MongoDB。

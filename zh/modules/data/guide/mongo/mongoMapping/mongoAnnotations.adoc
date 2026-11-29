@@ -1,0 +1,57 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Mapping Annotations](https://docs.micronaut.io/5.2.x/data/#data-mongoAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoMapping/mongoAnnotations.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 35338c8323ed5fae130ea4b918bd3c03f188e13b  translated_at: 2026-11-29 -->
+
+下表总结了不同的注解及其用途。如果你熟悉并偏好 JPA 注解，可以直接跳到下一节：
+
+.Micronaut Data 注解
+[cols=2*]
+|===
+|*注解*
+|*描述*
+
+|ann:data.annotation.AutoPopulated[]
+|针对应由 Micronaut Data 自动填充的值（如时间戳与 UUID）的元注解
+
+|ann:data.annotation.DateCreated[]
+|允许在插入之前赋一个创建时间值（例如 `java.time.Instant`）
+
+|ann:data.annotation.DateUpdated[]
+|允许在插入之前赋一个最后更新时间值（例如 `java.time.Instant`）
+
+|ann:data.annotation.Embeddable[]
+|指定该 bean 可嵌入
+
+|ann:data.annotation.EmbeddedId[]
+|指定实体的嵌入式 ID
+
+|ann:data.annotation.GeneratedValue[]
+|指定属性值由数据库生成，不包含在插入中
+
+|ann:data.annotation.sql.JoinTable[]
+|指定连接集合关联
+
+|ann:data.annotation.sql.JoinColumn[]
+|指定连接属性映射
+
+|ann:data.annotation.Id[]
+|指定实体的 ID
+
+|ann:data.annotation.MappedEntity[]
+|指定实体映射到集合。如果你的集合名与实体名不同，把名称作为 `value` 传入。例如：`@MappedEntity( value = "my_collection" )`。
+
+|ann:data.annotation.MappedProperty[]
+|用于自定义属性名
+
+|ann:data.annotation.Relation[]
+|用于指定关系（一对一、一对多等）
+
+|ann:data.annotation.Transient[]
+|用于指定属性是瞬态的
+
+|ann:data.annotation.Version[]
+|指定实体的版本字段，启用乐观锁
+|===
+
+再说一次，Micronaut Data MongoDB 不是 ORM，而是一个简单的数据映射器，因此 JPA 中的许多概念根本不适用；不过对熟悉这些注解的用户来说，能够使用它们还是很方便的。
+
+NOTE: Micronaut Data MongoDB 不支持 JPA 注解

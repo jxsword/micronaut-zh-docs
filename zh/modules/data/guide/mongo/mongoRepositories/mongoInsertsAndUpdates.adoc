@@ -1,0 +1,14 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Accessing data](https://docs.micronaut.io/5.2.x/data/#data-mongoInsertsAndUpdates)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoRepositories/mongoInsertsAndUpdates.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 2bb0d8c3eaa53ceb01139ea10d57d23735b43e11  translated_at: 2026-11-29 -->
+
+Micronaut Data MongoDB 是无状态的：它不跟踪它已加载或保存的实体。因此，修改一个实体对象本身不会改变数据库，事务结束时也不会自动写入任何内容。每个变更都必须通过调用仓库方法显式写入，例如 `save`、`update` 或 `delete`。这与 Hibernate 等 JPA 实现不同——后者把已加载的实体保存在持久化上下文（会话）中，并在会话刷新时写入检测到的变更（「脏检查」）。这在定义插入与更新的仓库方法时有相应影响。
+
+使用 `save(MyEntity)` 之类的方法保存实体时，Micronaut Data 执行条件保存。
+没有标识值的实体会被插入。
+带有生成式或总是自动填充标识值且已存在的实体则会被更新。
+具有非生成式手动指定标识的实体默认会被插入。
+
+如果你需要强制插入，请使用 `insert(MyEntity)`、`insertAll(Iterable<MyEntity>)`，或定义一个插入方法。
+如果你需要强制更新，请使用 `update(MyEntity)` 或定义一个合适的 `update` 方法来只更新你想更新的数据，例如：
+
+snippet::example.BookRepository[project-base="doc-examples/mongo-example", source="main" tags="update", indent="0"]

@@ -1,0 +1,24 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Optimistic locking](https://docs.micronaut.io/5.2.x/data/#data-mongoOptimisticLocking)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoOptimisticLocking.adoc  upstream_commit: 512bf9bafaa1ef241e131aa48e3ef9226eb77b54  upstream_hash: 2ae5deeb7b6c561fe64598789e7005e4e5bbb1ce  translated_at: 2026-11-29 -->
+
+[[mongoOptimisticLocking]]
+乐观锁是一种策略：记录数据实际状态的版本，并只在版本相同时才修改该记录。
+
+要为实体启用乐观锁，添加一个 ann:data.annotation.Version[] 注解字段，类型为以下之一：
+
+- `java.lang.Integer`
+- `java.lang.Long`
+- `java.lang.Short`
+- 扩展 `java.time.Temporal` 的日期时间类型
+
+该字段会在更新操作时递增（数字类型）或替换（日期类型）。
+
+Micronaut Data 会生成带版本匹配条件的 update/delete 过滤查询，如果 update/delete 没有产生任何结果，将抛出 api:data.exceptions.OptimisticLockException[]。
+
+snippet::example.Student[project-base="doc-examples/mongo-example", source="main", tags="student", indent="0"]
+
+可以在部分更新或删除方法中使用 ann:data.annotation.Version[]，此时版本需要与已存储记录的版本匹配。
+
+snippet::example.StudentRepository[project-base="doc-examples/mongo-example", source="main", tags="studentRepository", indent="0"]
+
+TIP: 了解更多请参见指南 https://guides.micronaut.io/latest/micronaut-data-mongodb-synchronous.html[使用 Micronaut Data MongoDB 访问 MongoDB 数据库]与 https://guides.micronaut.io/latest/micronaut-data-mongodb-asynchronous.html[使用 Micronaut Data MongoDB 与 Reactive Streams 异步访问 MongoDB 数据库]。

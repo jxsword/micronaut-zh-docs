@@ -7,7 +7,7 @@ files:
 - file: modules/data/guide/azureCosmos.adoc
   blob_sha: 6303220eb051141d246cb1b208120f801eb3e55f
   size: 664
-  status: missing
+  status: current
   zh: zh/modules/data/guide/azureCosmos.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -519,7 +519,7 @@ files:
 - file: modules/data/guide/mongo/mongoAttributeConverter.adoc
   blob_sha: 4c6fd1ec32efb076b3b1e1dd127a03122084f4b0
   size: 1278
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoAttributeConverter.adoc
   paragraphs: 11
   updated_at: '2026-11-29'
@@ -527,7 +527,7 @@ files:
 - file: modules/data/guide/mongo/mongoCriteriaSpecifications.adoc
   blob_sha: 44f7ccf1c88536a91fa8b3c220d39538baf8d2fb
   size: 2050
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoCriteriaSpecifications.adoc
   paragraphs: 11
   updated_at: '2026-11-29'
@@ -535,7 +535,7 @@ files:
 - file: modules/data/guide/mongo/mongoJoinQueries.adoc
   blob_sha: fe9b53c431ae3a3833020945c757a6f8c4db5bc7
   size: 1891
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoJoinQueries.adoc
   paragraphs: 12
   updated_at: '2026-11-29'
@@ -543,7 +543,7 @@ files:
 - file: modules/data/guide/mongo/mongoMapping.adoc
   blob_sha: f8b5a98ca13184b9b85ce0ed2c9ca81549448a48
   size: 1132
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoMapping.adoc
   paragraphs: 6
   updated_at: '2026-11-29'
@@ -551,7 +551,7 @@ files:
 - file: modules/data/guide/mongo/mongoMapping/mongoAnnotations.adoc
   blob_sha: 35338c8323ed5fae130ea4b918bd3c03f188e13b
   size: 2005
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoMapping/mongoAnnotations.adoc
   paragraphs: 6
   updated_at: '2026-11-29'
@@ -559,7 +559,7 @@ files:
 - file: modules/data/guide/mongo/mongoMapping/mongoAssociationFetching.adoc
   blob_sha: 7b7e4c0361f46f64027744fc4937258a4a0f209c
   size: 1492
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoMapping/mongoAssociationFetching.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
@@ -567,7 +567,7 @@ files:
 - file: modules/data/guide/mongo/mongoMapping/mongoAssociationMapping.adoc
   blob_sha: c1df93e63fa9eb209673e97be9cb074a4280b90a
   size: 1110
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoMapping/mongoAssociationMapping.adoc
   paragraphs: 8
   updated_at: '2026-11-29'
@@ -575,7 +575,7 @@ files:
 - file: modules/data/guide/mongo/mongoMapping/mongoCompositeId.adoc
   blob_sha: 2d01cd6712f04de38d5961a96b19e3b6e12c9602
   size: 797
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoMapping/mongoCompositeId.adoc
   paragraphs: 5
   updated_at: '2026-11-29'
@@ -583,7 +583,7 @@ files:
 - file: modules/data/guide/mongo/mongoMapping/mongoConstructorArguments.adoc
   blob_sha: 6840676ac9353bbb2f2fa80641c8b36211bdeb43
   size: 547
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoMapping/mongoConstructorArguments.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -591,7 +591,7 @@ files:
 - file: modules/data/guide/mongo/mongoMapping/mongoIdGenerator.adoc
   blob_sha: 8444526d8eb7e4c5424b5c28549e6f8544e03c75
   size: 450
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoMapping/mongoIdGenerator.adoc
   paragraphs: 3
   updated_at: '2026-11-29'
@@ -599,7 +599,7 @@ files:
 - file: modules/data/guide/mongo/mongoMapping/mongoNaming.adoc
   blob_sha: bba04451c2921b085b003774035b4fa63cdee822
   size: 1077
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoMapping/mongoNaming.adoc
   paragraphs: 6
   updated_at: '2026-11-29'
@@ -607,7 +607,7 @@ files:
 - file: modules/data/guide/mongo/mongoOptimisticLocking.adoc
   blob_sha: 2ae5deeb7b6c561fe64598789e7005e4e5bbb1ce
   size: 1423
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoOptimisticLocking.adoc
   paragraphs: 9
   updated_at: '2026-11-29'
@@ -615,7 +615,7 @@ files:
 - file: modules/data/guide/mongo/mongoQuickStart.adoc
   blob_sha: 78e70f4021eb7ab07e8b9b041726ee450ff1cb81
   size: 6751
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoQuickStart.adoc
   paragraphs: 56
   updated_at: '2026-11-29'
@@ -623,7 +623,7 @@ files:
 - file: modules/data/guide/mongo/mongoRepositories.adoc
   blob_sha: 406ceeb740108390021a377cc89284d7f3f6125e
   size: 3951
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoRepositories.adoc
   paragraphs: 27
   updated_at: '2026-11-29'
@@ -631,7 +631,7 @@ files:
 - file: modules/data/guide/mongo/mongoRepositories/mongoCustomQueries.adoc
   blob_sha: ad718fb9e82841d4a9523aac4fa54aa2dc51053a
   size: 4350
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoRepositories/mongoCustomQueries.adoc
   paragraphs: 13
   updated_at: '2026-11-29'
@@ -639,7 +639,7 @@ files:
 - file: modules/data/guide/mongo/mongoRepositories/mongoInsertsAndUpdates.adoc
   blob_sha: 2bb0d8c3eaa53ceb01139ea10d57d23735b43e11
   size: 1333
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo/mongoRepositories/mongoInsertsAndUpdates.adoc
   paragraphs: 4
   updated_at: '2026-11-29'

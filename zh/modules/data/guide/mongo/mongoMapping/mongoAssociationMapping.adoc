@@ -1,0 +1,48 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Association Mapping](https://docs.micronaut.io/5.2.x/data/#data-mongoAssociationMapping)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoMapping/mongoAssociationMapping.adoc  upstream_commit: f06fa2bf6b50b644e48e121398fd8977ca6e7864  upstream_hash: c1df93e63fa9eb209673e97be9cb074a4280b90a  translated_at: 2026-11-29 -->
+
+[[mongoAssociationMapping]]
+要指定两个实体之间的关系，需要使用 ann:data.annotation.Relation[] 注解。关系类型通过枚举 ann:data.annotation.Relation.Kind[] 的 `value` 属性指定，它与 JPA 关系注解名类似（`@OneToMany`、`@OneToOne` 等）
+
+.Micronaut Data 支持的关系：
+[cols=2*]
+|===
+|*Kind*
+|*描述*
+
+|`Kind.ONE_TO_MANY`
+|一对多关联
+
+|`Kind.ONE_TO_ONE`
+|一对一关联
+
+|`Kind.MANY_TO_MANY`
+|多对多关联
+
+|`Kind.MANY_TO_ONE`
+|多对一关联
+
+|`Kind.EMBEDDED`
+|嵌入式关联
+|===
+
+使用 mappedBy 指定此关系所映射的反向属性。
+
+.Micronaut Data 支持的关联级联类型：
+[cols=2*]
+|===
+|*类型*
+|*描述*
+
+|`Cascade.PERSIST`
+|保存拥有方实体时，关联的实体将被持久化
+
+|`Cascade.UPDATE`
+|更新拥有方实体时，关联的实体将被更新
+
+|`Cascade.NONE`
+|默认——不级联任何操作
+
+|`Cascade.ALL`
+|级联全部（`Cascade.PERSIST` 与 `Cascade.UPDATE`）操作
+|===

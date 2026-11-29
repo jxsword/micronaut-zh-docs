@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Micronaut Data Azure Cosmos](https://docs.micronaut.io/5.2.x/data/#data-azureCosmos)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/azureCosmos.adoc  upstream_commit: 5f10d36669432a09c51e6b3aa444906d904ee63c  upstream_hash: 6303220eb051141d246cb1b208120f801eb3e55f  translated_at: 2026-11-29 -->
+
+[[azureCosmos]]
+Micronaut Data Azure Cosmos 支持 JPA 实现的部分特性，包括：
+
+- <<azureCosmosRepositories, 编译期生成的仓库>> 及 <<projections, 投影>> 查询
+- <<azureCosmosAttributeConverter, 属性转换器>>
+- <<azureCosmosOptimisticLocking, 乐观锁>>
+
+与其他 data 模块不同，级联与连接不受支持。关于 <<azureCosmosSpecifics, 细节>> 的更多信息可在此处查看。
+
+对象层与 Azure Cosmos DB 序列化/反序列化之间的交互使用 https://micronaut-projects.github.io/micronaut-serialization/1.0.x/guide[Micronaut Serialization] 实现。

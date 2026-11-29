@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Mapping Entities](https://docs.micronaut.io/5.2.x/data/#data-mongoMapping)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoMapping.adoc  upstream_commit: f06fa2bf6b50b644e48e121398fd8977ca6e7864  upstream_hash: f8b5a98ca13184b9b85ce0ed2c9ca81549448a48  translated_at: 2026-11-29 -->
+
+如 <<mongoQuickStart, 快速开始>> 一节所述，如果你需要自定义实体到集合及其属性名的映射，需要使用 `io.micronaut.data.annotation` 包中 Micronaut Data 自己的注解。
+
+Micronaut Data MongoDB 的一个重要方面是：实体类必须与 Micronaut Data 一起编译。这是因为 Micronaut Data 在编译期预先计算持久化模型（实体间的关系、类/属性名到集合/属性名的映射），这也是 Micronaut Data MongoDB 启动如此迅速的原因之一。
+
+下面是使用 Micronaut Data 注解映射的一个示例：
+
+.Micronaut Data 注解映射示例
+snippet::example.Country[project-base="doc-examples/mongo-example", source="main", tags="country"]
+
+<1> 该类被标记为应持久化到 `country` 集合的映射实体
+<2> id 定义为 MongoDB 的 `ObjectId`
+<3> `regions` 存储在由 `CountryRegion` 表示的独立集合中
+<4> 应持久化到集合中的 `name` 字段

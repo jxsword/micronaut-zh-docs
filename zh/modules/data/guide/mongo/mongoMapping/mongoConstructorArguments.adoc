@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Constructor Arguments](https://docs.micronaut.io/5.2.x/data/#data-mongoConstructorArguments)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoMapping/mongoConstructorArguments.adoc  upstream_commit: f65b15106429e9b0281fd56801eb94dc61f01233  upstream_hash: 6840676ac9353bbb2f2fa80641c8b36211bdeb43  translated_at: 2026-11-29 -->
+
+Micronaut Data MongoDB 还允许使用构造函数参数而非 getter/setter 来定义不可变对象。如果你定义了多个构造函数，那么用于从数据库创建对象的那一个应标注 `io.micronaut.core.annotation.Creator`。
+
+例如：
+
+snippet::example.Manufacturer[project-base="doc-examples/mongo-example", source="main"]
+
+从上面的示例可以看出，对象的 `ID` 仍应包含一个 setter，因为它必须由数据库生成值来赋值。

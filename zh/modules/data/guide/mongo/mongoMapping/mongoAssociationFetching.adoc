@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Association Fetching](https://docs.micronaut.io/5.2.x/data/#data-mongoAssociationFetching)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoMapping/mongoAssociationFetching.adoc  upstream_commit: f06fa2bf6b50b644e48e121398fd8977ca6e7864  upstream_hash: 7b7e4c0361f46f64027744fc4937258a4a0f209c  translated_at: 2026-11-29 -->
+
+Micronaut Data 是一个简单的数据映射器，因此它不会为使用诸如单端关联的实体代理延迟加载之类的技术来获取任何关联。
+
+你必须改为提前指定你想获取的数据。你不能把关联映射为 eager 或 lazy。做出这一设计选择的原因很简单：即使在 JPA 世界中，访问延迟关联或延迟初始化集合也因 N+1 查询问题被视为不良实践，建议始终编写优化过的连接查询。
+
+Micronaut Data MongoDB 在此基础上更进一步：干脆不支持那些本来就被视为不良实践的特性。不过，这确实会影响你对关联建模的方式。例如，如果你在构造函数参数中定义了一个关联，如下面的实体：
+
+snippet::example.Product[project-base="doc-examples/mongo-example", source="main"]
+
+然后尝试在不指定连接的情况下把 `Product` 实体读回来，就会发生异常，因为 `manufacturer` 关联不是 `Nullable`。
+
+有几种绕过方式：一种是在仓库级别声明始终获取 `manufacturer`；另一种是在 `manufacturer` 参数上声明 `@Nullable` 注解，允许它声明为 `null`——或者在 Kotlin 中在构造函数参数名末尾加 `?`。选择哪种方式取决于应用的设计。
+
+下一节提供更多关于处理连接（join）的内容。

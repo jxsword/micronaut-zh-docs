@@ -1,0 +1,77 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Custom Queries and Options](https://docs.micronaut.io/5.2.x/data/#data-mongoCustomQueries)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoRepositories/mongoCustomQueries.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: ad718fb9e82841d4a9523aac4fa54aa2dc51053a  translated_at: 2026-11-29 -->
+
+Micronaut Data MongoDB 引入了若干注解，可用于定义自定义查询并修改默认选项：
+
+.Micronaut Data MongoDB 注解
+[cols=2*]
+|===
+|*注解*
+|*描述*
+
+|ann:data.mongodb.annotation.MongoFindQuery[]
+|允许为自定义 find 方法执行定义过滤、排序、投影与排序规则（collation）的值。
+
+|ann:data.mongodb.annotation.MongoAggregateQuery[]
+|允许为自定义 aggregate 方法执行定义管道（pipeline）值。
+
+|ann:data.mongodb.annotation.MongoUpdateQuery[]
+|允许为自定义 update 方法执行定义过滤、更新与排序规则的值。
+
+|ann:data.mongodb.annotation.MongoUpdateReturningQuery[]
+|允许为自定义单文档更新返回执行定义过滤、更新、排序、投影、排序规则与 `returnDocument` 的值。
+
+|ann:data.mongodb.annotation.MongoDeleteQuery[]
+|允许为自定义 delete 方法执行定义过滤与排序规则的值。
+
+|ann:data.mongodb.annotation.MongoFilter[]
+|允许为支持过滤的操作定义自定义过滤值。可用于注解之上创建预定义过滤注解。
+
+|ann:data.mongodb.annotation.MongoSort[]
+|允许为支持排序的操作定义自定义排序值。可用于仓库类上定义默认排序或创建预定义排序注解。
+
+|ann:data.mongodb.annotation.MongoProjection[]
+|允许为支持投影的操作定义自定义投影值。可用于仓库类上定义默认投影或创建预定义投影注解。
+
+|ann:data.mongodb.annotation.MongoCollation[]
+|允许为支持排序规则的操作定义自定义排序规则值。可用于仓库类上定义默认排序规则或创建预定义排序规则注解。
+
+|ann:data.mongodb.annotation.MongoAggregateOptions[]
+|聚合操作选项。
+
+|ann:data.mongodb.annotation.MongoFindOptions[]
+|find 操作选项。
+
+|ann:data.mongodb.annotation.MongoUpdateOptions[]
+|update 操作选项。
+
+|ann:data.mongodb.annotation.MongoDeleteOptions[]
+|delete 操作选项。
+
+|===
+
+MongoDB 的自定义查询以 JSON 定义，方法参数可以作为带 `:` 前缀的变量引用。
+
+Mongo update 方法既可以返回被更新文档的数量（例如 `long`、`int` 或 `boolean`），也可以返回单个被更新的文档。
+count/确认型更新方法使用 ann:data.mongodb.annotation.MongoUpdateQuery[]。
+单文档更新返回方法使用 ann:data.mongodb.annotation.MongoUpdateReturningQuery[]。
+
+对 ann:data.mongodb.annotation.MongoUpdateReturningQuery[]，`returnDocument` 的默认值是 `ReturnDocument.BEFORE`。
+如果希望返回更新后的状态，请显式设置 `returnDocument = ReturnDocument.AFTER`。
+
+snippet::example.BookRepository[project-base="doc-examples/mongo-example", source="main", tags="updateReturning", indent="0"]
+
+NOTE: MongoDB 对一次更新操作只能返回单个被更新文档（使用 `findOneAndUpdate`）。
+更新返回方法必须使用单结果返回类型和 ann:data.mongodb.annotation.MongoUpdateReturningQuery[]（包括受支持的单条目响应式/future 类型，如 `Mono<T>` 与 `CompletionStage<T>`）。
+集合/可迭代与 `void` 返回类型对 ann:data.mongodb.annotation.MongoUpdateReturningQuery[] 会被拒绝。
+如果你使用标量返回类型（例如 `String`），请用 `project` 配置匹配的投影。
+如果你的过滤条件可能匹配多个文档，使用 `sort` 控制 `findOneAndUpdate` 选中哪个文档。
+`@MongoUpdateQuery` 与 `@MongoUpdateReturningQuery` 互斥，不得在同一方法上同时使用。
+
+snippet::example.BookRepository[project-base="doc-examples/mongo-example", source="main" tags="custom", indent="0"]
+
+NOTE: 过滤、更新与管道 JSON 可以引用方法参数。`project` 与 `sort` 值必须是常量 JSON；不支持 `:param` 风格的占位符。
+
+一些注解支持定义在仓库上，用于为支持它们的全部操作提供默认值：
+
+snippet::example.SaleRepository[project-base="doc-examples/mongo-example", source="main" tags="options", indent="0"]

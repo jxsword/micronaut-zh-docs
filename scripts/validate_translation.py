@@ -194,7 +194,8 @@ def check_terms(src_text: str, zh_text: str, glossary: Dict[str, str],
                 msg += f"（应用 {entry['prefer']}）"
             errors.append(msg)
     for en, zh in glossary.items():
-        if en in src_prose and zh not in zh_prose:
+        # 词边界匹配：避免子串误报（如 satisfactory 含 factory、classpath 的 class）——DATA-11 实测
+        if re.search(rf"\b{re.escape(en)}\b", src_prose) and zh not in zh_prose:
             errors.append(f"③ 必译术语缺失：{en} → {zh}")
 
 

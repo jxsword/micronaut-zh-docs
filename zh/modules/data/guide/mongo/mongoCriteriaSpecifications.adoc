@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Repositories with Criteria API](https://docs.micronaut.io/5.2.x/data/#data-mongoCriteriaSpecifications)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoCriteriaSpecifications.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 44f7ccf1c88536a91fa8b3c220d39538baf8d2fb  translated_at: 2026-11-29 -->
+
+[[mongoCriteriaSpecifications]]
+Micronaut Data MongoDB 支持在运行时以编程方式构建查询，使用的是 Jakarta Persistence Criteria API。仓库接口、specification 类型，以及如何将它们用于查询、更新与删除，对所有 Micronaut Data 模块都相同，描述见 <<criteriaSpecifications, 使用 Jakarta Criteria API 的仓库>> 一节，包括异步、响应式与协程的 <<otherRepositoryVariations, 仓库变体>>。
+
+Micronaut Data 实现了 Jakarta Persistence Criteria API 3.0 的一个子集，可用于 Micronaut Data MongoDB 特性。要使用该特性，添加以下依赖：
+
+dependency:jakarta.persistence:jakarta.persistence-api[]
+
+然后在 ann:data.mongodb.annotation.MongoRepository[] 仓库中扩展 api:data.repository.jpa.JpaSpecificationExecutor[]（或其变体之一）：
+
+snippet::example.PersonRepository[project-base="doc-examples/mongo-example",source="main" tags="repository",indent="0"]
+
+Micronaut 的 Criteria API 目前只实现了该 API 的一个子集。它大部分在内部用于创建带谓词与投影的查询。
+
+目前尚不受支持的 JPA Criteria API 特性：
+
+- 带自定义 `ON` 表达式的连接，以及诸如 `joinSet` 之类的类型化连接方法
+- 子查询
+- 集合操作：`isMember` 等
+- 自定义或元组结果类型
+- 转换表达式，如 concat、substring 等
+- CASE 表达式与函数
+
+要检查列表或数组字段是否包含某个值，<<mongoRepositories, 仓库方法>> 可用的 `ArrayContains` / `CollectionContains` criteria 也可以通过 api:data.model.jpa.criteria.PersistentEntityCriteriaBuilder[] 在谓词 specification 中使用：
+
+snippet::example.PersonRepository[project-base="doc-examples/mongo-example",source="main" tags="spec_array_contains",indent="0"]
+
+更多关于 Jakarta Persistence Criteria API 3.0 的信息可在 https://jakarta.ee/specifications/persistence/3.0/jakarta-persistence-spec-3.0.html#a6925[官方 API 规范]中找到。

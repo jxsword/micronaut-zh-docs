@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – ID Generation](https://docs.micronaut.io/5.2.x/data/#data-mongoIdGenerator)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo/mongoMapping/mongoIdGenerator.adoc  upstream_commit: f65b15106429e9b0281fd56801eb94dc61f01233  upstream_hash: 8444526d8eb7e4c5424b5c28549e6f8544e03c75  translated_at: 2026-11-29 -->
+
+MongoDB 的默认 ID 生成使用 `ObjectId` 作为 ID，只有两种受支持类型：默认的 `ObjectId`，以及会保存 `ObjectId` 十六进制值的简单 Java String。
+
+你可以移除 `@GeneratedValue` 注解，此时期望你在调用 `save()` 之前自行赋值 ID。
+
+自动赋值的 UUID 也受支持：添加一个标注 `@Id` 与 `@AutoPopulated` 的属性。
