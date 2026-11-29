@@ -1,0 +1,76 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Injecting Beans into Coherence Configuration](https://docs.micronaut.io/5.2.x/coherence/#coherence-coherenceXmlInjection)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/coherenceXmlInjection.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 6ed639778690f3346a2c97fe7b833813b8190e54  translated_at: 2026-11-29 -->
+
+你可以通过 Coherence Micronaut 自定义命名空间处理器，把 Micronaut bean 注入标准 Coherence 缓存配置文件。
+
+自定义命名空间处理器是 Coherence 的标准特性，允许对缓存配置文件进行相当程度的定制。
+
+Coherence Micronaut 自定义命名空间处理器提供了一个额外的 XML 元素 `<bean>`，
+用于声明一个具名 Micronaut bean 以注入配置。
+
+要使用 Coherence Micronaut 自定义命名空间处理器，须在 XML 配置文件中与其他 XSD 值一起声明：
+
+[source,xml]
+----
+<?xml version="1.0"?>
+<cache-config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://xmlns.oracle.com/coherence/coherence-cache-config"
+        xmlns:m="class://io.micronaut.coherence.namespace.MicronautNamespaceHandler"   <1>
+        xsi:schemaLocation="http://xmlns.oracle.com/coherence/coherence-cache-config coherence-cache-config.xsd">
+----
+<1> 命名空间声明为 `xmlns:m="class://io.micronaut.coherence.namespace.MicronautNamespaceHandler"`
+其中 `io.micronaut.coherence.namespace.MicronautNamespaceHandler` 实际上是实现自定义命名空间处理器的类。`xmlns:m` 中的 `m` 前缀意味着自定义 XML 元素应以 `m:` 为前缀，
+因此本例中即 `<m:bean>beanName</m:bean>`
+
+`<bean>` 元素可以用在配置中原本会使用 `instance` 元素的任何位置，例如
+声明拦截器、缓存存储、监听器等时。
+
+例如，对于如下的条目事件拦截器：
+
+[source,java]
+----
+import jakarta.inject.Singleton;
+
+import com.tangosol.net.events.EventInterceptor;
+import com.tangosol.net.events.annotation.EntryEvents;
+import com.tangosol.net.events.annotation.Interceptor;
+import com.tangosol.net.events.partition.cache.EntryEvent;
+
+@Singleton
+@Named("Foo")   // <1>
+@Interceptor
+@EntryEvents({EntryEvent.Type.INSERTED, EntryEvent.Type.UPDATED, EntryEvent.Type.REMOVED})
+public class MyInterceptor implements EventInterceptor<EntryEvent<?, ?>> {
+    @Override
+    public void onEvent(EntryEvent<?, ?> event) {
+        // process the event.
+    }
+}
+----
+
+<1> 该拦截器是一个 `@Singleton` bean，`@Named` 名称为 `Foo`
+
+该 bean 可以在缓存配置文件中引用，例如作为缓存映射中的拦截器：
+
+[source,xml]
+----
+<?xml version="1.0"?>
+<cache-config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://xmlns.oracle.com/coherence/coherence-cache-config"
+        xmlns:m="class://io.micronaut.coherence.namespace.MicronautNamespaceHandler"
+        xsi:schemaLocation="http://xmlns.oracle.com/coherence/coherence-cache-config coherence-cache-config.xsd">
+
+    <caching-scheme-mapping>
+        <cache-mapping>
+            <cache-name>*</cache-name>
+            <scheme-name>distributed-scheme</scheme-name>
+            <interceptors>
+                <interceptor>
+                    <instance>
+                        <m:bean>Foo</m:bean>   <1>
+                    </instance>
+                </interceptor>
+            </interceptors>
+        </cache-mapping>
+----
+<1> `Foo` 拦截器将被注入缓存映射。

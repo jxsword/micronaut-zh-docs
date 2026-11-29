@@ -1,0 +1,36 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Using Coherence to store HTTP sessions](https://docs.micronaut.io/5.2.x/coherence/#coherence-coherenceHttpSessions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/coherenceHttpSessions.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: ed05f62678df6ae0a17f3c77c4b82bf62b1b9623  translated_at: 2026-11-29 -->
+
+要将 link:{coherenceHome}[Coherence] 用作 Micronaut HTTP 会话存储，添加 `micronaut-coherence-session` 依赖：
+
+dependency:coherence-session[groupId="io.micronaut.coherence"]
+
+同时添加 Coherence 依赖——Coherence CE 或商业版均可：
+
+dependency:coherence[groupId="com.oracle.coherence.ce",version="23.03"]
+
+通过在应用配置文件中配置来启用 Coherence 会话：
+
+[configuration, title = 'Enabling Coherence Sessions']
+----
+micronaut:
+  session:
+    http:
+      coherence:
+        enabled: true
+        cache-name: http-session-cache
+----
+
+- `cache-name` 为可选属性，用于为会话指定缓存名称。默认使用 `http-sessions` 缓存。
+
+Coherence 缓存将使用默认 Coherence 会话获取。
+
+如果该缓存配置为使用 POF 序列化，必须向 POF 配置添加类 `io.micronaut.coherence.httpsession.CoherenceSessionStore$CoherenceHttpSession` 的额外 POF 配置。用户可以为 `type-id` 选择合适的值。
+
+[source,xml]
+----
+    <user-type>
+      <type-id>2001</type-id>
+      <class-name>io.micronaut.coherence.httpsession.CoherenceSessionStore$CoherenceHttpSession</class-name>
+    </user-type>
+----

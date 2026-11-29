@@ -1,0 +1,26 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Coherence](https://docs.micronaut.io/5.2.x/coherence/#coherence-injectTopicSubscriberForGroup)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/injection/injectNamedTopic/injectTopicSubscriber/injectTopicSubscriberForGroup.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 05d823c06426919c5566ce4586813209283d4269  translated_at: 2026-11-29 -->
+
+`Subscriber` 可以属于一个订阅者组。注入 `Subscriber` 时，可以通过添加 link:{api}/io/micronaut/coherence/annotation/SubscriberGroup.html[@Name] 注解指定其所属的订阅者组。
+
+例如，下面两个代码片段都注入属于 `accounts` 订阅者组的 `Subscriber`：
+
+[source,java]
+----
+@Inject
+@Name("orders")
+@SubscriberGroup("accounts")
+private Subscriber<Order> orders;
+----
+
+[source,java]
+----
+@Controller
+public class OrderController {
+    @Inject
+    public OrderController(@Name("orders") @SubscriberGroup("accounts")
+                           Subscriber<Order> topic) {
+        // ToDo:
+    }
+}
+----

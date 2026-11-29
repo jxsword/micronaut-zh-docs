@@ -1,0 +1,104 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Filter Binding Annotations](https://docs.micronaut.io/5.2.x/coherence/#coherence-filterBinding)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/filterBinding.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: e83ad27c3e06fbb3566b411bcea2a386754de68d  translated_at: 2026-11-29 -->
+
+[[filterBinding]]
+过滤器绑定注解是普通注解，其自身标注了 link:{api}/io/micronaut/coherence/annotation/FilterBinding.html[@FilterBinding] 元注解。
+过滤器绑定注解代表一个 Coherence link:{coherenceApi}/com/tangosol/util/Filter.html[Filter]，用于在某些注入点上指定 `Filter`，例如视图（CQC）、`NamedTopic` `Subscriber` bean、事件监听器等。
+
+使用过滤器绑定有三个部分：
+
+* 过滤器绑定注解
+* 标注了该过滤器绑定注解的 link:{api}/io/micronaut/coherence/FilterFactory.html[FilterFactory] 实现。这是一个生产所需 `Filter` 的工厂。
+* 标注了该过滤器绑定注解的注入点。
+
+例如，假设存在一个名为 `people` 的 Coherence `NamedMap`，其值为 `Person` 实例。
+`Person` 类的众多属性中有一个名为 `gender` 的属性和一个名为 `age` 的属性。
+现在假设我们要注入一个只显示成年男性的视图，就需要一个条件类似 `gender == "male" && age > 18` 的 `Filter`。
+
+=== 创建过滤器绑定注解
+
+先创建一个简单注解，可以命名为 `AdultMales`
+
+[source,java]
+----
+@FilterBinding                         // <1>
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+public @interface AdultMales {         // <2>
+}
+----
+<1> 注解类标注了 `@FilterBinding`
+<2> 注解名称为 `AdultMales`
+
+此例中该注解不需要任何其他属性。
+
+=== 创建 `FilterFactory`
+
+接下来创建将生产所需 `Filter` 实例的 link:{api}/io/micronaut/coherence/FilterFactory.html[FilterFactory] 实现。
+
+[source,java]
+----
+import com.tangosol.util.Filter;
+import com.tangosol.util.Filters;
+import io.micronaut.coherence.FilterFactory;
+
+@AdultMales    // <1>
+@Singleton     // <2>
+public class AdultMalesFilterFactory<Person> implements FilterFactory<AdultMales, Person> {
+    @Override
+    public Filter<Person> create(AdultMales annotation) {       // <3>
+        Filter<Person> male = Filters.equal("gender", "male");
+        Filter<Person> adult = Filters.greaterEqual(Extractors.extract("age"), 18);
+        return Filters.all(male, adult);
+    }
+}
+----
+<1> 该类标注了 `AdultMales` 过滤器绑定注解
+<2> 该类必须是 Micronaut bean，本例中是 singleton
+<3> `create` 方法使用 Coherence `filters` API 创建所需的 `filter`。
+
+`create` 方法的参数是注入点上使用的注解。
+本例中注解没有值，但如果有的话，我们可以访问这些值来定制过滤器的创建方式。
+
+例如，我们本可以把注解命名为 `@Adults` 并让性别成为参数：
+
+[source,java]
+----
+@FilterBinding
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Adults {
+    String value();
+}
+----
+
+并相应修改过滤器工厂：
+
+[source,java]
+----
+@Adult
+@Singleton
+public class AdultFilterFactory<Person> implements FilterFactory<Adults, Person> {
+    @Override
+    public Filter<Person> create(Males annotation) {       // <3>
+        Filter<Person> male = Filters.equal("gender", annotation.value());
+        Filter<Person> adult = Filters.greaterEqual(Extractors.extract("age"), 18);
+        return Filters.all(male, adult);
+    }
+}
+----
+
+=== 标注注入点
+
+现在，要注入视图的应用代码可以使用自定义过滤器绑定注解。
+
+[source,java]
+----
+@View               // <1>
+@AdultMales         // <2>
+@Name("people")     // <3>
+private NamedMap<String, Person> adultMales;
+----
+<1> `@View` 注解表明这是视图而非普通 `NamedMap`
+<2> `@AdultMales` 注解链接到用于创建视图过滤器的自定义过滤器工厂
+<3> `@Name` 注解指明视图使用的底层缓存/map 名称

@@ -1,0 +1,77 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Extractor Binding Annotations](https://docs.micronaut.io/5.2.x/coherence/#coherence-valueExtractorBinding)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/valueExtractorBinding.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 57a88bb528f08da4f701353fff47b07a0dad489e  translated_at: 2026-11-29 -->
+
+
+[[valueExtractorBinding]]
+ValueExtractor 绑定注解是普通注解，其自身标注了 link:{api}/io/micronaut/coherence/annotation/ExtractorBinding.html[@ExtractorBinding] 元注解。
+提取器绑定注解代表一个 Coherence link:{coherenceApi}/com/tangosol/util/ValueExtractor.html[ValueExtractor]，用于在某些注入点上指定 `ValueExtractor`，例如视图（CQC）、`NamedTopic` `Subscriber` bean、`MapEvent` 监听器等。
+
+使用提取器绑定有三个部分：
+
+* 提取器绑定注解
+* 标注了该提取器绑定注解的 link:{api}/io/micronaut/coherence/ExtractorFactory.html[ExtractorFactory] 实现。这是一个生产所需 `ValueExtractor` 的工厂。
+* 标注了该提取器绑定注解的注入点。
+
+例如，假设存在一个名为 `people` 的 Coherence `NamedMap`，其值为 `Person` 实例。
+`Person` 类的众多属性中有一个名为 `age` 的属性。
+现在假设我们要注入一个以 `age` 属性为值的视图，就需要一个提取 `age` 属性的 `ValueExtractor`。
+
+=== 创建提取器绑定注解
+
+先创建一个简单注解，可以命名为 `PersonAge`
+
+[source,java]
+----
+@ExtractorBinding                         // <1>
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+public @interface PersonAge {            // <2>
+}
+----
+<1> 注解类标注了 `@ExtractorBinding`
+<2> 注解名称为 `PersonAge`
+
+此例中该注解不需要任何其他属性。
+
+=== 创建 `ExtractorFactory`
+
+接下来创建将生产所需 `ValueExtractor` 实例的 link:{api}/io/micronaut/coherence/ExtractorFactory.html[ExtractorFactory] 实现。
+
+[source,java]
+----
+import com.tangosol.util.Extractors;
+import com.tangosol.util.ValueExtractor;
+import io.micronaut.coherence.ValueExtractorFactory;
+
+@PersonAge     // <1>
+@Singleton     // <2>
+public class PersonAgeExtractorFactory<Person> implements ExtractorFactory<AdultMales, Person> {
+    @Override
+    public ValueExtractor<Person, Integer> create(PersonAge annotation) {       // <3>
+        return Extractors.extract("age");
+    }
+}
+----
+<1> 该类标注了 `PersonAge` 过滤器绑定注解
+<2> 该类必须是 Micronaut bean，本例中是 singleton
+<3> create 方法使用 Coherence `Extractors` API 创建所需的提取器，本例中是一个简单的属性提取器。
+
+`create` 方法的参数是注入点上使用的注解。
+本例中注解没有值，但如果有的话，我们可以访问这些值来定制 `ValueExtractor` 的创建方式。
+
+
+=== 标注注入点
+
+现在，要注入视图的应用代码可以使用自定义提取器绑定注解。
+
+[source,java]
+----
+@View               // <1>
+@PersonAge          // <2>
+@Name("people")     // <3>
+private NamedMap<String, Integer> ages;   // <4>
+----
+<1> `@View` 注解表明这是视图而非普通 `NamedMap`
+<2> `@PersonAge` 注解链接到用于创建视图 `ValueExtractor` 的自定义提取器工厂
+<3> `@Name` 注解指明视图使用的底层缓存/map 名称
+<4> 注意 `NamedMap` 的泛型现在是 `String` 与 `Integer` 而非 `String` 与 `Person`，因为底层缓存中的 `Person` 值经提取 age 属性被转换成了 `Integer` 值。

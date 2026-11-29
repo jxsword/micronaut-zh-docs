@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Using Coherence as Micronaut Cache implementation](https://docs.micronaut.io/5.2.x/coherence/#coherence-cache)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/cache.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: dfcf46bb90ff43d8abe48fa249a42011f743e915  translated_at: 2026-11-29 -->
+
+要将 link:{coherenceHome}[Coherence] 用作 https://docs.micronaut.io/latest/guide/index.html#caching[缓存] 实现，请将其作为依赖加入应用：
+
+dependency:coherence-cache[groupId="io.micronaut.coherence"]
+
+同时添加 Coherence 依赖——Coherence CE 或商业版均可：
+
+dependency:coherence[groupId="com.oracle.coherence.ce",version="23.03"]
+
+使用 https://micronaut-projects.github.io/micronaut-cache/latest/api/io/micronaut/cache/annotation/Cacheable.html[@Cacheable] 及其他缓存注解时，Micronaut 会使用默认 Coherence 会话获取用于缓存的缓存实例。如何配置 Coherence 特定的缓存由用户自行决定。
+
+你也可以使用 `mn` CLI 特性把 Coherence 模块加入项目：
+
+[source,bash]
+.创建带 Coherence 缓存模块的 Micronaut 应用
+----
+$ mn create-app hello-world -f cache-coherence
+----
+
+要禁用 Coherence：
+
+[configuration]
+----
+coherence:
+  cache:
+    enabled: false
+----

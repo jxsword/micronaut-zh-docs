@@ -1,0 +1,53 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Using Coherence as a Distributed Configuration provider](https://docs.micronaut.io/5.2.x/coherence/#coherence-distributedConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/distributedConfiguration.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 1ad0a3680e1ca9cbc22c02187dca0120ad7945f7  translated_at: 2026-11-29 -->
+
+[[distributedConfiguration]]
+要将 link:{coherenceHome}[Coherence] 用于存储配置值，请添加以下依赖：
+
+dependency:coherence-distributed-configuration[groupId="io.micronaut.coherence"]
+
+
+同时添加 Coherence 依赖——Coherence CE 或商业版均可：
+
+dependency:coherence[groupId="com.oracle.coherence.ce",version="23.03"]
+
+要启用支持，只需向你的引导启动配置文件添加以下配置：
+
+[configuration, title = 'Integrating with Oracle Coherence']
+----
+micronaut:
+  application:
+    name: hello-world
+  config-client:
+    enabled: true
+
+coherence:
+  sessions:
+    config:
+      type: client
+  configuration:
+    client:
+      enabled: true
+      session: client
+----
+
+这会创建一个使用名为 `client` 的会话的配置客户端，经 extend 连接
+Coherence 代理服务器，允许应用从 Coherence 查找应用的属性源。
+
+.配置解析优先级
+|===
+|缓存|描述
+
+|`application`
+|所有应用共享的配置
+
+|`[APPLICATION_NAME]`
+|特定于应用的配置
+
+|`application-[ENV_NAME]`
+|所有应用针对某个活动环境名共享的配置
+
+|`[APPLICATION_NAME]-[ENV_NAME]`
+|特定应用针对某个活动环境名的配置
+
+|===

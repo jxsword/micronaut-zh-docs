@@ -1,0 +1,69 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Injection into Deserialized Objects](https://docs.micronaut.io/5.2.x/coherence/#coherence-transientInjection)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/transientInjection.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 38e0bb58b9b2c393b59652fe143db15caa71a4cf  translated_at: 2026-11-29 -->
+
+使用 Micronaut 把 Coherence 对象注入应用类、把 Micronaut bean 注入 Coherence 托管对象，
+能够支持很多依赖注入有用的场景，但它没有覆盖一个某种程度上特定于 Coherence 的重要用例。
+
+Coherence 是一个分布式系统，它使用序列化把数据与处理请求从一个集群成员（或远程客户端）发送到另一个成员，同时也用序列化把数据存储在内存与磁盘上。
+
+处理请求（例如 entry processor 与 aggregator）必须在目标集群成员上反序列化才能执行。某些情况下，它们可以受益于依赖注入，以避免服务查找。
+
+同样，虽然数据以序列化的二进制格式存储，但为进行服务端处理（例如执行 entry processor 与 aggregator），它可能需要反序列化成用户提供的类。此时数据类通常也能受益于依赖注入（例如支持领域驱动设计（DDD））。
+
+虽然这些 transient 对象不受 Micronaut 容器管理，但 Coherence Micronaut 支持在反序列化期间注入它们——出于性能原因，要求你通过实现
+`com.oracle.coherence.inject.Injectable` 接口显式选择加入。
+
+=== 使 transient 类可注入
+
+虽然严格来说不是真正的标记接口，但 `com.oracle.coherence.inject.Injectable` 在
+所有实际用途上都可以当作标记接口对待。
+你只需把它加到类的 `implements` 子句中，反序列化时的注入即可生效：
+
+[source,java]
+----
+public class InjectableBean
+        implements Injectable, Serializable {
+
+    @Inject
+    private Converter<String, String> converter;
+
+    private String text;
+
+    InjectableBean() {
+    }
+
+    InjectableBean(String text) {
+        this.text = text;
+    }
+
+    String getConvertedText() {
+        return converter.convert(text);
+    }
+}
+----
+
+假设你的应用中有如下 `Converter` 服务实现，它会在反序列化期间注入
+`InjectableBean`，并且 `getConvertedText` 方法将返回 `text`
+字段转换为大写后的值：
+
+[source,java]
+----
+@ApplicationScoped
+public class ToUpperConverter
+        implements Converter<String, String> {
+    @Override
+    public String convert(String s) {
+        return s.toUpperCase();
+    }
+}
+----
+
+NOTE: 如果你的 `Injectable` 类有 `@PostConstruct` 回调方法，它会在注入之后被调用。
+但由于我们无法控制对象在该点之后的生命周期，`@PreDestroy` 回调将*永远不会*被调用）。
+
+需要注意，上述功能不依赖序列化格式，对 Java 与 POF 序列化（或任何其他自定义序列化器）都有效，
+适用于在任何 Coherence
+成员（甚至远程客户端）上反序列化的任何对象。
+
+虽然反序列化得到的 transient 对象不是真正的 Micronaut 托管 bean，但能够在反序列化时向其注入 Micronaut 托管依赖，
+大概率能满足你在这类应用组件中的绝大多数依赖注入需求。
