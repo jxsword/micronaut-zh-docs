@@ -1,0 +1,121 @@
+To get started, you need to declare a dependency for the actual cloud provider you are using. See the actual cloud
+provider documentation for more details:
+
+* <<aws, Amazon S3>>.
+* <<azure, Azure Blob Storage>>.
+* <<gcp, Google Cloud Storage>>.
+* <<oracleCloud, Oracle Cloud Infrastructure (OCI) Object Storage>>.
+
+Then, you can inject in your controllers/services/etc. a bean of type api:objectstorage.ObjectStorageOperations[], the
+parent interface that allows you to use the API in a generic way for all cloud providers:
+
+snippet::example.ProfileService[project-base="doc-examples/example", source="main", indent="0", tags="beginclass,endclass"]
+
+If your application is not multi-cloud, and/or you need cloud-specific details, you can use a concrete implementation.
+For example, for AWS S3:
+
+snippet::example.UploadController[project-base="doc-examples/example", source="main", indent="0", tags="beginclass,endclass"]
+
+If you have multiple object storages configured, it is possible to select which one to work with via
+https://docs.micronaut.io/latest/guide/#qualifiers[bean qualifiers].
+
+For example, given the following configuration:
+
+.`src/main/resources/application-ec2.yml`
+[configuration]
+----
+micronaut:
+  object-storage:
+    aws:
+      pictures:
+        bucket: pictures-bucket
+      logos:
+        bucket: logos-bucket
+----
+
+You then need to use `@Named("pictures")` or `@Named("logos")` to specify which of the object storages you want to use.
+
+== Resolving resources by URI
+
+Configured storages also publish Micronaut's api:io.micronaut.core.io.ResourceLoader[] beans, so you can resolve
+objects through api:io.micronaut.core.io.ResourceResolver[] instead of injecting an
+api:objectstorage.ObjectStorageOperations[] bean directly.
+
+For the configuration above, the following URI resolves through the `pictures` storage:
+
+[source]
+----
+pictures://avatars/logo.png
+----
+
+This resolution stays additive to the existing API:
+
+* Existing `@Named` injection continues to work unchanged.
+* Provider-native aliases resolve only when the target bucket or container is already backed by a configured storage.
+* Storage names must not reuse reserved Micronaut prefixes such as `classpath`, `file`, `string`, or `base64`, and
+  they must not collide with the provider aliases `s3`, `gs`, `azb`, or `os`.
+
+== Uploading files
+
+snippet::example.ProfileService[project-base="doc-examples/example", source="main", indent="0", tags="upload"]
+
+<1> You can use any of the api:objectstorage.request.UploadRequest[] static methods to build an upload request.
+<2> The upload operation returns an api:objectstorage.response.UploadResponse[], which wraps the cloud-specific SDK response
+    object.
+<3> The response object contains some common properties for all cloud vendor, and a `getNativeResponse()` method that can
+    be used for accessing the vendor-specific response object.
+
+In case you want to have better control of the upload options used, you can use the method
+`upload(UploadRequest, Consumer)` of api:objectstorage.ObjectStorageOperations[], which will give you access to the
+cloud vendor-specific request class or builder.
+
+For example, for AWS S3:
+
+snippet::example.UploadController[project-base="doc-examples/example", source="main", indent="0", tags="consumer"]
+
+If you receive a `StreamingFileUpload` in a multipart controller, you can forward it to object storage without first converting it to a local file or byte array:
+
+snippet::example.UploadController[project-base="doc-examples/example", source="main", indent="0", tags="streaming"]
+
+If the content is already available as an `InputStream`, for example after validating or transforming an incoming
+request stream, you can upload it directly without first collecting it into a byte array:
+
+snippet::example.ProfileService[project-base="doc-examples/example", source="main", indent="0", tags="input-stream-upload"]
+
+<1> Supply the content length whenever it is known. This allows providers to stream the content directly; some provider
+    operations require it. In particular, synchronous AWS S3 uploads buffer unknown-length streams, and AWS S3 and OCI
+    multipart part uploads require a declared content length.
+<2> Content type and metadata work the same way as for other api:objectstorage.request.UploadRequest[] implementations.
+
+An api:objectstorage.request.InputStreamUploadRequest[] returns the same stream instance without copying or buffering it.
+Do not access the stream while a blocking upload is running or until a reactive upload terminates. Provider
+implementations may close the stream; code that owns it should ensure it is closed after the upload completes.
+
+Because the same stream instance is used for the whole upload, automatic retries may require a stream that supports
+`mark` and `reset`. In particular, a synchronous AWS S3 upload with a non-repeatable stream can fail if the SDK retries
+after consuming part of the stream.
+
+== Retrieving files
+
+snippet::example.ProfileService[project-base="doc-examples/example", source="main", indent="0", tags="retrieve"]
+
+<1> The retrieve operation returns an api:objectstorage.ObjectStorageEntry[], from which you can get an `InputStream`.
+    There is also a `getNativeEntry()` method that gives you access to the cloud vendor-specific response object.
+
+If you prefer URI-based resolution, you can retrieve the same object through api:io.micronaut.core.io.ResourceResolver[]:
+
+[source,java]
+----
+ResourceResolver resourceResolver = new ResourceResolver(resourceLoaders);
+Optional<InputStream> logo = resourceResolver.getResourceAsStream("pictures://avatars/logo.png");
+----
+
+== Deleting files
+
+snippet::example.ProfileService[project-base="doc-examples/example", source="main", indent="0", tags="delete"]
+
+<1> The delete operation returns the cloud vendor-specific delete response object in case you need it.
+
+See the dedicated <<preSignedUploads,Pre-Signed Uploads>> section for portable, time-limited client upload requests.
+
+See the dedicated <<paginatedListing,Paginated Listing>> section for provider-agnostic page-by-page object listing.

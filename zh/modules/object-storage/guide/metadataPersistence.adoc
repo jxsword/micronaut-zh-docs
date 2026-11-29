@@ -1,0 +1,40 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Metadata Persistence SPI](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-metadataPersistence)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/metadataPersistence.adoc  upstream_commit: 094ee3e7e0d0f6f04464df7e21a558f8273c61f1  upstream_hash: 0806038331828c5c126d308fb06b7f8cb114ff40  translated_at: 2026-11-30 -->
+
+= 元数据持久化 SPI
+
+Micronaut Object Storage 现在暴露了用于实现需要将存储桶/容器元数据或对象元数据与原始对象字节分开持久化的加性元数据契约：
+
+- api:objectstorage.metadata.ObjectMetadataOperations[]
+- api:objectstorage.metadata.ReactiveObjectMetadataOperations[]
+- api:objectstorage.metadata.BucketMetadataOperations[]
+- api:objectstorage.metadata.ReactiveBucketMetadataOperations[]
+
+可移植的写入模型使用 replace/upsert 语义：
+
+- api:objectstorage.metadata.ObjectMetadataWrite[]
+- api:objectstorage.metadata.BucketMetadataWrite[]
+
+对应的读取模型暴露存储的元数据快照以及任何提供商原生的元数据句柄：
+
+- api:objectstorage.metadata.ObjectMetadataEntry[]
+- api:objectstorage.metadata.BucketMetadataEntry[]
+
+该 SPI 特意与 api:objectstorage.ObjectStorageOperations[] 和 api:objectstorage.bucket.BucketOperations[] 分离。
+
+这在保持现有的上传、获取与存储桶生命周期契约的源码与二进制兼容性的同时，仍然允许新实现以不同方式组合元数据与内容存储。
+
+`3.0.x` 版本刻意将首个发布的范围保持狭窄：
+
+- 支持 CRUD 风格的元数据持久化。
+- 支持在不重写对象字节的情况下更新元数据。
+- 可移植的元数据与属性为字符串映射。
+- 查询、索引与基于属性的搜索不在范围内。
+
+当前提供商支持：
+
+- 本地存储作为首个参考实现，同时实现了对象与存储桶元数据契约。
+
+一致性说明：
+
+- 当实现将元数据与内容分开存储时，Micronaut 不保证这两个存储之间的分布式事务语义。提供商应记录其自身的一致性模型。

@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Breaking Changes](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/breaks.adoc  upstream_commit: 428868293658a9b57d0ef7e06f9eed7c1835fbcb  upstream_hash: f203339a30465221ea0924fd1044ed6c0ceef372  translated_at: 2026-11-30 -->
+
+本节记录 Micronaut Object Storage 各版本之间的破坏性变更：
+
+=== Micronaut Object Storage 3.1.1 版本
+
+==== 本地存储目录验证
+
+Local storage 现在会拒绝已启用的配置，当已配置的存储桶包含提供商内部目录或被其包含时，包括通过路径别名。这也适用于使用默认 `.mn-storage` 目录的情况：之前接受的嵌套存储桶路径，如 `/data/a` 和 `/data/a/b`，现在会在启动时失败。
+这可以防止存储桶操作暴露或删除另一个配置的提供商状态。
+
+升级前，请停止存储操作，并将受影响的存储桶及其关联的提供商状态迁移到单独的非嵌套路径。更新已配置的存储桶路径，并保留元数据和任何进行中的分片上传状态。详见 <<local,本地存储>> 了解提供商目录布局与验证要求。
+
+=== Micronaut Object Storage 3.0.0 版本
+
+==== 弃用
+
+- 此前已弃用的构造器 `io.micronaut.objectstorage.azure.AzureBlobStorageEntry(String, BinaryData)` 已被移除。
+请改用 `AzureBlobStorageEntry(String, BinaryData, BlobProperties)`。
+
+- 此前已弃用的 bean 构造器 `io.micronaut.objectstorage.oraclecloud.OracleCloudStorageOperations(OracleCloudStorageConfiguration, ObjectStorage)` 已被移除。
+改用 `OracleCloudStorageOperations(OracleCloudStorageConfiguration, ObjectStorage, RegionProvider)`。

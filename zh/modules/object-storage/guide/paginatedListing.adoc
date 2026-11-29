@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Paginated Listing](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-paginatedListing)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/paginatedListing.adoc  upstream_commit: dfaff1e535d4d550c2a6978c03b96b542ccc2651  upstream_hash: 3c384f86db086e82ca84304ef08f165e7c936038  translated_at: 2026-11-30 -->
+
+== 分页列表
+
+分页列表 API 暴露了 ObjectStorageOperations#listObjects(ListObjectsRequest)，它返回一个包含当前页面有序键与用于下一页的不透明 continuation token 的 ListObjectsResponse。
+该请求接受用于简单前缀匹配过滤的原始前缀，并将空字符串规范化为缺失。下面的示例展示了如何通过重放每个响应返回的 continuation token 来迭代页面。提供商不承诺所有键的全局排序，因此安全的模式是：使用较小的确定性页面大小，按原始前缀（如 userId + "/"）过滤，并通过重放响应返回的 continuation token 重复请求，直到响应中不再包含该 token。
+
+NOTE: 示例有意保持代码不特定于提供商，仅依赖 ObjectStorageOperations API。
+
+snippet::example.ProfileService[project-base="doc-examples/example", source="main", indent="0", tags="paginated-listing"]
+
+<1> 构建一个带有所需页面大小、可选原始前缀（如 userId + "/"）以及上一次看到的 continuation token（首页为 null）的 ListObjectsRequest。
+<2> 调用 ObjectStorageOperations#listObjects(ListObjectsRequest) 并处理返回的键。
+<3> 重放响应返回的 continuation token 以获取下一页，直到该 token 缺失。

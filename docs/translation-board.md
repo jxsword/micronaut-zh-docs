@@ -122,6 +122,8 @@
 | oracle-cloud | ORACLE-CLOUD-01 | 11 | 3214 | 3245 | — | current（ref 5.2.x） |
 | oracle-cloud | ORACLE-CLOUD-02 | 5 | 3413 | 3500 | — | current |
 | oracle-cloud | ORACLE-CLOUD-03 | 7+toc+micrometer | 2017 | 2082 | — | current（oracle-cloud 收口 100%） |
+| object-storage | OBJECT-STORAGE-01 | 13 | 2554 | 2596 | — | current（ref 3.1.x） |
+| object-storage | OBJECT-STORAGE-02 | 5+toc | 1291 | 1292 | — | current（object-storage 收口 100%） |
 | kubernetes | KUBERNETES-01 | 8 | 3334 | 3411 | — | current（ref 9.2.x） |
 | kubernetes | KUBERNETES-02 | 5 | 3413 | 3500 | — | current |
 | kubernetes | KUBERNETES-03 | 8+toc | 2017 | 2082 | — | current（kubernetes 收口 100%） |

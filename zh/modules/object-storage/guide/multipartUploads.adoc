@@ -1,0 +1,59 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Multipart Uploads](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-multipartUploads)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/multipartUploads.adoc  upstream_commit: c4387bbb7788a89008487333347298a645d41c1c  upstream_hash: cb3fca80a1c391f23f43e0fcc87cf1156a9c03cb  translated_at: 2026-11-30 -->
+
+== 分片上传
+
+分片上传通过 api:objectstorage.multipart.MultipartObjectStorageOperations[] 提供。
+该契约是对 api:objectstorage.ObjectStorageOperations[] 的补充，因此现有的单对象上传代码无需更改。
+
+分片上传的生命周期使用以下可移植的请求与响应类型：
+
+- api:objectstorage.multipart.CreateMultipartUploadRequest[]
+- api:objectstorage.multipart.UploadPartRequest[]
+- api:objectstorage.multipart.ListMultipartPartsRequest[]
+- api:objectstorage.multipart.CompleteMultipartUploadRequest[]
+- api:objectstorage.multipart.AbortMultipartUploadRequest[]
+- api:objectstorage.multipart.MultipartUploadHandle[]
+- api:objectstorage.multipart.MultipartPart[]
+
+== 支持矩阵
+
+[cols="1,1"]
+|===
+| Backend | Multipart lifecycle support
+
+| Amazon S3
+| Supported
+
+| Azure Blob Storage
+| Not yet supported
+
+| Google Cloud Storage
+| Not yet supported
+
+| Oracle Cloud Infrastructure Object Storage
+| Supported
+
+| Local Storage
+| Supported
+|===
+
+== 生命周期规则
+
+- `createMultipartUpload` 返回一个不透明的 upload id，不包含任何后台清理保证。
+- 进行中的分片上传一直是调用者拥有的资源，直到它们被完成或中止。
+- `uploadPart` 将编号分片与先前创建的 upload handle 关联。
+- 对象元数据与内容类型在创建分片上传时设置，而非在每个单独的分片上设置。
+- 提供商可能强制执行自己的分片大小限制。Amazon S3 要求每个非最终分片至少 5 MiB。Oracle Cloud Infrastructure Object Storage 要求更严格的非最终分片；例如使用大于 10 MiB 的分片，如 11 MiB。本地存储提供商不强制执行分片大小最小值。最后一个分片可以更小。
+- `listParts` 是只读的，并通过不透明的 continuation token 暴露提供商分页。
+- `completeMultipartUpload` 要求严格有序的分片清单。
+- 重试 `completeMultipartUpload` 仅在复用相同的 upload id 与精确的分片清单时才安全。
+- `abortMultipartUpload` 可以安全重试。
+
+== 示例
+
+snippet::example.MultipartUploadService[project-base="doc-examples/example", source="main", indent="0", tags="multipart-upload"]
+
+在本示例中，`nonFinalChunk` 为非最终分片，必须满足所选提供商的最小分片大小。当提供商允许最终分片大小豁免时，最后一个分片可以更小。
+
+当从流支持的请求（而非文件或字节数组）上传分片时，请预先提供内容大小，以便 Amazon S3 和 Oracle Cloud Infrastructure Object Storage 等提供商能在不完全缓冲到内存的情况下流式传输该分片。

@@ -1,0 +1,31 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Pre-Signed Uploads](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-preSignedUploads)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/preSignedUploads.adoc  upstream_commit: 892ba316d729ddd9f2f6d5edb9ed3949ed48b0c9  upstream_hash: 843b6c2749c5b1027980e3ec596b578a87e653c6  translated_at: 2026-11-30 -->
+
+== 预签名上传
+
+应用可以请求支持的提供商创建一个有时限的 HTTP 请求，用于上传单个对象，而无需通过应用代理文件字节。
+
+使用 api:objectstorage.request.CreatePresignedUploadRequest[] 来描述对象键和签名要求，然后在 api:objectstorage.ObjectStorageOperations[] 上调用 `createPresignedUpload(...)`。
+
+返回的 api:objectstorage.response.PresignedUpload[] 包含：
+
+* 目标 URI
+* 要使用的 HTTP 方法
+* 调用者必须完全转发的请求头
+* 过期时间
+
+可移植契约：
+
+* 签名请求仅上传单个对象键。
+* 客户端必须发送 HTTP `PUT` 请求。
+* 客户端必须保留响应中所有必需的请求头。
+* 提供商支持为可选。不支持预签名上传或在当前配置下无法签名的提供商返回 `Optional.empty()`。
+* Oracle Cloud 为此 API 使用 OCI 预认证请求，并将上传 URL 作为可移植的签名请求 URI 返回。
+* 本地存储不支持此 API，因为它没有用于签名的 HTTP 端点。
+
+下面的控制器示例返回一个 JSON 载荷，你的前端可以用它直接上传到对象存储：
+
+snippet::example.PresignedUploadController[project-base="doc-examples/example", source="main", indent="0", tags="presigned-upload"]
+
+<1> 构建一个提供商无关的 api:objectstorage.request.CreatePresignedUploadRequest[]，包含目标对象键与过期时间。
+<2> 从 api:objectstorage.response.PresignedUpload[] 返回签名 URL、HTTP 方法、请求头与过期时间，以便客户端完全重放它们。

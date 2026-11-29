@@ -1,0 +1,75 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Local Storage](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-local)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/local.adoc  upstream_commit: 94a51272693ddb73f0d1e249c361269a597a2008  upstream_hash: b26d27668cbc0e390b1bb069cabb9d643ed6383d  translated_at: 2026-11-30 -->
+
+要使用本地存储实现（适用于测试），你需要以下依赖：
+
+dependency:io.micronaut.objectstorage:micronaut-object-storage-local[scope=test]
+
+然后，只需定义一个本地存储：
+
+[configuration]
+----
+micronaut:
+  object-storage:
+    local:
+      default:
+        enabled: true
+----
+
+NOTE: 当添加到类路径时，api:objectstorage.local.LocalStorageOperations[] 会成为 api:objectstorage.ObjectStorageOperations[] 的主要实现。
+
+可选的 `internal-directory` 属性默认为 `.mn-storage`。将其设置为单个目录名（字母、数字、点、下划线或连字符），例如 `.storage-internal`，以更改存储根目录下用于 sidecar、分片状态、临时写入和回滚快照的目录。
+名称 `.`、`..`、路径以及 `.metadata` 均被拒绝。已配置的名称 `.mn-storage` 与遗留的 `.metadata` 保留并从对象列表中隐藏。
+启用配置共享存储根目录的配置必须使用相同的内部目录名。启动时会拒绝冲突的名称以及与已配置存储桶目录冲突的内部目录名。
+验证会解析现有的文件系统祖先，即使存储目录尚不存在。
+已配置的存储桶与提供商内部目录不得相互包含，包括通过路径别名。此验证也适用于默认的 `.mn-storage` 目录。之前接受的嵌套存储桶路径，如 `/data/a` 和 `/data/a/b`，现在会在启动时失败。升级前，请停止存储操作，并将这些存储桶连同其关联的提供商状态一起迁移到单独的非嵌套路径，然后更新配置。
+现有的自定义目录必须为空，或仅包含提供商目录：`metadata`、`multipart`、`tmp` 和 `snapshots`。在 `metadata` 中，仅接受 `objects` 和 `buckets` 目录。
+这些目录是可选的，且不得为符号链接。意外条目会导致验证失败，但不会更改其内容。布局识别是一种防冲突保护，而非所有权证明；自定义目录必须专用于提供商状态。现有的默认 `.mn-storage` 目录无需额外布局检查即可保持兼容。
+更改此设置不会移动现有数据：请停止存储操作，并在使用新名称重启前迁移现有内部目录，包括任何进行中的分片上传。
+使用 `.mn-storage` 的路径描述默认情况；自定义名称将替换该组件。
+
+[configuration]
+----
+micronaut:
+  object-storage:
+    local:
+      default:
+        internal-directory: .storage-internal
+----
+
+管理元数据的应用可以提供无操作实现
+<<metadataPersistence,Metadata Persistence SPI>>。为本地存储配置使用的同一限定符（例如 `default`）注册 api:objectstorage.metadata.ObjectMetadataOperations[] 和 api:objectstorage.metadata.BucketMetadataOperations[] 的主 bean、命名 bean。每个实现从 `retrieve` 返回 `Optional.empty()`，在 `save` 和 `delete` 中不执行任何操作。现有的本地响应式适配器也会委托给这些实现。
+
+有了这些 bean，上传接受用户元数据但会丢弃它。检索返回空的元数据映射并保留基于文件名的内容类型检测。普通上传和分片上传仍在流式传输字节时计算 SHA-256，并将小写摘要作为 ETag 返回；元数据持久化独立于 ETag 计算。
+对象操作不会通过无操作 bean 创建新的元数据 sidecar。
+
+应用负责持久化所需的逻辑元数据，并将其数据库事务与成功的对象操作协调。无操作 bean 不会访问应用数据库。
+
+NOTE: 本地存储实现为 `.mn-storage` 键命名空间保留用于提供商管理的元数据、分片上传状态、临时写入文件和临时回滚文件。它还保留了旧版本使用的用于元数据 sidecar 的遗留 `.metadata` 键命名空间。用户对象键不能是 `.mn-storage`、`.metadata`，或以任一保留命名空间后跟 `/`——或等效的平台文件分隔符——开头。本地存储桶名称和已配置的本地存储桶目录名称也不能使用那些保留的命名空间。
+
+本地实现也是 api:objectstorage.metadata.ObjectMetadataOperations[] 和 api:objectstorage.metadata.BucketMetadataOperations[] 的参考提供商。
+已配置的这些 SPI 实现仍负责元数据持久化。使用内置实现时，提供商管理的文件位于存储根目录下的一个 `.mn-storage` 目录中，该目录包含已配置的存储桶。对象元数据 sidecar 位于 `.mn-storage/metadata/objects/<bucket>/<key>` 下，存储桶元数据 sidecar 位于 `.mn-storage/metadata/buckets/<bucket>` 下，遗留的按存储桶 `.metadata` sidecar 保持可读。
+新的 sidecar 写入使用根 `.mn-storage` 布局，删除操作会同时移除受影响对象的当前和遗留 sidecar。
+
+`.mn-storage` 目录并非专用的元数据目录，在没有操作元数据 bean 时也可能存在。进行中的分片上传状态位于 `.mn-storage/multipart/<bucket>` 下，临时本地文件回滚快照位于 `.mn-storage/snapshots/<bucket>` 下，正在进行的本地文件写入使用 `.mn-storage/tmp/<bucket>` 下的类型化提供商临时目录，例如 `objects`、`object-metadata` 和 `bucket-metadata`。创建新的替换临时文件前，本地写入会机会性地尝试尽力移除相关类型提供商临时目录中一天前较旧的匹配替换临时文件。回滚快照文件通常在本地变更完成后移除。空快照目录和共享的内部根目录会被保留，以免清理与并发目录或快照创建产生竞争。
+存储桶删除会移除存储桶的快照目录。已提交变更后的清理失败可能导致快照清理债务；回滚快照不属于一天一次的替换临时文件清理范围。临时文件替换在本地文件系统支持时使用原子移动，否则回退到非原子替换，并尽最大努力进行目录同步（对于不支持这些操作的情况）。在单个 JVM 内，对同一对象路径进行变更的本地写入、删除和复制会被串行化，因此失败的元数据操作回滚不会替换稍后的同路径变更。存储桶删除在同一 JVM 中也针对该存储桶的正在进行的对象变更进行串行化，并移除该存储桶的提供商管理的对象元数据 sidecar、分片上传状态、回滚快照、替换临时文件以及内置的本地存储桶元数据。这些保证是按文件的。对象字节替换和元数据持久化是分开的操作；本地提供商不提供跨两者的单次崩溃原子事务。自定义元数据提供商（包括数据库支持的实现）需自行负责其元数据的持久性、清理生命周期，以及任何更高级别的事务或补偿行为。
+
+无操作元数据 bean 在对象操作期间不读取或移除现有的 sidecar。如果稍后被内置实现替换，旧元数据可能再次变得可见。在重新启用内置持久化之前，请显式迁移或清理旧的 sidecar。存储桶删除仍会移除提供商管理的工作状态和对象 sidecar 目录。提供商管理的目录和遗留的 `.metadata` 对对象列表保持隐藏，尽管直接使用文件系统的用户可以看到它们。
+
+默认情况下，将创建一个临时文件夹来存储文件，但你可以配置它使用特定文件夹：
+
+在支持 POSIX 的文件系统上，本地实现创建的已配置存储桶路径对存储桶子目录、存储对象和提供商管理的 `.mn-storage` 文件使用仅所有者权限。在非 POSIX 文件系统上，Micronaut 无法直接应用这些权限，因此共享主机上的自定义存储路径应由调用方通过限制性 ACL 进行预置。
+
+include::{includedir}configurationProperties/io.micronaut.objectstorage.local.LocalStorageConfiguration.adoc[]
+
+例如：
+
+.`src/main/resources/application-test.yml`
+[configuration]
+----
+include::doc-examples/example-java/src/test/resources/application-testing.yml[]
+----
+
+`ObjectStorageOperations` 的具体实现是 api:objectstorage.local.LocalStorageOperations[]。
+本地模块还提供 api:objectstorage.multipart.MultipartObjectStorageOperations[] 以支持分片上传生命周期。
+请参阅 <<multipartUploads,分片上传>> 指南了解可移植的分片 API。

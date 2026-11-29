@@ -1,0 +1,49 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Reactive Operations](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-reactiveOperations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/reactiveOperations.adoc  upstream_commit: b600283c97231e0abc11f3cd493efd430ce9597a  upstream_hash: 2e4c162854687c406ff5b284b45621356bdfee16  translated_at: 2026-11-30 -->
+
+= 响应式操作
+
+Micronaut Object Storage 提供了 api:objectstorage.ReactiveObjectStorageOperations[] 作为 api:objectstorage.ObjectStorageOperations[] 的响应式伴随 API，它基于 Reactive Streams。
+
+响应式 API 镜像阻塞式契约：
+
+- 上传发射 api:objectstorage.response.UploadResponse[]
+- 获取发射 `Optional<ObjectStorageEntry<?>>`
+- 删除、存在性检查、列表与分页列表各发射单个结果
+- 复制返回仅完成的 `Publisher<Void>`
+
+示例注入：
+
+[source,java]
+----
+package example;
+
+import io.micronaut.objectstorage.ReactiveObjectStorageOperations;
+import jakarta.inject.Singleton;
+
+@Singleton
+class ReactiveProfileService {
+
+    private final ReactiveObjectStorageOperations<?, ?, ?> objectStorage;
+
+    ReactiveProfileService(ReactiveObjectStorageOperations<?, ?, ?> objectStorage) {
+        this.objectStorage = objectStorage;
+    }
+}
+----
+
+第一阶段保持现有的请求与条目抽象不变：
+
+- api:objectstorage.request.UploadRequest[] 仍提供 `InputStream`
+- api:objectstorage.ObjectStorageEntry[] 仍暴露 `InputStream`
+
+这意味着操作生命周期是响应式的，而载荷处理保持基于流。完全响应式的载荷流式传输需要在后续变更中引入新的加性请求与条目抽象。
+
+响应式 bean 与现有的阻塞 bean 一起创建，因此当前对 api:objectstorage.ObjectStorageOperations[] 的注入继续原样工作。要启用，请改为注入 api:objectstorage.ReactiveObjectStorageOperations[]。
+
+第一阶段的提供商行为特意分离：
+
+- AWS S3 使用 AWS SDK v2 `S3AsyncClient`
+- Azure Blob Storage 使用 Azure 异步 blob 客户端
+- Oracle Cloud Infrastructure 使用 OCI `ObjectStorageAsyncClient`
+- Google Cloud Storage 与本地存储保留相同的加性响应式 API，但目前将其现有的阻塞实现适配到 Micronaut 的阻塞执行器上

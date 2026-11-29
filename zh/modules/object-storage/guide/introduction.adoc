@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Introduction](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/introduction.adoc  upstream_commit: b600283c97231e0abc11f3cd493efd430ce9597a  upstream_hash: cdcdbd2f46e1bef44285cd375231936ccf7164eb  translated_at: 2026-11-30 -->
+
+Micronaut Object Storage 为主流云服务商的对象创建、读取和删除提供了统一的 API：
+
+* https://aws.amazon.com/s3/[Amazon S3]。
+* https://azure.microsoft.com/en-gb/services/storage/blobs/[Azure Blob Storage]。
+* https://cloud.google.com/storage[Google Cloud Storage]。
+* https://www.oracle.com/cloud/storage/object-storage/[Oracle Cloud Infrastructure (OCI) Object Storage]。
+
+还有一个用于测试的 <<local, 本地存储>> 实现。
+
+使用该 API 可以创建真正的多云、可移植应用。
+
+Micronaut Object Storage 还提供了 <<reactiveOperations, 响应式伴随 API>>，它镜像了阻塞式契约，并使用 Reactive Streams `Publisher` 返回类型。

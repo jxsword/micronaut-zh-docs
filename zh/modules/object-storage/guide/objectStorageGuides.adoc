@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Guides](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-objectStorageGuides)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/objectStorageGuides.adoc  upstream_commit: b7699d53bb915d6b155c1088490d1d311587a7ac  upstream_hash: a16eef6638b0e098bc0cabdf7385d3c23ffc475d  translated_at: 2026-11-30 -->
+
+请查看以下指南列表，进一步了解在 Micronaut Framework 中使用 Object Storage 的相关内容：
+
+https://guides.micronaut.io/latest/tag-object_storage.html

@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Bucket and Container Management](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-bucketManagement)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/bucketManagement.adoc  upstream_commit: 410bdc5128473be97770a647c30253fe3d1bb813  upstream_hash: 78838fbff91cb31a165bf73b6e4f0303d6e21a29  translated_at: 2026-11-30 -->
+
+== 存储桶与容器管理
+
+`BucketOperations` API 增加了对象存储存储桶和容器的提供商无关的生命周期管理，且不改变现有的 `ObjectStorageOperations` 契约。
+
+snippet::example.BucketService[project-base="doc-examples/example", source="main", indent="0", tags="beginclass,endclass"]
+
+使用注入的 bean 按名称创建、获取和删除提供商管理的存储桶或容器：
+
+snippet::example.BucketService[project-base="doc-examples/example", source="main", indent="0", tags="bucket-operations"]
+
+提供商特定的原生元数据通过 `BucketEntry#nativeEntry()` 暴露，供高级用例使用，而可移植的 API 通过 `BucketEntry#name()` 保持逻辑存储桶或容器名称可用。
+
+如果你还需要非阻塞的生命周期 API，请注入 `ReactiveBucketOperations` 并订阅返回的 `Publisher`，就像使用响应式 object-storage 契约时一样：
+
+snippet::example.BucketService[project-base="doc-examples/example", source="main", indent="0", tags="reactive-bucket-operations"]
+
+NOTE: 创建或删除存储桶或容器不会重新指向已注入的 `ObjectStorageOperations` bean。
+现有的对象操作 bean 继续使用其已命名存储所配置的默认存储桶或容器。
+
+提供商说明：
+
+- AWS 和 Oracle Cloud 对 `ReactiveBucketOperations` 使用原生异步 SDK 客户端。
+- Google Cloud Storage 使用存储桶术语，但 `google-cloud-storage` 客户端在 `3.0.x` 上没有暴露原生异步存储桶 API，因此 `ReactiveBucketOperations` 在 Micronaut 阻塞执行器上为该提供商桥接了阻塞客户端。
+- Azure Blob Storage 使用容器术语，但为可移植性暴露相同的 `BucketOperations` API。
+- Azure Blob Storage 对 `ReactiveBucketOperations` 使用 SDK 的异步容器客户端。
+- 本地存储将存储桶名称映射到已配置本地存储根目录下的同级目录。
+- Oracle Cloud 存储桶生命周期操作除现有的 `bucket` 和 `namespace` 配置外，还需要 `micronaut.object-storage.oracle-cloud.<name>.compartment-id`。

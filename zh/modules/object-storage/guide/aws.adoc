@@ -1,0 +1,43 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Amazon S3](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-aws)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/aws.adoc  upstream_commit: e58a7a4a01296df7edb18653cff8d2e52a9b72c6  upstream_hash: a439edfac6cde77f8d7989287f6c934ebe1a2718  translated_at: 2026-11-30 -->
+
+要使用 https://aws.amazon.com/s3/[Amazon S3]，你需要以下依赖：
+
+dependency:io.micronaut.objectstorage:micronaut-object-storage-aws[]
+
+更多关于凭证与区域配置的信息，请参阅 https://micronaut-projects.github.io/micronaut-aws/latest/guide[Micronaut AWS 文档]。
+
+可用的对象存储特定配置选项如下：
+
+include::{includedir}configurationProperties/io.micronaut.objectstorage.aws.AwsS3Configuration.adoc[]
+
+例如：
+
+.`src/main/resources/application-ec2.yml`
+[configuration]
+----
+include::doc-examples/example-java/src/test/resources/application-ec2.yml[]
+----
+
+`ObjectStorageOperations` 的具体实现是 api:objectstorage.aws.AwsS3Operations[]。
+它还实现了 api:objectstorage.multipart.MultipartObjectStorageOperations[]，以支持分片上传生命周期。
+
+你也可以通过 Micronaut 的 `ResourceLoader` 抽象来解析对象：
+
+* 命名存储 URI：`pictures://avatars/logo.png`
+* AWS 别名 URI：`s3://pictures-bucket/avatars/logo.png`
+
+`s3:` 别名仅解析已在 `micronaut.object-storage.aws` 下配置的存储桶。
+
+== 高级配置
+
+对于上述未指定的配置属性，你可以向应用添加一个实现 https://docs.micronaut.io/latest/guide/#events[`BeanCreatedEventListener`] 的 bean。例如：
+
+[source,java]
+----
+include::doc-examples/example-java/src/main/java/example/aws/S3ClientBuilderCustomizer.java[tags="class"]
+----
+
+请参阅 api:objectstorage.multipart.MultipartObjectStorageOperations[] 与 <<multipartUploads,Multipart Uploads>> 指南，了解可移植的分片上传生命周期契约。
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-object-storage-aws.html[使用 Micronaut Object Storage API 在 Amazon S3 中存储文件] 指南。

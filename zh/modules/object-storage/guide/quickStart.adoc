@@ -1,0 +1,108 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Quick Start](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/quickStart.adoc  upstream_commit: e17b5d5180b0555ba0888167d9b775f8aa30f363  upstream_hash: bb676c1a9180b3ed9bd79bc3c99d2b9b95321674  translated_at: 2026-11-30 -->
+
+开始使用时，你需要为实际使用的云服务商声明依赖。详情请参阅各云服务商文档：
+
+* <<aws, Amazon S3>>。
+* <<azure, Azure Blob Storage>>。
+* <<gcp, Google Cloud Storage>>。
+* <<oracleCloud, Oracle Cloud Infrastructure (OCI) Object Storage>>。
+
+然后，你可以在控制器/服务等中注入类型为 api:objectstorage.ObjectStorageOperations[] 的 bean，这是父接口，让你能以通用方式为所有云服务商使用该 API：
+
+snippet::example.ProfileService[project-base="doc-examples/example", source="main", indent="0", tags="beginclass,endclass"]
+
+如果你的应用不是多云的，且/或你需要特定于云的细节，可以使用具体实现。例如，对于 AWS S3：
+
+snippet::example.UploadController[project-base="doc-examples/example", source="main", indent="0", tags="beginclass,endclass"]
+
+如果你配置了多个对象存储，可以通过 https://docs.micronaut.io/latest/guide/#qualifiers[bean qualifiers] 选择使用哪个。
+
+例如，给定如下配置：
+
+.`src/main/resources/application-ec2.yml`
+[configuration]
+----
+micronaut:
+  object-storage:
+    aws:
+      pictures:
+        bucket: pictures-bucket
+      logos:
+        bucket: logos-bucket
+----
+
+然后你需要使用 `@Named("pictures")` 或 `@Named("logos")` 来指定要使用哪个对象存储。
+
+== 通过 URI 解析资源
+
+已配置的存储还会发布 Micronaut 的 api:io.micronaut.core.io.ResourceLoader[] bean，因此你可以通过 api:io.micronaut.core.io.ResourceResolver[] 解析对象，而不必直接注入 api:objectstorage.ObjectStorageOperations[] bean。
+
+对于上述配置，以下 URI 通过 `pictures` 存储进行解析：
+
+[source]
+----
+pictures://avatars/logo.png
+----
+
+此解析是对现有 API 的补充：
+
+* 现有的 `@Named` 注入继续原样工作。
+* 特定于提供商的别名仅在目标存储桶或容器已由配置的存储支持时才会解析。
+* 存储名称不得复用 Micronaut 保留的前缀，如 `classpath`、`file`、`string` 或 `base64`，且不得与提供商别名 `s3`、`gs`、`azb` 或 `os` 冲突。
+
+== 上传文件
+
+snippet::example.ProfileService[project-base="doc-examples/example", source="main", indent="0", tags="upload"]
+
+<1> 你可以使用 api:objectstorage.request.UploadRequest[] 的任意静态方法来构建上传请求。
+<2> 上传操作返回 api:objectstorage.response.UploadResponse[]，它封装了特定于云的 SDK 响应对象。
+<3> 响应对象包含一些所有云厂商通用的属性，以及一个 `getNativeResponse()` 方法，可用于访问厂商特定的响应对象。
+
+如果你想更好地控制使用的上传选项，可以使用 api:objectstorage.ObjectStorageOperations[] 的 `upload(UploadRequest, Consumer)` 方法，它将让你访问云厂商特定的请求类或构建器。
+
+例如，对于 AWS S3：
+
+snippet::example.UploadController[project-base="doc-examples/example", source="main", indent="0", tags="consumer"]
+
+如果你在 multipart 控制器中收到 `StreamingFileUpload`，可以直接将其转发给对象存储，而无需先将其转换为本地文件或字节数组：
+
+snippet::example.UploadController[project-base="doc-examples/example", source="main", indent="0", tags="streaming"]
+
+如果内容已作为 `InputStream` 可用（例如在验证或转换传入请求流后），你可以直接上传，而无需先将其收集到字节数组中：
+
+snippet::example.ProfileService[project-base="doc-examples/example", source="main", indent="0", tags="input-stream-upload"]
+
+<1> 只要已知，请提供内容长度。这允许提供商直接流式传输内容；某些提供商操作需要它。特别是，同步 AWS S3 上传会缓冲长度未知的流，而 AWS S3 和 OCI multipart 分片上传需要声明内容长度。
+<2> 内容类型与元数据的工作方式与其他 api:objectstorage.request.UploadRequest[] 实现相同。
+
+An api:objectstorage.request.InputStreamUploadRequest[] returns the same stream instance without copying or buffering it.
+Do not access the stream while a blocking upload is running or until a 响应式 upload terminates. Provider implementations may close the stream; code that owns it should ensure it is closed after the upload completes.
+
+Because the same stream instance is used for the whole upload, automatic retries may require a stream that supports `mark` and `reset`. In particular, a synchronous AWS S3 upload with a non-repeatable stream can fail if the SDK retries after consuming part of the stream.
+
+== 获取文件
+
+snippet::example.ProfileService[project-base="doc-examples/example", source="main", indent="0", tags="retrieve"]
+
+<1> 获取操作返回 api:objectstorage.ObjectStorageEntry[]，你可以从中获得 `InputStream`。还有一个 `getNativeEntry()` 方法，可让你访问特定于云厂商的响应对象。
+
+如果你倾向于基于 URI 的解析，你可以通过 api:io.micronaut.core.io.ResourceResolver[] 获取同一个对象：
+
+[source,java]
+----
+ResourceResolver resourceResolver = new ResourceResolver(resourceLoaders);
+Optional<InputStream> logo = resourceResolver.getResourceAsStream("pictures://avatars/logo.png");
+----
+
+== 删除文件
+
+snippet::example.ProfileService[project-base="doc-examples/example", source="main", indent="0", tags="delete"]
+
+<1> 删除操作返回特定于云厂商的删除响应对象，以防你需要它。
+
+响应式
+
+请参阅专门的 <<preSignedUploads,预签名上传>> 章节，了解可移植、有时限的客户端上传请求。
+
+请参阅专门的 <<paginatedListing,分页列表>> 章节，了解提供商无关的逐页对象列表。

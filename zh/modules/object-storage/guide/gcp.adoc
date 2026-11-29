@@ -1,0 +1,40 @@
+> 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Google Cloud Storage](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-gcp)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/object-storage/guide/gcp.adoc  upstream_commit: ba305c2321cb5774229cc879383acc2aa721b25d  upstream_hash: 2c732af143e72747a441591bca2070c70c8aea2d  translated_at: 2026-11-30 -->
+
+要使用 https://cloud.google.com/storage[Google Cloud Storage]，你需要以下依赖：
+
+dependency:io.micronaut.objectstorage:micronaut-object-storage-gcp[]
+
+更多关于配置 GCP 项目的信息，请参阅 https://micronaut-projects.github.io/micronaut-gcp/latest/guide[Micronaut GCP 文档]。
+
+可用的对象存储特定配置选项如下：
+
+include::{includedir}configurationProperties/io.micronaut.objectstorage.googlecloud.GoogleCloudStorageConfiguration.adoc[]
+
+例如：
+
+.`src/main/resources/application-gcp.yml`
+[configuration]
+----
+include::doc-examples/example-java/src/test/resources/application-gcp.yml[]
+----
+
+`ObjectStorageOperations` 的具体实现是 api:objectstorage.googlecloud.GoogleCloudStorageOperations[]。
+
+你也可以通过 Micronaut 的 `ResourceLoader` 抽象来解析对象：
+
+* 命名存储 URI：`pictures://avatars/logo.png`
+* Google Cloud 别名 URI：`gs://pictures-bucket/avatars/logo.png`
+
+`gs:` 别名仅解析已在 `micronaut.object-storage.gcp` 下配置的存储桶。
+
+== 高级配置
+
+对于上述未指定的配置属性，你可以向应用添加一个实现 https://docs.micronaut.io/latest/guide/#events[`BeanCreatedEventListener`] 的 bean。例如：
+
+[source,java]
+----
+include::doc-examples/example-java/src/main/java/example/gcp/StorageOptionsBuilderCustomizer.java[tags="class"]
+----
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-object-storage-gcp.html[使用 Micronaut Object Storage API 在 Google Cloud Storage 中存储文件] 指南。

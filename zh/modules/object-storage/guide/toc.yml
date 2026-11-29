@@ -1,0 +1,21 @@
+# > 本文翻译自 Micronaut Object Storage 官方文档（3.1.x 分支基线，2026-11-30 锁定） [Object Storage – Object Storage](https://docs.micronaut.io/5.2.x/object-storage/#object-storage-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/object-storage/guide/toc.yml  upstream_commit: 43ef9582b6f0d5720bd1eeaae5068a5b411ca424  upstream_hash: 2ea5033172c6ba2eaa38933974f2bb578027b3b2  translated_at: 2026-11-30 -->
+
+introduction: 引言
+releaseHistory: 发布历史
+quickStart: 快速上手
+reactiveOperations: 响应式操作
+preSignedUploads: 预签名上传
+paginatedListing: 分页列表
+multipartUploads: 分片上传
+bucketManagement: 存储桶与容器管理
+metadataPersistence: 元数据持久化 SPI
+aws: Amazon S3
+azure: Azure Blob Storage
+gcp: Google Cloud Storage
+oracleCloud: Oracle Cloud Infrastructure (OCI) Object Storage
+local: 本地存储
+control-panel: 控制面板
+objectStorageGuides: 指南
+breaks: 破坏性变更
+repository: 仓库
