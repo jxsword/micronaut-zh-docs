@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut Cassandra 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Cassandra – GraalVM support](https://docs.micronaut.io/5.2.x/cassandra/#cassandra-graalvm)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/cassandra/guide/graalvm.adoc  upstream_commit: 0296dcce8ee8c52cc6ce6fc2d51f4c5a86e96aec  upstream_hash: 0848defe86b0a8c6073d63bc364aa321e93ed466  translated_at: 2026-11-29 -->
+
+
+Micronaut Cassandra 兼容 https://www.graalvm.org/[GraalVM]，因此无需任何额外配置即可创建原生镜像。
+
+NOTE: 更多信息请参阅用户指南中 https://docs.micronaut.io/latest/guide/index.html#graal[GraalVM] 一节。

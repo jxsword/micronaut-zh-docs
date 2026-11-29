@@ -1,0 +1,64 @@
+schema: v1
+upstream:
+  remote: https://github.com/micronaut-projects/micronaut-cassandra
+  baseline_commit: 0296dcce8ee8c52cc6ce6fc2d51f4c5a86e96aec
+  snapshot_date: '2026-11-29'
+files:
+- file: modules/cassandra/guide/additional.adoc
+  blob_sha: 71a8a37b4593d2653aaca362b437da278a7a5e19
+  size: 1325
+  status: current
+  zh: zh/modules/cassandra/guide/additional.adoc
+  paragraphs: 9
+  updated_at: '2026-11-29'
+- file: modules/cassandra/guide/graalvm.adoc
+  blob_sha: 0848defe86b0a8c6073d63bc364aa321e93ed466
+  size: 285
+  status: current
+  zh: zh/modules/cassandra/guide/graalvm.adoc
+  paragraphs: 2
+  updated_at: '2026-11-29'
+- file: modules/cassandra/guide/health.adoc
+  blob_sha: 78f653bd369e28929fd5854164f54de74a585aac
+  size: 1212
+  status: current
+  zh: zh/modules/cassandra/guide/health.adoc
+  paragraphs: 5
+  updated_at: '2026-11-29'
+- file: modules/cassandra/guide/introduction.adoc
+  blob_sha: 6d195ae35cc0b8567ef99e478681934d8ecd7ac3
+  size: 101
+  status: current
+  zh: zh/modules/cassandra/guide/introduction.adoc
+  paragraphs: 1
+  updated_at: '2026-11-29'
+- file: modules/cassandra/guide/releaseHistory.adoc
+  blob_sha: 27a32c8d794821198b94792d5480f7985d5dce77
+  size: 161
+  status: current
+  zh: zh/modules/cassandra/guide/releaseHistory.adoc
+  paragraphs: 2
+  updated_at: '2026-11-29'
+- file: modules/cassandra/guide/repository.adoc
+  blob_sha: c44680d761fc97722ba730443c2296b49e60755a
+  size: 130
+  status: current
+  zh: zh/modules/cassandra/guide/repository.adoc
+  paragraphs: 2
+  updated_at: '2026-11-29'
+- file: modules/cassandra/guide/setup.adoc
+  blob_sha: 4bdb86fcd01c123d9d9d50fe63ab3fd1e1259fec
+  size: 1823
+  status: current
+  zh: zh/modules/cassandra/guide/setup.adoc
+  paragraphs: 16
+  updated_at: '2026-11-29'
+- file: modules/cassandra/guide/toc.yml
+  blob_sha: 91aa785ca57b9f6ec952f1d476d4ebe8efe07629
+  size: 186
+  status: current
+  zh: zh/modules/cassandra/guide/toc.yml
+  paragraphs: 1
+  updated_at: '2026-11-29'
+ref: 5.2.x
+locked_at: '2026-11-29'

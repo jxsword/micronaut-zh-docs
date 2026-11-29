@@ -1,0 +1,66 @@
+> 本文翻译自 Micronaut Cassandra 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Cassandra – Setting up Cassandra](https://docs.micronaut.io/5.2.x/cassandra/#cassandra-setup)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/cassandra/guide/setup.adoc  upstream_commit: 0296dcce8ee8c52cc6ce6fc2d51f4c5a86e96aec  upstream_hash: 4bdb86fcd01c123d9d9d50fe63ab3fd1e1259fec  translated_at: 2026-11-29 -->
+
+[TIP]
+.使用 CLI
+====
+如果你正使用 Micronaut CLI 创建项目，提供 `cassandra` 特性即可在项目中包含 Cassandra 配置：
+----
+$ mn create-app my-app --features cassandra
+----
+====
+
+要启用 Cassandra 配置，请向应用添加以下依赖：
+
+dependency:io.micronaut.cassandra:micronaut-cassandra[version="{version}"]
+
+Micronaut 通过 https://docs.datastax.com/en/developer/java-driver/[Datastax Java Driver] 支持 Cassandra 配置。
+配置值可以如下面的示例那样通过属性源提供。属性名派生自
+https://docs.datastax.com/en/drivers/java/4.4/com/datastax/oss/driver/api/core/CqlSessionBuilder.html[CqlSessionBuilder] 的构建器方法。
+Micronaut 将创建一个 https://docs.datastax.com/en/drivers/java/4.4/com/datastax/oss/driver/api/core/CqlSession.html[CqlSession] bean。该 bean
+随后可注入任何其他 Micronaut bean。
+
+.提供单个配置
+[configuration]
+----
+cassandra:
+  default:
+    advanced:
+      metadata:
+        schema:
+          enabled: false
+    basic:
+      contact-points:
+        - "127.0.0.1:9042"
+        - "127.0.0.2:8042"
+      load-balancing-policy:
+        local-datacenter: datacenter1
+----
+
+可按如下方式配置多个 Cluster 实例：
+
+.提供多个配置
+[configuration]
+----
+cassandra:
+  default:
+    advanced:
+      metadata:
+        schema:
+          enabled: false
+    basic:
+      contact-points:
+        - "127.0.0.1:9042"
+      load-balancing-policy:
+        local-datacenter: datacenter1
+  secondary:
+    advanced:
+      metadata:
+        schema:
+          enabled: false
+    basic:
+      contact-points:
+        - "127.0.0.1:9043"
+      load-balancing-policy:
+        local-datacenter: datacenter2
+----

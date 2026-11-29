@@ -1,0 +1,32 @@
+> 本文翻译自 Micronaut Cassandra 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Cassandra – Additional Notes](https://docs.micronaut.io/5.2.x/cassandra/#cassandra-additional)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/cassandra/guide/additional.adoc  upstream_commit: 0296dcce8ee8c52cc6ce6fc2d51f4c5a86e96aec  upstream_hash: 71a8a37b4593d2653aaca362b437da278a7a5e19  translated_at: 2026-11-29 -->
+
+Datastax Cassandra 驱动使用 https://github.com/lightbend/config[lightbend/config] 在 `datastax-java-driver.\*` 字段下配置。
+
+为 Micronaut 创建的等效 bean 映射到你在 `application.conf` 中提供的 `cassandra.*.*`. 字段，但如果 `datastax-java-driver.\*` 值存在，该 bean 会回退使用这些值。
+
+这些配置值在底层提供给 https://docs.datastax.com/en/drivers/java/4.4/com/datastax/oss/driver/api/core/CqlSession.html[CqlSession]。Datastax 未提供映射全部可能配置键的类，但可提供值的完整列表见 https://github.com/datastax/java-driver/blob/4.x/core/src/main/java/com/datastax/oss/driver/api/core/config/DefaultDriverOption.java[DefaultDriverOption 枚举]。
+
+.datastax 配置位于 `lightbend/config` - application.conf
+[source,conf]
+----
+datastax-java-driver {
+    basic {
+        contact-points = [ "1.2.3.4:9042", "5.6.7.8:9042" ]
+        load-balancing-policy.local-datacenter = datacenter1
+    }
+}
+----
+
+.micronaut bean 配置
+[configuration]
+----
+cassandra:
+  default:
+    basic:
+      contact-points:
+        - "127.0.0.1:9042"
+        - "5.6.7.8:9042"
+      load-balancing-policy:
+        local-datacenter: datacenter1
+----

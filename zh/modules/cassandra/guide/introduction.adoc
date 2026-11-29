@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Cassandra 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Cassandra – Introduction](https://docs.micronaut.io/5.2.x/cassandra/#cassandra-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/cassandra/guide/introduction.adoc  upstream_commit: 0296dcce8ee8c52cc6ce6fc2d51f4c5a86e96aec  upstream_hash: 6d195ae35cc0b8567ef99e478681934d8ecd7ac3  translated_at: 2026-11-29 -->
+
+`micronaut-cassandra` 模块包含将 Micronaut 服务与 Cassandra 集成的支持。

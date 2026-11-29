@@ -1,0 +1,10 @@
+# > 本文翻译自 Micronaut Cassandra 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Cassandra – Cassandra](https://docs.micronaut.io/5.2.x/cassandra/#cassandra-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/cassandra/guide/toc.yml  upstream_commit: 0296dcce8ee8c52cc6ce6fc2d51f4c5a86e96aec  upstream_hash: 91aa785ca57b9f6ec952f1d476d4ebe8efe07629  translated_at: 2026-11-29 -->
+
+introduction: 介绍
+releaseHistory: 发布历史
+setup: 设置 Cassandra
+health: 健康检查
+additional: 附加说明
+graalvm: GraalVM 支持
+repository: 仓库

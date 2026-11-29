@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Cassandra 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Cassandra – Release History](https://docs.micronaut.io/5.2.x/cassandra/#cassandra-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/cassandra/guide/releaseHistory.adoc  upstream_commit: 0296dcce8ee8c52cc6ce6fc2d51f4c5a86e96aec  upstream_hash: 27a32c8d794821198b94792d5480f7985d5dce77  translated_at: 2026-11-29 -->
+
+本项目的版本发布列表（含发行说明）见：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]
