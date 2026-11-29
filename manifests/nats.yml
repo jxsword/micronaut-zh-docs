@@ -98,42 +98,42 @@ files:
 - file: modules/nats/guide/jetstream/keyvalue.adoc
   blob_sha: c23038206250b7a23424a9320947d7e4669d0cc9
   size: 1762
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/jetstream/keyvalue.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
 - file: modules/nats/guide/jetstream/keyvalue/kv_configuration.adoc
   blob_sha: e3e8ea929b188e0e5576028e8273cf3ed28bbb10
   size: 2046
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/jetstream/keyvalue/kv_configuration.adoc
   paragraphs: 14
   updated_at: '2026-11-29'
 - file: modules/nats/guide/jetstream/keyvalue/usage.adoc
   blob_sha: c24cfc4547995a2620dd5dce68693f030c6a902f
   size: 421
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/jetstream/keyvalue/usage.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
 - file: modules/nats/guide/jetstream/objectstore.adoc
   blob_sha: 3f10a24d7cc58f85c677cccce9c42ec838fac41d
   size: 352
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/jetstream/objectstore.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
 - file: modules/nats/guide/jetstream/objectstore/os_configuration.adoc
   blob_sha: ceb62de79340eeeb696dbbeb6fe4e9492b460197
   size: 1178
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/jetstream/objectstore/os_configuration.adoc
   paragraphs: 9
   updated_at: '2026-11-29'
 - file: modules/nats/guide/jetstream/objectstore/os_usage.adoc
   blob_sha: 43c07a92b8e3b1eaf9ffa4bdc8a00144db77b8bc
   size: 414
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/jetstream/objectstore/os_usage.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -154,28 +154,28 @@ files:
 - file: modules/nats/guide/jetstream/streams/js_consumer.adoc
   blob_sha: ec3d7fa6050c6c655f96cd5ce6a7fcf5855f4bff
   size: 1957
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/jetstream/streams/js_consumer.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
 - file: modules/nats/guide/jetstream/streams/js_consumer/pullconsumer.adoc
   blob_sha: e31c0857f8cae6e99efe5c7fb7dc5b1174041dba
   size: 772
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/jetstream/streams/js_consumer/pullconsumer.adoc
   paragraphs: 5
   updated_at: '2026-11-29'
 - file: modules/nats/guide/jetstream/streams/js_consumer/pushconsumer.adoc
   blob_sha: a920e15addffa7f824755be8e4fb28f7a99ba6f4
   size: 1202
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/jetstream/streams/js_consumer/pushconsumer.adoc
   paragraphs: 5
   updated_at: '2026-11-29'
 - file: modules/nats/guide/jetstream/streams/js_producer.adoc
   blob_sha: 868cb06f82ca3bb4af7c00ac16b455448ca2ce19
   size: 1093
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/jetstream/streams/js_producer.adoc
   paragraphs: 6
   updated_at: '2026-11-29'
@@ -238,7 +238,7 @@ files:
 - file: modules/nats/guide/repository.adoc
   blob_sha: f10e226dd6738bf53249fb9cae8bb07bf715b274
   size: 131
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/repository.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
@@ -266,7 +266,7 @@ files:
 - file: modules/nats/guide/toc.yml
   blob_sha: 6e3561d80891dfd415484e74f8d4de7f3a47e79e
   size: 1362
-  status: missing
+  status: current
   zh: zh/modules/nats/guide/toc.yml
   paragraphs: 1
   updated_at: '2026-11-29'

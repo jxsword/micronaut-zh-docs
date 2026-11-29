@@ -49,7 +49,7 @@ files:
 - file: modules/jms/guide/configuration/general.adoc
   blob_sha: 742b80fc9a23d8c3afaa449fb231f4f71aa97f99
   size: 1074
-  status: missing
+  status: current
   zh: zh/modules/jms/guide/configuration/general.adoc
   paragraphs: 5
   updated_at: '2026-11-29'
@@ -84,7 +84,7 @@ files:
 - file: modules/jms/guide/graalvm.adoc
   blob_sha: 32c91fb0b6c1e1702000ea20de3d47cd66deae2a
   size: 297
-  status: missing
+  status: current
   zh: zh/modules/jms/guide/graalvm.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
@@ -112,7 +112,7 @@ files:
 - file: modules/jms/guide/listenerRecovery.adoc
   blob_sha: 237101364011b22d8ba0a1394803e3610813366d
   size: 2677
-  status: missing
+  status: current
   zh: zh/modules/jms/guide/listenerRecovery.adoc
   paragraphs: 13
   updated_at: '2026-11-29'
@@ -140,7 +140,7 @@ files:
 - file: modules/jms/guide/repository.adoc
   blob_sha: c44680d761fc97722ba730443c2296b49e60755a
   size: 130
-  status: missing
+  status: current
   zh: zh/modules/jms/guide/repository.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
@@ -161,7 +161,7 @@ files:
 - file: modules/jms/guide/toc.yml
   blob_sha: 907a5441e8ea9039b53a90147448926080e4ffbf
   size: 873
-  status: missing
+  status: current
   zh: zh/modules/jms/guide/toc.yml
   paragraphs: 1
   updated_at: '2026-11-29'

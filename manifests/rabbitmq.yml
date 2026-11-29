@@ -7,7 +7,7 @@ files:
 - file: modules/rabbitmq/guide/breaks.adoc
   blob_sha: ec01c7cf4926c786eb2828f123becb444a4f1a4b
   size: 1326
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/breaks.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
@@ -35,21 +35,21 @@ files:
 - file: modules/rabbitmq/guide/consumer/consumerEvents.adoc
   blob_sha: 1a3a087514b45ffe7984b74adbf9496752561b57
   size: 1216
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/consumer/consumerEvents.adoc
   paragraphs: 13
   updated_at: '2026-11-29'
 - file: modules/rabbitmq/guide/consumer/consumerExceptions.adoc
   blob_sha: 273c13f343dabef8e3d05668d450fc92e3ce5fed
   size: 838
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/consumer/consumerExceptions.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
 - file: modules/rabbitmq/guide/consumer/consumerExecutor.adoc
   blob_sha: 41a55676cc72bcdc127c8264f298d9ca1e15a2b7
   size: 1791
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/consumer/consumerExecutor.adoc
   paragraphs: 11
   updated_at: '2026-11-29'
@@ -63,7 +63,7 @@ files:
 - file: modules/rabbitmq/guide/consumer/consumerMethods/consumerAcknowledge.adoc
   blob_sha: e9d2b31bd0a2c981a8cbce1e3e89002807fe2ad7
   size: 1341
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/consumer/consumerMethods/consumerAcknowledge.adoc
   paragraphs: 5
   updated_at: '2026-11-29'
@@ -119,14 +119,14 @@ files:
 - file: modules/rabbitmq/guide/health.adoc
   blob_sha: 915b6b8147a99477ac58134cca0b02a12109fc6c
   size: 1321
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/health.adoc
   paragraphs: 5
   updated_at: '2026-11-29'
 - file: modules/rabbitmq/guide/initialization.adoc
   blob_sha: 8afcdcfa0363cb6d70748961d31ac2c5ac40726a
   size: 1483
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/initialization.adoc
   paragraphs: 8
   updated_at: '2026-11-29'
@@ -140,7 +140,7 @@ files:
 - file: modules/rabbitmq/guide/metrics.adoc
   blob_sha: 3310eed91331f657ea07c5a3616c621614ca5915
   size: 567
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/metrics.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -217,63 +217,63 @@ files:
 - file: modules/rabbitmq/guide/rabbitmqGuides.adoc
   blob_sha: 1809099008a83115585def245ba4430e0250f9a1
   size: 157
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/rabbitmqGuides.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
 - file: modules/rabbitmq/guide/repository.adoc
   blob_sha: c44680d761fc97722ba730443c2296b49e60755a
   size: 130
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/repository.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
 - file: modules/rabbitmq/guide/rpc.adoc
   blob_sha: 79289472847fa331413ccadfd5d60a9d8cf5a2eb
   size: 515
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/rpc.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
 - file: modules/rabbitmq/guide/rpc/rpcClientSide.adoc
   blob_sha: 30761307849f76d57124eafa4b77c6339cb8f68a
   size: 976
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/rpc/rpcClientSide.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
 - file: modules/rabbitmq/guide/rpc/rpcConfiguration.adoc
   blob_sha: 97fe33221832c02e14fa1f67828a02b266409234
   size: 369
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/rpc/rpcConfiguration.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
 - file: modules/rabbitmq/guide/rpc/rpcServerSide.adoc
   blob_sha: 5020947822d951272d99b7d71afdd4504ddbd561
   size: 885
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/rpc/rpcServerSide.adoc
   paragraphs: 5
   updated_at: '2026-11-29'
 - file: modules/rabbitmq/guide/serdes.adoc
   blob_sha: 00af2870bed3763252405758c70e2876d99249eb
   size: 1139
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/serdes.adoc
   paragraphs: 3
   updated_at: '2026-11-29'
 - file: modules/rabbitmq/guide/serdes/custom.adoc
   blob_sha: 298849e9ee9b7a496683f90e58cc242c73790702
   size: 1500
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/serdes/custom.adoc
   paragraphs: 5
   updated_at: '2026-11-29'
 - file: modules/rabbitmq/guide/toc.yml
   blob_sha: f6be2e3629bf53a5f8d42effe64de95a297de9a0
   size: 1484
-  status: missing
+  status: current
   zh: zh/modules/rabbitmq/guide/toc.yml
   paragraphs: 1
   updated_at: '2026-11-29'

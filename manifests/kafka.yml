@@ -7,7 +7,7 @@ files:
 - file: modules/kafka/guide/controlPanel.adoc
   blob_sha: 68abcfac59de44b19274cef76119d8ac1ce03f56
   size: 313
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/controlPanel.adoc
   paragraphs: 3
   updated_at: '2026-11-29'
@@ -21,42 +21,42 @@ files:
 - file: modules/kafka/guide/kafkaApplications.adoc
   blob_sha: fdd6eb5540578fb81818e074ebf8add405e7ffd0
   size: 1496
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaApplications.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaApplications/kafkaDisabled.adoc
   blob_sha: 7558bb4974eaff0f8bf49df73142adb8d44f7812
   size: 619
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaApplications/kafkaDisabled.adoc
   paragraphs: 6
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaApplications/kafkaHealth.adoc
   blob_sha: e92507c9704d95d42c6be9a497e5758bd518ef15
   size: 1088
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaApplications/kafkaHealth.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaApplications/kafkaMetrics.adoc
   blob_sha: a16fe087dbb43be3a972aecec3945b7b620db0bf
   size: 974
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaApplications/kafkaMetrics.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaApplications/kafkaNewTopics.adoc
   blob_sha: e604e8fcf3adfec8191c5fdf41f6b3fae66b37b2
   size: 1427
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaApplications/kafkaNewTopics.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaApplications/kafkaTracing.adoc
   blob_sha: b664fb28afd21583f4af9dd23721998c8e3c4f0b
   size: 233
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaApplications/kafkaTracing.adoc
   paragraphs: 1
   updated_at: '2026-11-29'
@@ -119,63 +119,63 @@ files:
 - file: modules/kafka/guide/kafkaGuides.adoc
   blob_sha: e16d210510b956ab2f10ddeb95eb62d979e851f3
   size: 151
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaGuides.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener.adoc
   blob_sha: e97c21c2c4562c959fb9df2011e53c932dc9a1e6
   size: 3219
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener.adoc
   paragraphs: 22
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener/kafkaErrors.adoc
   blob_sha: 631caed41bcfcf9bd1f25a6893b0b6b4bb4d03cc
   size: 8769
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaErrors.adoc
   paragraphs: 56
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener/kafkaListenerBatch.adoc
   blob_sha: 4354ee52c8f6e0820f453a73901d8bda591fa05e
   size: 4718
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaListenerBatch.adoc
   paragraphs: 32
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener/kafkaListenerConfiguration.adoc
   blob_sha: 03cd9aa7364ffe1060c5e7e8bcd1f3fee2dc84e6
   size: 5267
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaListenerConfiguration.adoc
   paragraphs: 48
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener/kafkaListenerInterceptors.adoc
   blob_sha: ccd9cdfeca85125c631563f55b293ca89a7bca3a
   size: 1720
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaListenerInterceptors.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener/kafkaListenerMethods.adoc
   blob_sha: 7b6c8da387761e4ef470b9ccbe83739bf3f9a591
   size: 6677
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaListenerMethods.adoc
   paragraphs: 50
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener/kafkaListenerScope.adoc
   blob_sha: 3396257b81ba4d24cbaec8487d86b8b9a0d3274f
   size: 1001
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaListenerScope.adoc
   paragraphs: 9
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener/kafkaOffsets.adoc
   blob_sha: 9a39745df8ad75945e2d691368c8f897a2bdf429
   size: 4281
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaOffsets.adoc
   paragraphs: 20
   updated_at: '2026-11-29'
@@ -189,35 +189,35 @@ files:
 - file: modules/kafka/guide/kafkaListener/kafkaSeek/creatingKafkaSeekOperations.adoc
   blob_sha: c58da675ffe86c1993692260328266eafe31ca9c
   size: 625
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaSeek/creatingKafkaSeekOperations.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener/kafkaSeek/manualOffsetsWithMultipleTopics.adoc
   blob_sha: c0e89d9efd2f43a07c8fd74e7cc0c105ebfb3d6f
   size: 623
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaSeek/manualOffsetsWithMultipleTopics.adoc
   paragraphs: 3
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener/kafkaSeek/manuallyAssigningOffsetsFromAConsumerMethod.adoc
   blob_sha: 13d0b595ef726ac86f7d9579d8eda832aad7aeb7
   size: 1063
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaSeek/manuallyAssigningOffsetsFromAConsumerMethod.adoc
   paragraphs: 6
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener/kafkaSeek/manuallyAssigningOffsetsToAConsumerBean.adoc
   blob_sha: dea5b113118cbdda6ec4affcb788265df64684ad
   size: 1809
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaSeek/manuallyAssigningOffsetsToAConsumerBean.adoc
   paragraphs: 11
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaListener/kafkaSendTo.adoc
   blob_sha: 0b7309a5be782ca04b1bbf35c1572b4bd78b63fe
   size: 1675
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaListener/kafkaSendTo.adoc
   paragraphs: 14
   updated_at: '2026-11-29'
@@ -238,28 +238,28 @@ files:
 - file: modules/kafka/guide/kafkaStreams.adoc
   blob_sha: e0a46077ae8f3820f8444247164ef3999e9d08d6
   size: 7148
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaStreams.adoc
   paragraphs: 57
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaStreams/kafkaStreamExceptions.adoc
   blob_sha: c195302b5ae2ae40e92f7b6e4c87e18cb034ed3e
   size: 1692
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaStreams/kafkaStreamExceptions.adoc
   paragraphs: 10
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaStreams/kafkaStreamHealth.adoc
   blob_sha: ad46095243d36dd2b4ad2d8f20dfd1cbd74bf276
   size: 1556
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaStreams/kafkaStreamHealth.adoc
   paragraphs: 8
   updated_at: '2026-11-29'
 - file: modules/kafka/guide/kafkaStreams/kafkaStreamInteractiveQuery.adoc
   blob_sha: fffb5c451fda7c7b066eba1aa03ad5e39eb54fbe
   size: 1014
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/kafkaStreams/kafkaStreamInteractiveQuery.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -273,7 +273,7 @@ files:
 - file: modules/kafka/guide/repository.adoc
   blob_sha: c44680d761fc97722ba730443c2296b49e60755a
   size: 130
-  status: missing
+  status: current
   zh: zh/modules/kafka/guide/repository.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
