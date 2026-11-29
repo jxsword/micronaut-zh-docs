@@ -1,0 +1,125 @@
+> 本文翻译自 Micronaut JAX-RS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [JAX-RS – JAX-RS](https://docs.micronaut.io/5.2.x/jaxrs/#jaxrs-supportedApi)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jaxrs/guide/supportedApi.adoc  upstream_commit: 52827d7d06b085ca924179dc7e911fe82c606cd0  upstream_hash: a22a5b84282a34422359d720f14af182a895bff3  translated_at: 2026-11-30 -->
+
+截至撰写时，Micronaut JAX-RS 仅支持 `jakarta.ws.rs` 包及 `jakarta.ws.rs.core` 子包中定义的注解与类型。
+
+以下包中包含的全部接口、注解与类型均不受支持：
+
+* `jakarta.ws.rs.client`
+* `jakarta.ws.rs.container`
+* `jakarta.ws.rs.ext`
+
+==== 受支持的注解
+
+Micronaut JAX-RS 的工作方式是在编译期把 JAX-RS 注解定义转换为等价的 Micronaut 版本。
+
+.受支持的 JAX-RS 注解
+|===
+|JAX-RS 注解|目标注解|示例
+
+|link:{jaxrsapi}jakarta/ws/rs/Path.html[@Path]
+|link:{micronautapi}http/annotation/Controller.html[@Controller]
+|`@Path("/foo")` // on type
+
+|link:{jaxrsapi}jakarta/ws/rs/Path.html[@Path]
+|link:{micronautapi}http/annotation/UriMapping.html[@UriMapping]
+|`@Path("/foo")` // on method
+
+|link:{jaxrsapi}jakarta/ws/rs/HttpMethod.html[@HttpMethod]
+|link:{micronautapi}http/annotation/HttpMethodMapping.html[@HttpMethodMapping]
+|`@HttpMethod("TRACE")`
+
+|link:{jaxrsapi}jakarta/ws/rs/GET.html[@GET]
+|link:{micronautapi}http/annotation/Get.html[@Get]
+|`@GET @Path("/foo/bar")`
+
+|link:{jaxrsapi}jakarta/ws/rs/POST.html[@POST]
+|link:{micronautapi}http/annotation/Post.html[@Post]
+|`@POST @Path("/foo/bar")`
+
+|link:{jaxrsapi}jakarta/ws/rs/DELETE.html[@DELETE]
+|link:{micronautapi}http/annotation/Delete.html[@Delete]
+|`@DELETE @Path("/foo/bar")`
+
+|link:{jaxrsapi}jakarta/ws/rs/OPTIONS.html[@OPTIONS]
+|link:{micronautapi}http/annotation/Options.html[@Options]
+|`@OPTIONS @Path("/foo/bar")`
+
+|link:{jaxrsapi}jakarta/ws/rs/HEAD.html[@HEAD]
+|link:{micronautapi}http/annotation/Head.html[@Head]
+|`@HEAD @Path("/foo/bar")`
+
+|link:{jaxrsapi}jakarta/ws/rs/Consumes.html[@Consumes]
+|link:{micronautapi}http/annotation/Consumes.html[@Consumes]
+|`@Consumes("application/json")`
+
+|link:{jaxrsapi}jakarta/ws/rs/Produces.html[@Produces]
+|link:{micronautapi}http/annotation/Produces.html[@Produces]
+|`@Produces("application/json")`
+
+|link:{jaxrsapi}jakarta/ws/rs/PathParam.html[@PathParam]
+|link:{micronautapi}http/annotation/PathVariable.html[@PathVariable]
+|`@PathParam("foo")`
+
+|link:{jaxrsapi}jakarta/ws/rs/CookieParam.html[@CookieParam]
+|link:{micronautapi}http/annotation/CookieValue.html[@CookieValue]
+|`@CookieParam("myCookie")`
+
+|link:{jaxrsapi}jakarta/ws/rs/HeaderParam.html[@HeaderParam]
+|link:{micronautapi}http/annotation/Header.html[@Header]
+|`@HeaderParam("Content-Type")`
+
+|link:{jaxrsapi}jakarta/ws/rs/QueryParam.html[@QueryParam]
+|link:{micronautapi}http/annotation/QueryValue.html[@QueryValue]
+|`@QueryParam("myParam")`
+
+|link:{jaxrsapi}jakarta/ws/rs/DefaultValue.html[@DefaultValue]
+|link:{micronautapi}http/annotation/Bindable.html[@Bindable(defaultValue="..")]
+|`@DefaultValue("example")`
+
+|link:{jaxrsapi}jakarta/ws/rs/core/Context.html[@Context]
+|无等价物。向参数注入一个 bean。
+|`@Context`
+
+|===
+
+==== 可注入的参数类型
+
+除受支持的 JAX-RS 注解外，您还可以把以下 JAX-RS 类型用作资源或客户端定义的参数类型：
+
+* link:{jaxrsapi}/jakarta/ws/rs/core/HttpHeaders.html[jakarta.ws.rs.core.HttpHeaders]
+* link:{jaxrsapi}/jakarta/ws/rs/core/CacheControl.html[jakarta.ws.rs.core.CacheControl]
+* link:{jaxrsapi}/jakarta/ws/rs/core/Cookie.html[jakarta.ws.rs.core.Cookie]
+* link:{jaxrsapi}/jakarta/ws/rs/core/EntityTag.html[jakarta.ws.rs.core.EntityTag]
+* link:{jaxrsapi}/jakarta/ws/rs/core/Link.html[jakarta.ws.rs.core.Link]
+* link:{jaxrsapi}/jakarta/ws/rs/core/MediaType.html[jakarta.ws.rs.core.MediaType]
+* link:{jaxrsapi}/jakarta/ws/rs/core/SecurityContext.html[jakarta.ws.rs.core.SecurityContext]
+
+您还可以使用 link:{jaxrsapi}/jakarta/ws/rs/core/Context.html[@Context] 注解把任意 bean 注入资源类型的方法参数。
+
+NOTE: 目前不支持绑定到资源类型构造器参数的参数绑定。
+
+==== ResourceInfo
+
+link:{jaxrsapi}jakarta/ws/rs/container/ResourceInfo.html[ResourceInfo] 是一个 JAX-RS 上下文，注入它可以查看即将调用哪个资源类与方法。
+micronaut-jaxrs 模块通过 link:{micronautapi}runtime/http/scope/RequestScope.html[`@RequestScope`] bean link:{api}/io/micronaut/jaxrs/runtime/core/JaxRsResourceInfo.html[`JaxRsResourceInfo`] 支持它。
+
+RequestScope bean 的使用详见 https://guides.micronaut.io/latest/micronaut-scope-types.html[Scope type guide]。
+
+==== SecurityContext 与 Micronaut Security
+
+注入 link:{jaxrsapi}/jakarta/ws/rs/core/SecurityContext.html[SecurityContext] 时，默认注入的实例不感知 https://micronaut-projects.github.io/micronaut-security/latest/guide/[Micronaut Security]，`isUserInRole` 之类的方法始终返回 `false`。
+
+要将 JAX-RS 支持与 Micronaut Security 集成，请添加以下依赖：
+
+dependency:micronaut-jaxrs-server-security[scope="implementation",groupId="io.micronaut.jaxrs"]
+
+上述依赖就位后，若在 Micronaut Security 的 https://micronaut-projects.github.io/micronaut-security/latest/api/io/micronaut/security/authentication/Authentication.html#getRoles--[Authentication.getRoles()] 方法中找到该角色，`SecurityContext.isUserInRole` 方法将返回 `true`。
+更多信息见 https://micronaut-projects.github.io/micronaut-security/latest/guide/#retrievingAuthenticatedUser[Retrieving the authenticated user]。
+
+==== 受支持的返回类型
+
+您还可以在资源类中使用以下 JAX-RS API 返回类型：
+
+* link:{jaxrsapi}/jakarta/ws/rs/core/Response.html[jakarta.ws.rs.core.Response]
+* link:{jaxrsapi}/jakarta/ws/rs/core/StreamingOutput.html[jakarta.ws.rs.core.StreamingOutput]

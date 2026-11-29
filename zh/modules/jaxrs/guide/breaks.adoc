@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut JAX-RS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [JAX-RS – Breaking Changes](https://docs.micronaut.io/5.2.x/jaxrs/#jaxrs-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jaxrs/guide/breaks.adoc  upstream_commit: 52827d7d06b085ca924179dc7e911fe82c606cd0  upstream_hash: 50861d38d45052c018799e3695804c39513ed3e6  translated_at: 2026-11-30 -->
+
+=== Micronaut JAX-RS 4 版本
+
+Micronaut JAX-RS 4 迁移到 https://jakarta.ee/specifications/restful-ws/3.0//[Jakarta RESTful Web Services 3.0]。
+包命名空间从 `javax.ws.rs` 移动到 `jakarta.ws.rs`。
+此外，它使用传递依赖 `jakarta.ws.rs:jakarta.ws.rs-api` 而非 `org.jboss.resteasy:jaxrs-api`。
+
+因此，`io.micronaut.jaxrs.processor` 包中的注解映射器已更改为仅支持 `jakarta.ws.rs` 注解。
+本版本放弃对旧版 `javax.ws.rs` 注解的支持，用户需要迁移到 Jakarta 版本。

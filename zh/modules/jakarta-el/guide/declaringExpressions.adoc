@@ -1,0 +1,146 @@
+> 本文翻译自 Micronaut Jakarta EL 官方文档（1.1.x 分支基线，2026-11-30 锁定） [Jakarta EL – Declaring Expressions](https://docs.micronaut.io/5.2.x/jakarta-el/#jakarta-el-declaringExpressions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jakarta-el/guide/declaringExpressions.adoc  upstream_commit: 3243641a164a74aa2102db1f632afc6db9e20d50  upstream_hash: 6d99cd3d19ab22b829d0df93d272728167690af0  translated_at: 2026-11-30 -->
+
+本模块提供一小组注解，全部位于 `io.micronaut.el.annotation`：
+
+|===
+|注解 |用途
+
+|api:el.annotation.ELExpression[]
+|声明要编译的值表达式——`+${book.title}+`、复合表达式或字面量。可重复；放在类型、
+字段、方法或参数上。
+
+|api:el.annotation.ELMethodExpression[]
+|声明方法表达式——命名要调用方法的表达式，例如 `+${book.discounted(10)}+`——当调用方需要的是
+`jakarta.el.MethodExpression` 而非值时使用。
+
+|api:el.annotation.ELEnvironment[]
+|描述类或成员的表达式所处的环境：带类型的变量、导入的类与
+包、静态导入以及函数库。
+
+|api:el.annotation.ELVariable[]
+|在 `@ELEnvironment` 内为单个变量给出名称与静态类型，使其属性与方法编译为
+直接调用并在编译期检查。
+
+|api:el.annotation.ELFunctions[]
+|为表达式注册一个函数类，可选地置于命名空间前缀之下——每个 public static
+方法都成为一个函数。
+
+|api:el.annotation.ELFunction[]
+|当类不应导出每个静态方法时，把单个方法标记为函数，并赋予其专属名称与前缀——对 bean 的实例方法同样有效。
+|===
+
+表达式用可重复的 `@ELExpression` 声明在类型、字段、方法或参数上。
+该元素只是载体：处理器为每个表达式生成一个类，并为每个声明类生成一个注册表，把每个表达式字符串映射到其实现。
+
+snippet::example.CatalogExpressions[project-base="doc-examples/example", title="CatalogExpressions"]
+
+<1> `variables` 声明表达式所用变量的名称与静态类型。以这种方式声明的变量在求值时仍会在
+`ELContext` 中查找，但施加于它的每个属性访问、方法调用与强转都静态解析。类型未声明的成员在编译期报告。
+<2> `imports`、`importPackages` 与 `staticImports` 让类、包与静态导入字段
+对表达式可用，方式与语言定义的静态引用一致。在多个重载之中，编译期会选择参数与实参静态类型匹配得最好的那个——此处为 `Math.max`。
+<3> `functions` 列出一个类，其 public static 方法无需任何注解即成为函数，可选地置于命名空间前缀之下；`type` 是 `value` 的别名。用 `@ELFunction` 声明自身函数的类无需在本模块中列出，从其他模块列出时也保留其声明的名称与前缀。
+<4> 函数以其前缀调用。
+<5> 导入类的静态方法通过类名调用。
+<6> 规范第 2 章的集合操作（包括 lambda）与其他表达式一样编译。
+<7> 立即调用的 lambda 表达式，以及作为 `value` 别名的 `expression`。
+<8> 赋给变量并按名称调用的 lambda 表达式；分号操作符先求值赋值，再求值调用。
+<9> 带两个参数的 lambda 表达式，作为比较器传给 `sorted` 操作。
+
+函数就是普通的静态方法：
+
+snippet::example.TextFunctions[project-base="doc-examples/example", title="TextFunctions"]
+
+<1> `@ELFunction` 以方法自身名称把它声明为函数。类中一旦有方法被注解，就只有被注解的方法才是函数；没有注解方法的类在以 `@ELFunctions` 列出时暴露其全部 public static 方法。
+<2> `@ELFunction` 可用 `name`——即 `value` 的别名——为函数另起名称，并指定其专属命名空间前缀。
+
+=== bean 上的函数
+
+函数不必是静态的。类声明的 public 实例方法同样是函数，在 `ELContext` 于求值时提供的实例上调用——Micronaut bean 正是这样提供函数的：
+
+snippet::example.PricingService[project-base="doc-examples/example", title="PricingService"]
+
+<1> 普通 bean：无需任何列出。以 `@ELFunction` 声明的函数可被声明它的模块的表达式发现，与类顺序无关；其他模块的函数以 `@ELFunctions(type = ...)` 列出，并保留其声明的名称与前缀。
+<2> `@ELFunction` 把方法声明为函数，此处带有命名空间前缀；实例方法在实例上调用。类中一旦有方法被注解，就只有被注解的方法才是函数：bean 不会暴露它的每一个 public 方法。
+<3> 静态方法同样可作为函数，直接调用，此处用了另一名称。
+
+snippet::example.PricingExpressions[project-base="doc-examples/example", title="PricingExpressions"]
+
+<1> 环境只声明变量：函数无需声明。
+<2> 实例函数的调用，参数按其签名编译：名称或实参数量与函数不匹配的调用会使编译失败。
+<3> 两种函数混在同一表达式中。
+
+snippet::example.PricingExpressionsTest[project-base="doc-examples/example", title="PricingExpressionsTest"]
+
+<1> Micronaut 应用一次性地把其 bean 上下文注册为 `ELContext` 的 api:el.ELBeanProvider[]，此后每个 bean 都可声明函数。
+<2> 函数在 bean 上调用。
+<3> 没有容器时，实例以标准 `putContext` 按类型注册。
+<4> 两者皆无时，求值以说明该情况的 `ELException` 失败。
+
+NOTE: bean 上的函数是编译期构造。运行期解析的函数通过
+`io.micronaut.el.ELMethodExecutor` 服务解析；可选的反射执行器适配
+`jakarta.el.FunctionMapper` 契约，规范仅对静态方法定义该契约。
+
+`@ELEnvironment` 是 `jakarta.el.ELContext` 的编译期对应物。它声明在类上，或声明在持有表达式的成员上；后者情况下它叠加在类的环境之上。声明在方法上或其参数之一上的表达式，还会把方法的参数按其名称与声明的类型视为变量。
+
+NOTE: 生成的注册表对显式声明的预期类型精确匹配：以 `expectedType = String.class` 声明的表达式只对请求 `String.class` 时返回。基本类型与其包装类视为同一预期，因此 `double.class` 与 `Double.class` 相互匹配。推断出的表达式也为 `Object.class` 提供。当编译器无法推断出比 `Object` 更具体的类型时，生成的表达式采用调用方请求的类型并应用标准 EL 强转规则。
+
+WARNING: 任何包含 `+#{...}+` 的注解字符串都会被 Micronaut 当作它自己的可求值表达式。处理器会读回原始文本，因此 `+#{...}+` 在普通载体类中可用，但在 Micronaut bean 上 Micronaut 还会尝试用它自己的表达式语言编译它。对 `@ELExpression` 请优先使用 `+${...}+`：规范对两者的解析完全相同。您自己的注解可以配合 <<examples,示例与使用场景>> 中描述的处理器使用 `+#{...}+`。
+
+=== 处理器生成什么
+
+对 `${book.title}` 且 `book` 声明为 `Book` 的情况，生成的实现包含调用本身：
+
+[source,java]
+----
+public final class BookExpressions$Expression0 extends CompiledValueExpression {
+
+    public BookExpressions$Expression0() {
+        super("${book.title}", "${book[\"title\"]}", java.lang.String.class); // <1>
+    }
+
+    @Override
+    protected Object evaluate(ELContext context) {
+        return ((Book) ELResolution.resolveIdentifier(context, "book")).getTitle(); // <2>
+    }
+
+    @Override
+    public void setValue(ELContext context, Object value) {
+        ELResolution.setValue(context, (Book) ELResolution.resolveIdentifier(context, "book"), "title", value); // <3>
+    }
+}
+----
+
+<1> 原样书写的表达式、其规范形式（即 `equals` 所比较的内容）以及预期类型。
+<2> 标识符经上下文解析一次，然后属性以直接调用读取。
+<3> 当表达式是左值（lvalue）时生成 `setValue`、`getType`、`isReadOnly` 与 `getValueReference`。非左值的表达式继承基类行为，按规范要求以 `PropertyNotWritableException` 拒绝赋值。
+
+=== 编译期错误
+
+无法编译的表达式会使声明它的类的编译失败。消息携带表达式、错误在其中的位置以及类，让错误永远到不了运行期：
+
+[source,text]
+----
+Expressions.java:7: error: Unexpected token RCURL('}') in the expression [${ book.title + }] at the position 16 // <1>
+public class Expressions {
+       ^
+----
+
+<1> 声明类的文件与行、解析器消息、表达式与位置。
+
+复合方法表达式、未声明的函数、导入类没有的静态字段、对非左值的赋值，或混合集合元素与映射条目的构造，同样如此。
+
+变量的静态类型未声明的成员是警告而非错误，因为自定义 `jakarta.el.ELResolver` 可能在运行期提供它，访问随后就留在那里：
+
+[source,text]
+----
+warning: The type example.Book does not declare the property 'titel'; the access is left to the resolvers at runtime
+----
+
+标准解析器按键、索引或名称读取的类型——映射、集合、数组、资源束与 optional——不报告。
+
+=== 预期类型
+
+`expectedType` 命名每次求值结果被强转到的类型，遵循语言的标准强转规则。它可以省略：此时编译器从表达式的静态类型推断——`${book.discounted(10)}` 是 `Double`，因为 `discounted` 返回该类型；比较是 `Boolean`；
+复合表达式是 `String`；编译器不知道类型的表达式是 `Object`。对 `@ELMethodExpression` 的 `expectedReturnType` 同样适用，从调用推断。生成的
+`ExpressionFactory` 为该类型、其基本类型对应物与 `Object.class` 提供推断类型的表达式。

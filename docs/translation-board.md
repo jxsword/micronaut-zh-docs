@@ -103,6 +103,12 @@
 | jackson-xml | JACKSONXML-01 | 6+toc | 209 | 217 | — | current（jackson-xml 收口 100%） |
 | json-schema | JSONSCHEMA-01 | 16+toc | 2878 | 2889 | — | current（ref 2.3.x） |
 | json-schema | JSONSCHEMA-02 | 7 | 2639 | 2679 | — | current（json-schema 收口 100%） |
+| servlet | SERVLET-01 | 17+toc | 1906 | 1952 | — | current（servlet 收口 100%，ref 5.2.x） |
+| jaxrs | JAXRS-01 | 8+toc | 960 | 950 | — | current（jaxrs 收口 100%） |
+| guice | GUICE-01 | 5+toc | 489 | 493 | — | current（guice 收口 100%，ref 2.2.x） |
+| jakarta-el | JAKARTAEL-01 | 6+toc | 2929 | 2940 | — | current（ref 1.1.x） |
+| jakarta-el | JAKARTAEL-02 | 1 | 1144 | 1158 | — | current |
+| jakarta-el | JAKARTAEL-03 | 3 | 3037 | 2979 | — | current（jakarta-el 收口 100%） |
 
 - SEC-03（2026-11-23 完成）：29 文件七步全流程，validate 112 文件全绿（豁免 3 条均为既有跟踪：loginController 悬空 + wwwAuthenticate 上游不平衡 xref ×2）；**注入 4 锚**（[[oauth]]/[[openid-authorization-code]]/[[keys]] 消解 SEC-01/02 遗留豁免新消解 3 条 + [[openid-configuration]] 批内闭环）；批内裸 xref 3 处走 SEC-01 口径；validate 拦 ⑦ 邻接 ×1 与 ③ bean 口径 ×13 文件（新译大写 Bean 统一改小写，SEC-01 先例）；术语 +4（refresh token→刷新令牌、access token→访问令牌、Client Credentials Grant→客户端凭证许可、nonce 不译；state/issuer 试用撤回——词形通用致 ③ 误报）。详见 reports/batch-SEC-03.md。
 - **SEC-04（2026-11-23 完成，security 收口）**：28 文件七步全流程，validate 140 文件全绿；**security 145 条目全部处置完成（140 current + 5 skipped = 100%）**。注入 [[protectedResourceMetadata]] + **回溯补注入 5 锚**（runAs/jwks/ipPattern/interceptUrlMap/builtInEndpointsAccess——批内引用触发的既有页缺锚，B16/B30/SEC-02 先例第 3 次复用）；③ bean 口径修正 ×4。**全量渲染冒烟**：144/144 片段、10 锚闭环、failureCount 0；实测发现 render.mjs 两处内容缺口（无页分组键无标题页头致 5 导航死链 + 根层 securityRule/ldap 未入 toc 内容静默缺失）并修复（3ee6dde，回归对照四页逐字节一致）；「部分译文」横幅随 missingPage=0 消失。详见 reports/batch-SEC-04.md。
@@ -169,6 +175,7 @@
   - **GRAPHQL-01（13+toc，graphql 收口 100%）**：四件套拦 breaks 占位符计数差 1 处 + configuration 邻接 ×3；validate 拦 breaks ④ 版本标题 ×2（「版本」后缀）；**备案 mark-current 时序失误一次**（JMS-01 同型第二次，修复后复验一致）；[[data-loaders]] 首行注入闭环；③ 内省/类路径/配置属性落词。详见 reports/batch-GRAPHQL-01.md。
   - **GRPC-01（7+toc）+ GRPC-02（6 文件，grpc 收口 100%）**：四件套拦邻接 12 处（`}}（` 模式集中爆发——「即 X」/破折号改写口径）；validate 拦 JWT Metadata ④ 括注 + serviceDiscovery ⑦ URL 空格；GRPC-02 模块内互引 xref 规范化 2 处 + 双向锚注入闭环；[[injectingStubs]] 上游显式锚保留闭环；grpc 组收口双页 failureCount 0/悬空 0/HTTP 200。详见 reports/batch-GRPC-01/02.md。
   - **serde 组（SERDE-01/02/03 + JACKSONXML-01 + JSONSCHEMA-01/02，2026-11-30 三模块全 100%）**：serde 29 条目 3 批（why 基准表 + yamlQuick 读写特性 + protobuf 原型 + breaks 双版本清单；jacksonAnnotations 84 占位符大表；四件套拦生成期损坏 1 起 + 邻接 11 处 + protect 路径失误 1 次重跑）；jackson-xml 7 条目单批（P2 最小模块 209 词）；json-schema 24 条目 2 批（records 发现管线 + configurationValidator 校验器 + support 关键字矩阵；**备案 mark-current 时序失误第三次**，修复后复验一致）；serde 组收口三页 failureCount 0/悬空 0/三锚闭环/HTTP 200。**回溯注入 [[jacksonAnnotations]]（先例累计 14 次）**。详见 reports/batch-SERDE-01/02/03、JACKSONXML-01、JSONSCHEMA-01/02。
+  - **servlet 组（SERVLET-01 + JAXRS-01 + GUICE-01 + JAKARTAEL-01/02/03，2026-11-30 四模块全 100%，P2 全 11 模块收官）**：servlet 18 条目单批（WAR 部署/三容器/HTTP POJA launchd·systemd；[[jetty]]/[[tomcat]] 批内互引闭环）；jaxrs 9 条目单批（双注解映射大表）；guice 6 条目单批（绑定 EDSL 支持矩阵）；jakarta-el 11 条目 3 批 7110 词（P2 意外大模块——whyCompiled 基准页/runtimeParsing 沙箱安全页/examples 自定义注解页；[[quickStart]]→[[examples]]→[[runtimeParsing]]/[[reflection]] 三批预注入链全闭环）；四页收口 failureCount 0/悬空 0/HTTP 200；URL 前空格 ⑦ 集中 8 处（DATA-06 口径）、faq ③ 配置属性落散文（URL 括注显示文本不入 ③ 扫描集的实测口径）；**备案 mark-current 时序失误第四次**（修复后复验一致）。详见 reports/batch-SERVLET-01、JAXRS-01、GUICE-01、JAKARTAEL-01/02/03。
 
 ## 批次状态明细
 

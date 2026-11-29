@@ -1,0 +1,49 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – Working with the Servlet API](https://docs.micronaut.io/5.2.x/servlet/#servlet-servletApi)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/servletApi.adoc  upstream_commit: 502db5303321b4b14e865800d5a742f0b8333cae  upstream_hash: 348a44e988bd96dcdd7a5fa25f5796e0cb42fe59  translated_at: 2026-11-30 -->
+
+总体而言，构建应用时可以遵循 https://docs.micronaut.io/latest/guide/index.html#httpServer[documentation for the HTTP server]。默认 HTTP 服务器的所有非 Netty 专属特性在 Servlet 容器上应表现一致（如果发现差异请 https://github.com/micronaut-projects/micronaut-servlet/issues[Report an issue]）。
+
+Micronaut Servlet 内有一些额外的扩展，使使用 Servlet API 更容易，以下各节将详细介绍。
+
+=== 注入 Servlet 请求与响应
+
+您可以将 `HttpServletRequest` 与 `HttpServletResponse` 对象直接作为参数接收：
+
+.使用 Request 与 Response
+[source,java]
+----
+include::http-server-jetty/src/test/java/io/micronaut/servlet/jetty/docs/DocsController.java[tags=reqrep, indent=0]
+----
+
+<1> 请求对象
+<2> 响应对象
+
+=== 使用 Readable 与 Writable 简化 I/O 代码
+
+借助 Micronaut 的 `Readable` 与 `Writable` 接口，向响应写入与从请求读取可以简化：
+
+.使用 Readable 与 Writable
+[source,java]
+----
+include::http-server-jetty/src/test/java/io/micronaut/servlet/jetty/docs/DocsController.java[tags=imports, indent=0]
+
+include::http-server-jetty/src/test/java/io/micronaut/servlet/jetty/docs/DocsController.java[tags=writable, indent=0]
+----
+
+=== `@Part` 的 Multipart 支持
+
+通过 `io.micronaut.http.annotation.Part` 注解注入部分（part）的能力改进了 Multipart 支持。例如：
+
+
+.使用 `@Part`
+[source,java]
+----
+include::http-server-jetty/src/test/java/io/micronaut/servlet/jetty/docs/DocsController.java[tags=multipart, indent=0]
+----
+
+<1> 只需参数名与属性名匹配即可接收属性
+<2> 内容类型为 `application/json` 的部分可以绑定到 POJO
+<3> 您可以将部分作为文本读取
+<4> 您可以将部分作为 `byte[]` 读取
+<5> 您可以接收原始的 `jakarta.servlet.http.Part`
+<6> 您可以接收 Micronaut 的 `CompletedPart` 接口，它对 Netty 同样有效

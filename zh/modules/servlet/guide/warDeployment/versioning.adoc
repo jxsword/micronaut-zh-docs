@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – Container version considerations](https://docs.micronaut.io/5.2.x/servlet/#servlet-versioning)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/warDeployment/versioning.adoc  upstream_commit: 51b4c4ce3f08da49bdcb0afd0a1b9fea53fb2ae4  upstream_hash: 479d8f5235c7ca41db0fdb1fb42cf3506095a65b  translated_at: 2026-11-30 -->
+
+Micronaut 4.0.0 切换为对 Servlet API 类使用新的 `jakarta.servlet` 包。
+这意味着 Micronaut 4.0.0+ 的 WAR 文件无法在不支持 `jakarta.servlet` 包的 Servlet 容器上运行。
+
+例如，Tomcat 10 已切换到 `jakarta.servlet` 包，因此以 WAR 方式在 Tomcat 10 上运行需要 Micronaut 4.0.0。
+而 Micronaut 4.0.0 的 WAR 文件无法在 Tomcat 9 或更早版本上运行。
+
+如果您有基于 Micronaut 3 的 WAR 文件想部署到 Tomcat 10，需要把它部署到 `$CATALINA_BASE/webapps-javaee` 目录而不是通常的 `$CATALINA_BASE/webapps`，Tomcat 会执行到 jakarta.servlet 的转换。

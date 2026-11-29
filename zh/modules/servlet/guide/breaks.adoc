@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – Breaking Changes](https://docs.micronaut.io/5.2.x/servlet/#servlet-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/breaks.adoc  upstream_commit: d681ff85d4b5f448c40913bdfb545459bc6ec2f4  upstream_hash: 8dbf619a4e0453c0ba50c3e601f09c838cabe24d  translated_at: 2026-11-30 -->
+
+本节记录 Micronaut Servlet 各版本之间的破坏性变更：
+
+== Micronaut Servlet 5.0.0 版本
+
+=== 弃用移除
+
+- `io.micronaut.servlet.engine.DefaultServletHttpHandler(ApplicationContext) 之前弃用的 Singleton 构造器已被移除。
+改用 `DefaultServletHttpHandler(ApplicationContext, ConversionService)`。
+
+- 抽象类构造器 `io.micronaut.servlet.http.ServletHttpHandler(ApplicationContext)` 之前弃用的已被移除。
+改用 `ServletHttpHandler(ApplicationContext, ConversionService)`。
+
+== Micronaut Servlet 3.3.4 版本
+
+=== 绑定网络接口
+
+此前，默认 servlet 引擎会绑定到所有网络接口。
+这是一个安全风险。
+现在，默认 servlet 引擎只绑定 `localhost`。
+要恢复原功能，您需要配置 `micronaut.server.host`，或设置 `HOST` 环境变量。

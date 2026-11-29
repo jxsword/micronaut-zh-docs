@@ -1,0 +1,78 @@
+> 本文翻译自 Micronaut Jakarta EL 官方文档（1.1.x 分支基线，2026-11-30 锁定） [Jakarta EL – Why Micronaut Jakarta EL?](https://docs.micronaut.io/5.2.x/jakarta-el/#jakarta-el-whyCompiled)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jakarta-el/guide/whyCompiled.adoc  upstream_commit: f2851dfa31629d0b3dfef8b5d950722a1e69d25b  upstream_hash: 8ab959725573a6980452720b7e68c2b7451071c2  translated_at: 2026-11-30 -->
+
+本模块的目标是成为 Jakarta Expression Language 6.0 的完整构建期实现，在运行期不解析、不遍历树、不使用反射。相比解释型实现更可取的理由如下。
+
+==== 运行期性能
+
+`EvaluationBenchmark` JMH 基准对同一组表达式——从属性读取到带两个 lambda 表达式的流管线——进行评测，分别以编译后的 Micronaut Jakarta EL、其运行期解释器、Eclipse Expressly（参考实现）与 Apache Tomcat Jasper EL，各自针对其默认提供的上下文。概括一次运行结果的数字是全部基准平均求值时间的几何平均；其比值读作「平均比编译表达式慢多少倍」。
+
+// results:start
+OpenJDK 25.0.2 on Apple Silicon, JMH 1.37, 1 fork, 3 warmup and 5 measurement iterations of 1 s, average time:
+
+[cols="3,1,1"]
+|===
+|实现 |平均时间的几何平均 |相对编译栈
+
+|Micronaut compiled
+|9.26 ns
+|1.0x
+
+|Micronaut interpreted
+|101 ns
+|10.9x
+
+|Eclipse Expressly
+|388 ns
+|41.9x
+
+|Tomcat Jasper EL
+|473 ns
+|51.1x
+
+|===
+// results:end
+
+image::evaluation-benchmark-aggregate.svg[Geometric mean of the evaluation times per implementation, link="../img/evaluation-benchmark-results.svg"]
+
+在此次运行中，编译表达式的平均求值时间为 9.3 ns——比参考实现快约 42 倍，比 Tomcat 快约 51 倍。差距最窄处约 8 倍，即所有实现都在运行期解析之处（未以类型声明的 bean）；最宽处——一百倍乃至更多——出现在其他实现回退到反射的地方：对 `List` 或 `String` 的方法调用、被强转为函数式接口的 lambda 表达式、流管线。本模块的解释器（运行期创建表达式的回退路径）平均 101 ns——本身也比参考实现快近 4 倍——因为它针对同样的编译运行时遍历其树。
+
+解释器的数字是在 <<runtimeParsing,运行期解析的表达式>> 的沙箱仍对表达式触及的每个基础对象询问是否允许时测得的。现在只在解析走反射时才询问，因此内省 bean 的属性、映射访问或已注册方法不再为其付出代价：在同一台机器上对跑，解释表达式的几何平均快了约八分之一，裸属性读取快了约七分之一。编译表达式不经过沙箱，不受影响。
+
+点击图表可查看每个基准的图表；仓库的 `benchmarks` 模块包含基准工具，
+每个数字及其误差在对应的 `README.md` 中，并附 `./gradlew :micronaut-benchmarks:jmh` 的运行方式。
+
+==== 无反射
+
+声明变量的属性与方法编译为直接调用，动态类型通过 Micronaut 已生成的 bean 内省解析，操作数类型已知的操作符编译为 Java 操作符，传给方法的 lambda 表达式变成实现参数函数式接口的 Java lambda——没有 `LambdaExpression`、没有参数映射、没有 `java.lang.reflect.Proxy`。典型表达式所走的路径完全不用反射，这也意味着 GraalVM native image 无需任何配置；仅存的少量反射路径是规范以反射术语定义的那些，见 <<reflection,何时使用反射>>。这一点被持续验证：Java 测试套件与完整 TCK 也会编译进 native image 运行，使用 `./gradlew nativeTest`。
+
+==== 类型安全
+
+表达式在类编译时检查，而不是在请求到达时：
+
+* 声明类型没有的属性或方法是编译错误，而运行期由自定义解析器提供的成员是警告；
+* 静态类型无法强转为函数参数的实参是编译错误；
+* 省略的 `expectedType` 从表达式的静态类型推断，而因标识符未声明导致类型无法确定的表达式是编译错误，并告知您应声明什么；
+* 语法错误会报告表达式与位置，并指明声明它的类。
+
+==== 更小的运行时
+
+在源码中声明表达式的应用不带解析器：解析器是运行期永远看不到的构建期模块。表达式是一个生成的类，通过标准 `jakarta.el.ExpressionFactory` 按字符串查找它是 `switch`，而不是解析。
+
+==== 工作原理
+
+对于 <<quickStart,快速开始>> 中的表达式，注解处理器生成：
+
+[source,java]
+----
+@ELEnvironment(variables = @ELVariable(name = "book", type = Book.class))
+@ELExpression("Book: ${book.title} costs ${book.unitPrice}")
+
+protected Object evaluate(ELContext context) {
+    Book shared0 = (Book) ELResolution.resolveVariable(context, "book");
+    return "Book: " + Objects.toString(shared0.getTitle(), "")
+        + " costs " + String.valueOf(shared0.getUnitPrice());
+}
+----
+
+字符串由处理器解析了一次。`book` 解析一次并直接调用其 getter；拼接用的是 Java 自身的；结果无需强转即返回，因为其类型已与预期一致。运行期剩下的只是一个共享模块——强转、对仅在求值期定型值的操作符、对保持动态部分的解析以及带类型的流 API——而解释器针对同一运行时遍历其树，这也是它同样远超其他实现的原因。

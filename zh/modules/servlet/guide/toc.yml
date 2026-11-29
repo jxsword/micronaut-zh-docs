@@ -1,0 +1,21 @@
+# > 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – Servlet](https://docs.micronaut.io/5.2.x/servlet/#servlet-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/servlet/guide/toc.yml  upstream_commit: 502db5303321b4b14e865800d5a742f0b8333cae  upstream_hash: 1a97fd0fb9200b100720293cb5d43c6e2e052004  translated_at: 2026-11-30 -->
+
+introduction: 引言
+releaseHistory: 发布历史
+servletApi: 使用 Servlet API
+servletAnnotation: Servlet 注解支持
+warDeployment:
+  title: WAR 部署
+  versioning: 容器版本注意事项
+  externalConfig: 外部配置
+  warContext: WAR 上下文路径
+jetty: Jetty 服务器
+tomcat: Tomcat 服务器
+undertow: Undertow 服务器
+httpServer: 内建 Java HTTP 服务器运行时
+httpPoja: HTTP POJA 应用
+knownIssues: 已知问题
+faq: FAQ
+breaks: 破坏性变更
+repository: 仓库

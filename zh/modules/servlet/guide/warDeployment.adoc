@@ -1,0 +1,26 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – WAR Deployment](https://docs.micronaut.io/5.2.x/servlet/#servlet-warDeployment)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/warDeployment.adoc  upstream_commit: cd14d08d3f9098d0965b313d71162a74889ff288  upstream_hash: c98e68aa68dcf53200d216ae333ec5a7910c261f  translated_at: 2026-11-30 -->
+
+要以 WAR 文件部署，您需要对依赖做一些调整。
+
+首先，把您使用的服务器改为 `developmentOnly` 依赖（Maven 中为 `provided`）：
+
+dependency:io.micronaut.servlet:micronaut-http-server-jetty[scope="provided"]
+
+然后确保在构建配置中包含 `micronaut-servlet-engine` 依赖：
+
+dependency:io.micronaut.servlet:micronaut-servlet-engine[]
+
+接着修改构建配置以构建 WAR 文件。在 Gradle 中可以通过应用 WAR 插件完成：
+
+.应用 Gradle WAR 插件
+----
+plugins {
+    id "war"
+    id "application"
+}
+----
+
+之后即可构建 WAR 文件，并按容器提供的说明将其部署到 Servlet 容器。
+
+TIP: Micronaut 会通过 api:servlet.engine.initializer.MicronautServletInitializer[] 加载，它注册 api:servlet.engine.DefaultMicronautServlet[] 实例。

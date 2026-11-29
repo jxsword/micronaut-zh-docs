@@ -1,0 +1,44 @@
+To use https://www.eclipse.org/jetty/[Jetty] as a server add the following dependency:
+
+dependency:io.micronaut.servlet:micronaut-http-server-jetty[]
+
+NOTE: Jetty is supported with GraalVM native image
+
+NOTE: If you plan to produce a WAR file then the dependency should be `developmentOnly`.
+
+To customize the Jetty server you can use the following configuration properties:
+
+include::{includedir}configurationProperties/io.micronaut.servlet.jetty.JettyConfiguration.adoc[]
+
+
+Or you can register a `BeanCreatedEventListener`:
+
+.Jetty Server Customization
+[source,java]
+----
+include::http-server-jetty/src/test/java/io/micronaut/servlet/jetty/docs/JettyServerCustomizer.java[tags=imports, indent=0]
+
+include::http-server-jetty/src/test/java/io/micronaut/servlet/jetty/docs/JettyServerCustomizer.java[tags=class, indent=0]
+----
+
+=== Access Log Configuration
+
+To configure the https://eclipse.dev/jetty/documentation/jetty-12/programming-guide/index.html#pg-server-http-request-logging[Jetty Access Log]:
+
+.Jetty Access Log Configuration
+[configuration]
+----
+micronaut.server.jetty.access-log.enabled: true
+micronaut.server.jetty.access-log.filename: /tmp/access.log
+micronaut.server.jetty.access-log.retain-days: 10
+micronaut.server.jetty.access-log.pattern: >
+    %{client}a - %u %t "%r" %s %O
+----
+
+== Jetty support for https://logback.qos.ch/access.html[Logback access]
+
+If you want to use https://logback.qos.ch/access.html[Logback access] library with jetty you have to provide logback dependency on classpath:
+
+dependency:ch.qos.logback.access:logback-access-common[]
+
+By default, it will check for logback-access.xml in resources folder.

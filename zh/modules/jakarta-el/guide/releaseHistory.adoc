@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Jakarta EL 官方文档（1.1.x 分支基线，2026-11-30 锁定） [Jakarta EL – Release History](https://docs.micronaut.io/5.2.x/jakarta-el/#jakarta-el-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jakarta-el/guide/releaseHistory.adoc  upstream_commit: 0a0d2708bea35763665544015e94ea027b9c8acf  upstream_hash: 1338bf55748fbbb35200c3d6ee96c1a00b015aa8  translated_at: 2026-11-30 -->
+
+您可以在以下位置找到本项目的发布版本列表（含发布说明）：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]

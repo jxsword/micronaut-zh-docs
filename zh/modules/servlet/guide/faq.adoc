@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – FAQ](https://docs.micronaut.io/5.2.x/servlet/#servlet-faq)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/faq.adoc  upstream_commit: 3cfd7d2de8755bc92518bc569bd9c334c1a45b7e  upstream_hash: 0810adf4a861b359555867b747683f1fdb936560  translated_at: 2026-11-30 -->
+
+==== 在哪里可以找到源代码？
+
+您可以在以下仓库中找到本项目的源代码：
+
+https://github.com/{githubSlug}[https://github.com/{githubSlug}]
+
+==== 如何配置 Multipart 处理？
+
+Multipart 处理默认禁用。您可以通过以下配置属性启用：https://docs.micronaut.io/latest/guide/configurationreference.html#io.micronaut.http.server.HttpServerConfiguration$MultipartConfiguration[Multipart configuration properties]。
+
+==== 如何为嵌入式服务器配置静态资源处理？
+
+静态资源默认未启用。如何配置静态资源路径请参阅 https://docs.micronaut.io/latest/guide/index.html#staticResources[Serving Static Resources]。
+
+==== 如何为嵌入式服务器启用 HTTPS？
+
+HTTPS 配置属性请参阅 https://docs.micronaut.io/latest/guide/index.html#https[Securing the Server with HTTPS] 与 https://docs.micronaut.io/latest/api/io/micronaut/http/ssl/ServerSslConfiguration.html[ServerSslConfiguration] 的 https://docs.micronaut.io/latest/guide/configurationreference.html#io.micronaut.http.ssl.ServerSslConfiguration$DefaultKeyStoreConfiguration[configuration properties]。

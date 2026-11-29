@@ -1,0 +1,38 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – Tomcat Server](https://docs.micronaut.io/5.2.x/servlet/#servlet-tomcat)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/tomcat.adoc  upstream_commit: 2c421073da915ec7ab29508cae5788a69e7ac223  upstream_hash: 3be255098867842ad1f92bc82d12a862423e58ed  translated_at: 2026-11-30 -->
+
+[[tomcat]]
+要使用 https://tomcat.apache.org/[Tomcat] 作为服务器，请添加以下依赖：
+
+dependency:io.micronaut.servlet:micronaut-http-server-tomcat[]
+
+NOTE: Tomcat 支持 GraalVM native image
+
+NOTE: 如果您计划产出 WAR 文件，该依赖应为 `developmentOnly`。
+
+要定制 Tomcat 服务器，您可以使用以下配置属性：
+
+include::{includedir}configurationProperties/io.micronaut.servlet.tomcat.TomcatConfiguration.adoc[]
+
+
+或者您可以注册一个 `BeanCreatedEventListener`：
+
+.Tomcat 服务器定制
+[source,java]
+----
+include::http-server-tomcat/src/test/java/io/micronaut/servlet/tomcat/docs/TomcatServerCustomizer.java[tags=imports, indent=0]
+
+include::http-server-tomcat/src/test/java/io/micronaut/servlet/tomcat/docs/TomcatServerCustomizer.java[tags=class, indent=0]
+----
+
+=== 访问日志配置
+
+要配置 https://tomcat.apache.org/tomcat-10.1-doc/config/valve.html#Access_Logging[Tomcat Access Log]：
+
+.Tomcat 访问日志配置
+[configuration]
+----
+micronaut.server.tomcat.access-log.enabled: true,
+micronaut.server.tomcat.access-log.pattern: combined
+micronaut.server.tomcat.access-log.directory: /var/logs
+----

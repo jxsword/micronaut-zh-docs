@@ -1,0 +1,33 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – Servlet Annotation Support](https://docs.micronaut.io/5.2.x/servlet/#servlet-servletAnnotation)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/servletAnnotation.adoc  upstream_commit: 2c421073da915ec7ab29508cae5788a69e7ac223  upstream_hash: dffe00f4a73cb9aa3fe4119ff66a7fd5e093cd7c  translated_at: 2026-11-30 -->
+
+要使用 https://jakarta.ee/specifications/servlet/5.0/apidocs/jakarta/servlet/annotation/package-summary[Servlet APIs annotations] 注册 servlet、过滤器与监听器，首先需要添加以下注解处理器依赖：
+
+dependency:io.micronaut.servlet:micronaut-servlet-processor[scope="annotationProcessor"]
+
+之后可以使用 Servlet API 的以下注解将额外的 servlet、过滤器与监听器添加为 bean：
+
+* https://jakarta.ee/specifications/servlet/5.0/apidocs/jakarta/servlet/annotation/webfilter[@WebFilter] —— 适用于实现 `jakarta.servlet.Filter` 接口的类型。
+* https://jakarta.ee/specifications/servlet/5.0/apidocs/jakarta/servlet/annotation/webservlet[@WebServlet] —— 适用于实现 `jakarta.servlet.Servlet` 接口的类型。
+* https://jakarta.ee/specifications/servlet/5.0/apidocs/jakarta/servlet/annotation/weblistener[@WebListener] —— 适用类型见该注解的 javadoc。
+
+https://docs.micronaut.io/latest/api/io/micronaut/core/annotation/Order.html[@Order] 注解可用于控制注册顺序，进而控制过滤器顺序。例如取值为 https://docs.micronaut.io/latest/api/io/micronaut/core/order/Ordered.html#HIGHEST_PRECEDENCE[io.micronaut.core.order.Ordered.HIGHEST_PRECEDENCE] 时会让过滤器最先运行。
+
+NOTE: 使用 `HIGHEST_PRECEDENCE` 会阻止任何其他过滤器在您的过滤器之前运行。默认位置是 `0`，而 `HIGHEST_PRECEDENCE` == `Integer.MIN_VALUE`，因此建议使用介于 `HIGHEST_PRECEDENCE` 与 `LOWEST_PRECEDENCE` 之间的常量表示过滤器的位置。
+
+此外，您可以在 https://docs.micronaut.io/latest/guide/#factories[@Factory beans] 的方法上使用以下注解来实例化并注册 servlet 与过滤器：
+
+* ann:servlet.api.annotation.ServletBean[] —— 等价于 https://jakarta.ee/specifications/servlet/5.0/apidocs/jakarta/servlet/annotation/webservlet[@WebServlet]，但可应用于工厂方法以注册新 servlet。
+* ann:servlet.api.annotation.ServletFilterBean[] —— 等价于 https://jakarta.ee/specifications/servlet/5.0/apidocs/jakarta/servlet/annotation/webfilter[@WebFilter]，但可应用于工厂方法以注册新过滤器。
+
+以下示例添加一个具有最高优先级的新 Servlet 过滤器：
+
+.通过工厂添加过滤器
+snippet::io.micronaut.servlet.jetty.MyFilterFactory[tags="class", indent=0, project="http-server-jetty"]
+
+<1> 定义了一个 `@Factory` 工厂 bean
+<2> 使用 ann:servlet.api.annotation.ServletFilterBean[] 注解并定义了过滤器名
+<3> 定义了一个或多个映射。注意它们可以在必要时从属性占位符配置解析。
+<4> 定义了过滤器的顺序。
+
+NOTE: Servlet 过滤器不要与 https://docs.micronaut.io/latest/guide/#filters[Micronaut filters] 混淆。Servlet 过滤器始终在 Micronaut Servlet 之前运行，而后者再运行 Micronaut 过滤器，因此无法把 Servlet 过滤器放在 Micronaut 过滤器之后。

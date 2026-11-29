@@ -1,0 +1,228 @@
+> 本文翻译自 Micronaut Jakarta EL 官方文档（1.1.x 分支基线，2026-11-30 锁定） [Jakarta EL – Parsing at Runtime](https://docs.micronaut.io/5.2.x/jakarta-el/#jakarta-el-runtimeParsing)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jakarta-el/guide/runtimeParsing.adoc  upstream_commit: f2851dfa31629d0b3dfef8b5d950722a1e69d25b  upstream_hash: b90854803fb6912bc6addb1b583fc22f264a6aa5  translated_at: 2026-11-30 -->
+
+[[runtimeParsing]]
+只有当每个表达式都在编译期已知时，才能编译每一个表达式。当表达式字符串在运行期构建时，请添加解释器模块：
+
+dependency:micronaut-jakarta-el-interpreter[scope="runtimeOnly", groupId="io.micronaut.el"]
+
+它注册一个 `ELExpressionParser` 服务，`CompiledExpressionFactory` 会对没有生成源码提供的表达式咨询它。这类表达式在创建时解析一次，其树随后由解释器求值。
+
+解释器通过 `io.micronaut.el.ELMethodExecutor` 服务解析方法。解释器模块为常见的 String、集合、映射、数组、流与 optional 操作以及 Micronaut bean 内省提供直接执行器。要让任意的 public Java 方法、构造器与 `FunctionMapper` 函数可用，还需添加可选的反射执行器：
+
+dependency:micronaut-jakarta-el-interpreter-reflection[scope="runtimeOnly", groupId="io.micronaut.el"]
+
+== 不经反射贡献方法
+
+反射执行器不是让类型可调用的唯一方式。应用可以声明其表达式使用的方法、构造器与函数，解释器会直接分发它们。实现 api:el.ELMethodContributor[] 并在 `META-INF/services/io.micronaut.el.ELMethodContributor` 中命名它：
+
+snippet::example.BookMethods[project-base="doc-examples/example", title="BookMethods"]
+
+<1> 贡献者，在 `META-INF/services/io.micronaut.el.ELMethodContributor` 中命名。
+<2> 无参实例方法。
+<3> 单参实例方法，实参被强转到其声明的类型。
+<4> 双参实例方法。
+<5> 任意参数数量的实例方法，此处为可变参数数量：尾部实参打包为最后一个参数组件类型的数组。
+<6> 接收应用声明的函数式接口的方法，callout 10 说明如何实现它。
+<7> 静态方法，类被导入后可以 `${Math.abs(-7)}` 调用。
+<8> 构造器，可以 `${Book('Jakarta EL', 'reference', 20)}` 调用。
+<9> 函数，可以 `${fmt:shout('hi')}` 调用，它取代规范以 `java.lang.reflect.Method` 定义的 `jakarta.el.FunctionMapper` 查找。
+<10> lambda 表达式如何变成应用声明的接口的实例——这是编译期无法解析的唯一强转。
+<11> 贡献者的咨询顺序，遵循 Micronaut `Ordered` 契约。
+
+每个注册的形态相同——先声明签名，再写运行它的代码：
+
+|===
+|注册 |声明的内容
+
+|`method(type, name, returnType, call)`
+|无参实例方法
+
+|`method(type, name, returnType, first, call)`
+|单参实例方法
+
+|`method(type, name, returnType, first, second, call)`
+|双参实例方法
+
+|`method(type, name, returnType, parameterTypes, varArgs, invocation)`
+|任意参数数量的实例方法，设置 `varArgs` 时为可变参数数量（要求最后一个参数为数组）
+
+|`method(type, name, returnType, parameterTypes, varArgs, annotations, invocation)`
+|同上，并携带 `jakarta.el.MethodExpression` 通过 `MethodReference` 报告的注解
+
+|`staticMethod(type, name, returnType, call)`
+|无参静态方法
+
+|`staticMethod(type, name, returnType, first, call)`
+|单参静态方法
+
+|`staticMethod(type, name, returnType, first, second, call)`
+|双参静态方法
+
+|`staticMethod(type, name, returnType, parameterTypes, varArgs, invocation)`
+|任意参数数量的静态方法
+
+|`constructor(type, first, call)`
+|单参构造器，可以 `Type(argument)` 调用
+
+|`constructor(type, parameterTypes, varArgs, invocation)`
+|任意参数数量的构造器
+
+|`function(prefix, localName, declaringType, methodName, returnType, first, call)`
+|单参函数，可以 `prefix:localName(argument)` 调用；前缀为空时也可以 `localName(argument)` 调用
+
+|`function(prefix, localName, declaringType, methodName, returnType, parameterTypes, varArgs, invocation)`
+|任意参数数量的函数
+
+|`functionalInterface(type, factory)`
+|lambda 表达式如何变成应用声明的函数式接口的实例
+|===
+
+注册在接口上的方法对实现该接口的每个类型都可调用，因为注册表会把一个类型的超类型与接口所声明的内容合并进来。构造器不会这样被继承：它构造的是注册它的那个类型。
+
+注册在运行代码旁携带声明的签名，因为规范需要的是签名，而方法引用自身无法提供签名：1.6 节的重载选择、1.23 节的强转，以及 `jakarta.el.MethodExpression` 报告的元数据，都以声明的参数类型定义。api:el.ELMethodRegistry[] 完成其余工作——它选择重载、强转实参、打包可变参数部分，并构建一个与构建期编译的同一表达式相等的标识。
+
+它产出的方法可复用，因此调用点解析一次并在之后的每次求值中调用同一方法；只有重载名会按调用重新解析，因为此时由实参决定适用哪个重载。
+
+贡献者在内建执行器之前被咨询，远在反射执行器之前。它只运行一次——在表达式首次需要它注册的内容时——因此它看不到 `jakarta.el.ELContext`：依赖上下文的内容应放在 api:el.ELMethodExecutor[] 契约上，后者按调用解析方法。
+
+要完全排除某个执行器——部署中绝不能反射触及方法的场景，无论传递性依赖把什么放到了类路径上——在构造解析器时给定它可用的执行器：
+
+[source,java]
+----
+new CompiledExpressionFactory(List.of(),
+    new InterpretingELExpressionParser(List.of(new ContributedELMethodExecutor(List.of(new BookMethods())))));
+----
+
+WARNING: 运行期表达式是可执行的应用代码，不是沙箱化的数据。反射执行器在场时，标准 Jakarta EL 上下文可以构造导入的类并调用其 public 静态与实例方法。只从完全可信的源解析字符串；不可信用户能修改的操作符或数据库字段绝不能直接传给表达式工厂。
+
+为约束 CPU、内存与栈的使用，解析器拒绝超过 16,384 字符、超过 1,024 个令牌或嵌套深于 `ELParser.DEFAULT_MAX_DEPTH` 即 100 层的表达式。对工具生成的表达式，可用 `ELParser.parse(String, int)` 解析以提高深度。
+
+snippet::example.RuntimeExpressionTest[project-base="doc-examples/example", title="RuntimeExpressionTest"]
+
+<1> 属性只在运行期已知，因此任何声明都无法编译该表达式。
+<2> 工厂没有找到该字符串的生成源码，把它交给解释器。
+<3> 返回的是解释执行的表达式而非编译的表达式；它求值出同样的结果。
+
+没有该模块时，既非编译也非字面量表达式的表达式会被拒绝：
+
+[source]
+----
+jakarta.el.ELException: The expression '${book.title}' was not compiled. Declare it with @ELExpression so that it
+is compiled at compilation time, or add the micronaut-jakarta-el-interpreter module to parse it at runtime.
+----
+
+解释器不是该语言的第二套实现。它遍历的是编译器消费的同一棵抽象语法树——由同一个 `micronaut-jakarta-el-parser` 模块产出——并调用与生成代码相同的运行时，因此两者共享规范语义的同一个定义。编译路径保持为快速路径，解释路径是回退。
+
+解析器单独成模块的理由相同：编译器不是它唯一的消费者，任何需要检查表达式而不生成表达式的代码可以只依赖它。
+
+两条路径之间的一个差异并非缺陷。编译器从实参的 **静态** 类型选择重载，而解释器只有其运行期类型：`${Math.max(book.pages, 1)}` 编译为
+`Math.max(long, long)`，而在运行期 `Integer` 与 `Long` 对 `max(int,int)`、`max(long,long)`、
+`max(float,float)` 与 `max(double,double)` 匹配得同样好，这使该引用有歧义——对两个参考实现也是如此。因此，声明表达式可以解析运行期构建的字符串无法解析的重载。
+
+== bean 的可执行方法
+
+bean 内省不是编译器产出的类型描述的唯一形式。每个标注 `@Executable` 的方法——直接标注，或通过本身以它元注解的注解——都会编译进其 bean 的 `BeanDefinition`，而大量 bean 携带该元数据却不携带内省：一切被 AOP 通知的东西、框架为其自身分发标记为可执行的东西、调度方法、消息监听器。`micronaut-jakarta-el` 把 api:el.resolver.ExecutableMethodELExecutor[] 注册为
+`io.micronaut.el.ELMethodExecutor` 服务，因此 `${greeter.greet('world')}` 直接调用这类方法，
+无需反射，因此在 GraalVM native image 中无需反射注册，也完全不需要反射执行器在类路径上。
+
+它在 bean 内省之后被咨询——内省在存在时是更精确的描述——在反射执行器之前，后者仍是最后手段。既未内省也不是上下文 bean 的类型保持原样。
+
+与内省不同，可执行方法要经 bean 上下文到达，而应用可能运行不止一个上下文，因此执行器读取每次调用的上下文而非静态持有者。把它注册到表达式求值所用的 `ELContext`：
+
+[source,java]
+----
+context.putContext(BeanDefinitionRegistry.class, beanContext); // <1>
+----
+
+<1> `BeanContext.class` 同样可作为键；`BeanContext` 是一个 `BeanDefinitionRegistry`，这正是
+执行器所需的全部——它只读定义，从不查找或创建 bean。
+
+`new CompiledELContext(beanContext)` 会替您完成此事，并把执行器放入解析器
+链，使编译期编译的表达式以相同方式解析相同的方法。不携带注册表的上下文不是执行器能读取的上下文，因此它会拒绝，链像从前一样解析方法。
+
+=== 方法无法解析时
+
+注册 bean 上下文很容易被忘记，而忘记之后的表现曾是：一个明明存在的方法找不到。因此，没有执行器也没有解析器应答的方法会报告它本可经由哪些描述到达、哪些描述没有携带它，以及各自该如何处理。不携带 bean 上下文的上下文，且反射模块缺席时：
+
+[source]
+----
+jakarta.el.MethodNotFoundException: Cannot find the method 'greet' of com.example.Greeter accepting 1
+argument(s). No bean context is registered in this ELContext, so the executable methods of the bean definitions
+were not consulted: register one with context.putContext(BeanDefinitionRegistry.class, beanContext), or
+evaluate the expression with new CompiledELContext(beanContext). The type carries no bean introspection either:
+annotate it with @Introspected, and the method with @Executable, to have the method dispatched from generated
+metadata. No reflective executor is registered either, so the method was not looked up reflectively: add the
+micronaut-jakarta-el-interpreter-reflection module to resolve any public method.
+----
+
+已注册的 bean 上下文则声明自己，且它指出的补救措施是方法缺失的注解而非上下文：
+
+[source]
+----
+jakarta.el.MethodNotFoundException: Cannot find the method 'hidden' of com.example.Greeter accepting 1
+argument(s). com.example.Greeter is a bean of the bean context registered in this ELContext, but its definition
+carries no executable method named 'hidden': annotate the method with @Executable, directly or through an
+annotation meta-annotated with it, so that it is compiled into the bean definition. [...]
+----
+
+名称存在但参数数量不符时，会报告找到的签名以及未能选中任何一个的实参数量，因此不匹配的重载不会被误认为方法缺失。这些检查都不在表达式求值期间运行：每个检查只做一次，在即将抛错的路径上，且由哪个执行器解析方法保持不变。
+
+== 由不可信输入构建的表达式
+
+以 `@ELExpression` 声明的表达式是应用的源码，与周围代码同样可信。运行期构建的表达式字符串则不是，而规范动态解析属性、方法、静态成员与构造器：`${Runtime.getRuntime().exec(...)}` 是合法表达式，
+`${bean.getClass().getClassLoader()}` 也是。把解释器模块加到类路径绝不能把
+`ExpressionFactory.createValueExpression` 变成运行任意代码的途径。
+
+因此，解释器创建的每个表达式都在 api:el.ELSandbox[] 之下求值，只要表达式的解析走反射就会咨询它，且仅在此处：
+
+* `micronaut-jakarta-el-interpreter-reflection` 的反射执行器所解析的方法、静态方法、构造器或 `FunctionMapper` 函数；
+* 规范解析器以反射方式读取的属性：bean 的属性（包括 `Optional` 持有的属性）、record 组件、类的静态字段或静态导入的字段；
+* 本模块不认识的解析器所解析的属性、解析器复合体或应用包含的解析器，以及当上下文的解析器不是本模块构建的链时的所有属性，因为无法把这类解析器的行为与反射区分开。
+
+在这类访问之前会就基础对象询问，之后会就访问产出的值询问，使反射既不能作用于被拒类型、也不能把该类型的值交给表达式。没有任何成员按名称被拒：
+`getClass`、`getClassLoader` 与其他所有导向被拒类型的成员都会产出该类型的值，并在值上被拦下。默认值 `ELSandbox.standard()` 拒绝：
+
+* `java.lang.Class`、`ClassLoader`、`Module`、`ModuleLayer` 与 `Package`，以及它们的全部子类型；
+* `Runtime`、`Process`、`ProcessBuilder`、`ProcessHandle`、`System`、`Thread` 与 `ThreadGroup`；
+* `java.io.File`、`java.net.URI`、`java.net.URL`、`java.nio.file.Path` 与 `java.util.ServiceLoader`；
+* `jakarta.el.ELContext` 与 `jakarta.el.ELResolver`——表达式借以放宽自身沙箱的途径；
+* `java.lang.reflect`、`java.lang.invoke`、`java.lang.module`、`java.security`、`java.rmi`、
+  `javax.naming`、`javax.script`、`jdk` 与 `sun` 中的所有内容。
+
+应用在编译期描述的内容不经沙箱即可到达：其 bean 内省的属性、其 bean 的可执行方法、它以 `ELMethodContributor` 注册的方法，以及表达式索引的映射、列表与数组。它们只通向应用选择的地方，因此 `${book.type}` 返回内省的 `Book` 暴露的 `Class`，而以反射读取
+`Class` 的 `${book.type.name}` 被拒。操作符、强转、集合操作与 lambda 不受影响。触及被拒类型的表达式以 api:el.ELSandboxException[] 失败。Technology
+Compatibility Kit 在沙箱就位时通过。
+
+没有 `micronaut-jakarta-el-interpreter-reflection` 时没有任何方法以反射查找，留给沙箱的是规范的解析器，它们仍会读取任何 bean 的属性：`${bean.class}` 就是这类读取之一。
+
+编译期编译的表达式不经过沙箱，因此声明的表达式可以使用作者写下的任何内容，包括它以反射解析成员之处。
+
+要放宽、收窄或移除沙箱，在表达式求值所用的上下文上注册一个：
+
+[source,java]
+----
+context.putContext(ELSandbox.class, ELSandbox.UNRESTRICTED);
+----
+
+反射产出的值在其产生处检查，先于表达式对它做任何事：在没有内省的 bean 上，`${bean.type}` 无论被返回、作为实参传递、放入列表还是强转为字符串都会失败。不经反射到达表达式的被拒对象——来自内省或应用的集合——按应用暴露它的方式原样交付。
+
+沙箱约束表达式能触及什么；它不约束其触及的 bean 随后做什么，应用自己的方法选择接受的实参是它自己的事。它是防止运行期表达式逃出所给对象图的一种手段，不是允许求值攻击者所写表达式的许可证。
+
+== 有界解析
+
+解析器是递归下降实现，其产出的树被递归遍历，因此嵌套足够深的表达式会耗尽调用栈。`ELParser` 对嵌套超过 `ELParser.DEFAULT_MAX_DEPTH` 层（`ELParsingException` 之一）的表达式予以拒绝，解释器像报告其他语法错误一样报告它。人写的表达式不会接近该限制；对工具生成的表达式，用 `ELParser.parse(expression, maxDepth)` 解析以提高限制。
+
+解释器把它解析过的树保存在有界缓存中，因此源源不断的不同表达式字符串不会撑大堆。
+
+== 有意的行为分歧
+
+有四种行为与 Expressly、Tomcat Jasper EL 或两者不同。每一处都是规范留白之处，Technology Compatibility Kit 两种读法都通过，因此这里保留的是最不令人意外的读法。
+
+* 左操作数为 null 的关系操作符，其右操作数仍会被求值，因此 `${null gt x}`
+  会报告 `x` 无法解析，`${null gt (y=1)}` 会执行赋值。两个参考实现都会跳过它并回答 `false`；规范只规定 `&&`、`||` 与 `?:` 短路。
+* 集合或映射构造按书写顺序迭代，因此 `${{'b','a'}}` 为 `[b, a]`。两个
+  参考实现使用 hash set 与 hash map，其顺序既非书写顺序也非排序顺序。
+* `${null[expr]}` 的索引会被求值。Expressly 跳过它，Tomcat 对 null 基对象直接拒绝。
+* 字面文本中的反斜杠遵循 1.2.2 节的转义且仅此而已，因此 `\'` 保持 `\'`，
+  而 `\\` 变为 `\`。Expressly 丢弃所有反斜杠，Tomcat 把 `\\` 保持为 `\\`。

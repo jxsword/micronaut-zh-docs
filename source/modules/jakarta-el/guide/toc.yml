@@ -1,0 +1,18 @@
+introduction:
+  title: Introduction
+whyCompiled:
+  title: Why Micronaut Jakarta EL?
+releaseHistory: Release History
+quickStart:
+  title: Quick Start
+declaringExpressions:
+  title: Declaring Expressions
+declaringBeans:
+  title: Declaring Beans
+examples:
+  title: Examples and Use Cases
+runtimeParsing:
+  title: Parsing at Runtime
+reflection:
+  title: When Reflection Is Used
+repository: Repository

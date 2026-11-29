@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – Known Issues](https://docs.micronaut.io/5.2.x/servlet/#servlet-knownIssues)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/knownIssues.adoc  upstream_commit: 38d0703b6d1bc573dfd653a45130316897daeebc  upstream_hash: e000696ec29fe5021eaf8c0e8cf8cdd2bdc8d81e  translated_at: 2026-11-30 -->
+
+Micronaut Framework 的 Servlet 集成存在一些已知问题。
+
+=== HttpProxyClient 与服务器过滤器
+
+目前无法在 Servlet 过滤器中使用 HttpProxyClient。
+
+=== 重新读取请求体的错误处理器
+
+需要重新解析请求体的本地错误处理器在基于 Servlet 的应用中无法工作。
+请求体从请求输入流读取，为错误处理器再次解析它会失败。

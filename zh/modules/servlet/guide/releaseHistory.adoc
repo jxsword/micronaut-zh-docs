@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – Release History](https://docs.micronaut.io/5.2.x/servlet/#servlet-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/releaseHistory.adoc  upstream_commit: 78f1131cf883eb938d3a0586a1426886b1ab068a  upstream_hash: 27a32c8d794821198b94792d5480f7985d5dce77  translated_at: 2026-11-30 -->
+
+您可以在以下位置找到本项目的发布版本列表（含发布说明）：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]

@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Guice 官方文档（2.2.x 分支基线，2026-11-30 锁定） [Guice – Quick Start](https://docs.micronaut.io/5.2.x/guice/#guice-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/guice/guide/quickStart.adoc  upstream_commit: e10346f3cd01169282e5d3baafcdf784c5472526  upstream_hash: e5c72112ba0c137d08be210b277f48473e3fda11  translated_at: 2026-11-30 -->
+
+要使用本模块，请添加以下注解处理器：
+
+dependency:io.micronaut.guice:micronaut-guice-processor[scope="annotationProcessor"]
+
+然后添加 `micronaut-guice` 模块：
+
+dependency:io.micronaut.guice:micronaut-guice[scope="compile"]

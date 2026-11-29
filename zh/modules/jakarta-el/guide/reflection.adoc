@@ -1,0 +1,31 @@
+> 本文翻译自 Micronaut Jakarta EL 官方文档（1.1.x 分支基线，2026-11-30 锁定） [Jakarta EL – When Reflection Is Used](https://docs.micronaut.io/5.2.x/jakarta-el/#jakarta-el-reflection)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jakarta-el/guide/reflection.adoc  upstream_commit: f2851dfa31629d0b3dfef8b5d950722a1e69d25b  upstream_hash: 67d5d0f25f1bc0e90ec9268e247b945c124d33e4  translated_at: 2026-11-30 -->
+
+[[reflection]]
+典型编译表达式所走的路径——声明的变量、内省的 bean、操作符、lambda
+表达式、流以及表达式查找本身——完全不用反射。运行期解析的表达式对常见值与内省 bean 使用相同的直接执行器；任意反射执行由 `micronaut-jakarta-el-interpreter-reflection` 单独提供。
+
+反射被允许存在于何处是模块的属性。`micronaut-jakarta-el-parser` 与
+`micronaut-jakarta-el-interpreter` 完全不点名任何 `java.lang.reflect` 类型：解释器只通过
+`ELMethodExecutor` 服务分发。`micronaut-jakarta-el-interpreter-reflection` 是按反射分发所属之处，它以服务的形式贡献反射执行器与链中的反射 `ELResolver`，因此其他模块在编译期都不依赖它。`micronaut-jakarta-el-processor` 只在编译期反射，从不在运行期。
+
+`micronaut-jakarta-el` 中剩下的反射，要么是规范或 Jakarta EL API 把它放在那里，要么从不用于分发运行期解析的表达式：
+
+* 经标准解析器调用没有 bean 内省的类型的方法或读取其属性——请用 `@Introspected` 标注该类型（方法用 `@Executable`），把这一工作移到生成的分发；
+* 可选反射执行器在场时的运行期解析方法与 `jakarta.el.FunctionMapper` 函数；映射器的契约与 `jakarta.el.ExpressionFactory.getInitFunctionMap` 一样，以
+  `java.lang.reflect.Method` 术语声明；
+* `MethodExpression` 元数据：`getMethodInfo` 与 `getMethodReference` 以反射方式报告名称、返回类型、参数类型与注解——对编译的表达式与反射支撑的表达式都如此——而 `invoke`
+  本身是生成代码，从不反射；
+* 把 lambda 表达式强转为应用声明的函数式接口——当接收它的方法由解析器链在求值期选择、接口在此之前未知时。针对编译器可解析的参数类型书写的 lambda 会直接编译进该接口，而平台的函数式接口——`Supplier`、`Function`、`BiFunction`、`UnaryOperator`、
+  `BinaryOperator`、`Consumer`、`BiConsumer`、`Predicate`、`BiPredicate`、`Comparator`、`Runnable` 与
+  `Callable`——不经反射即可实现；
+* 通过 `PropertyEditor` 强转字符串；
+* 没有注册直接执行器且反射执行器缺席的运行期解析方法会直接解析失败；它不会默默回退到反射。
+
+这条边界靠检查而非描述来守住：每个模块都带着 https://github.com/micronaut-projects/errorprone-no-reflection[errorprone-no-reflection] 的 `NoReflection` 检查编译，一旦出现触及反射的调用即编译失败，并指明其类型。该检查匹配调用所解析到的方法而非源码的书写方式，因此也能抓住看似不是反射的情形，例如合成注解、按名称强转枚举或读取类的接口。
+`micronaut-jakarta-el-interpreter-reflection` 与 `micronaut-jakarta-el-processor` 在其构建中被允许使用，加载运行期扩展服务的模块也被允许。其他任何例外都以 `@SuppressWarnings("NoReflection")` 标注在持有调用结果的变量上，旁边写明理由。
+
+即便这些也经由按类的方法缓存提供，因此保持快速——`staticMethod` 与
+`stringMethods` 基准会运行它们——但 native image 需要把涉及的类型注册为反射。
+
+TIP: 要让某个方法调用避开反射路径，请用 `@Executable` 标注方法使其进入其类型的 bean 内省，或提供由生成分发支撑的 `ELMethodExecutor`。

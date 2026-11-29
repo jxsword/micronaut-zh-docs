@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut Jakarta EL 官方文档（1.1.x 分支基线，2026-11-30 锁定） [Jakarta EL – Introduction](https://docs.micronaut.io/5.2.x/jakarta-el/#jakarta-el-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jakarta-el/guide/introduction.adoc  upstream_commit: 3243641a164a74aa2102db1f632afc6db9e20d50  upstream_hash: 030d3a42b23724f0911f18213c5c319e53ff9509  translated_at: 2026-11-30 -->
+
+Micronaut Jakarta EL 是
+https://jakarta.ee/specifications/expression-language/6.0/jakarta-expression-language-spec-6.0[Jakarta Expression Language 6.0]
+规范的一种实现，其表达式与 bean 解析在 **编译期** 准备完成，借助
+https://micronaut-projects.github.io/micronaut-sourcegen/latest/guide/[Micronaut SourceGen] 与注解
+处理器。
+
+解释型实现会解析表达式字符串、构建抽象语法树并在每次求值时遍历它，沿途反射解析每个属性。本模块把这一切移到编译期：
+
+* 每个声明的表达式都变成一个生成的 `jakarta.el.ValueExpression` 或 `jakarta.el.MethodExpression`，
+其方法体就是表达式的编译形态，因此求值时无需解析、无需遍历树；
+* 每个 `@Introspected` 类型都通过 Micronaut 已为其生成的 bean 内省解析，取代
+`jakarta.el.BeanELResolver` 的反射查找；
+* 每个在编译期已知类型的属性访问、方法调用、函数调用与静态引用都变成直接的 Java 调用。
+
+注解处理器面向 Java、Groovy 与 Kotlin 运行，并为三者生成相同的表达式类；Java 构建还会以可读的生成源码形式获得它们。
+
+该实现通过 Jakarta Expression Language 6.0 Technology Compatibility Kit——360 项测试，零失败、零跳过——并在每次构建中以三种模式运行：编译期生成的表达式、带服务加载直接执行器的无反射解释器，以及带可选反射执行器的解释器。一个工作流发布编译运行结果的证据。
+
+NOTE: 公开 API（包括注解）标记为 `@Experimental`：在首个稳定版本发布前，它可能在次要版本之间变化。

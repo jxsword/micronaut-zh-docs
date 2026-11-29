@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut JAX-RS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [JAX-RS – Quick Start](https://docs.micronaut.io/5.2.x/jaxrs/#jaxrs-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jaxrs/guide/quickStart.adoc  upstream_commit: 52827d7d06b085ca924179dc7e911fe82c606cd0  upstream_hash: b3531f9c50afb49473e05d99e15d5b15b6e054e9  translated_at: 2026-11-30 -->
+
+要使用本项目，您需要向任意 Micronaut 项目添加以下注解处理器：
+
+dependency:micronaut-jaxrs-processor[scope="annotationProcessor",groupId="io.micronaut.jaxrs"]

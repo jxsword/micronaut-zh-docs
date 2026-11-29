@@ -1,0 +1,48 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – Jetty Server](https://docs.micronaut.io/5.2.x/servlet/#servlet-jetty)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/jetty.adoc  upstream_commit: f7c89b58267043749f8a70583bb92f924d29cece  upstream_hash: 81bf52f4f1f3800abf903e25d1070c8026f20fff  translated_at: 2026-11-30 -->
+
+[[jetty]]
+要使用 https://www.eclipse.org/jetty/[Jetty] 作为服务器，请添加以下依赖：
+
+dependency:io.micronaut.servlet:micronaut-http-server-jetty[]
+
+NOTE: Jetty 支持 GraalVM native image
+
+NOTE: 如果您计划产出 WAR 文件，该依赖应为 `developmentOnly`。
+
+要定制 Jetty 服务器，您可以使用以下配置属性：
+
+include::{includedir}configurationProperties/io.micronaut.servlet.jetty.JettyConfiguration.adoc[]
+
+
+或者您可以注册一个 `BeanCreatedEventListener`：
+
+.Jetty 服务器定制
+[source,java]
+----
+include::http-server-jetty/src/test/java/io/micronaut/servlet/jetty/docs/JettyServerCustomizer.java[tags=imports, indent=0]
+
+include::http-server-jetty/src/test/java/io/micronaut/servlet/jetty/docs/JettyServerCustomizer.java[tags=class, indent=0]
+----
+
+=== 访问日志配置
+
+要配置 https://eclipse.dev/jetty/documentation/jetty-12/programming-guide/index.html#pg-server-http-request-logging[Jetty Access Log]：
+
+.Jetty 访问日志配置
+[configuration]
+----
+micronaut.server.jetty.access-log.enabled: true
+micronaut.server.jetty.access-log.filename: /tmp/access.log
+micronaut.server.jetty.access-log.retain-days: 10
+micronaut.server.jetty.access-log.pattern: >
+    %{client}a - %u %t "%r" %s %O
+----
+
+== Jetty 对 https://logback.qos.ch/access.html[Logback access] 的支持
+
+如果您想在 jetty 中使用 https://logback.qos.ch/access.html[Logback access] 库，必须在类路径上提供 logback 依赖：
+
+dependency:ch.qos.logback.access:logback-access-common[]
+
+默认情况下，它会检查 resources 文件夹中的 logback-access.xml。

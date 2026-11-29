@@ -1,0 +1,38 @@
+> 本文翻译自 Micronaut Guice 官方文档（2.2.x 分支基线，2026-11-30 锁定） [Guice – Importing Guice Modules](https://docs.micronaut.io/5.2.x/guice/#guice-modules)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/guice/guide/modules.adoc  upstream_commit: 0191e84165c157998afa033117e662b8476835f0  upstream_hash: f5224bf798193ad589afb9111b683fc963cd0af0  translated_at: 2026-11-30 -->
+
+Micronaut 基于来自编译期元数据的隐式绑定，绑定在运行期根据可用类型解析。Guice 使用显式绑定，以模块的形式把一种类型的绑定写到另一种类型。
+
+这些 Guice 模块通常继承 `com.google.inject.AbstractModule` 并使用 https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Binder.html[Guice Binding EDSL]。
+
+该集成允许您导入为 Guice 编写的模块，并在 Micronaut 应用中使用它们。
+
+通过在 `Application` 类（或任何作为应用逻辑中心的类）上声明 ann:guice.annotation.Guice[] 注解，您可以导入既有的 Guice 模块。例如给定以下模块：
+
+.导入 Guice 模块
+snippet::io.micronaut.guice.doc.examples.bindings.annotations.CreditCardProcessorModule[tags="class", indent=0]
+
+[.lang-python]
+NOTE: Python 模块实现 `com.google.inject.Module` 接口，并通过传递给 `configure` 的 `Binder` 进行绑定，而不是继承 `AbstractModule` 并使用其继承的 `bind(...)`。被绑定的类型与绑定注解就是 Python 类与注解函数本身。
+
+您可以声明：
+
+.使用 `@Guice` 注解
+snippet::io.micronaut.guice.doc.examples.bindings.annotations.Application[tags="imports,class", indent=0]
+
+<1> ann:guice.annotation.Guice[] 注解用于包含 `CreditCardProcessorModule`。
+
+上述代码就位后，您可以把 Guice 模块绑定中声明的任意类型依赖注入到您自己的代码中。
+
+NOTE: 如果模块有构造器参数，这些参数也需要被 https://docs.micronaut.io/latest/guide/#beans[declared as beans] 或 https://docs.micronaut.io/latest/guide/#beanImport[imported]。
+
+TIP: 如果您只想在特定环境（例如 `TEST` 或 `DEVELOPMENT`）导入模块，请使用 `@Guice` 注解的 `environments` 成员。
+
+
+您可以注册一个或多个模块。模块的安装顺序由注解中 `modules` 数组的顺序决定。
+
+注意，注册绑定时目标类型（上例中的 `to(PayPalCreditCardProcessor.class)` 声明）本身必须是可用的 bean，因为 Micronaut 不会像 Guice 那样按需反射实例化该类型。因此您可能还需要声明 `classes` 成员：
+
+snippet::io.micronaut.guice.doc.examples.bindings.imported.Application[tags="guice", indent=0]
+
+TIP: 要导入多个 Guice 类用于注入，请使用 'packages'。

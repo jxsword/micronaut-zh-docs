@@ -1,0 +1,36 @@
+Micronaut is based on implicit binding from compilation time metadata where bindings are resolved at runtime based on the available types. Guice uses explicit binding where in the form of modules you write bindings from one type to another.
+
+These Guice modules typically extend `com.google.inject.AbstractModule` and use the https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Binder.html[Guice Binding EDSL].
+
+This integration allows you to import modules written for Guice and use them in a Micronaut application.
+
+By declaring the ann:guice.annotation.Guice[] annotation on your `Application` class (or any class that is the logical central point or your application) you can import an existing Guice module. For example given the module:
+
+.Importing a Guice Module
+snippet::io.micronaut.guice.doc.examples.bindings.annotations.CreditCardProcessorModule[tags="class", indent=0]
+
+[.lang-python]
+NOTE: A Python module implements the `com.google.inject.Module` interface and binds through the `Binder` passed to `configure`, rather than extending `AbstractModule` and using its inherited `bind(...)`. The bound types and the binding annotations are the Python classes and annotation functions themselves.
+
+You can declare:
+
+.Using `@Guice` annotation
+snippet::io.micronaut.guice.doc.examples.bindings.annotations.Application[tags="imports,class", indent=0]
+
+<1> The ann:guice.annotation.Guice[] annotation is used to include the `CreditCardProcessorModule`.
+
+With the above code in place you can dependency inject any types declared in the Guice module's bindings into your own code.
+
+NOTE: If the module has constructor parameters these will need to also be https://docs.micronaut.io/latest/guide/#beans[declared as beans] or https://docs.micronaut.io/latest/guide/#beanImport[imported].
+
+TIP: If you want the modules only imported for a particular environment (like `TEST` or `DEVELOPMENT`) using the `environments` member of the `@Guice` annotation.
+
+
+You can register one or more modules. The order the modules are installed is dictated by the order of the `modules` array in the annotation.
+
+Note that when registering bindings the target type (in the above case the `to(PayPalCreditCardProcessor.class)` declaration) must itself be a bean that is available since Micronaut will not reflectively instantiate the type on demand like Guice does. Hence you may also need to declare the `classes` member:
+
+snippet::io.micronaut.guice.doc.examples.bindings.imported.Application[tags="guice", indent=0]
+
+TIP: To import multiple Guice classes for injection use 'packages'.
+

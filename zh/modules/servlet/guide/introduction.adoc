@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – Introduction](https://docs.micronaut.io/5.2.x/servlet/#servlet-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/introduction.adoc  upstream_commit: 06a4b1ccb07f093c85f6ec5f5193038761e3c1e3  upstream_hash: ae33e01fc5d1153682dc3df6ff3f42bee64592d1  translated_at: 2026-11-30 -->
+
+本项目实现了一个以 Servlet API 为底层支持的 https://docs.micronaut.io/latest/guide/index.html#httpServer[Micronaut HTTP 服务器]，并包含多个子项目，可将流行的 Servlet 容器作为服务器运行。
+
+本项目面向以下几类用户：
+
+* 想使用 Micronaut 但目标部署环境基于 Servlet 的用户
+* 相较于默认基于 Netty 的 HTTP 服务器所提供的事件循环模型，更喜欢 Servlet API 每连接一线程模型的用户
+* 已有希望与 Micronaut 结合使用的 Servlet 和/或过滤器的用户

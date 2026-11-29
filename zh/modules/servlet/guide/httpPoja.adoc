@@ -1,0 +1,162 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – HTTP POJA Application](https://docs.micronaut.io/5.2.x/servlet/#servlet-httpPoja)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/httpPoja.adoc  upstream_commit: 11f2427e9a4f603bac099d8ed7928a9c45276740  upstream_hash: 366d24c0bc92e4356c97c83151c289040559828a  translated_at: 2026-11-30 -->
+
+HTTP POJA 允许创建以流的方式响应 HTTP 请求的 Micronaut 应用。默认情况下，应用会从标准输入流读取请求，并向标准输出写响应。请求只能以串行方式应答。
+目前 HTTP POJA 基于 https://hc.apache.org/httpcomponents-core-5.2.x/[Apache HTTP Core library]。
+
+该特性允许创建按需启动并响应、开销极小的简单应用。该模块适用于 Linux 上的 `systemd` 或 MacOS 上的 `launchd`。下面给出示例。
+
+要使用 HTTP POJA 特性，请添加以下依赖：
+
+dependency:io.micronaut.servlet:micronaut-http-poja-apache[]
+
+dependency:io.micronaut.servlet:micronaut-http-poja-test[scope="test"]
+
+要定制 HTTP POJA，您可以使用以下配置属性：
+
+include::{includedir}configurationProperties/io.micronaut.http.poja.apache.ApacheServletConfiguration.adoc[]
+
+=== 在 MacOS 上配合 launchd 使用 HTTP POJA
+
+如果您已把 HTTP POJA 应用构建为 native image 可执行文件，请创建以下 `plist` 文件，并把 `[executable]` 替换为您的可执行文件路径。
+
+NOTE: 如果您不熟悉构建 native image 可执行文件，请参阅 https://guides.micronaut.io/latest/micronaut-creating-first-graal-app[Micronaut Creating First Graal App] 指南。
+
+NOTE: 如果您不想使用 native image，请在程序参数前加 `java` 与 `-jar` 并改用 jar。
+
+.~/Library/LaunchAgents/com.example.poja.plist
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>Label</key>
+    <string>com.example.poja</string>
+
+    <key>Enabled</key>
+    <false/>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>[executable]</string>
+        <string>-Dpoja.apache.useInheritedChannel=false</string>
+    </array>
+
+    <key>Sockets</key>
+    <dict>
+      <key>Listeners</key>
+      <dict>
+        <key>SockServiceName</key>
+        <string>8080</string>
+        <key>SockType</key>
+        <string>stream</string>
+        <key>SockProtocol</key>
+        <string>TCP</string>
+      </dict>
+    </dict>
+
+    <key>StandardErrorPath</key>
+    <string>/tmp/com.example.poja.log</string>
+
+    <key>inetdCompatibility</key>
+    <dict>
+      <key>Wait</key>
+      <false/>
+    </dict>
+
+    <key>KeepAlive</key>
+    <false/>
+  </dict>
+</plist>
+----
+
+用 launchd 加载 `plist` 文件：
+[source, bash]
+----
+launchctl load ~/Library/LaunchAgents/com.example.poja.plist
+----
+
+之后配置好的应用将在端口 `8080` 上响应：
+[source, bash]
+----
+curl localhost:8080
+----
+
+=== 在 Linux 上配合 systemd 使用 HTTP POJA
+
+如果您已把 HTTP POJA 应用构建为 native image 可执行文件，请创建以下文件，并把 `[executable]` 替换为您的可执行文件路径。
+
+NOTE: 如果您不熟悉构建 native image 可执行文件，请参阅 https://guides.micronaut.io/latest/micronaut-creating-first-graal-app[Micronaut Creating First Graal App] 指南。
+
+NOTE: 如果您不想使用 native image，请在程序参数前加 `java` 与 `-jar` 并改用 jar。
+
+./etc/systemd/system/examplepoja.socket
+[source, toml]
+----
+[Unit]
+Description=Socket to launch poja example on incoming connection
+
+[Socket]
+ListenStream=127.0.0.1:8080
+Accept=yes
+
+[Install]
+WantedBy=sockets.target
+----
+
+
+./etc/systemd/system/examplepoja@.service
+[source, toml]
+----
+[Unit]
+Description=Example Poja Service
+Requires=examplepoja.socket
+
+[Service]
+Type=simple
+ExecStart=[executable] -Dpoja.apache.useInheritedChannel=false
+ExecStop=/bin/kill $MAINPID
+KillMode=process
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+----
+
+使用以下命令更改 selinux 策略，允许 systemd 使用目标位置的可执行文件：
+[source, bash]
+----
+chcon -R -t bin_t [executable parent directory]
+----
+
+用 systemctl 启用并开始监听套接字：
+[source, bash]
+----
+sudo systemctl enable examplepoja.socket
+sudo systemctl start examplepoja.socket
+----
+
+之后配置好的应用将在端口 `8080` 上响应：
+[source, bash]
+----
+curl localhost:8080
+----
+
+==== 在 Linux 上配合 `systemd-socket-activate` 使用 HTTP POJA
+
+要用 `systemd-socket-activate` 测试您的应用，运行：
+
+[source, bash]
+----
+systemd-socket-activate --inetd -a -l /tmp/http-poja.sock [executable]
+----
+
+在另一个终端向套接字发送请求：
+
+[source, bash]
+----
+curl --unix-socket /tmp/http-poja.sock http://localhost/
+----

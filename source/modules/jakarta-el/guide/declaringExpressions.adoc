@@ -1,0 +1,185 @@
+The module ships one small set of annotations, all in `io.micronaut.el.annotation`:
+
+|===
+|Annotation |Use it to
+
+|api:el.annotation.ELExpression[]
+|Declare a value expression to compile — `+${book.title}+`, a composite, a literal. Repeatable; goes on a type,
+field, method or parameter.
+
+|api:el.annotation.ELMethodExpression[]
+|Declare a method expression — one that names a method to invoke, such as `+${book.discounted(10)}+` — when the
+caller needs a `jakarta.el.MethodExpression` rather than a value.
+
+|api:el.annotation.ELEnvironment[]
+|Describe the world the expressions of a class or member live in: the typed variables, the imported classes and
+packages, the static imports and the function libraries.
+
+|api:el.annotation.ELVariable[]
+|Give one variable a name and a static type inside an `@ELEnvironment`, so its properties and methods compile to
+direct calls and are checked at compilation time.
+
+|api:el.annotation.ELFunctions[]
+|Register a class of functions for the expressions, optionally under a namespace prefix — every public static
+method becomes a function.
+
+|api:el.annotation.ELFunction[]
+|Mark a single method as a function, with its own name and prefix, when the class should not export every
+static method — also works on instance methods of beans.
+|===
+
+An expression is declared with `@ELExpression`, which is repeatable, on a type, a field, a method or a parameter.
+The element is only a holder: the processor generates one class per expression, plus a registry per declaring
+class that maps each expression string to its implementation.
+
+snippet::example.CatalogExpressions[project-base="doc-examples/example", title="CatalogExpressions"]
+
+<1> `variables` declares the name and the static type of the variables the expressions use. A variable declared
+this way is still looked up in the `ELContext` at evaluation time, but every property access, method invocation
+and coercion applied to it is resolved statically. A member the type does not declare is reported at compilation
+time.
+<2> `imports`, `importPackages` and `staticImports` make classes, packages and statically imported fields
+available to the expressions, the way the language defines static references. Among several overloads,
+`Math.max` here, the one whose parameters fit the static types of the arguments best is selected at compilation
+time.
+<3> `functions` lists a class whose public static methods are functions without any annotation, optionally under
+a namespace prefix; `type` is an alias of `value`. A class declaring its functions with `@ELFunction` needs no
+listing in its own module, and keeps the names and prefixes it declares when listed from another.
+<4> A function is called with its prefix.
+<5> A static method of an imported class is called through the class name.
+<6> The collection operations of the chapter 2 of the specification, lambdas included, compile like the rest.
+<7> A lambda expression invoked immediately, and `expression` as an alias of `value`.
+<8> A lambda expression assigned to a variable and invoked by name; the semicolon operator evaluates the
+assignment, then the call.
+<9> A lambda expression with two parameters, passed to the `sorted` operation as its comparator.
+
+The functions are plain static methods:
+
+snippet::example.TextFunctions[project-base="doc-examples/example", title="TextFunctions"]
+
+<1> `@ELFunction` declares the method as a function, under its own name. Once a method of the class is
+annotated, only the annotated methods are functions; a class with no annotated method exposes all its public
+static methods, when listed with `@ELFunctions`.
+<2> `@ELFunction` can give a function another name, with `name`, an alias of `value`, and a namespace prefix of
+its own.
+
+=== Functions on beans
+
+A function does not have to be static. The public instance methods a class declares are functions too, invoked
+on the instance the `ELContext` provides at evaluation time, which is how a Micronaut bean offers functions:
+
+snippet::example.PricingService[project-base="doc-examples/example", title="PricingService"]
+
+<1> An ordinary bean: nothing lists it. A function declared with `@ELFunction` is found by the expressions of
+the module declaring it, whatever the order of its classes; a function of another module is listed with
+`@ELFunctions(type = ...)`, and keeps the name and the prefix it declares.
+<2> `@ELFunction` declares the method as a function, here with its namespace prefix; an instance method is invoked
+on the instance. Once a method of the class is annotated, only the annotated methods are functions: a bean does
+not expose every public method it has.
+<3> A static method is a function as well, invoked directly, here under another name.
+
+snippet::example.PricingExpressions[project-base="doc-examples/example", title="PricingExpressions"]
+
+<1> The environment declares the variable only: the functions need no declaration.
+<2> A call of the instance function, with the parameters compiled against its signature: a call that does not
+match the function, in name or in number of arguments, fails the compilation.
+<3> Both kinds mix in one expression.
+
+snippet::example.PricingExpressionsTest[project-base="doc-examples/example", title="PricingExpressionsTest"]
+
+<1> A Micronaut application registers its bean context as the api:el.ELBeanProvider[] of the `ELContext`, once,
+and every bean can declare functions.
+<2> The function is invoked on the bean.
+<3> Without a container, the instance is registered under its type with the standard `putContext`.
+<4> With neither, the evaluation fails with an `ELException` saying so.
+
+NOTE: A function on a bean is a compiled construct. Runtime-parsed functions are resolved through
+`io.micronaut.el.ELMethodExecutor` services; the optional reflection executor adapts the
+`jakarta.el.FunctionMapper` contract, which the specification defines over static methods only.
+
+`@ELEnvironment` is the compilation time counterpart of the `jakarta.el.ELContext`. It is declared on the class,
+or on the member holding the expressions, in which case it applies to those on top of the environment of the
+class. The expressions declared on a method, or on one of its parameters, additionally see the parameters of the
+method as variables, under their names and with their declared types.
+
+NOTE: The generated registry matches an explicitly declared expected type exactly: an expression declared with
+`expectedType = String.class` is only returned for a request with `String.class`. A primitive and its wrapper
+are the same expectation, so `double.class` and `Double.class` match each other. Inferred expressions are also
+served for `Object.class`. When the compiler cannot infer a type more specific than `Object`, the generated
+expression adopts the caller's requested type and applies the standard EL coercion rules.
+
+WARNING: Any annotation string containing `+#{...}+` is treated by Micronaut as one of its own evaluated
+expressions. The processor reads the original text back out, so `+#{...}+` works in a plain holder class, but on a
+Micronaut bean Micronaut will also try to compile it with its own expression language. Prefer `+${...}+` for
+`@ELExpression`: the specification parses the two identically. An annotation of your own can use `+#{...}+` with
+the processor described in <<examples,Examples and Use Cases>>.
+
+=== What the processor generates
+
+For `${book.title}` with `book` declared as a `Book`, the generated implementation contains the invocation
+itself:
+
+[source,java]
+----
+public final class BookExpressions$Expression0 extends CompiledValueExpression {
+
+    public BookExpressions$Expression0() {
+        super("${book.title}", "${book[\"title\"]}", java.lang.String.class); // <1>
+    }
+
+    @Override
+    protected Object evaluate(ELContext context) {
+        return ((Book) ELResolution.resolveIdentifier(context, "book")).getTitle(); // <2>
+    }
+
+    @Override
+    public void setValue(ELContext context, Object value) {
+        ELResolution.setValue(context, (Book) ELResolution.resolveIdentifier(context, "book"), "title", value); // <3>
+    }
+}
+----
+
+<1> The expression as written, its canonical form, which is what `equals` compares, and the expected type.
+<2> The identifier is resolved through the context once, then the property is read with a direct invocation.
+<3> `setValue`, `getType`, `isReadOnly` and `getValueReference` are generated when the expression is an lvalue. An
+expression that is not an lvalue inherits the base class behaviour, which rejects assignment with a
+`PropertyNotWritableException` as the specification requires.
+
+=== Errors at compilation time
+
+An expression that cannot be compiled fails the compilation of the class declaring it. The message carries the
+expression, the position of the error in it, and the class, so that the mistake never reaches a runtime:
+
+[source,text]
+----
+Expressions.java:7: error: Unexpected token RCURL('}') in the expression [${ book.title + }] at the position 16 // <1>
+public class Expressions {
+       ^
+----
+
+<1> The file and the line of the declaring class, the message of the parser, the expression and the position.
+
+The same holds for a composite method expression, a function that is not declared, a static field the imported
+class does not have, an assignment to something that is not an lvalue, or a construction mixing set elements and
+map entries.
+
+A member that the static type of a variable does not declare is a warning rather than an error, because a custom
+`jakarta.el.ELResolver` may serve it at runtime, which is where the access is then left:
+
+[source,text]
+----
+warning: The type example.Book does not declare the property 'titel'; the access is left to the resolvers at runtime
+----
+
+The types the standard resolvers read by key, index or name, maps, collections, arrays, resource bundles and
+optionals, are not reported.
+
+=== The expected type
+
+`expectedType` names the type the result of every evaluation is coerced to, with the standard coercion rules of
+the language. It can be omitted: the compiler then infers it from the static type of the expression —
+`${book.discounted(10)}` is a `Double` because `discounted` returns one, a comparison is a `Boolean`, a
+composite expression is a `String`, and an expression whose type the compiler does not know is an `Object`. The
+same applies to `expectedReturnType` of an `@ELMethodExpression`, inferred from the invocation. The generated
+`ExpressionFactory` serves an expression with an inferred type for that type, its primitive counterpart and
+`Object.class`.

@@ -1,0 +1,24 @@
+> 本文翻译自 Micronaut JAX-RS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [JAX-RS – Client API](https://docs.micronaut.io/5.2.x/jaxrs/#jaxrs-client)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jaxrs/guide/client.adoc  upstream_commit: 52827d7d06b085ca924179dc7e911fe82c606cd0  upstream_hash: 7ead3a23409bb63a3459d9d83f375327fdd6bb53  translated_at: 2026-11-30 -->
+
+Micronaut JAX-RS 支持使用 link:{jaxrsapi}/jakarta/ws/rs/client/ClientBuilder.html[jakarta.ws.rs.client.ClientBuilder] 创建的 Client API link:{jaxrsapi}/jakarta/ws/rs/client/Client.html[jakarta.ws.rs.client.Client]。
+
+包含以下客户端依赖：
+
+dependency:micronaut-jaxrs-client[scope="implementation",groupId="io.micronaut.jaxrs"]
+
+==== 过滤器
+
+Micronaut JAX-RS 支持以下 JAX-RS 客户端 API：
+
+* link:{jaxrsapi}/jakarta/ws/rs/client/ClientRequestFilter.html[jakarta.ws.rs.client.ClientRequestFilter]
+* link:{jaxrsapi}/jakarta/ws/rs/client/ClientResponseFilter.html[jakarta.ws.rs.client.ClientResponseFilter]
+
+过滤器应定义为 bean。
+
+==== 消息体写入器 / 读取器
+
+Micronaut 支持 JAX-RS 消息体写入器 / 读取器 API：
+
+* link:{jaxrsapi}/jakarta/ws/rs/ext/MessageBodyWriter.html[jakarta.ws.rs.ext.MessageBodyWriter]
+* link:{jaxrsapi}/jakarta/ws/rs/ext/MessageBodyReader.html[jakarta.ws.rs.ext.MessageBodyReader]

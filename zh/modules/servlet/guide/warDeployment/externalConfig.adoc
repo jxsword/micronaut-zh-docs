@@ -1,0 +1,44 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – External Configuration](https://docs.micronaut.io/5.2.x/servlet/#servlet-externalConfig)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/warDeployment/externalConfig.adoc  upstream_commit: f3e75e00cbbfd94b448c0f2154f79c0525f53217  upstream_hash: 382ca2e189d2b0c52dcbf959cf97110b57f0672d  translated_at: 2026-11-30 -->
+
+在独立的 Micronaut Framework 应用中，https://docs.micronaut.io/latest/guide/#propertySource[external property sources for configuration] 可以通过 Java 系统属性 `micronaut.config.files` 或环境变量 `MICRONAUT_CONFIG_FILES` 配置。
+以 WAR 文件运行时，如果您想在同一容器中运行多个 Micronaut Framework WAR，这会成为问题，因为所有应用会共享同一位置。
+
+要允许每个应用使用外部位置，需要自己编写 api:servlet.engine.initializer.MicronautServletInitializer[] 的替代品。
+以下示例会在 `/tmp` 目录以及类路径（classpath）上的 `/some/path` 目录中查找配置。
+
+[source,java]
+.src/main/java/example/CustomMicronautServletInitializer.java
+----
+package example;
+
+import io.micronaut.context.ApplicationContext;
+import io.micronaut.context.ApplicationContextBuilder;
+import io.micronaut.servlet.engine.initializer.MicronautServletInitializer;
+import jakarta.servlet.ServletContext;
+
+public class CustomInitializer extends MicronautServletInitializer {
+
+    @Override
+    protected ApplicationContextBuilder buildApplicationContext(ServletContext ctx) {
+        return ApplicationContext
+                .builder()
+                .overrideConfigLocations(
+                    "file:/tmp",
+                    "classpath:/some/path"
+                )
+                .classLoader(ctx.getClassLoader())
+                .singletons(ctx);
+    }
+}
+----
+
+然后可以使用 Java 的 Service Provider Interface，通过在 `META-INF/services/jakarta.servlet.ServletContainerInitializer` 文件中指向它来把该类注册为初始化器。
+
+[source,text]
+.src/main/resources/META-INF/services/jakarta.servlet.ServletContainerInitializer
+----
+example.CustomInitializer
+----
+
+NOTE: 出于安全原因，某些 servlet 容器可能限制应用可访问的位置。

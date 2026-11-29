@@ -1,0 +1,27 @@
+> 本文翻译自 Micronaut Guice 官方文档（2.2.x 分支基线，2026-11-30 锁定） [Guice – Introduction](https://docs.micronaut.io/5.2.x/guice/#guice-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/guice/guide/introduction.adoc  upstream_commit: 1f2169cc81f197d8e350af04977b6836b944a518  upstream_hash: 3c43b9f29dc8be23c05c0a4ea4164237f983f3f8  translated_at: 2026-11-30 -->
+
+本模块支持把 https://github.com/google/guice[Guice] 模块导入 Micronaut 应用，使 Guice 绑定可用于依赖注入。
+
+注意只支持 Guice API 的一个子集（主要实现的是 https://google.github.io/guice/api-docs/latest/javadoc/com/google/inject/Binder.html[Guice Binding EDSL]），包括：
+
+* https://github.com/google/guice/wiki/LinkedBindings[Linked Bindings]
+* https://github.com/google/guice/wiki/BindingAnnotations[Binding Annotations]
+* https://github.com/google/guice/wiki/InstanceBindings[Instance Methods]
+* https://github.com/google/guice/wiki/ProvidesMethods[@Provides Methods]
+* https://github.com/google/guice/wiki/ProviderBindings[Provider Bindings]
+* https://github.com/google/guice/wiki/UntargettedBindings[Untargeted Bindings]
+* https://github.com/google/guice/wiki/ToConstructorBindings[Constructor Bindings]
+* https://github.com/google/guice/wiki/JustInTimeBindings[JIT Bindings]
+* https://github.com/google/guice/wiki/Multibindings[Multi Bindings]（仅 `Multibinder`）
+* https://github.com/google/guice/wiki/Injections[Guice Injection Types]
+
+以下特性不受支持：
+
+* 不支持自定义 Guice 作用域（Singleton 与 `NO_SCOPE` 除外）
+* 不支持 Guice AOP/拦截器（请改用 Micronaut AOP）
+* 不支持 Guice 私有模块
+* 不支持静态注入
+* 不支持 Guice TypeConverters（请改用 `io.micronaut.core.convert.TypeConverter`）。
+* 不支持 Guice Listeners（请改用 `io.micronaut.context.event.BeanCreatedEventListener`）。
+* `com.google.inject.spi` API 均不受支持。

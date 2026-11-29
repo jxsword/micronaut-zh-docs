@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut JAX-RS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [JAX-RS – Introduction](https://docs.micronaut.io/5.2.x/jaxrs/#jaxrs-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jaxrs/guide/introduction.adoc  upstream_commit: bc90dd849fe28df1f600c092f59d88a94fcfd42c  upstream_hash: e5dac1bbf0e2de1029dead85ca3df753dc7297a7  translated_at: 2026-11-30 -->
+
+Micronaut JAX-RS 为在 Micronaut 应用中使用 JAX-RS 注解与类型提供支持，旨在帮助迁移既有 JAX-RS 应用，或服务偏好 JAX-RS 注解的团队。
+
+本项目不是 JAX-RS 规范的实现，而是让熟悉 JAX-RS API 的用户能在 Micronaut 应用上下文中使用该 API 最常用部分。
+
+TIP: 了解更多请参阅 https://guides.micronaut.io/latest/micronaut-jaxrs-jdbc.html[Micronaut JAX-RS] 指南。

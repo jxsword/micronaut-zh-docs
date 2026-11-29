@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Jakarta EL 官方文档（1.1.x 分支基线，2026-11-30 锁定） [Jakarta EL – Repository](https://docs.micronaut.io/5.2.x/jakarta-el/#jakarta-el-repository)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jakarta-el/guide/repository.adoc  upstream_commit: 0a0d2708bea35763665544015e94ea027b9c8acf  upstream_hash: f10e226dd6738bf53249fb9cae8bb07bf715b274  translated_at: 2026-11-30 -->
+
+您可以在以下仓库中找到本项目的源代码：
+
+https://github.com/{githubSlug}[https://github.com/{githubSlug}]

@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – WAR Context path](https://docs.micronaut.io/5.2.x/servlet/#servlet-warContext)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/warDeployment/warContext.adoc  upstream_commit: ec45a4e10a892ea596e71d93eab2919da38ca55a  upstream_hash: 87b28d3e0d3efe27d1de782d8d5591c7aa5f4035  translated_at: 2026-11-30 -->
+
+如果您把 WAR 部署到根上下文——例如在部署前把 WAR 重命名为 `ROOT.war`——则可以通过在应用配置中设置 `micronaut.server.context-path` 来覆盖上下文路径。
+
+如果您部署名为 `myproject-1.0.war` 的 WAR 到 Tomcat、Jetty 等，上下文路径将被设为 `/myproject-1.0`，且无法通过应用配置覆盖。

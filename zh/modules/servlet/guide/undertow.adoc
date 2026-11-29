@@ -1,0 +1,37 @@
+> 本文翻译自 Micronaut Servlet 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Servlet – Undertow Server](https://docs.micronaut.io/5.2.x/servlet/#servlet-undertow)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/servlet/guide/undertow.adoc  upstream_commit: 2c421073da915ec7ab29508cae5788a69e7ac223  upstream_hash: 46a5ba461757e81b593e0556dc7e325bbb7ffcaa  translated_at: 2026-11-30 -->
+
+要使用 http://undertow.io/[Undertow] 作为服务器，请添加以下依赖：
+
+dependency:io.micronaut.servlet:micronaut-http-server-undertow[]
+
+WARNING: Undertow 不支持 GraalVM native image。需要 native image 支持时请使用 <<jetty,Jetty>> 或 <<tomcat, Tomcat>>。参见 https://issues.redhat.com/projects/UNDERTOW/issues/UNDERTOW-1408[UNDERTOW-1408]。
+
+NOTE: 如果您计划产出 WAR 文件，该依赖应为 `developmentOnly`。
+
+要定制 Undertow 服务器，您可以使用以下配置属性：
+
+include::{includedir}configurationProperties/io.micronaut.servlet.undertow.UndertowConfiguration.adoc[]
+
+
+或者您可以注册一个 `BeanCreatedEventListener`：
+
+.Undertow 服务器定制
+[source,java]
+----
+include::http-server-undertow/src/test/java/io/micronaut/servlet/undertow/docs/UndertowServerCustomizer.java[tags=imports, indent=0]
+
+include::http-server-undertow/src/test/java/io/micronaut/servlet/undertow/docs/UndertowServerCustomizer.java[tags=class, indent=0]
+----
+
+=== 访问日志配置
+
+要配置 https://access.redhat.com/documentation/en-us/red_hat_jboss_enterprise_application_platform/7.3/html/configuration_guide/configuring_the_web_server_undertow#access_logging[Undertow Access Log]：
+
+.Undertow 访问日志配置
+[configuration]
+----
+micronaut.server.undertow.access-log.enabled: true,
+micronaut.server.undertow.access-log.pattern: combined
+micronaut.server.undertow.access-log.output-directory: /var/logs
+----

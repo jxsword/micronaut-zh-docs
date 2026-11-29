@@ -1,0 +1,158 @@
+> 本文翻译自 Micronaut Jakarta EL 官方文档（1.1.x 分支基线，2026-11-30 锁定） [Jakarta EL – Examples and Use Cases](https://docs.micronaut.io/5.2.x/jakarta-el/#jakarta-el-examples)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/jakarta-el/guide/examples.adoc  upstream_commit: ec29772c00820db6bc131eb5557f4e16d56f9ffa  upstream_hash: 78fcd75d2de0a78f4a16985314fd6cbca9a446a4  translated_at: 2026-11-30 -->
+
+[[examples]]
+当您的应用想把一点逻辑当作数据使用时，Jakarta Expression Language 就有了用武之地：声明处即可读、无需改动周围 Java 即可修改，并且——配合本模块——在构建期完成编译与类型检查，拼错会让构建失败而不是让请求失败，求值以纳秒计且无需解析或反射。它适用的场景：
+
+==== 方法上的业务规则
+
+把规则写在操作声明的地方来守护操作：客户必须成年且住在欧洲才能注册，订单必须低于信用额度，折扣只在工作日生效。
+
+[source,java]
+----
+@Eligible(value = "#{ fn:adult(customer.age) && fn:inEurope(customer.country) }",
+          otherwise = "#{ customer.name += ' must be an adult in Europe' }")
+public String register(Customer customer) { ... }
+----
+
+方法的参数就是表达式的变量；`fn:` 下的函数来自领域规则的共享函数库。
+
+==== 校验消息
+
+Jakarta Validation 风格的约束，其消息是关于约束属性与被校验值的模板：
+
+[source,java]
+----
+@MinAmount(value = 100)
+long amount
+// its default message: "Must be greater than ${inclusive == true ? 'or equal to ' : ''}{value}"
+----
+
+`{value}` 属性先插值，表达式把 `inclusive` 与 `validatedValue` 视为带类型的
+变量，模板的每一段都在构建期编译。
+
+==== 特性开关与路由条件
+
+任何做决定的注解都可以把决定作为表达式携带——哪些客户能看到特性、哪个处理器处理消息、什么被审计：
+
+[source,java]
+----
+@FeatureFlag("#{ customer.plan == 'PRO' or fn:betaTester(customer.id) }")
+public Dashboard newDashboard(Customer customer) { ... }
+----
+
+==== 只存在于运行期的规则
+
+当表达式本身就是数据——来自数据库的折扣规则、由操作人员编辑的条件——添加 <<runtimeParsing,解释器模块>>，用标准
+`jakarta.el.ExpressionFactory` 从字符串创建表达式；应用在源码中声明的一切保持编译形态。规则源必须完全可信，因为运行期表达式是可执行的应用代码，而非沙箱化的数据。
+
+=== 构建您自己的注解
+
+上面的 `@Eligible` 与 `@MinAmount` 不是本模块的一部分：它们是普通的用户注解，本章余下部分将走一遍构建它们的过程。所示内容全部以可运行的代码存在——仓库的 `test-suite-custom-annotation` 模块是声明它们的库，`doc-examples`
+模块使用它。
+
+==== 注解
+
+像声明任何注解那样声明它——这里它还绑定一个 AOP 拦截器，使条件守护方法调用。其成员是承载表达式的普通字符串：
+
+[source,java]
+----
+include::{sourcedir}/test-suite-custom-annotation/src/main/java/io/micronaut/el/example/eligible/Eligible.java[tags=annotation,indent=0]
+----
+
+<1> 注解绑定一个拦截器，表达式在那里求值。
+<2> 方法参数必须满足的条件。
+<3> 第二个表达式，即拒绝消息，求值为字符串。
+<4> 可选的名称，用于在类的生成注册表中保存编译后表达式的常量；缺省时名称由声明推导。
+
+使用起来是这样。方法的参数是表达式内带类型的变量——`customer`
+是 `Customer` 参数，因此 `customer.age` 编译为对 `getAge()` 的直接调用，拼错的属性
+是编译错误。函数库的函数可在其前缀下使用，导入的类按简单名使用：
+
+snippet::example.RegistrationService[project-base="doc-examples/example", title="RegistrationService"]
+
+<1> 关于方法参数的条件，在其前缀下调用函数库的两个函数。
+<2> 拒绝消息，另一个表达式。
+<3> 生成常量的名称。
+<4> 规范的 `+${...}+` 定界符同样可用：处理器把它们存为 `+#{...}+`，Micronaut 中没有任何东西会把它解析为属性占位符。
+<5> 参数上的 Jakarta Validation 风格约束：其消息是关于约束属性 `{value}` 与规范表达式的模板，表达式把这些属性与被校验值视为带类型的变量。
+
+该约束以 Jakarta Validation 约束的风格用默认值声明其消息：
+
+[source,java]
+----
+include::{sourcedir}/test-suite-custom-annotation/src/main/java/io/micronaut/el/example/eligible/MinAmount.java[tags=annotation,indent=0]
+----
+
+<1> 模板：字面文本、`{value}` 属性与关于 `inclusive` 属性的表达式。
+
+==== 处理器
+
+Micronaut 会把任何包含 `+#{...}+` 的注解字符串当作它自己的可求值表达式，并无法编译 Jakarta 语言的表达式。一个
+`io.micronaut.inject.annotation.AnnotationRemapper`，在注解元数据构建器内部、先于其他任何看到该注解的组件运行，把文本取回并声明它：
+
+[source,java]
+----
+include::{sourcedir}/test-suite-custom-annotation/src/main/java/io/micronaut/el/example/eligible/EligibleRemapper.java[tags=remapper,indent=0]
+----
+
+<1> 为它所处理注解的包注册一个重映射器，位置在
+`META-INF/services/io.micronaut.inject.annotation.AnnotationRemapper`。
+<2> 原样书写的成员文本，从 Micronaut 的加工结果中取回。
+<3> 同一注解，持有该文本。
+<4> 每个表达式一个 `@ELExpression`，带预期类型与名称，像其他声明一样编译进类的
+注册表。
+<5> 伴随它们的 `@ELEnvironment`，列出函数库的函数并导入一个类；声明在方法上，作用于那里声明的表达式。方法参数无需任何声明即为带类型的变量。函数声明自己的名称与前缀：
+
+[source,java]
+----
+include::{sourcedir}/test-suite-custom-annotation/src/main/java/io/micronaut/el/example/eligible/EligibilityFunctions.java[tags=functions,indent=0]
+----
+
+<1> 以自身名称与前缀声明的函数。
+<2> 以另一名称声明的函数。
+<6> 重映射器运行时，Micronaut 已把包含 `+#{...}+` 的字符串替换为可求值表达式引用；原始文本就在其中。
+<7> `+${...}+` 存为 `+#{...}+`：规范把两者同等对待，而 Micronaut 会把 bean 元数据中的 `+${...}+`
+解析为属性占位符。
+
+约束的处理器以约束属性与被校验值为带类型变量，声明消息的每个 `+${...}+` 段：
+
+[source,java]
+----
+include::{sourcedir}/test-suite-custom-annotation/src/main/java/io/micronaut/el/example/eligible/MinAmountRemapper.java[tags=remapper,indent=0]
+----
+
+<1> 每段都是自己的表达式，以精确文本为键——插值正是以此文本向工厂请求。
+<2> 约束的属性与被校验值是表达式的变量。
+
+==== 运行期
+
+文本从注解元数据读回并交给 `jakarta.el.ExpressionFactory`，它返回
+编译后的表达式。调用的参数按名称绑定：
+
+snippet::example.EligibleInterceptor[project-base="doc-examples/example", title="EligibleInterceptor"]
+
+<1> 绑定到注解的拦截器。
+<2> 调用的参数按其名称成为表达式的变量。
+<3> 条件，从元数据按原样精确读回。
+<4> `createValueExpression` 是按文本查找而非解析，每个表达式一次。
+<5> 参数的约束针对调用的实参值检查。
+<6> 被违反的约束报告其插值后的消息。
+
+消息按 Bean Validation 规范的命令插值：
+
+[source,java]
+----
+include::{sourcedir}/test-suite-custom-annotation/src/main/java/io/micronaut/el/example/eligible/ConstraintMessages.java[tags=messages,indent=0]
+----
+
+<1> 先处理约束属性：`{value}` 变为 `100`。
+<2> 属性与被校验值是表达式的变量。
+<3> 模板的每个表达式——两种定界符书写均可，以其 `+#{...}+` 文本查找预编译版本——求值并填入其位置，使用与属性相同的匹配器惯用法。
+
+snippet::example.EligibleTest[project-base="doc-examples/example", title="EligibleTest"]
+
+<1> 条件成立，方法运行。
+<2> 条件不成立，消息为第二个表达式的求值结果。
+<4> 约束被违反，其消息被插值：`Must be greater than or equal to 100`。
+<3> 编译后的表达式携带处理器声明的预期类型；在 Java 与 Kotlin 中，类的注册表还以注解给出的名称暴露它们。
