@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Shared Concepts](https://docs.micronaut.io/5.2.x/data/#data-shared)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared.adoc  upstream_commit: ad578b16a91f0161625c46f1cd500867773ab28d  upstream_hash: 3cda08110fccb33f94ff9c3166773521e8001199  translated_at: 2026-11-29 -->
+
+[[shared]]
+以下小节介绍所有 Micronaut Data 模块共享的概念：
+
+- <<repositories, 仓库>> - 使用现有仓库或创建自定义仓库
+- <<querying, 查询>> - 定义访问数据的仓库方法
+- <<dataUpdates, 数据访问>> - 数据访问操作
+- <<transactions, 事务>> - 事务性访问支持
+- <<criteriaSpecifications, Jakarta Criteria API>> - 使用条件编写查询

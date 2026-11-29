@@ -1,0 +1,129 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Build Configuration](https://docs.micronaut.io/5.2.x/data/#data-buildConfig)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/buildConfig.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 84a2a5dd0176f0f14289646a8dbd93afd3eb1004  translated_at: 2026-11-29 -->
+
+[[buildConfig]]
+Micronaut Data 在编译期生成仓库实现，因此每个应用都需要两样东西：
+
+1. Micronaut Data *注解处理器*，在你的代码编译期间计算查询。
+2. 面向你数据库的*运行时模块*，外加数据库驱动，以及 JDBC 场景下的连接池。
+
+如果只有注解处理器，`@Repository` 这类注解将无法解析。如果缺少运行时模块、驱动或连接池，应用可以编译但在启动时失败，典型报错为 `No bean of type [io.micronaut.data.operations.PrimaryRepositoryOperations] exists`。
+
+获得可用构建最快的办法是用 https://micronaut.io/launch[Micronaut Launch] 生成项目，并选择 `data-jdbc`、`data-r2dbc`、`data-jpa`、`data-mongodb` 或 `data-azure-cosmos` 特性，同时搭配一个数据库驱动特性。要将 Micronaut Data 加入现有项目，请按以下步骤操作。
+
+== 第 1 步：选择模块
+
+[cols="1,2,2"]
+|===
+|模块 |运行时依赖 |运行时还需要
+
+|<<jdbc, JDBC>>
+|`io.micronaut.data:micronaut-data-jdbc`
+|JDBC 驱动与连接池，例如 `io.micronaut.sql:micronaut-jdbc-hikari`
+
+|<<r2dbc, R2DBC>>
+|`io.micronaut.data:micronaut-data-r2dbc`
+|R2DBC 驱动，例如 `org.postgresql:r2dbc-postgresql`
+
+|<<hibernate, JPA (Hibernate)>>
+|`io.micronaut.data:micronaut-data-hibernate-jpa`
+|JDBC 驱动与连接池，例如 `io.micronaut.sql:micronaut-jdbc-hikari`
+
+|<<hibernateReactive, Hibernate Reactive>>
+|`io.micronaut.data:micronaut-data-hibernate-reactive`
+|Vert.x SQL 客户端，例如 `io.vertx:vertx-pg-client`
+
+|<<mongo, MongoDB>>
+|`io.micronaut.data:micronaut-data-mongodb`
+|`org.mongodb:mongodb-driver-sync` 或 `org.mongodb:mongodb-driver-reactivestreams`
+
+|<<azureCosmos, Azure Cosmos>>
+|`io.micronaut.data:micronaut-data-azure-cosmos`
+|-
+|===
+
+版本由 Micronaut Platform BOM 管理，Micronaut Gradle 与 Maven 插件会自动应用该 BOM，因此无需指定版本号。
+
+== 第 2 步：添加注解处理器
+
+对于 SQL 数据库（JDBC、R2DBC、JPA 与 Hibernate Reactive），添加 `micronaut-data-processor`：
+
+dependency:io.micronaut.data:micronaut-data-processor[scope="annotationProcessor"]
+
+对于文档数据库（<<mongo, MongoDB>> 与 <<azureCosmos, Azure Cosmos>>），则添加 `micronaut-data-document-processor`：
+
+dependency:io.micronaut.data:micronaut-data-document-processor[scope="annotationProcessor"]
+
+NOTE: Kotlin 请将处理器加入 https://docs.micronaut.io/latest/guide/#kaptOrKsp[kapt 或 ksp scope]。Groovy 请加入 `compileOnly` scope。
+
+== 第 3 步：添加运行时依赖
+
+例如，使用 PostgreSQL 的 JDBC 应用需要：
+
+dependency:io.micronaut.data:micronaut-data-jdbc[]
+
+dependency:io.micronaut.sql:micronaut-jdbc-hikari[scope="runtimeOnly"]
+
+dependency:org.postgresql:postgresql[scope="runtimeOnly"]
+
+而使用 PostgreSQL 的 JPA 应用需要：
+
+dependency:io.micronaut.data:micronaut-data-hibernate-jpa[]
+
+dependency:io.micronaut.sql:micronaut-jdbc-hikari[scope="runtimeOnly"]
+
+dependency:org.postgresql:postgresql[scope="runtimeOnly"]
+
+=== 为什么需要连接池
+
+Micronaut Data JDBC 与 Micronaut Data JPA 自身不打开数据库连接。它们从 `javax.sql.DataSource` bean 获取连接，而该 bean 由 https://micronaut-projects.github.io/micronaut-sql/latest/guide/#jdbc[Micronaut SQL] 的某个连接池模块基于 `datasources.*` 配置创建：
+
+* `io.micronaut.sql:micronaut-jdbc-hikari`，推荐选用
+* `io.micronaut.sql:micronaut-jdbc-tomcat`
+* `io.micronaut.sql:micronaut-jdbc-dbcp`
+* `io.micronaut.sql:micronaut-jdbc-ucp`，即 Oracle Universal Connection Pool
+
+缺少上述任一模块时，就不会创建 `DataSource`，也无法为数据源创建仓库操作 bean，仓库注入会因 `No bean of type [io.micronaut.data.operations.PrimaryRepositoryOperations] exists` 而失败。
+
+R2DBC、Hibernate Reactive、MongoDB 与 Azure Cosmos 模块通过各自的客户端连接，不需要 JDBC 连接池。但使用 Flyway 或 Liquibase 运行迁移的 R2DBC 应用仍需为迁移工具提供 JDBC 驱动与连接池。
+
+== 第 4 步：配置数据源
+
+每个模块都在应用配置文件中配置。请参阅所用模块的快速开始：<<jdbcQuickStart, JDBC>>、<<r2dbcQuickStart, R2DBC>>、<<hibernateQuickStart, JPA>>、<<hibernateReactive, Hibernate Reactive>>、<<mongoQuickStart, MongoDB>> 或 <<azureCosmosQuickStart, Azure Cosmos>>。
+
+== 使用 Micronaut Launch
+
+可以使用 Micronaut Launch 创建预配置的项目：
+
+[cols=3*]
+|===
+|
+|*Gradle*
+|*Maven*
+
+|*Java*
+
+|https://micronaut.io/launch?features=data-jdbc&features=jdbc-hikari&features=postgres&lang=JAVA&build=GRADLE[打开]
+
+|https://micronaut.io/launch?features=data-jdbc&features=jdbc-hikari&features=postgres&lang=JAVA&build=MAVEN[打开]
+
+
+|*Kotlin*
+
+|https://micronaut.io/launch?features=data-jdbc&features=jdbc-hikari&features=postgres&lang=KOTLIN&build=GRADLE[打开]
+
+|https://micronaut.io/launch?features=data-jdbc&features=jdbc-hikari&features=postgres&lang=KOTLIN&build=MAVEN[打开]
+
+|*Groovy*
+
+|https://micronaut.io/launch?features=data-jdbc&features=jdbc-hikari&features=postgres&lang=GROOVY&build=GRADLE[打开]
+
+|https://micronaut.io/launch?features=data-jdbc&features=jdbc-hikari&features=postgres&lang=GROOVY&build=MAVEN[打开]
+
+|===
+
+== Micronaut Data 与 Lombok
+
+如果你打算在 Micronaut Data 中使用 Lombok，必须在构建配置中把 Lombok 注解处理器放在 Micronaut 各处理器*之前*，因为 Micronaut 需要看到 Lombok 对 AST 施加的变更。
+
+WARNING: 不支持 `io.franzbecker.gradle-lombok` 这类 Gradle 插件形式的 Lombok 插件，因为它们会以不正确的顺序放置注解处理器。

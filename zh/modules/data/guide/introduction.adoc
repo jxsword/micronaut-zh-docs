@@ -1,0 +1,52 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Introduction](https://docs.micronaut.io/5.2.x/data/#data-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/introduction.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: ca99c231a637889d181deb7fb345a70355ed9882  translated_at: 2026-11-29 -->
+
+Micronaut Data 是一个数据访问工具包，它使用提前（Ahead of Time，AoT）编译为仓库接口预先计算查询，再由一个精简轻量的运行时层执行这些查询。
+
+Micronaut Data 的设计灵感来自 https://gorm.grails.org[GORM] 与 https://spring.io/projects/spring-data[Spring Data]，但在以下方面对二者有所改进：
+
+* *无运行时模型* - GORM 与 Spring Data 都维护一个使用反射为实体间关系建模的运行时元模型。该模型消耗大量内存，且内存需求随应用规模增长而增长。与 Hibernate 结合使用时问题更糟——Hibernate 维护着自己的元模型，最终会出现重复的元模型。
+* *无查询翻译* - GORM 与 Spring Data 使用正则表达式和模式匹配，结合运行时生成的代理，在运行时把 Java 接口上的方法定义翻译成查询。Micronaut Data 不存在这种运行时翻译，这项工作由 Micronaut 编译器在编译期完成。
+* *无反射或运行时代理* - Micronaut Data 不使用反射或运行时代理，由于完全没有反射缓存，性能更好、堆栈跟踪更小、内存消耗也更低（注意：底层实现如 Hibernate 可能使用反射）。
+* *类型安全* - Micronaut Data 会在编译期主动检查仓库方法是否可实现，无法实现时使编译失败。
+
+Micronaut Data 提供了一个通用 API，用于在编译期把编译期查询模型翻译成查询，并为以下后端提供运行时支持：
+
+[cols="1,3"]
+|===
+|模块 |适用场景
+
+|<<dbc, JDBC 与 R2DBC>>
+|你想直接使用 SQL。查询会在编译期按你的数据库方言计算为原生 SQL，结果直接映射到你的实体——无需 ORM、延迟加载或持久化上下文。R2DBC 为响应式、非阻塞应用提供同样的特性。
+
+|<<hibernate, JPA (Hibernate)>> 与 <<hibernateReactive, Hibernate Reactive>>
+|你需要完整的 ORM：脏检查、延迟加载、持久化上下文，或者你正在迁移现有的 JPA 代码库。
+
+|<<mongo, MongoDB>>
+|你的数据存放在 MongoDB 中。
+
+|<<azureCosmos, Azure Cosmos>>
+|你的数据存放在 Azure Cosmos DB 中。
+|===
+
+所有模块共享同一套仓库编程模型，见 <<shared, 共享概念>>。想更深入了解 Micronaut Data 的工作方式，请查阅 <<howItWorks, Micronaut Data 如何工作>> 一节。
+
+从根本上讲，Micronaut Data 所做的事情可以概括为下面几个片段。给定如下接口：
+
+snippet::example.BookRepository[project-base="doc-examples/jdbc-example", source="main", tags="repository"]
+
+<1> ann:data.jdbc.annotation.JdbcRepository[] 注解将 `BookRepository` 指定为面向 H2 方言的 JDBC 仓库。由于它是接口，Micronaut Data 会在编译期提供其实现。
+<2> 继承 api:data.repository.CrudRepository[] 即可自动生成 CRUD（创建、读取、更新、删除）操作。
+
+Micronaut Data 会在编译期自动计算 `find` 方法的 SQL 查询，使其在运行时可通过注解元数据获取：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/jdbc-example", tags="metadata", indent="0"]
+
+<1> https://docs.micronaut.io/latest/api/io/micronaut/inject/BeanDefinition.html[BeanDefinition] 从 https://docs.micronaut.io/latest/api/io/micronaut/context/BeanContext.html[BeanContext] 中取得
+<2> 取得 `find` 方法
+<3> 取得 ann:data.annotation.Query[] 注解的值
+<4> 该方法的 SQL 查询已在编译期计算完成——运行时不做任何解析或生成
+
+开始使用请先看 <<buildConfig, 构建配置>>，然后看 <<jdbcQuickStart, JDBC 快速开始>>。
+
+TIP: 正在从旧版本升级？请参阅 <<releaseNotes, 发布说明>> 中的 <<whatsNew, 新特性>> 与 <<breaks, 破坏性变更>>。

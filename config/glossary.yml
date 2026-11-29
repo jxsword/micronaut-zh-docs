@@ -483,3 +483,31 @@ modules:
       status: "approved"
       context: "session 模块核心机制（SESSION-01 实译；session/header/cookie resolution 分别为会话/请求头/Cookie 解析；Session 等类名不译）"
       aliases: ["session resolutions"]
+
+    - en: "repository"
+      zh: "仓库"
+      module: "data"
+      status: "approved"
+      context: "data 模块最高频概念（DATA-01 实译；core 既译先例 12 处同口径；api:data.repository.* 与 ann:*Repository[] 宏路径中出现的词由文件内散文术语命中兜底）"
+      aliases: ["repositories", "Repository"]
+
+    - en: "dirty checking"
+      zh: "脏检查"
+      module: "data"
+      status: "approved"
+      context: "JPA/ORM 核心机制（DATA-01 实译，hibernate 组将复用）"
+      aliases: []
+
+    - en: "persistence context"
+      zh: "持久化上下文"
+      module: "data"
+      status: "approved"
+      context: "JPA 核心机制（DATA-01 实译，hibernate 组将复用）"
+      aliases: ["persistence contexts"]
+
+    - en: "lazy loading"
+      zh: "延迟加载"
+      module: "data"
+      status: "approved"
+      context: "ORM 关联加载机制（DATA-01 实译，hibernate 组将复用）"
+      aliases: []

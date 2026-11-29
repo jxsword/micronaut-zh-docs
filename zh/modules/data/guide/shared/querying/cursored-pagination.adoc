@@ -1,0 +1,25 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Cursored Pagination](https://docs.micronaut.io/5.2.x/data/#data-cursored-pagination)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying/cursored-pagination.adoc  upstream_commit: 696cc25a2df563ec7036cb5a3595ca4ebe6de46e  upstream_hash: fa370ac7ba9ff2838292434c288e4524890e227b  translated_at: 2026-11-29 -->
+
+Micronaut Data 支持用 api:data.model.CursoredPageable[] 类型指定游标分页。
+游标分页方法返回 api:data.model.CursoredPage[] 类型（其灵感来自 Jakarta Data 的 https://jakarta.ee/specifications/data/1.0/apidocs/jakarta.data/jakarta/data/page/cursoredpage[CursoredPage]）。
+
+WARNING: 目前仅 Micronaut Data JDBC 与 R2DBC 支持游标分页。
+
+下面是一些示例签名：
+
+snippet::example.BookRepository[project-base="doc-examples/jdbc-example", source="main", tags="cursored-pageable", indent="0"]
+
+<1> 该签名定义了一个 api:data.model.CursoredPageable[] 参数和 api:data.model.CursoredPage[] 返回类型。
+<2> 该方法签名定义了 api:data.model.CursoredPage[] 返回类型，因此如果请求的不是第一页或不是游标式请求，方法将抛出错误。
+<3> 只有在提供 api:data.model.CursoredPageable[] 时，方法才会返回 api:data.model.CursoredPage[]。
+
+因此，你可以使用以下查询，借助仓库方法以游标分页方式检索数据：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/jdbc-example", tags="cursored-pageable", indent="0"]
+<1> 创建一个具有所需大小与排序的游标 pageable，并获取一个游标页。
+<2> 调用 `CursoredPage.getNextPageable()` 获取下一个游标 pageable。
+<3> 请求第一个游标页。
+<4> 向仓库方法传入 `CursoredPageable`，将返回 `CursoredPage`。
+
+NOTE: 分页游标基于提供的排序。如果 pageable 中提供的 api:data.model.Sort[] 不能产生唯一排序，Micronaut Data 会在内部额外按标识列排序，并用该列的值扩展游标，以确保分页正确工作。

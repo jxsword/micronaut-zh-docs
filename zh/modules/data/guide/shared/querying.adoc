@@ -1,0 +1,144 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Writing Queries](https://docs.micronaut.io/5.2.x/data/#data-querying)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying.adoc  upstream_commit: f06fa2bf6b50b644e48e121398fd8977ca6e7864  upstream_hash: b7c774f384db8a7800a0d56a0209f23e52ea1ea4  translated_at: 2026-11-29 -->
+
+[[querying]]
+Micronaut Data 中查询功能的实现基于 https://gorm.grails.org[GORM] 的动态查找器。
+
+编译期采用模式匹配的方法。查询方法的一般模式为：
+
+.查询方法模式
+image::finderpattern.svg[]
+
+如图 1 所示，最常见的查询词干是 `find`，但你也可以使用 `search`、`query`、`get`、`read` 或 `retrieve`。
+
+查询模式中的投影与排序部分是可选的（后文详述）。下面的片段演示了 3 个简单查询：它们使用不同的词干，但执行相同的查询：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="simple", indent="0"]
+
+上面的示例返回实体的单个实例，支持的返回类型见下表：
+
+.查找器方法支持的返回类型
+[cols=2*]
+|===
+|*返回类型*
+|*描述*
+
+|`Book`
+|仅当返回类型可空时才获取 `null`，否则抛出 api:data.exceptions.EmptyResultException[]
+
+|`List<Book>`
+|`java.util.List` 或任何常见的 `Iterable` 类型
+
+|`Stream<Book>`
+|Java 8 `java.util.stream.Stream` 实例
+
+|`Optional<Book>`
+|一个可选值
+
+|`Page<Book>`
+|用于分页的 api:data.model.Page[] 实例。
+
+|`Slice<Book>`
+|用于分页的 api:data.model.Slice[] 实例。
+
+|`Future<Book>` 或 `CompletableFuture<Book>`
+|用于异步执行的 `java.util.concurrent.Future`
+
+|`Publisher<Book>`、'Flowable'、`Single`、`Maybe`、`Flux`、`Mono` 等
+|兼容 Reactive Streams 的类型
+
+|`Flow<Book>`，作为 `suspend` 函数的替代
+|Kotlin 响应式类型。需要 `kotlinx-coroutines-reactive` 依赖才能正确转换。
+
+|原始/简单类型
+|在使用投影的情况下可以返回原始/基础类型
+|===
+
+NOTE: 返回 `Stream<Book>` 结果的方法需要配合 'try-with-resources' 块使用，并应在事务中执行。
+
+除了标准的 `findBy*` 模式之外，还存在其他几种有特殊返回类型要求的模式。
+
+下表汇总了可用的替代模式、行为与预期返回类型：
+
+.方法模式与返回类型
+[cols=3*]
+|===
+|*方法前缀*
+|*支持的返回类型*
+|*描述*
+
+|`findBy`、`getBy`、`queryBy`、`retrieveBy`、`readBy`、`searchBy`，后接 <<criteria, 条件>> 及用于条件谓词的方法参数
+|实体或任何常见的 `Iterable<E>` 类型、`Stream<E>`、`Optional<E>`、`Page<E>`、`Slice<E>`
+|查找匹配条件的一条或多条记录
+
+|`find`、`get`、`query`、`retrieve`、`read`、`search`，带零个或多个用于匹配的方法参数
+|实体或任何常见的 `Iterable<E>` 类型、`Stream<E>`、`Optional<E>`、`Page<E>`、`Slice<E>`
+|按属性查找一条或多条记录（每个方法参数都应以其要匹配的属性命名）
+
+|`countBy`，后接 <<criteria, 条件>> 及用于条件谓词的方法参数
+|原始数值或 `java.lang.Number` 实例
+|统计匹配条件的记录数
+
+|`count`，带零个或多个用于匹配的方法参数
+|原始数值或 `java.lang.Number` 实例
+|按属性统计记录数
+
+|`existsBy`，后接 <<criteria, 条件>> 及用于条件谓词的方法参数
+|原始或包装 `boolean` 类型
+|检查是否存在匹配条件的记录
+
+|`exists`，带零个或多个用于匹配的方法参数
+|原始或包装 `boolean` 类型
+|按属性检查记录是否存在
+
+|`save`、`persist`、`store`、`insert`，带一个或多个实体方法参数
+|`void` 或实体
+|插入一个或多个实例
+
+|`delete`、`remove`、`erase`、`eliminate`，带一个或多个实体方法参数
+|`void` 或 `Number` 返回类型
+|删除一条或多条记录
+
+|`deleteBy`、`removeBy`、`eraseBy`、`eliminateBy`，后接 <<criteria, 条件>> 及条件谓词参数
+|`void` 或 `Number` 返回类型
+|按条件批量删除
+
+|`delete`、`remove`、`erase`、`eliminate`，带零个或多个用于匹配的方法参数
+|`void` 或 `Number` 返回类型
+|批量删除，其中一个或多个参数表示实体的属性（必须同名）
+
+|`update`，带一个或多个实体参数
+|`void` 或 `Number` 返回类型
+|更新一个或多个实体
+
+|`update` + 要更新的属性 + `By`，后接 <<criteria, 条件>> 及用于匹配的方法参数，再接条件谓词参数
+|`void` 或 `Number` 返回类型
+|按属性批量更新
+
+|`update`，带用于匹配的方法参数（标注 @Id 或 @Version），后接用于更新的方法参数
+|`void` 或 `Number` 返回类型
+|批量更新，其中一个或多个参数表示实体的属性（必须同名）
+
+|`saveReturning`——所有 save 变体加后缀 `Returning`
+|实体类型或查询可返回的任何类型
+|带返回子句的插入（可能不被某种方言或实现支持）
+
+|`updateReturning`——所有 update 变体加后缀 `Returning`
+|实体类型或查询可返回的任何类型
+|带返回子句的更新（可能不被某种方言或实现支持）
+
+|`deleteReturning`——所有 delete 变体加后缀 `Returning`
+|实体类型或查询可返回的任何类型
+|带返回子句的删除（可能不被某种方言或实现支持）
+
+|===
+
+注意，每个方法前缀都可以带 `One` 或 `All` 后缀：例如 `findOneByTitle`、`countAllByTitle` 等。
+
+TIP: 这些方法的批量更新变体的更多细节见 <<dataUpdates, 数据更新>> 一节。
+
+最后，作为 `By` 语法的替代，你还可以定义使用参数名来匹配查询属性的简单查找器。这种语法不够灵活，但在某些情况下更易读。例如，下面这段可作为 `findByTitle` 的替代：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="simple-alt", indent="0"]
+
+注意，在这种情况下，如果 `title` 参数在所查询实体中并非属性，或类型不匹配，将产生编译错误。此外，你还可以指定多个参数来执行逻辑 `AND`。

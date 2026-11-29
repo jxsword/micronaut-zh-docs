@@ -1,0 +1,84 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Repository Interfaces](https://docs.micronaut.io/5.2.x/data/#data-repositories)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/repositories.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 40f6eeab5d5aa5cde94cb50f7f299f47e5b4c209  translated_at: 2026-11-29 -->
+
+[[repositories]]
+Micronaut Data 仓库定义为带有 ann:data.annotation.Repository[] 注解的接口。
+
+ann:data.annotation.Repository[] 注解接受一个可选的字符串值，表示多数据源场景中连接或数据源的名称。默认情况下，Micronaut Data 会查找默认数据源。
+
+也可以在仓库注入点标注 ann:data.annotation.Repository[] 并设置数据源名称。注意，你不能注入泛型仓库——每个仓库都必须绑定到一个实体。
+
+用于查询的根实体既可以从方法签名推断，也可以从指定给 api:data.repository.GenericRepository[] 接口的泛型类型参数确定。
+
+如果无法确定根实体，将产生编译错误。
+
+下表汇总了 Micronaut Data 自带的仓库接口：
+
+.内置仓库接口
+[cols=2*]
+|===
+|*接口*
+|*描述*
+
+|api:data.repository.GenericRepository[]
+|根接口，本身不含任何方法，但以泛型参数定义实体类型与 ID 类型
+
+|api:data.repository.CrudRepository[]
+|继承 api:data.repository.GenericRepository[]，添加执行 CRUD 的方法
+
+|api:data.jpa.repository.JpaRepository[]
+|继承 api:data.repository.CrudRepository[]，添加 `merge`、`flush` 等 JPA 专属方法（需要 JPA 实现）
+
+|api:data.repository.PageableRepository[]
+|继承 api:data.repository.CrudRepository[]，添加分页相关方法
+
+|api:data.repository.async.AsyncCrudRepository[]
+|继承 api:data.repository.GenericRepository[]，添加异步执行 CRUD 的方法
+
+|api:data.repository.async.AsyncPageableRepository[]
+|继承 api:data.repository.async.AsyncCrudRepository[]，添加分页相关方法
+
+|api:data.repository.reactive.ReactiveStreamsCrudRepository[]
+|继承 api:data.repository.GenericRepository[]，添加返回 rs:Publisher[] 的 CRUD 方法
+
+|api:data.repository.reactive.ReactiveStreamsPageableRepository[]
+|继承 api:data.repository.reactive.ReactiveStreamsCrudRepository[]，添加分页相关方法
+
+|api:data.repository.reactive.ReactorCrudRepository[]
+|继承 api:data.repository.reactive.ReactiveStreamsCrudRepository[]，使用 Reactor 返回类型
+
+|api:data.repository.reactive.ReactorPageableRepository[]
+|继承 api:data.repository.reactive.ReactorCrudRepository[]，添加分页相关方法
+
+|api:data.repository.reactive.RxJavaCrudRepository[]
+|继承 api:data.repository.GenericRepository[]，添加返回 RxJava 3 类型的 CRUD 方法
+
+|api:data.repository.kotlin.KotlinCrudRepository[]
+|继承 api:data.repository.GenericRepository[]，添加阻塞式 CRUD 方法，以 Kotlin 可空类型取代 `Optional`
+
+|api:data.repository.kotlin.KotlinPageableCrudRepository[]
+|继承 api:data.repository.kotlin.KotlinCrudRepository[]，添加分页相关方法
+
+|api:data.repository.kotlin.CoroutineCrudRepository[]
+|继承 api:data.repository.GenericRepository[]，使用 Kotlin 协程执行响应式 CRUD 操作
+
+|api:data.repository.kotlin.CoroutinePageableCrudRepository[]
+|继承 api:data.repository.kotlin.CoroutineCrudRepository[]，添加分页相关方法
+|===
+
+内置 CRUD 仓库接口提供三种不同的写操作：
+`save` / `saveAll` 执行条件式保存：对没有标识值的实体执行插入，对已有生成式或总是自动填充的标识值的实体执行更新。
+带有非生成式手工指定标识值的实体默认被插入。
+`insert` / `insertAll` 要求执行插入操作。
+`update` / `updateAll` 要求执行更新操作。
+
+要临时恢复 Micronaut Data 4 的行为——其中 `save` 与 `saveAll` 总是发出插入操作——可将 `micronaut.data.save-as-insert` 设为 `true`。
+对于新代码，在需要插入时应优先使用 `insert` 与 `insertAll`。
+对于带有非生成式手工指定标识值的实体，可启用 `micronaut.data.save-assigned-id-fallback-to-update`：先尝试插入，若因行已存在而插入失败则回退为更新。
+该回退不适用于为乐观锁定义了版本属性的实体；重复插入的失败会直接向外传播。
+
+注意，除接口之外，你还可以将仓库定义为抽象类：
+
+snippet::example.AbstractBookRepository[project-base="doc-examples/hibernate-example", source="main"]
+
+从上面的例子可以看到，使用抽象类很有用：它允许你把自定义代码与 Micronaut Data 自动实现的仓库接口结合起来。

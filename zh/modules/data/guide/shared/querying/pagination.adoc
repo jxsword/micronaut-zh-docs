@@ -1,0 +1,26 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Pagination](https://docs.micronaut.io/5.2.x/data/#data-pagination)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying/pagination.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 47222551491b1dc20df9563f2acfb8b033b743ed  translated_at: 2026-11-29 -->
+
+通常，在返回多条记录时你需要对数据的分页进行一些控制。Micronaut Data 支持用 api:data.model.Pageable[] 类型指定分页要求（其灵感来自 GORM 的 https://gorm.grails.org/latest/api/grails/orm/PagedResultList.html[PagedResultList] 与 Spring Data 的 https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/domain/Pageable.html[Pageable]）。
+
+此外，方法可以返回 api:data.model.Page[] 对象，它会额外执行一次查询以获取给定查询的结果总数。
+
+下面是一些示例签名：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="pageable", indent="0"]
+
+以及一些测试数据：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-example"tags="saveall", indent="0"]
+
+你可以使用 api:data.model.Pageable[] 的 `from` 方法执行查询并返回分页数据，同时指定合适的返回类型：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-example"tags="pageable", indent="0"]
+
+`from` 方法接受 `index` 与 `size` 两个参数，即起始页码与每页返回的记录数。
+
+api:data.model.Slice[] 与 api:data.model.Page[] 相同，但少执行一次查询，因为它不计算总页数。
+
+`Pageable` 也可以传给带显式查询的方法，参见 <<explicitQueries, 显式查询>>；对 Micronaut Data JDBC 与 R2DBC，参见 <<dbcExplicitQueriesPagination, 显式查询与分页>>。
+
+TIP: 在 HTTP 应用中，`Pageable` 可以直接从请求的查询参数绑定，参见 <<paginationHttp, HTTP 控制器中的分页>>。

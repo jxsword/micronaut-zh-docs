@@ -1,0 +1,160 @@
+# > 本文翻译自 Micronaut Data 官方文档（Guide 导航目录，页面标题以本目录为准，5.2.x 分支基线，2026-11-29 锁定），非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/data/guide/toc.yml  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 09eeb0154c8aaaeed71109a35402c312709b28df  translated_at: 2026-11-29 -->
+
+introduction: 介绍
+buildConfig:
+  title: 构建配置
+shared:
+  title: 共享概念
+  repositories:
+    title: 仓库接口
+  validation:
+    title: 验证
+  querying:
+    title: 编写查询
+    criteria: 查询条件
+    pagination: 分页
+    cursored-pagination: 游标分页
+    paginationHttp: HTTP 控制器中的分页
+    ordering: 排序
+    projections: 查询投影
+    dto: DTO 投影
+    explicitQueries: 显式查询
+    whereAnnotation: 使用 @Where 修改查询
+    async: 异步查询
+    reactive: 响应式查询
+  dataUpdates:
+    title: 访问数据
+    inserts: 插入
+    updates: 更新
+    upserts: Upsert
+    deletes: 删除
+    timestamps: 实体时间戳
+    entityEvents: 实体事件
+    exceptions: 异常处理
+  jakartaData:
+      title: Jakarta Data
+  criteriaSpecifications:
+    title: 使用 Jakarta Criteria API 的仓库
+    criteriaExecuteQuery: 查询
+    criteriaExecuteUpdate: 更新
+    criteriaExecuteDelete: 删除
+    otherRepositoryVariations: 不同的仓库变体
+    typeSafeJava: 类型安全的 Java 查询
+  transactions:
+    title: 事务
+    programmaticTransactions: 编程式事务
+    transactionalEvents: 事务事件
+    oracleTransactions:
+      title: Oracle 事务
+      transactionPriority: Oracle 事务优先级
+      recoverableTransactions: Oracle 事务恢复
+      sessionlessTransactions: Oracle 无会话事务
+  kotlinCriteria: Kotlin Criteria API 扩展
+  multitenancy:
+    title: 多租户
+    discriminatormode: 判别器模式
+    datasourcemode: 数据源模式
+    schemamode: Schema 模式
+dbc:
+  title: Micronaut Data JDBC 与 R2DBC
+  jdbc:
+    title: JDBC
+    jdbcQuickStart: 快速开始
+    jdbcConfiguration: 配置
+  r2dbc:
+    title: R2DBC
+    r2dbcQuickStart: 快速开始
+    r2dbcConfiguration: 配置
+    r2querying: 响应式仓库
+    r2transactionManagement: 事务
+    r2entityEvents: 响应式实体事件
+  dbcRepositories:
+    title: 仓库
+    sqlInserts: 访问数据
+    optimisticLocking: 乐观锁
+    pessimisticLocking: 悲观锁
+  dbcCriteriaSpecifications:
+    title: 使用 Criteria API 的仓库
+  sqlMapping:
+    title: 实体映射
+    sqlAnnotations: SQL 注解
+    sqlExpandableQueries: 可展开查询
+    sqlIdGenerator: ID 生成
+    sqlCompositeId: 复合主键
+    sqlConstructorArguments: 构造器参数
+    sqlNaming: SQL 命名策略
+    sqlAssociationMapping: 关联映射
+    sqlAssociationFetching: 关联获取
+    columnTransformer: 使用 @ColumnTransformer
+    mappedPropertyAlias: 使用 @MappedProperty 别名
+    sqlGeospatial: 地理空间支持
+    sqlJsonType: JSON 列支持
+    sqlReservable: Oracle 保留列
+    sqlJsonView: JSON 视图
+    sqlOracleBoolean: Oracle BOOLEAN 支持
+    sqlVectorType: SQL 向量类型映射
+    javaRecords: Java Records 支持
+    kotlinData: Kotlin 不可变数据类支持
+  dbcDataTypes: 数据类型
+  dbcAttributeConverter: 使用属性转换器
+  dbcJoinQueries: 联接查询
+  dbcNativeQueries: 显式查询
+  dbcExplicitQueriesPagination: 显式查询与分页
+  dbcProcedures: 存储过程
+hibernate:
+  title: Micronaut Data JPA Hibernate
+  hibernateJpaAnnotations: JPA 注解
+  hibernateQuickStart:
+    title: 快速开始
+  hibernateLogging: 使用 Micronaut Data JPA Hibernate 记录 SQL 日志
+  hibernateJoinQueries: 联接查询
+  hibernateExplicitQueries: 显式查询
+  hibernateNativeQueries: 原生查询
+  hibernateStreaming: 流式读取大结果集
+  hibernateProcedures: 存储过程
+
+hibernateReactive: Micronaut Data Hibernate Reactive
+mongo:
+  title: Micronaut Data MongoDB
+  mongoQuickStart: 快速开始
+  mongoRepositories:
+    title: 仓库
+    mongoInsertsAndUpdates: 访问数据
+    mongoCustomQueries: 自定义查询与选项
+  mongoMapping:
+    title: 实体映射
+    mongoAnnotations: 映射注解
+    mongoIdGenerator: ID 生成
+    mongoCompositeId: 复合主键
+    mongoConstructorArguments: 构造器参数
+    mongoNaming: 命名策略
+    mongoAssociationMapping: 关联映射
+    mongoAssociationFetching: 关联获取
+  mongoJoinQueries: 联接查询
+  mongoAttributeConverter: 使用属性转换器
+  mongoCriteriaSpecifications: 使用 Criteria API 的仓库
+  mongoOptimisticLocking: 乐观锁
+azureCosmos:
+  title: Micronaut Data Azure Cosmos
+  azureCosmosQuickStart: 快速开始
+  azureCosmosConfiguration: 配置
+  azureCosmosRepositories:
+    title: 仓库
+  azureCosmosCriteriaSpecifications: 使用 Criteria API 的仓库
+  azureCosmosSpecifics: Azure Cosmos 专属特性
+  azureCosmosAttributeConverter: 使用属性转换器
+  azureCosmosOptimisticLocking: 乐观锁
+howItWorks:
+  title: Micronaut Data 如何工作
+graal:
+  title: 使用 GraalVM 走向原生
+spring:
+  title: Spring Data 支持
+dataGuides: 指南
+releaseNotes:
+  title: 发布说明
+  whatsNew: 新特性
+  breaks: 破坏性变更
+  releaseHistory: 发布历史
+repository: 仓库

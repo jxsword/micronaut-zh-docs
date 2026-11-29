@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Validation](https://docs.micronaut.io/5.2.x/data/#data-validation)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/validation.adoc  upstream_commit: 4a96968452779afa6ac57f399edfd13fa576f7d4  upstream_hash: 685ea1ffcc330228c175eb8fc7e656c6b09c8dc7  translated_at: 2026-11-29 -->
+
+可以对仓库中的实体与 ID 值进行验证。
+要添加验证，请用 Jakarta Validation 注解标注仓库的泛型类型参数：
+
+snippet::example.AccountRepository[project-base="doc-examples/hibernate-example", source="main"]
+

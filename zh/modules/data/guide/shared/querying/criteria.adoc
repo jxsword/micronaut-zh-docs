@@ -1,0 +1,120 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Query Criteria](https://docs.micronaut.io/5.2.x/data/#data-criteria)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying/criteria.adoc  upstream_commit: 952cbe3e2353d3acae10b570ded3f52808de2163  upstream_hash: 129b4f89c22f83bfdebfe4b626e1e3cf59215cbd  translated_at: 2026-11-29 -->
+
+[[criteria]]
+上一个示例展示了一个简单的 `findByTitle` 查询，它搜索所有 `title` 属性_等于_给定值的 `Book` 实例。
+
+这是 Micronaut Data 支持的最简单的查询类型，但你可以在属性名后使用可选后缀来修改要应用的条件类型。
+
+例如，下面的查询模式将执行一个查询，只查找页数大于给定值的 `Book` 实例：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="greaterthan", indent="0"]
+
+下表汇总了可用的表达式及其行为：
+
+.属性条件表达式
+[cols=3*]
+|===
+|*后缀示例*
+|*描述*
+|*示例*
+
+|`After`
+|查找属性在给定值之后的结果
+|`findByDateCreatedAfter`
+
+|`Before`
+|查找属性在给定值之前的结果
+|`findByDateCreatedBefore`
+
+|`Contains`
+|查找属性包含给定值的结果
+|`findByTitleContains`
+
+|`StartsWith` 或 `StartingWith`
+|查找属性以给定值开头的结果
+|`findByTitleStartsWith`
+
+|`EndsWith` 或 `EndingWith`
+|查找属性以给定值结尾的结果
+|`findByTitleEndsWith`
+
+|`Equals` 或 `Equal`
+|查找等于给定值的结果
+|`findByTitleEquals`
+
+|`NotEquals` 或 `NotEqual`
+|查找不等于给定值的结果
+|`findByTitleNotEquals`
+
+|`GreaterThan`
+|查找属性大于给定值的结果
+|`findByPagesGreaterThan`
+
+|`GreaterThanEquals`
+|查找属性大于等于给定值的结果
+|`findByPagesGreaterThanEquals`
+
+|`LessThan`
+|查找属性小于给定值的结果
+|`findByPagesLessThan`
+
+|`LessThanEquals`
+|查找属性小于等于给定值的结果
+|`findByPagesLessThanEquals`
+
+|`Like`
+|查找与给定表达式模糊匹配（like）的字符串值
+|`findByTitleLike`
+
+|`Ilike`
+|不区分大小写的"like"查询
+|`findByTitleIlike`
+
+|`InList` 或 `In`
+|查找属性包含在给定列表中的结果
+|`findByTitleInList`
+
+|`Between` 或 `InRange`
+|查找属性介于给定值之间的结果
+|`findByDateCreatedBetween`
+
+|`IsNull`
+|查找属性为 `null` 的结果
+|`findByAuthorIsNull`
+
+|`IsNotNull`
+|查找属性不为 `null` 的结果
+|`findByAuthorIsNotNull`
+
+|`IsEmpty`
+|查找属性为空或为 `null` 的结果
+|`findByAuthorIsEmpty`
+
+|`IsNotEmpty`
+|查找属性非空且非 `null` 的结果
+|`findByAuthorIsNotEmpty`
+
+|`True`
+|查找属性为 true 的结果
+|`findByAuthorEnabledTrue`
+
+|`False`
+|查找属性为 false 的结果
+|`findByAuthorEnabledFalse`
+
+|`ArrayContains` 或 `CollectionContains`
+|查找作为数组或列表的属性包含给定元素的结果。仅 Micronaut Data MongoDB 与 Azure Cosmos Db 支持。
+|`findByTagsArrayContains` 或 `findByColorsCollectionContains`
+
+|===
+
+TIP: 在这些条件表达式前加上 `Not` 一词即可对表达式取反（例如 `NotInList`）。
+
+你可以用 `And` 或 `Or` 逻辑运算符分隔多个条件，将它们组合起来。例如：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="logical", indent="0"]
+
+上面的示例使用 `Or` 表达了一个大于条件和一个 like 条件。
+
+你也可以在上述任一表达式的名称前加上 `Not` 来对其取反（如 `NotTrue` 或 `NotContain`）。
