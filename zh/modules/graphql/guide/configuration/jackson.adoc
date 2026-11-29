@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut GraphQL 官方文档（5.2.x 分支基线，2026-11-30 锁定） [GraphQL – Notes on using Jackson serialization](https://docs.micronaut.io/5.2.x/graphql/#graphql-jackson)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/graphql/guide/configuration/jackson.adoc  upstream_commit: 94b525866348bd293f4c05177f82a4bd17daa94a  upstream_hash: 48cccf5ba4248aa7603a9307797e02d029a4d67f  translated_at: 2026-11-30 -->
+
+如果您使用 Jackson 序列化而非 https://github.com/micronaut-projects/micronaut-serialization/[Micronaut Serialization]，则需要配置您的应用，在序列化后的 JSON 中保留空值与 null 值。
+
+通过以下方式完成：
+
+[configuration]
+----
+jackson:
+    serialization-inclusion: ALWAYS
+----

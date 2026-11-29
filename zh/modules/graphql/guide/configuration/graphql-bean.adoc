@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut GraphQL 官方文档（5.2.x 分支基线，2026-11-30 锁定） [GraphQL – Configuring the GraphQL Bean](https://docs.micronaut.io/5.2.x/graphql/#graphql-graphql-bean)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/graphql/guide/configuration/graphql-bean.adoc  upstream_commit: e3bf9c1ca2a0613611e91e1b25e9aa0d8de32fbe  upstream_hash: c75a3509c44dfe19144c5b19701e88dc450a706a  translated_at: 2026-11-30 -->
+
+`graphql.GraphQL` bean 可以仅使用 https://github.com/graphql-java/graphql-java[GraphQL Java] 实现来定义，
+也可以与其他集成库（例如 https://github.com/graphql-java-kickstart/graphql-java-tools[GraphQL Java Tools]
+或 https://github.com/leangen/graphql-spqr[GraphQL SPQR]）组合使用。如前所述，前者作为传递依赖添加，其他
+集成库必须手动添加到类路径（classpath）。
+
+下面是一个典型的 Micronaut https://docs.micronaut.io/latest/api/io/micronaut/context/annotation/Factory.html[Factory] 类示例，它使用
+https://github.com/graphql-java/graphql-java[GraphQL Java] 库配置一个 `graphql.GraphQL` https://docs.micronaut.io/latest/api/io/micronaut/context/annotation/Bean.html[Bean]。
+
+snippet::io.micronaut.graphql.docs.GraphQLFactory[tags="imports,clazz", project-base="docs-examples/hello-world", source="test"]
+
+<1> 定义 `Factory` 注解以创建 bean。
+<2> 定义 `GraphQL` bean，其中包含运行时接线与可执行 schema。
+
+如果某个 schema 字段依赖 GraphQL Java 的默认属性解析而非显式的 `DataFetcher`，Micronaut GraphQL 会先使用 Micronaut bean 内省（introspection），然后才回退到 GraphQL Java 的默认属性获取器。对于 native image 应用，请用 `@Introspected` 注解返回的领域类型，使嵌套属性无需额外反射元数据即可解析。如果您配置了自定义的 GraphQL Java 默认数据获取器，Micronaut GraphQL 会保留该自定义配置。
+
+仓库中提供了使用不同技术的多个 https://github.com/micronaut-projects/micronaut-graphql/tree/master/examples[示例]。
+
+有关将 GraphQL Java Tools 与请求作用域 `DataLoaderRegistry` 组合使用的示例，请参阅 <<data-loaders, 使用 DataLoaders>>
+一节以及本仓库中的 `todo-java-tools` 示例。

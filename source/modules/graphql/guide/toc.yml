@@ -1,0 +1,14 @@
+introduction: Introduction
+releaseHistory: Release History
+breaks: Breaking Changes
+quickStart: Quick Start
+configuration:
+  title: Configuration
+  graphql-bean: Configuring the GraphQL Bean
+  multipart: GraphQL Multipart Requests
+  data-loaders: Using DataLoaders
+  graphql-ws: Configuring GraphQL over websockets
+  graphiql: Configuring GraphiQL
+  jackson: Notes on using Jackson serialization
+graphqlGuides: Guides
+repository: Repository

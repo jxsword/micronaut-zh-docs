@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut GraphQL 官方文档（5.2.x 分支基线，2026-11-30 锁定） [GraphQL – Release History](https://docs.micronaut.io/5.2.x/graphql/#graphql-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/graphql/guide/releaseHistory.adoc  upstream_commit: b3e084d2c42b8d41455bf717bda9b577a2e1d27f  upstream_hash: 6cf71c0806bbe9b4604198ee42c3b4947b0adae6  translated_at: 2026-11-30 -->
+
+您可以在以下位置找到本项目的发布版本列表（含发布说明）：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]

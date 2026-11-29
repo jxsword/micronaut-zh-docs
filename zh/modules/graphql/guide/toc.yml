@@ -1,0 +1,17 @@
+# > 本文翻译自 Micronaut GraphQL 官方文档（5.2.x 分支基线，2026-11-30 锁定） [GraphQL – GraphQL](https://docs.micronaut.io/5.2.x/graphql/#graphql-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/graphql/guide/toc.yml  upstream_commit: 6282a3b68122b2a544d0a66d47cb5df4a0bad565  upstream_hash: 9ca0d79c52dcd606d98386596f01ebe1ff5255bd  translated_at: 2026-11-30 -->
+
+introduction: 引言
+releaseHistory: 发布历史
+breaks: 破坏性变更
+quickStart: 快速开始
+configuration:
+  title: 配置
+  graphql-bean: 配置 GraphQL Bean
+  multipart: GraphQL Multipart 请求
+  data-loaders: 使用 DataLoaders
+  graphql-ws: 配置 GraphQL over websockets
+  graphiql: 配置 GraphiQL
+  jackson: 使用 Jackson 序列化的注意事项
+graphqlGuides: 指南
+repository: 仓库

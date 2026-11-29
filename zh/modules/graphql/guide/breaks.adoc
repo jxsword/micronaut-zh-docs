@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut GraphQL 官方文档（5.2.x 分支基线，2026-11-30 锁定） [GraphQL – Breaking Changes](https://docs.micronaut.io/5.2.x/graphql/#graphql-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/graphql/guide/breaks.adoc  upstream_commit: 6f27d9b488819fe070d48283e16d6cb9b663c40a  upstream_hash: 0ffcda384331a5d8014eb8e998133623628c76c0  translated_at: 2026-11-30 -->
+
+本节记录 Micronaut GraphQL 各版本之间的破坏性变更：
+
+=== Micronaut GraphQL 5.0.0 版本
+
+- 之前已弃用的 Apollo Websocket 协议（subscriptions-transport-ws）类与配置已全部移除。详情请参阅 4.0.0 版本的破坏性变更说明。
+
+- Controller 类 api:configuration.graphql.GraphiQLController[] 此前以已弃用的 `GraphQLApolloWsConfiguration` 类型实例化。现已改为 `GraphQLConfiguration`。
+
+=== Micronaut GraphQL 4.0.0 版本
+
+Apollo Websocket 协议（subscriptions-transport-ws）的类与配置已被重构并弃用，为更新的 websocket 协议（graphql-ws）铺路。subscriptions-transport-ws 协议将在未来版本中移除，客户端代码应迁移到新协议。若要继续使用 subscriptions-transport-ws 协议，升级时必须考虑以下几点：
+
+- subscriptions-transport-ws 的配置前缀从 `graphql-ws` 改为 `graphql-apollo-ws`
+- subscriptions-transport-ws 的实现类从 `io.micronaut.configuration.graphql.ws` 包移到 `io.micronaut.configuration.graphql.ws.apollo` 包。新协议的实现已在 `io.micronaut.configuration.graphql.ws` 中取代它们的位置
+- subscriptions-transport-ws 的实现类从 `GraphQLWs*` 改名为 `GraphQLApolloWs*`。例如，`GraphQLWsConfiguration` 现在是 `GraphQLApolloWsConfiguration`。

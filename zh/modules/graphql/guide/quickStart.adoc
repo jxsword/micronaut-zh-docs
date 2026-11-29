@@ -1,0 +1,85 @@
+> 本文翻译自 Micronaut GraphQL 官方文档（5.2.x 分支基线，2026-11-30 锁定） [GraphQL – Quick Start](https://docs.micronaut.io/5.2.x/graphql/#graphql-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/graphql/guide/quickStart.adoc  upstream_commit: ce783d23bf273e89d081343dae7ce70eb94620ea  upstream_hash: 5470e0eeed15bb5379b408d10eb7897ccd092175  translated_at: 2026-11-30 -->
+
+通过命令行工具创建您的应用：
+
+[source]
+----
+mn create-app helloworld --features=graphql
+----
+
+如果您已有应用，请添加 micronaut graphql 依赖：
+
+dependency:micronaut-graphql[groupId="io.micronaut.graphql"]
+
+通过在 `application.yml` 中添加配置来设置 `/graphql` 端点：
+
+[configuration]
+----
+graphql:
+  enabled: true
+  graphiql: # enables the /graphiql endpoint to test calls against your graph.
+    enabled: true
+----
+
+然后在 `resources` 文件夹中，创建一个名为 `schema.graphqls` 的文件。
+该文件将包含您的 GraphQL schema 的定义。
+在本例中，它将包含以下内容：
+
+[source,graphql]
+----
+type Query {
+    hello(name: String): String!
+}
+----
+
+为 `hello` 查询创建一个 DataFetcher：
+
+snippet::io.micronaut.graphql.docs.HelloDataFetcher[tags="imports,clazz", project-base="docs-examples/hello-world"]
+
+然后创建 GraphQL bean：
+
+snippet::io.micronaut.graphql.docs.GraphQLFactory[tags="imports,clazz", project-base="docs-examples/hello-world"]
+
+至此应已准备就绪。
+通过运行 `./gradlew run` 启动您的应用，在浏览器中打开您的 http://localhost:8080/graphiql[本地 graphiql]，您应该能够运行以下查询：
+
+无参数查询：
+
+[source,graphql]
+----
+query {
+    hello
+}
+----
+
+返回：
+
+[source,json]
+----
+{
+  "data": {
+    "hello": "Hello World!"
+  }
+}
+----
+
+带参数查询：
+
+[source,graphql]
+----
+query {
+    hello(name: "Micronaut")
+}
+----
+
+返回：
+
+[source,json]
+----
+{
+  "data": {
+    "hello": "Hello Micronaut!"
+  }
+}
+----

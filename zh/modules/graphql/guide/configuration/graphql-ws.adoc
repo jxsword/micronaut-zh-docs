@@ -1,0 +1,28 @@
+> 本文翻译自 Micronaut GraphQL 官方文档（5.2.x 分支基线，2026-11-30 锁定） [GraphQL – Configuring GraphQL over websockets](https://docs.micronaut.io/5.2.x/graphql/#graphql-graphql-ws)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/graphql/guide/configuration/graphql-ws.adoc  upstream_commit: ce783d23bf273e89d081343dae7ce70eb94620ea  upstream_hash: 9dc2fc82657ebf962640181f36588a63e9181297  translated_at: 2026-11-30 -->
+
+`micronaut-graphql` 模块自带通过 websocket 的 GraphQL 支持。
+
+支持 graphql-ws 协议
+（https://github.com/enisdenjo/graphql-ws/blob/master/PROTOCOL.md）。
+
+通过当前 graphql-ws 协议的 GraphQL over web sockets 必须通过 `graphql.graphql-ws.enabled` 应用属性显式启用。
+
+可以为 graphql-ws 支持设置以下配置属性：
+
+.src/main/resources/application.yml
+[configuration]
+----
+graphql:
+  graphql-ws:
+    enabled: false # <1>
+    path: /graphql-ws # <2>
+    connection-init-wait-timeout: 5s # <3>
+----
+<1> 启用/禁用 GraphQL over web sockets 的 graphql-ws 实现。默认为 `false`。
+<2> 配置 graphql-ws 端点路径。默认为 `/graphql-ws`。
+<3> 配置客户端在 WebSocket 初次打开后允许发起 graphql-ws 连接的最长时间。默认为 `15s`。
+
+这里有一个 https://github.com/micronaut-projects/micronaut-graphql/tree/master/examples/chat[chat] 示例，功能是一个非常基础的聊天应用。
+对于实际应用，订阅通常基于某种发布/订阅方案。
+使用 kafka 订阅的示例可在此找到：https://github.com/openweb-nl/kafka-graphql-examples/tree/ge-micronaut/graphql-endpoint[graphql-endpoint using micronaut]。

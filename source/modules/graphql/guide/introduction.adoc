@@ -1,0 +1,1 @@
+Micronaut supports https://graphql.org[GraphQL] via the `micronaut-graphql` module.

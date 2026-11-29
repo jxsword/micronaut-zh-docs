@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut GraphQL 官方文档（5.2.x 分支基线，2026-11-30 锁定） [GraphQL – Configuring GraphiQL](https://docs.micronaut.io/5.2.x/graphql/#graphql-graphiql)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/graphql/guide/configuration/graphiql.adoc  upstream_commit: 4a9849c85dbe50515f42391fe2938100b7ae4d0b  upstream_hash: af02cd2475a9c0aef9fe01020bbcb4eb95b0830c  translated_at: 2026-11-30 -->
+
+`micronaut-graphql` 模块自带 Graph__i__QL——一个用于探索 GraphQL 的浏览器内 IDE。
+
+image::graphiql.png[GraphiQL]
+
+Graph__i__QL 必须通过 `graphql.graphiql.enabled` 应用属性显式启用。
+
+可以设置以下配置属性：
+
+include::{includedir}configurationProperties/io.micronaut.configuration.graphql.GraphQLConfiguration$GraphiQLConfiguration.adoc[]
+
+开箱渲染的 Graph__i__QL 页面除 Graph__i__QL 版本、路径与页面标题外，不提供太多自定义能力。
+它也会考虑 `graphql.path` 应用属性，
+与配置好的 GraphQL 端点路径实现无缝集成。
+
+如果需要进一步自定义，可以提供自定义的 Graph__i__QL
+https://github.com/micronaut-projects/micronaut-graphql/blob/serving-over-http/graphql/src/main/resources/graphiql/index.html[模板]。
+方式有二：在 `src/main/resources/graphiql/index.html` 提供自定义模板，或通过 `graphiql.template-path`
+应用属性指向其他模板位置。
+在这种情况下，通过 `graphql.graphiql.template-parameters`
+应用属性动态替换模板中的额外参数也可能有用。
