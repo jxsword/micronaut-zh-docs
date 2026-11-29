@@ -1,0 +1,125 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Kafka Quick Start](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaQuickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaQuickStart.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 3236cffaf2ea80b31615de32f7682d1695adc1c9  translated_at: 2026-11-29 -->
+
+要为现有项目添加 Kafka 支持，首先应将 Micronaut Kafka 配置加入构建配置。例如在 Gradle 中：
+
+dependency:micronaut-kafka[groupId="io.micronaut.kafka"]
+
+== 配置 Kafka
+
+配置 Kafka 的最低要求是在 `application.yml` 或 `bootstrap.yml` 中设置 `kafka.bootstrap.servers` 属性的值：
+
+.配置 Kafka
+[configuration]
+----
+kafka:
+    bootstrap:
+        servers: localhost:9092
+----
+
+该值也可以是可用服务器的列表：
+
+.配置 Kafka
+[configuration]
+----
+kafka:
+    bootstrap:
+        servers:
+            - foo:9092
+            - bar:9092
+----
+
+TIP: 你也可以把环境变量 `KAFKA_BOOTSTRAP_SERVERS` 设为以逗号分隔的值列表来外置配置。
+
+如果你在应用启动时解析 Kafka broker，还可以通过 `ApplicationContextConfigurer` 提供 `kafka.bootstrap.servers`：
+
+snippet::io.micronaut.kafka.docs.quickstart.RuntimeBootstrapServers[tags="imports,clazz", indent=0]
+
+`kafka.bootstrap.servers` 的值必须在 Kafka 客户端初始化之前可用。
+
+你也可以把任何 Apache Kafka 配置选项直接加在 kafka 节点下。这些配置将应用于消费者、生产者与流：
+
+.配置 Kafka
+[configuration]
+----
+kafka:
+  bootstrap:
+    servers: localhost:9092
+  reconnect.backoff.ms: 30000
+  retry.backoff.ms: 32000
+----
+
+如果你的 broker 需要配置 SSL，可以这样配置：
+
+.配置 Kafka
+[configuration]
+----
+kafka:
+  bootstrap:
+    servers: localhost:9093
+  ssl:
+    keystore:
+      location: /path/to/client.keystore.p12
+      password: secret
+      type: PKCS12
+    truststore:
+      location: /path/to/client.truststore.p12
+      password: secret
+      type: PKCS12
+  security:
+    protocol: ssl
+----
+
+== 用 @KafkaClient 创建 Kafka 生产者
+
+要创建发送消息的 Kafka `Producer`，只需定义一个标注了 ann:configuration.kafka.annotation.KafkaClient[] 的接口。
+
+例如，下面是一个简单的 `@KafkaClient` 接口：
+
+.ProductClient.java
+
+snippet::io.micronaut.kafka.docs.quickstart.ProductClient[tags="imports,clazz", indent=0]
+
+<1> ann:configuration.kafka.annotation.KafkaClient[] 注解用于把该接口指定为客户端
+<2> ann:configuration.kafka.annotation.Topic[] 注解指示 `ProducerRecord` 应发布到哪些主题
+<3> 方法定义了两个参数：作为 Kafka 键的参数与值参数。
+<4> 也可以通过把它声明为方法参数来使用动态主题
+
+NOTE: 可以省略键，但这会产生 `null` 键，意味着 Kafka 将不知道如何对记录分区。
+
+编译期 Micronaut 会生成上述接口的实现。你既可以 api:context.ApplicationContext[] 中查找 bean，也可以用 `@Inject` 注入 bean 来获取 `ProductClient` 实例：
+
+.使用 ProductClient
+
+snippet::io.micronaut.kafka.docs.quickstart.QuickstartTest[tags=quickstart, indent=0]
+
+[.lang-java.lang-kotlin.lang-groovy]
+注意 `sendProduct` 方法返回 `void`，意味着该方法会发送 `ProducerRecord` 并阻塞直到收到响应。你可以指定执行器并返回 `CompletableFuture` 或 rs:Publisher[] 以支持非阻塞消息投递。使用 `CompletableFuture` 时，多线程或每任务执行器不保证客户端方法调用之间的调用顺序，若生产者调用顺序重要，请使用单线程执行器。
+
+[.lang-python]
+注意 `send_product` 方法返回 `None`，意味着该方法会发送 `ProducerRecord` 并阻塞直到收到响应。你可以指定执行器并返回 `CompletableFuture` 或 rs:Publisher[] 以支持非阻塞消息投递。使用 `CompletableFuture` 时，多线程或每任务执行器不保证客户端方法调用之间的调用顺序，若生产者调用顺序重要，请使用单线程执行器。
+
+== 用 @KafkaListener 创建 Kafka 消费者
+
+要监听 Kafka 消息，可以使用 ann:configuration.kafka.annotation.KafkaListener[] 注解定义消息监听器。
+
+下面的示例将监听上一节 `ProductClient` 发布的消息：
+
+.ProductListener.java
+
+snippet::io.micronaut.kafka.docs.quickstart.ProductListener[tags="imports,clazz", indent=0]
+
+
+<1> ann:configuration.kafka.annotation.KafkaListener[] 与 `offsetReset` 设为 `EARLIEST` 一起使用，使监听器从分区开头开始监听消息。
+<2> ann:configuration.kafka.annotation.Topic[] 注解再次用于指示订阅哪个（些）主题。
+<3> `receive` 方法定义了 2 个参数：接收键的参数与接收值的参数。
+
+== 禁用 Kafka
+如果因某种原因需要禁用 Kafka 消费者或生产者的创建，可以通过配置实现：
+
+.禁用 Kafka
+[configuration]
+----
+kafka:
+  enabled: false
+----

@@ -1,0 +1,160 @@
+[TIP]
+.Using the CLI
+====
+If you are creating your project using the Micronaut CLI, supply the `kafka-streams` feature to include a simple Kafka Streams configuration in your project:
+----
+$ mn create-app my-app --features kafka-streams
+----
+====
+
+https://kafka.apache.org/documentation/streams/[Kafka Streams] is a platform for building real time streaming applications.
+
+When using Micronaut with Kafka Stream, your application gains all of the features from Micronaut (configuration management, AOP, DI, health checks etc.), simplifying the construction of Kafka Stream applications.
+
+Since Micronaut's DI and AOP is compile time, you can build low overhead stream applications with ease.
+
+== Defining Kafka Streams
+
+To define Kafka Streams you should first add the `kafka-streams` configuration to your build.
+
+dependency:micronaut-kafka-streams[groupId="io.micronaut.kafka"]
+
+The minimum configuration required is to set the Kafka bootstrap servers:
+
+.Configuring Kafka
+[configuration]
+----
+kafka:
+    bootstrap:
+        servers: localhost:9092
+----
+
+
+You should then define an ann:context.annotation.Factory[] for your streams that defines beans that register topology components against the injected `ConfiguredStreamBuilder`. These beans can return a `KStream`, `KTable`, or `GlobalKTable`, depending on the topology you are building. For example to implement the Word Count example from the Kafka Streams documentation:
+
+NOTE: If a stream topology is composed only of a `KTable` or `GlobalKTable`, make that bean eager (for example with ann:context.annotation.Context[]) so Micronaut initializes the topology before the corresponding `KafkaStreams` bean is resolved.
+
+.Kafka Streams Word Count
+
+snippet::io.micronaut.kafka.docs.streams.WordCountStream[tags="imports, clazz, wordCountStream"]
+
+<1> An instance of api:configuration.kafka.streams.ConfiguredStreamBuilder[] is injected that allows mutating the configuration
+<2> The input topic
+<3> Materialize the count stream and save to a state store
+<4> The output topic
+
+NOTE: With Kafka streams the key and value `Serdes` (serializer/deserializer) must be classes with a zero argument constructor. If you wish to use JSON (de)serialization you can subclass api:configuration.kafka.serde.JsonObjectSerde[] to define your `Serdes`
+
+You can use the ann:configuration.kafka.annotation.KafkaClient[] annotation to send a sentence to be processed by the above stream:
+
+.Defining a Kafka Client
+
+snippet::io.micronaut.kafka.docs.streams.WordCountClient[tags="imports, clazz", indent=0]
+
+You can also define a ann:configuration.kafka.annotation.KafkaListener[] to listen for the result of the word count stream:
+
+.Defining a Kafka Listener
+
+snippet::io.micronaut.kafka.docs.streams.WordCountListener[tags="imports, clazz", indent=0]
+
+== Configuring Kafka Streams
+
+.Configuring a single Stream on a Micronaut application.
+If you have a single Kafka Stream configured on your Micronaut service, then you should use the `default` key on the configuration.
+
+[configuration]
+----
+kafka:
+    streams:
+       default:
+          processing.guarantee: "exactly_once"
+          auto.offset.reset: "earliest"
+----
+
+The above configuration example sets the `processing.guarantee` and `auto.offset.reset` setting of the `default` Stream. Most of the configuration properties pass directly through to the `KafkaStreams` instance being initialized.
+
+In addition to those standard properties, you may want to customize how long you wait for Kafka Streams to shut down with `close-timeout`.
+
+Micronaut Kafka integrates Kafka Streams with Micronaut's graceful shutdown lifecycle. When the application is stopping, Micronaut waits for the configured streams to close, and `close-timeout` defines how long Micronaut waits for each stream before logging a timeout.
+
+For example, this will make Micronaut Kafka wait for up to 10 seconds to shut down the default stream:
+
+[configuration]
+----
+kafka:
+    streams:
+        default:
+            close-timeout: 10s
+----
+
+To explicitly leave the consumer group when a stream is gracefully closed, set `leave-group-on-close` for that stream. It defaults to `false`, so other streams retain their existing shutdown behavior. This is a Micronaut shutdown option, not a Kafka Streams client property:
+
+[configuration]
+----
+kafka:
+    streams:
+        application-security-factors:
+            leave-group-on-close: true
+            close-timeout: 3s
+        another-stream:
+            leave-group-on-close: false
+----
+
+.Configuring multiple Stream definitions on the same Micronaut Service.
+You can define multiple Kafka Streams on the same Micronaut application, each with their own unique configuration.
+To do this you should define the configuration with `kafka.streams.[STREAM-NAME]`.
+If you want to configure the primary, unqualified stream explicitly, use the `default` key and then define `kafka.streams.[STREAM-NAME]` for any additional named streams.
+Each stream definition should also set its own unique `application.id`.
+
+For example in `application.yml`:
+
+[configuration]
+----
+kafka:
+    streams:
+        default:
+          application.id: my-app-default-stream
+          num:
+            stream:
+              threads: 1
+        my-stream:
+          application.id: my-app-my-stream
+          num:
+            stream:
+              threads: 2
+        my-other-stream:
+          application.id: my-app-other-stream
+          num:
+            stream:
+              threads: 10
+----
+
+The above configuration sets the `application.id` to `my-app-default-stream` and `num.stream.threads` to `1` for the `default` stream. It also configures a named stream `my-stream` and a second named stream `my-other-stream`, each with their own `application.id` and `num.stream.threads` settings.
+
+You can then inject an `api:configuration.kafka.streams.ConfiguredStreamBuilder[]` specifically for the above configuration using `jakarta.inject.Named`:
+
+snippet::io.micronaut.kafka.docs.streams.WordCountStream[tags="myOtherStream", indent=0]
+
+NOTE: The `@Named` qualifier must be applied to the injected `ConfiguredStreamBuilder` parameter so Micronaut can bind that topology to the matching `kafka.streams.*` configuration. If you have multiple topology beans and do not qualify the `ConfiguredStreamBuilder`, they share the default configuration such as client id and application id.
+
+.Kafka Streams Word Count
+
+snippet::io.micronaut.kafka.docs.streams.WordCountStream[tags="namedStream", indent=0]
+
+.Disabling Kafka Streams integration
+
+If an application includes the `kafka-streams` module but should not initialize any Kafka Streams beans in a given environment, set `kafka.streams.enabled` to `false`.
+
+.Configuring Kafka Streams for testing
+When writing a test without starting the actual Kafka server, you can instruct Micronaut not to start Kafka Streams. To do this create a config file suffixed with an environment name, such as `application-test.yml` and set the `kafka.streams.[STREAM-NAME].start-kafka-streams` to `false`.
+
+
+For example in `application-test.yml`:
+
+[configuration]
+----
+kafka:
+    streams:
+        default:
+            start-kafka-streams: false
+----

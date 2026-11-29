@@ -1,0 +1,74 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Configuring @KafkaClient beans](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaClientConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaClient/kafkaClientConfiguration.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 53a12f2165ad5303d70311fd5734b7302ca4ff64  translated_at: 2026-11-29 -->
+
+=== @KafkaClient 与生产者属性
+
+有多种方式可以把配置属性传给 link:{kafkaapi}/org/apache/kafka/clients/producer/KafkaProducer.html[KafkaProducer]。可以用 `application.yml` 中的 `kafka.producers.default` 设置默认生产者属性：
+
+.应用默认配置
+[configuration]
+----
+kafka:
+    producers:
+        default:
+            retries: 5
+            bootstrap:
+              servers: localhost:9096
+
+----
+
+link:{kafkaapi}/org/apache/kafka/clients/producer/ProducerConfig.html[ProducerConfig] 类中的任何属性都可以设置，_包括_对全局 Micronaut Kafka 配置的任何覆盖。上面的示例会设置发送记录的默认重试次数，并覆盖 `kafka.bootstrap.servers`。
+
+=== 每个 @KafkaClient 的生产者属性
+
+要为每个客户端配置不同属性，应使用注解设置 `@KafkaClient` id：
+
+.使用客户端 ID
+
+snippet::io.micronaut.kafka.docs.producer.config.ClientIdClient[tags="annotation"]
+
+这有两个作用。其一，它设置用于构建 `Producer` 的 `client.id` 设置值。其二，它允许你在 `application.yml` 中应用每个生产者的专属配置：
+
+.应用默认配置
+[configuration]
+----
+kafka:
+    producers:
+        product-client:
+            retries: 5
+            bootstrap:
+              servers: localhost:9097
+        product-client-2:
+            bootstrap:
+              servers: localhost:9098
+----
+
+最后，ann:configuration.kafka.annotation.KafkaClient[] 注解自身提供了 `properties` 成员，可用于设置生产者专属属性：
+
+.用 @KafkaClient 配置生产者属性
+
+snippet::io.micronaut.kafka.docs.producer.config.ProductClient[tags="imports, clazz"]
+
+=== @KafkaClient 与序列化器
+
+序列化键与值时，Micronaut 默认会尝试自动选择要用的 link:{kafkaapi}/org/apache/kafka/common/serialization/Serializer.html[Serializer]。这通过 api:configuration.kafka.serde.CompositeSerdeRegistry[] bean 完成。
+
+TIP: 你可以通过定义 `@Replaces(CompositeSerdeRegistry.class)` 的 bean，用自己的实现替换默认的 api:configuration.kafka.serde.SerdeRegistry[] bean。参见 link:https://docs.micronaut.io/latest/guide/#replaces[Bean 替换] 一节。
+
+所有常见的 `java.lang` 类型（`String`、`Integer`、基本类型等）都受支持，对 POJO 默认使用基于 Jackson 的 JSON 序列化器。
+
+不过，你可以在 `application.yml` 中提供相应配置，显式覆盖所用 `Serializer`：
+
+.应用默认配置
+[configuration]
+----
+kafka:
+    producers:
+        product-client:
+            value:
+                serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+----
+
+例如当你选择 Avro 或 Protobuf 等替代序列化格式时，可能就需要这样做。
+
+完整的生产者、消费者与测试配置示例见 xref:kafkaSerialization[使用 Avro 与 Protobuf 序列化消息一节]。

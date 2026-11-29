@@ -1,0 +1,44 @@
+introduction: Introduction
+releaseHistory: Release History
+kafkaCli: Using the Micronaut CLI
+kafkaQuickStart: Kafka Quick Start
+kafkaSerialization: Serializing Messages with Avro and Protobuf
+kafkaClient:
+  title: Kafka Producers Using @KafkaClient
+  kafkaClientMethods: Defining @KafkaClient Methods
+  kafkaClientConfiguration: Configuring @KafkaClient beans
+  kafkaClientBatch: Sending Records in Batch
+  kafkaClientScope: Injecting Kafka Producer Beans
+  kafkaClientTx: Transactions
+  kafkaDockerized: Running Kafka while testing and developing
+kafkaListener:
+  title: Kafka Consumers Using @KafkaListener
+  kafkaListenerMethods: Defining @KafkaListener Methods
+  kafkaListenerScope: Scoping Beans to a Kafka Listener Invocation
+  kafkaListenerInterceptors: Intercepting Consumed Records
+  kafkaListenerConfiguration: Configuring @KafkaListener beans
+  kafkaOffsets: Commiting Kafka Offsets
+  kafkaSeek:
+    title: Assigning Kafka Offsets
+    manuallyAssigningOffsetsToAConsumerBean: Manually Assigning Offsets to a Consumer Bean
+    manualOffsetsWithMultipleTopics: Manual Offsets with Multiple Topics
+    manuallyAssigningOffsetsFromAConsumerMethod: Manually Assigning Offsets from a Consumer Method
+    creatingKafkaSeekOperations: Creating Kafka Seek Operations
+  kafkaListenerBatch: Kafka Batch Processing
+  kafkaSendTo: Forwarding Messages with @SendTo
+  kafkaErrors: Handling Consumer Exceptions
+kafkaApplications:
+  title: Running Kafka Applications
+  kafkaHealth: Kafka Health Checks
+  kafkaMetrics: Kafka Metrics
+  kafkaTracing: Kafka Distributed Tracing
+  kafkaNewTopics: Creating New Topics
+  kafkaDisabled: Disabling Micronaut-Kafka
+kafkaStreams:
+  title: Kafka Streams
+  kafkaStreamInteractiveQuery: Interactive Query Service
+  kafkaStreamHealth: Kafka Stream Health Checks
+  kafkaStreamExceptions: Handling Uncaught Exceptions
+controlPanel: Control Panel
+kafkaGuides: Guides
+repository: Repository

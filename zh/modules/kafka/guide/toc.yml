@@ -1,0 +1,47 @@
+# > 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Kafka](https://docs.micronaut.io/5.2.x/kafka/#kafka-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/kafka/guide/toc.yml  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 99d622e28bf13e93ebbac2eaa77ea4fc65854359  translated_at: 2026-11-29 -->
+
+introduction: 介绍
+releaseHistory: 发布历史
+kafkaCli: 使用 Micronaut CLI
+kafkaQuickStart: Kafka 快速开始
+kafkaSerialization: 使用 Avro 与 Protobuf 序列化消息
+kafkaClient:
+  title: 使用 @KafkaClient 的 Kafka 生产者
+  kafkaClientMethods: 定义 @KafkaClient 方法
+  kafkaClientConfiguration: 配置 @KafkaClient bean
+  kafkaClientBatch: 批量发送记录
+  kafkaClientScope: 注入 Kafka 生产者 Bean
+  kafkaClientTx: 事务
+  kafkaDockerized: 测试与开发时运行 Kafka
+kafkaListener:
+  title: 使用 @KafkaListener 的 Kafka 消费者
+  kafkaListenerMethods: 定义 @KafkaListener 方法
+  kafkaListenerScope: 将 Bean 限定到一次 Kafka 监听器调用
+  kafkaListenerInterceptors: 拦截被消费的记录
+  kafkaListenerConfiguration: 配置 @KafkaListener bean
+  kafkaOffsets: 提交 Kafka 偏移量
+  kafkaSeek:
+    title: 分配 Kafka 偏移量
+    manuallyAssigningOffsetsToAConsumerBean: 手动为消费者 Bean 分配偏移量
+    manualOffsetsWithMultipleTopics: 多主题的手动偏移量
+    manuallyAssigningOffsetsFromAConsumerMethod: 从消费者方法手动分配偏移量
+    creatingKafkaSeekOperations: 创建 Kafka Seek 操作
+  kafkaListenerBatch: Kafka 批处理
+  kafkaSendTo: 使用 @SendTo 转发消息
+  kafkaErrors: 处理消费者异常
+kafkaApplications:
+  title: 运行 Kafka 应用
+  kafkaHealth: Kafka 健康检查
+  kafkaMetrics: Kafka 指标
+  kafkaTracing: Kafka 分布式追踪
+  kafkaNewTopics: 创建新主题
+  kafkaDisabled: 禁用 Micronaut-Kafka
+kafkaStreams:
+  title: Kafka Streams
+  kafkaStreamInteractiveQuery: 交互式查询服务
+  kafkaStreamHealth: Kafka Stream 健康检查
+  kafkaStreamExceptions: 处理未捕获异常
+controlPanel: 控制面板
+kafkaGuides: 指南
+repository: 仓库

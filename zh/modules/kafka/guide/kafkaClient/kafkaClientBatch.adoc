@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Sending Records in Batch](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaClientBatch)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaClient/kafkaClientBatch.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 2fef9e58df24fe1c8073bc2ea27b5c77e8bb15b7  translated_at: 2026-11-29 -->
+
+默认情况下，如果你定义了接受 jdk:java.util.List[] 等容器类型的方法，该列表将使用指定的 `value.serializer` 序列化（默认会产生一个 JSON 数组）。
+
+例如，下面两个方法都会发送序列化后的数组：
+
+.发送数组与列表
+
+snippet::io.micronaut.kafka.docs.consumer.batch.BookClient[tags="lists,arrays", indent = 0]
+
+如果不发送序列化数组，你可能希望改为同步或异步发送 link:{kafkaapi}/org/apache/kafka/clients/producer/ProducerRecord.html[ProducerRecord] 批次。
+
+为此，可以向 ann:configuration.kafka.annotation.KafkaClient[] 注解的 `batch` 成员指定值 `true`：
+
+.发送 `ProducerRecord` 批次
+
+snippet::io.micronaut.kafka.docs.consumer.batch.BookClient[tags="clazz,lists"]
+
+在这种情况下，客户端实现不再发送序列化数组，而是遍历列表中的每一项，为每项发送一条 `ProducerRecord`。前面的示例是阻塞式的，但你也可以按需返回响应式类型：
+
+.响应式发送 `ProducerRecord` 批次
+
+snippet::io.micronaut.kafka.docs.consumer.batch.BookClient[tags="clazz,reactive"]
+
+你还可以使用 `Flux` 这类无界响应式类型作为批次数据的来源：
+
+.从 Flux 发送 `ProducerRecord` 批次
+
+snippet::io.micronaut.kafka.docs.consumer.batch.BookClient[tags="clazz,flux"]

@@ -1,0 +1,28 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Transactions](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaClientTx)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaClient/kafkaClientTx.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: add64a89b4aef83f84475d6fd7630e0880d7ee41  translated_at: 2026-11-29 -->
+
+通过在 `@KafkaClient` 上定义 `transactionalId` 可以启用事务处理——这会把生产者初始化为事务性用法，并把任何发送操作包装在事务界定中。
+
+.事务性客户端
+
+snippet::io.micronaut.kafka.docs.producer.config.TransactionalClient[tags = 'clazz']
+
+或者，同样的事务界定也可以用注入的事务性 `Producer` 手工完成（参见 <<kafkaClientScope,注入 Kafka 生产者 Bean>>）：
+
+.替代的 Kafka 生产者事务代码
+
+snippet::io.micronaut.kafka.docs.producer.config.TransactionalProducer[tags = 'clazz']
+
+<1> 注入的 `Producer` 已为事务初始化，因此不得再次调用 `initTransactions()`
+<2> 每个 `send` 操作都被包装在事务中
+<3> 记录发送完成后提交事务
+<4> 发送失败则中止事务
+
+[NOTE]
+====
+`@KafkaClient` bean 默认是 singleton。使用多线程时，你必须同步对单个实例的访问，或将 bean 声明为 `@Prototype`。此外，你可以善用 link:https://docs.micronaut.io/latest/guide/#_using_random_properties[随机属性]，让生产者的每个实例获得不同的事务 ID。
+
+.随机事务 ID
+
+snippet::io.micronaut.kafka.docs.producer.config.RandomTransactionalIdClient[tags = 'clazz']
+====

@@ -1,0 +1,130 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Defining @KafkaClient Methods](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaClientMethods)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaClient/kafkaClientMethods.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 86d1df30a3db17f11f6ae61de71a63b36a7f4b05  translated_at: 2026-11-29 -->
+
+=== 指定键与值
+
+Kafka 键可以通过提供标注了 `@KafkaKey` 的参数来指定。未指定此类参数时，记录将以 `null` 键发送。
+
+要发送的值通过选择标注了 https://docs.micronaut.io/latest/api/io/micronaut/messaging/annotation/MessageBody.html[@MessageBody] 的参数来解析，否则使用第一个无特定绑定注解的参数。例如：
+
+
+snippet::io.micronaut.kafka.docs.producer.methods.ProductClient[tags=key,indents=0]
+
+上述方法将使用参数 `brand` 作为键、参数 `name` 作为值。
+
+=== 包含消息头
+
+有多种方式可以包含消息头。一种是用 https://docs.micronaut.io/latest/api/io/micronaut/messaging/annotation/MessageHeader.html[@MessageHeader] 注解标注参数，并在调用方法时传入值：
+
+snippet::io.micronaut.kafka.docs.producer.methods.ProductClient[tags=messageheader,indents=0]
+
+[.lang-java.lang-kotlin.lang-groovy]
+上面的示例会把 `myHeader` 参数的值作为名为 `My-Header` 的头包含进去。
+
+[.lang-python]
+上面的示例会把 `my_header` 参数的值作为名为 `My-Header` 的头包含进去。
+
+另一种包含头的方式是在类型级别声明、值由配置驱动：
+
+.声明 @KafkaClient 头
+
+snippet::io.micronaut.kafka.docs.producer.headers.ProductClient[tags="imports,clazz", indent=0]
+
+上面的示例会发送一个名为 `X-Token` 的头，其值读取自 `application.yml` 中 `my.application.token` 设置的值，环境变量 `MY_APPLICATION_TOKEN` 亦可。
+
+如果未设置 `my.application.token`，创建客户端时将发生错误。
+
+还可以像下例那样把 `Collection<Header>` 或 `Headers` 对象作为方法参数传入。
+
+.Collection<Header> 参数
+
+snippet::io.micronaut.kafka.docs.producer.methods.ProductClient[tags=collectionheaders,indents=0]
+
+https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/common/header/Header.html[Kafka Header Javadocs]
+
+.Headers 参数
+
+snippet::io.micronaut.kafka.docs.producer.methods.ProductClient[tags=kafkaheaders,indents=0]
+
+https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/common/header/Headers.html[Kafka Headers Javadocs]
+
+在上面的示例中，`headers` 中所有键/值对都会加入产生到主题的头列表。`Header` 与 `Headers` 是
+`kafka-clients` 库的一部分：
+
+=== 响应式与非阻塞方法定义
+
+ann:configuration.kafka.annotation.KafkaClient[] 注解支持定义响应式返回类型（例如 rx:Flowable[] 或 Reactor `Flux`）以及 Future。
+
+NOTE: 内部用于实现 ann:configuration.kafka.annotation.KafkaClient[] 支持的 KafkaProducer 本质上是阻塞的，即使它的某些方法自称「异步」。必须配置执行器（如下面的示例所示），才能保证返回的响应式类型或 Future 不阻塞调用线程。
+
+向应用依赖添加 https://micronaut-projects.github.io/micronaut-reactor/latest/guide/[Micronaut Reactor] 或 https://micronaut-projects.github.io/micronaut-rxjava3/latest/guide/[Micronaut RxJava 3]。
+
+以下小节使用 Micronaut Reactor，介绍建议的配置与可能的方法签名及行为：
+
+==== 配置执行器
+由于 `KafkaProducer` 的 `send` 方法可能阻塞调用线程，建议在返回响应式类型或 `CompletableFuture` 时指定执行器。这将确保 `send` 逻辑在与调用者不同的线程上执行，避免阻塞 Micronaut 服务器事件循环等不良情况。
+
+使用 `CompletableFuture` 时，每个 ann:configuration.kafka.annotation.KafkaClient[] 方法调用都独立提交给配置的执行器。如果该执行器可以并发运行多个任务——例如多于一个线程的固定线程池或每任务虚拟线程执行器——则客户端方法的调用顺序不保证与 `KafkaProducer.send` 被调用的顺序一致。若生产者调用顺序重要，请使用单线程执行器或同步方法。
+
+执行器可以通过配置属性指定，如下例所示：
+[configuration]
+----
+kafka:
+    producers:
+        default:
+            executor: blocking
+        my-named-producer:
+            executor: io
+----
+
+或者，执行器可以通过 ann:configuration.kafka.annotation.KafkaClient[] 注解的 `executor` 属性指定：
+
+snippet::io.micronaut.kafka.docs.producer.methods.BookClient[tags=clazz,indents=0]
+
+注意，注解中指定的 `executor` 优先于应用配置属性中指定的值。
+
+==== Mono 值与返回类型
+
+snippet::io.micronaut.kafka.docs.producer.methods.BookClient[tags=mono,indents=0]
+
+实现会返回一个 `Mono`，订阅它时会订阅传入的 `Mono`，把发出的项作为 `ProducerRecord` 发送，成功则再次发出该项，否则发出错误。
+
+==== Flux 值与返回类型
+
+snippet::io.micronaut.kafka.docs.producer.methods.BookClient[tags=flux,indents=0]
+
+实现会返回一个 Reactor `Flux`，订阅它时会订阅传入的 `Flux`，对每个发出的项发送一条 `ProducerRecord`，成功则发出产生的 Kafka `RecordMetadata`，否则发出错误。
+
+=== 可用注解
+
+有多个注解可用于指定方法参数的处理方式。
+
+下表汇总了这些注解及其用途，并附示例：
+
+.Kafka 消息注解
+|===
+|注解 |描述 |示例
+
+|https://docs.micronaut.io/latest/api/io/micronaut/messaging/annotation/MessageBody.html[@MessageBody]
+| 允许显式指明要发送的消息体
+|`@MessageBody Product product`
+
+|https://docs.micronaut.io/latest/api/io/micronaut/messaging/annotation/MessageHeader.html[@MessageHeader]
+| 允许指定应作为头发送的参数
+|`@MessageHeader("X-My-Header") String myHeader`
+
+|ann:configuration.kafka.annotation.KafkaKey[]
+| 允许指定作为 Kafka 键的参数
+|`@KafkaKey String key`
+
+|ann:configuration.kafka.annotation.KafkaPartition[]
+| 允许指定作为分区号的参数
+|`@KafkaPartition Integer partition`
+
+|ann:configuration.kafka.annotation.KafkaPartitionKey[]
+| 允许指定用于独立于消息键计算分区号的参数
+|`@KafkaPartition String partitionKey`
+
+|===
+
+例如，可以使用 https://docs.micronaut.io/latest/api/io/micronaut/messaging/annotation/MessageHeader.html[@MessageHeader] 注解把参数值绑定到 `ProducerRecord` 中的头。

@@ -1,0 +1,34 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Using the Micronaut CLI](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaCli)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaCli.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: ba6de582410da3a879191927e1e19851b645ef7d  translated_at: 2026-11-29 -->
+
+要使用 Micronaut CLI 创建带 Kafka 支持的项目，请向 `features` 标志提供 `kafka` 特性。
+
+----
+$ mn create-app my-kafka-app --features kafka
+----
+
+这会创建一个带有 Kafka 最小必要配置的项目。
+
+== Kafka 消息应用
+
+Micronaut CLI 支持创建基于 Kafka 的消息应用，用于实现消息驱动的微服务。
+
+要用 Micronaut + Kafka 创建消息驱动微服务，使用 `create-messaging-app` 命令：
+
+----
+$ mn create-messaging-app my-kafka-app --features kafka
+----
+
+如你所料，Gradle 下可以用 `./gradlew run` 启动应用，Maven 下则用 `./mvnw compile exec:exec`。应用将（按默认配置）尝试连接 `http://localhost:9092` 处的 Kafka，并在不启动 HTTP 服务器的情况下持续运行。与该服务的全部通信都经由 Kafka 生产者和/或监听器进行。
+
+在新项目中，现在可以运行 Kafka 专属的代码生成命令：
+
+----
+$ mn create-kafka-producer MessageProducer
+| Rendered template Producer.java to destination src/main/java/my/kafka/app/MessageProducer.java
+
+$ mn create-kafka-listener MessageListener
+| Rendered template Listener.java to destination src/main/java/my/kafka/app/MessageListener.java
+----
+
+TIP: 更多信息参见指南 https://guides.micronaut.io/latest/micronaut-kafka.html[Kafka and the Micronaut Framework - Event-driven Applications]。

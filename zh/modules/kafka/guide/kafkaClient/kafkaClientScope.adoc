@@ -1,0 +1,27 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Injecting Kafka Producer Beans](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaClientScope)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaClient/kafkaClientScope.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: f29b1bad32bba95125576dcee3cbb209c0fed7bf  translated_at: 2026-11-29 -->
+
+[[kafkaClientScope]]
+如果你需要最大灵活性、不想使用 ann:configuration.kafka.annotation.KafkaClient[] 支持，可以把 `@KafkaClient` 注解用作限定符，对 link:{kafkaapi}/org/apache/kafka/clients/producer/KafkaProducer.html[KafkaProducer] 实例进行依赖注入。
+
+考虑如下示例：
+
+.直接使用 KafkaProducer
+
+snippet::io.micronaut.kafka.docs.producer.inject.BookSender[tags="imports,clazz"]
+
+<1> `Producer` 通过依赖注入进入构造器。若配置中未指定，键与值序列化器会从泛型类型参数推断。
+<2> `Producer` 用于发送记录
+
+注意无需调用 `close()` 方法关闭 `KafkaProducer`——它完全由 Micronaut 托管，应用关闭时会被关闭。
+
+前面的示例可以在 JUnit 中用如下测试验证：
+
+.直接使用 KafkaProducer
+
+snippet::io.micronaut.kafka.docs.producer.inject.BookSenderTest[tags=test, indent=0]
+
+<1> 使用了 Kafka docker 容器
+<2> 从 api:context.ApplicationContext[] 获取 `BookSender` 并发送一条 `ProducerRecord`
+
+直接使用 link:{kafkaapi}/org/apache/kafka/clients/producer/KafkaProducer.html[KafkaProducer] API 会打开更多选项——如果你需要事务（恰好一次投递）或想控制记录何时刷写等。

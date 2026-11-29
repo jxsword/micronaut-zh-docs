@@ -1,0 +1,1 @@
+Distributed tracing is supported via the https://micronaut-projects.github.io/micronaut-tracing/latest/guide[Micronaut Tracing] module https://micronaut-projects.github.io/micronaut-tracing/latest/guide/#kafka[using Open Telemetry].

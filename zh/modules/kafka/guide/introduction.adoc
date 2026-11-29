@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Introduction](https://docs.micronaut.io/5.2.x/kafka/#kafka-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/introduction.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 3565139d0bca4a106fc985332cbcdecc895699cf  translated_at: 2026-11-29 -->
+
+https://kafka.apache.org[Apache Kafka] 是一个分布式流处理平台，除流处理与实时数据处理外，还可用于各类消息传递需求。
+
+Micronaut 为定义 Kafka `Producer` 与 `Consumer` 实例提供了专门支持。使用 Kafka 构建的 Micronaut 应用可在有或没有 HTTP 服务器的情况下部署。
+
+凭借 Micronaut 高效的编译期 AOP 与云原生特性，编写占用极少资源的高效 Kafka 消费者应用轻而易举。

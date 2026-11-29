@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Running Kafka while testing and developing](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaDockerized)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaClient/kafkaDockerized.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 2f7e5f02cf2be0b9fa1ac1a8bcaee38f243e47dc  translated_at: 2026-11-29 -->
+
+[[kafkaDockerized]]
+https://micronaut-projects.github.io/micronaut-test-resources/latest/guide/#modules-kafka[Micronaut Test Resources] 简化了本地开发与测试时运行 Kafka 的过程。
+
+> Micronaut Test Resources 的 Kafka 支持会自动启动 Kafka 容器，并提供 `kafka.bootstrap.servers` 属性的值。
+
+当你 https://micronaut.io/launch?features=kafka[选择 `kafka` 特性] 时，https://micronaut.io/launch[Micronaut Launch] 与 CLI 已经把 Test Resources 应用于你的构建。
+
+Micronaut Test Resources 底层使用 https://testcontainers.com[Test Containers]。如果你更愿意直接使用 Test Containers，可以创建 https://www.testcontainers.org/test_framework_integration/manual_lifecycle_control/#singleton-containers[Singleton Container] 并与 https://micronaut-projects.github.io/micronaut-test/latest/api/io/micronaut/test/support/TestPropertyProvider.html[Micronaut Test `TestPropertyProvider`] 结合：
+
+snippet::io.micronaut.kafka.docs.AbstractKafkaTest[]
+
+然后进行测试：
+
+snippet::io.micronaut.kafka.docs.MyTest[]
+
+[.lang-python]
+NOTE: 这两个示例没有 Python 版本。Micronaut Test 在启动应用*之前*就会读取 `TestPropertyProvider`，而 Python 运行时是随应用一起启动的，因此无法向 Python 类询问这些属性——此时还没有任何东西可以运行其 `getProperties()` 方法。Python 测试因此通过另一种方式获得容器的 `kafka.bootstrap.servers`：一个标注了 `@ContextConfigurer` 的小型 Java 类在应用上下文创建后把该属性加入具名环境，测试通过 `@MicronautTest(environments=["kafka"])` 选择加入。本模块的 Python 测试套件正是在 `io.micronaut.kafka.docs.KafkaTestConfigurer` 中这样做的。如本页开头所示使用 https://micronaut-projects.github.io/micronaut-test-resources/latest/guide/#modules-kafka[Micronaut Test Resources] 可以完全避免该问题，也是 Python 的推荐选项。

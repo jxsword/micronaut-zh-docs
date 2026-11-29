@@ -1,0 +1,134 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Serializing Messages with Avro and Protobuf](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaSerialization)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaSerialization.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 584b8eec8534d7fa7d433809603ba750b1e4aa44  translated_at: 2026-11-29 -->
+
+[[kafkaSerialization]]
+Micronaut 可以与 Avro、Protocol Buffers 等基于 schema 的消息格式协作，方式与处理 `String`、`byte[]` 及 JSON 载荷相同。`@KafkaClient` 与 `@KafkaListener` API 不变。主要区别在于你要为 Kafka 配置能理解所生成消息类型的序列化器与反序列化器实现。
+
+本节使用 Confluent Schema Registry 序列化器，因为它们是 Avro 与 Protobuf 部署中的常见选择。如果你使用其他序列化器库，保持 Micronaut 代码不变，把 Kafka 序列化器与反序列化器类替换为你所选库的等价实现即可。
+
+== 你需要准备什么
+
+在配置 Micronaut Kafka 之前，确保应用构建同时满足：
+
+* 从你的 Avro 或 Protobuf schema 生成 Java、Groovy 或 Kotlin 类
+* 加入你所用的 schema 格式对应的序列化器库
+* 为开发、测试与生产提供 schema registry URL
+
+这些就绪后，即可在 `@KafkaClient` 与 `@KafkaListener` 方法中直接使用生成的消息类型。
+
+== Avro 生产者与消费者配置
+
+下面的示例配置了一个名为 `books` 的生产者与一个名为 `book-group` 的消费者组，经 Schema Registry 发布与消费 Avro 消息：
+
+.配置 Avro 序列化
+[configuration]
+----
+kafka:
+  schema.registry.url: http://localhost:8081
+  producers:
+    books:
+      key:
+        serializer: org.apache.kafka.common.serialization.StringSerializer
+      value:
+        serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+  consumers:
+    book-group:
+      key:
+        deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value:
+        deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      specific:
+        avro:
+          reader: true
+----
+
+`specific.avro.reader` 设置告诉 Avro 反序列化器返回你生成的具体 record 类型而非通用 Avro record。
+
+== Protobuf 生产者与消费者配置
+
+对 Protocol Buffers，序列化器配置类似。主要的附加设置是反序列化器应产生的生成消息类型：
+
+.配置 Protobuf 序列化
+[configuration]
+----
+kafka:
+  schema.registry.url: http://localhost:8081
+  producers:
+    documents:
+      key:
+        serializer: org.apache.kafka.common.serialization.StringSerializer
+      value:
+        serializer: io.confluent.kafka.serializers.protobuf.KafkaProtobufSerializer
+  consumers:
+    document-group:
+      key:
+        deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value:
+        deserializer: io.confluent.kafka.serializers.protobuf.KafkaProtobufDeserializer
+      specific:
+        protobuf:
+          value:
+            type: example.DocumentEvent
+----
+
+把 `example.DocumentEvent` 替换为应返回给监听器方法的生成 Protobuf 消息类的全限定名。
+
+== 在客户端与监听器中使用生成的类型
+
+序列化器配置好后，Micronaut API 保持不变：
+
+* 在 `@KafkaClient` 中，把生成的 Avro 或 Protobuf 类型作为消息体发送
+* 在 `@KafkaListener` 中，在监听器方法参数中声明相同的生成类型
+* 当不同主题使用不同格式时，用生产者 id 与消费者组 id 限定序列化器设置
+
+这意味着你可以在同一个 Micronaut 应用中混用 `String`、JSON、Avro 与 Protobuf 客户端，只要每个生产者与消费者都配置了匹配的 Kafka 属性。
+
+== 测试 Avro 与 Protobuf 客户端
+
+对 broker 集成测试，优先采用 <<kafkaDockerized,测试与开发时运行 Kafka>> 所述的本地开发方式。Micronaut Test Resources 可以自动启动 Kafka，纯 Testcontainers 方案同样好用。
+
+如果你的测试不需要真实 Schema Registry 服务，可以把序列化器指向 Confluent 的 mock registry，同时仍使用真实 Kafka broker：
+
+.为测试配置 mock schema registry
+[configuration]
+----
+kafka:
+  schema.registry.url: mock://test-schema-registry
+----
+
+对验证生产者与监听器装配（使用生成的 Avro 或 Protobuf 类型）的测试而言，这种设置通常就够了。如果你还想校验 registry 兼容性规则或 schema 生命周期行为，则在集成测试中让真实 Schema Registry 与 Kafka 一同运行。
+
+当同一测试套件需要多个隔离的 registry 时，把共享 Kafka 设置保持在 `kafka.*` 之下，并按生产者 id 与消费者组 id 覆盖 registry URL：
+
+.在一个测试套件中配置多个 mock schema registry
+[configuration]
+----
+kafka:
+  bootstrap:
+    servers: localhost:9092
+  schema:
+    registry:
+      url: mock://shared-registry
+  producers:
+    books:
+      schema:
+        registry:
+          url: mock://books-registry
+    documents:
+      schema:
+        registry:
+          url: mock://documents-registry
+  consumers:
+    book-group:
+      schema:
+        registry:
+          url: mock://books-registry
+    document-group:
+      schema:
+        registry:
+          url: mock://documents-registry
+----
+
+使用你赋给 `@KafkaClient` 的相同生产者 id，以及赋给 `@KafkaListener` 的相同消费者组 id。匹配的生产者与消费者应指向同一个 registry URL，而不相关的客户端可以使用不同的 mock 作用域或完全不同的本地 registry 端点。
+
+同样的限定模式也适用于其他 schema registry 实现。把序列化器与反序列化器类替换为你所选库的等价实现，并把每个生产者或消费者配置指向对应的测试端点即可。

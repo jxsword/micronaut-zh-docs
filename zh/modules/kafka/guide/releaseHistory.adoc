@@ -1,0 +1,36 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Release History](https://docs.micronaut.io/5.2.x/kafka/#kafka-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/releaseHistory.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 43e80101ed328b96dac4cc8a8e571cf270568ad1  translated_at: 2026-11-29 -->
+
+本项目的版本发布列表（含发行说明）见：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]
+
+=== 升级到 Micronaut Kafka 6.0
+
+Micronaut Kafka 6.0 是一个重要的主版本，更新了框架、Kafka 客户端与 Java 基线，并包含多项监听器、客户端与管理方面的增强。
+
+=== Micronaut 5、Kafka 4 与 Java 25 基线
+
+Micronaut Kafka 6.0 要求以下最低依赖集合：
+
+* Java 25 或更高
+* Kafka 4
+* Micronaut 5 或更高
+
+=== 主要增强
+
+Micronaut Kafka 6.0 包含以下主要增强：
+
+* ann:configuration.kafka.annotation.KafkaListener[] 现在支持 `id` 成员，用于从 `kafka.consumers.*` 解析消费者专属配置，独立于 Kafka 消费者组。未设置 `id` 时，Micronaut Kafka 保留原有回退行为，使用 `groupId`。
+* ann:configuration.kafka.annotation.KafkaListener[] 现在支持 `consumerCreationStrategy = ConsumerCreationStrategy.PER_CLASS`，可为监听器类中的所有主题方法创建单个 Kafka 消费者，并按所消费的主题把记录路由到方法。默认仍是每个 ann:configuration.kafka.annotation.Topic[] 方法一个消费者。
+* ann:configuration.kafka.annotation.KafkaScope[] 为只应存活一条被消费记录（或批处理模式下的一批记录）的 bean 提供了监听器调用作用域。
+* 默认的 `AdminClient` bean 现在可以通过 `kafka.admin.enabled=false` 禁用。当启用不受限的 Kafka 健康检查且管理支持被禁用时，健康指示器会报告明确的 `DOWN` 结果，说明 `AdminClient` bean 不可用。
+* 异步与响应式 ann:configuration.kafka.annotation.KafkaClient[] 方法在未显式配置执行器时，默认使用 Micronaut 的阻塞执行器，避免 Kafka 生产者工作占用调用线程，同时保留显式配置的执行器。
+
+=== Kafka 指标名称现默认采用 Micrometer 风格
+
+Micronaut Kafka 5 将消费者与生产者 Micrometer 指标的默认命名改为 Micrometer 兼容名称。例如，`kafka.consumer.bytes-consumed-total` 现在导出为 `kafka.consumer.fetch.manager.bytes.consumed.total`。
+
+如果你的仪表盘、告警或抓取规则依赖旧名称，这是一项破坏性变更。
+
+迁移期间要保留原有 Micronaut 命名，请设置 `micronaut.metrics.binders.kafka.metric-name-style=legacy`。
