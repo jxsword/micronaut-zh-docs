@@ -1,0 +1,52 @@
+> 本文翻译自 Micronaut Flyway 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Flyway – GORM](https://docs.micronaut.io/5.2.x/flyway/#flyway-gorm)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/flyway/guide/configuration/gorm.adoc  upstream_commit: 82ecd68703f112da4f800a27c8eb404c57895b43  upstream_hash: fa593d1129a2b31bffb5758c7fd9dcec6d2e1a06  translated_at: 2026-11-29 -->
+
+
+使用 GORM 时，也支持运行 Flyway 迁移。
+
+1.- 添加依赖：
+
+dependency:micronaut-hibernate-gorm[groupId="io.micronaut.groovy"]
+
+2.- 你还需要至少一个标注了 `@grails.gorm.annotation.Entity` 的类来触发迁移。
+[source, groovy]
+.src/main/groovy/example/Book.groovy
+----
+include::{flywaytests}/groovy/io/micronaut/flyway/docs/Book.groovy[tag=bookImport]
+
+include::{flywaytests}/groovy/io/micronaut/flyway/docs/Book.groovy[tag=annotation]
+include::{flywaytests}/groovy/io/micronaut/flyway/docs/Book.groovy[tag=domain]
+----
+
+3.- 然后需要配置 GORM 数据源：
+
+[source, yaml]
+.src/main/resources/application.yml
+----
+include::{flywaytests}/groovy/io/micronaut/flyway/docs/GormSpec.groovy[tag=yamlconfig,indent=0]
+----
+
+<1> GORM 中第一个数据源的定义。其名称为 `default`，不可更改。
+<2> 禁用 schema DDL 创建。
+<3> 在 `flyway.datasources` 键下定义 flyway 配置。
+<4> 为 `default` 数据源定义 flyway 配置。
+<5> 为 `default` 数据源启用 flyway 迁移。
+
+
+=== 多数据源
+
+使用 GORM 时也可以为多个数据源配置 Flyway 迁移：
+
+[source, yaml]
+.src/main/resources/application.yml
+----
+include::{flywaytests}/groovy/io/micronaut/flyway/docs/GormMultipleDataSourcesSpec.groovy[tag=yamlconfig,indent=0]
+----
+
+<1> GORM 中第一个数据源的定义。其名称为 `default`，不可更改。
+<2> 附加数据源的名称。
+<3> 为 `books` 数据源启用 flyway 迁移。
+<4> 为 `default` 数据源启用 flyway 迁移。
+
+
+NOTE: 有关如何配置 GORM 的更多信息，请参阅 http://gorm.grails.org/latest/hibernate/manual/index.html[文档]。

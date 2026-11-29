@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut Flyway 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Flyway – Introduction](https://docs.micronaut.io/5.2.x/flyway/#flyway-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/flyway/guide/introduction.adoc  upstream_commit: 03dde0ec08b0dd3cd98ae381c324bc92d60d1b73  upstream_hash: df5cc8fffbea0911752081f8525b5ba93d16adca  translated_at: 2026-11-29 -->
+
+要使用 Micronaut 与 https://flywaydb.org/[Flyway] 的集成，你必须已在类路径上加入 `micronaut-flyway`
+依赖：
+
+dependency:micronaut-flyway[groupId="io.micronaut.flyway"]
+
+你还需要按 https://micronaut-projects.github.io/micronaut-sql/latest/guide/#jdbc[配置 JDBC 数据源] 一节所述，为 JDBC 连接池与 JDBC 驱动添加依赖。

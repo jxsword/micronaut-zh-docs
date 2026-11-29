@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Flyway 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Flyway – Additional configuration](https://docs.micronaut.io/5.2.x/flyway/#flyway-additionalConfig)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/flyway/guide/configuration/additionalConfig.adoc  upstream_commit: 417cf766136d8e974583ab41e663e1a42dff494d  upstream_hash: c9fcfb39837ddedf64da62ab6852cd96446ea8f0  translated_at: 2026-11-29 -->
+
+
+有多个可用于配置的选项：
+
+include::{includedir}configurationProperties/io.micronaut.flyway.FlywayConfigurationProperties.adoc[]
+
+NOTE: 默认情况下，Micronaut 会配置 Flyway 使用 `datasources` 配置键下定义的数据源。如果你想使用其他数据源，需要定义 `+flyway.datasources.*.url+`、`+flyway.datasources.*.user+`
+与 `+flyway.datasources.*.password+` 属性。

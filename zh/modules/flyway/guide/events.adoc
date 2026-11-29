@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut Flyway 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Flyway – Events](https://docs.micronaut.io/5.2.x/flyway/#flyway-events)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/flyway/guide/events.adoc  upstream_commit: 417cf766136d8e974583ab41e663e1a42dff494d  upstream_hash: 6167da5fbf35d36a32c2b5d88c3eedad1073d4ab  translated_at: 2026-11-29 -->
+
+Micronaut 会在以下情况触发两种不同的事件：
+
+- schema 已被清理：link:{api}/io/micronaut/flyway/event/SchemaCleanedEvent.html[SchemaCleanedEvent]。
+- 迁移已执行完毕：link:{api}/io/micronaut/flyway/event/MigrationFinishedEvent.html[MigrationFinishedEvent]。

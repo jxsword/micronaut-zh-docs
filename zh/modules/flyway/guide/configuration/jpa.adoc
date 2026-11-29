@@ -1,0 +1,59 @@
+> 本文翻译自 Micronaut Flyway 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Flyway – JPA/Hibernate](https://docs.micronaut.io/5.2.x/flyway/#flyway-jpa)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/flyway/guide/configuration/jpa.adoc  upstream_commit: 0997fe0941d3dedfff60470babe89f90a6869099  upstream_hash: 04c1f57d3c512d0dedb68aedb39912df652cbd5f  translated_at: 2026-11-29 -->
+
+你可以为每个数据源定义 Flyway 配置。以下示例演示了具体用法：
+
+[source, yaml]
+.src/main/resources/application.yml
+----
+include::{flywaytests}/groovy/io/micronaut/flyway/docs/FlywaySpec.groovy[tag=yamlconfig,indent=0]
+----
+
+<1> 禁用 schema DDL 创建。
+<2> 在 `flyway.datasources` 键下定义 flyway 配置。
+<3> 为 `default` 数据源配置 flyway 配置。
+<4> 为 `default` 数据源启用 flyway 迁移。
+
+NOTE: 你需要把迁移放在 Flyway 默认目录 `src/main/resources/db/migration` 中。如果你想修改默认目录或添加更多目录，需要设置 `flyway.datasources.default.locations` 属性。
+例如：
+
+[source,yaml]
+----
+flyway:
+  datasources:
+    default:
+      enabled: true
+      locations:
+        - classpath:databasemigrations # <1>
+        - classpath:other # <1>
+----
+<1> 这将配置 Flyway 在 `src/main/resources/databasemigrations` 与
+`src/main/resources/other` 目录中查找迁移。
+
+
+现在，你可以在迁移目录中放入你的迁移：
+
+[source,sql]
+.src/main/resources/db/migration/V1__create-books-schema.sql
+----
+include::{flywaytests}/resources/db/migration/V1__create-books-schema.sql[indent=0]
+----
+
+NOTE: 从 Micronaut `1.1.3` 开始，如果你只想运行迁移而不实际使用 JPA，则无需定义 `jpa` 配置。
+
+== 手动运行迁移
+
+如果需要更精细地控制迁移的执行时机，可以这样配置应用：
+
+[source,yaml]
+----
+flyway:
+  enabled: true # <1>
+  datasources:
+    default:
+      enabled: false # <2>
+----
+<1> Flyway 需要处于启用状态
+<2> 为你的特定数据源禁用 flyway 迁移
+
+现在你就可以注入 `FlywayMigrator` bean，并在你希望的时候手动调用 `run` 方法执行迁移。

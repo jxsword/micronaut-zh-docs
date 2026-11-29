@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut Flyway 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Flyway – Flyway](https://docs.micronaut.io/5.2.x/flyway/#flyway-toc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/flyway/guide/toc.yml  upstream_commit: b6a25cc6a43e126535bfdc028c13fb921bb1c2de  upstream_hash: 6ddf66072fc329aa8fd47384837e5db4b965dc84  translated_at: 2026-11-29 -->
+
+introduction:
+  title: 介绍
+releaseHistory: 发布历史
+configuration:
+  title: 配置
+  jpa: JPA/Hibernate
+  gorm: GORM
+  additionalConfig: 附加配置
+graalvm: GraalVM 支持
+events: 事件
+endpoint: 端点
+repository: 仓库

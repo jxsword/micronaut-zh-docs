@@ -1,0 +1,55 @@
+> 本文翻译自 Micronaut Flyway 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Flyway – Endpoint](https://docs.micronaut.io/5.2.x/flyway/#flyway-endpoint)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/flyway/guide/endpoint.adoc  upstream_commit: c9d8e8210d44e554407799ee7e071d214da087c8  upstream_hash: 34b0fb6ab5774ec58bfa20609b6a9ece652946fa  translated_at: 2026-11-29 -->
+
+此配置还提供了一个内置端点，用于在 `/flyway` 中公开所有已执行的迁移。
+
+要启用该端点，请在配置中添加以下内容：
+
+[source,yaml]
+.resources/application.yml
+----
+endpoints:
+  flyway:
+    enabled: true # <1>
+    sensitive: false # <2>
+----
+<1> `/flyway` 端点已启用（此为默认值）。
+<2> `/flyway` 端点对未认证访问开放。
+
+[source,bash]
+----
+$ curl http://localhost:8080/flyway
+
+[{
+    "name": "default",
+    "migrations": [{
+        "checksum": 1952043475,
+        "installedOn": "2018-11-12T11:32:52.000+0000",
+        "executionTime": 96,
+        "installedRank": 1,
+        "version": {
+            "version": "1"
+        },
+        "description": "init",
+        "installedBy": "root",
+        "state": "SUCCESS",
+        "type": "SQL",
+        "script": "V1__init.sql"
+    }, {
+        "checksum": -1926058189,
+        "installedOn": "2018-11-12T11:32:52.000+0000",
+        "executionTime": 10,
+        "installedRank": 2,
+        "version": {
+            "version": "2"
+        },
+        "description": "testdata",
+        "installedBy": "root",
+        "state": "SUCCESS",
+        "type": "SQL",
+        "script": "V2__testdata.sql"
+    }]
+}]
+----
+
+NOTE: 更多信息请参阅用户指南中 https://docs.micronaut.io/latest/guide/index.html#providedEndpoints[内置端点] 一节。

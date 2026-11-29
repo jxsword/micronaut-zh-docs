@@ -1,0 +1,33 @@
+> 本文翻译自 Micronaut Flyway 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Flyway – GraalVM support](https://docs.micronaut.io/5.2.x/flyway/#flyway-graalvm)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/flyway/guide/graalvm.adoc  upstream_commit: b652dea8a4947f756181fc8c297d9f0729e6b53d  upstream_hash: be922697132ce8682c2f6cec5883eea5d3bc2594  translated_at: 2026-11-29 -->
+
+
+Micronaut Flyway 兼容 https://www.graalvm.org/[GraalVM]，因此可以创建原生镜像（native image）并在应用启动期间运行迁移。
+
+要运行的迁移列表在原生镜像构建期预计算，默认情况下 Micronaut 在 Flyway 默认目录 `src/main/resources/db/migration` 中查找迁移。如果你想更改该目录或添加更多查找迁移的目录，需要向 `native-image` 命令添加一个附加参数。
+
+例如，如果你有如下配置：
+
+[source,yaml]
+----
+flyway:
+  datasources:
+    default:
+      locations:
+        - classpath:databasemigrations # <1>
+        - classpath:other # <1>
+----
+<1> Flyway 将在 `src/main/resources/databasemigrations` 与 `src/main/resources/other` 中查找迁移。
+
+你需要使用 `flyway.locations` 参数，其值为以逗号分隔的查找目录列表：
+
+[source,bash]
+----
+native-image --no-server --no-fallback \
+    --class-path build/libs/micronaut-flyway-graal-*-all.jar \
+    -Dflyway.locations='classpath:databasemigrations,classpath:other' # <1>
+----
+<1> 定义查找迁移的目录。
+
+
+NOTE: 更多信息请参阅用户指南中 https://docs.micronaut.io/latest/guide/index.html#graal[GraalVM] 一节。
