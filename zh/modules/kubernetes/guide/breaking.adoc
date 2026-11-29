@@ -1,0 +1,75 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Breaking Changes](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-breaking)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/breaking.adoc  upstream_commit: d49df46fe0405ed1d462fde65ef87803699f721e  upstream_hash: 210329c3cfa9f9a066e336e973ddc6f23061a971  translated_at: 2026-11-30 -->
+
+## Micronaut Kubernetes 8.x
+
+=== 官方 Kubernetes Client 升级
+
+Micronaut Kubernetes 8.0.0 将官方 Kubernetes Client 从 v22 升级到了 v26。
+
+=== RxJava2 支持移除
+
+Micronaut 5 不支持 RxJava2，因此 `micronaut-kubernetes-client-rxjava2` 模块已被移除。
+
+=== Kubernetes Client OpenAPI 客户端的 delete 对象方法
+
+在 Kubernetes Client OpenAPI 客户端中，delete 方法已改为返回 `DeleteResponse`，而不是 `V1Status` 或被删除对象的类型。
+例如，`CoreV1Api` 类的 `deleteNamespace` 方法原本返回 `V1Status`
+
+[source,java]
+----
+    @Delete("/api/v1/namespaces/{name}")
+    @Consumes({"application/json", "application/yaml", "application/vnd.kubernetes.protobuf", "application/cbor"})
+    V1Status deleteNamespace(
+        @PathVariable("name") @NotNull String name,
+        @QueryValue("pretty") @Nullable String pretty,
+        @QueryValue("dryRun") @Nullable String dryRun,
+        @QueryValue("gracePeriodSeconds") @Nullable Integer gracePeriodSeconds,
+        @QueryValue("ignoreStoreReadErrorWithClusterBreakingPotential") @Nullable Boolean ignoreStoreReadErrorWithClusterBreakingPotential,
+        @QueryValue("orphanDependents") @Nullable Boolean orphanDependents,
+        @QueryValue("propagationPolicy") @Nullable String propagationPolicy,
+        @Body @Nullable @Valid V1DeleteOptions body
+    );
+----
+
+但现在返回 `DeleteResponse<V1Namespace>`
+
+[source,java]
+----
+    @Delete("/api/v1/namespaces/{name}")
+    @Consumes({"application/json", "application/yaml", "application/vnd.kubernetes.protobuf", "application/cbor"})
+    DeleteResponse<V1Namespace> deleteNamespace(
+        @PathVariable("name") @NotNull String name,
+        @QueryValue("pretty") @Nullable String pretty,
+        @QueryValue("dryRun") @Nullable String dryRun,
+        @QueryValue("gracePeriodSeconds") @Nullable Integer gracePeriodSeconds,
+        @QueryValue("ignoreStoreReadErrorWithClusterBreakingPotential") @Nullable Boolean ignoreStoreReadErrorWithClusterBreakingPotential,
+        @QueryValue("orphanDependents") @Nullable Boolean orphanDependents,
+        @QueryValue("propagationPolicy") @Nullable String propagationPolicy,
+        @Body @Nullable @Valid V1DeleteOptions body
+    );
+----
+
+同一变更也已应用到 Kubernetes Client OpenAPI Reactive 客户端的 delete 方法。
+
+=== Utility 方法
+
+api:kubernetes.util.KubernetesUtils[] 类的 `configMapAsPropertySource` 方法需要额外参数 `Collection<PropertySourceLoader> propertySourceLoaders`，可使用 api:context.env.Environment[] 的 `getPropertySourceLoaders` 方法提供。
+
+## Micronaut Kubernetes 7.x
+
+Micronaut Kubernetes 7.0.0 将官方 Kubernetes Client 从 v19 升级到了 v22。
+
+从 Kubernetes Client v20 起，客户端 API 重构为在创建客户端请求时使用 Builder 模式，这导致了所有使用官方 kubernetes client 的 micronaut 模块出现破坏性变更。为支持 Builder 模式，响应式客户端 micronaut 模块（Reactor、RxJava2 与 RxJava3）被重写，也会带来破坏性变更。
+
+## Micronaut Kubernetes 4.x
+
+Micronaut Kubernetes 4.0.0 更新到 Kubernetes Client v18（主版本）。此次 Kubernetes Client 主版本升级解决了若干安全 CVE。
+
+## Micronaut Kubernetes 3.x
+
+本节记录 Micronaut Kubernetes 2.x 与 Micronaut Kubernetes 3.x 之间的破坏性变更：
+
+### 自研 Kubernetes 客户端移除
+
+自研 Kubernetes 客户端 `io.micronaut.kubernetes.client.v1.*` 已弃用并移除。请改用新模块 `micronaut-kubernetes-client`，或响应式替代方案 `micronaut-client-reactor` 与 `micronaut-client-rxjava2`，它们扩展了相应响应式框架的客户端 API 类并增加了响应式支持。

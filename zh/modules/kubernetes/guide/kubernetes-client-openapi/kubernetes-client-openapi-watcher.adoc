@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Kubernetes Watcher](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-kubernetes-client-openapi-watcher)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-watcher.adoc  upstream_commit: 23df825265c6fa29111c0ef1f89459565e1cf6c0  upstream_hash: 2bd61e4d8d3c0511760f38d1e2de472c4d16c8e5  translated_at: 2026-11-30 -->
+
+Micronaut Kubernetes Client OpenApi Watcher 使用 Micronaut Kubernetes Client OpenApi 客户端实现 Kubernetes 事件的流式传输。
+
+首先，你需要为 `micronaut-kubernetes-client-openapi-watcher` 模块添加依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-client-openapi-watcher[]
+
+然后你就可以简单地使用 Micronaut 注入，从 `io.micronaut.kubernetes.client.openapi.watcher.api` 包获取已配置的 API 对象：
+
+snippet::micronaut.client.SecretController[project-base="examples/example-kubernetes-client-openapi-watcher", source="main"]
+
+[IMPORTANT]
+只有当 `watch` 参数设置为 `true` 时，流式传输才会工作。
+
+Kubernetes 流式事件会被反序列化为 link:{api}/io/micronaut/kubernetes/client/openapi/watcher/WatchEvent.html[WatchEvent] 类：
+
+[source, java]
+----
+include::kubernetes-client-openapi-watcher/src/main/java/io/micronaut/kubernetes/client/openapi/watcher/WatchEvent.java[tags=class, indent=0]
+----
+
+[cols="1,5"]
+|=======
+|*名称* |*描述*
+|type   |流式事件的类型。目前该类型可以是以下值之一：ADDED、MODIFIED、DELETED、ERROR、BOOKMARK
+|object |被监听对象的数据（V1Namespace、V1Pod 等）。仅当事件类型为 `ERROR` 时该值才为空
+|status |V1Status 的实例，仅当事件类型为 `ERROR` 时才非空
+|=======

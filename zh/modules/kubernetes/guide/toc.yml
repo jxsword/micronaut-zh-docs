@@ -1,0 +1,26 @@
+# > 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Kubernetes](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/kubernetes/guide/toc.yml  upstream_commit: 22aba207600f42ed25f224124249f442c371f1c1  upstream_hash: 5b985adb402b960305a73f4a2d142b94830d348f  translated_at: 2026-11-30 -->
+
+introduction: 引言
+whatsNew: 新特性
+releaseHistory: 发布历史
+kubernetes-client:
+  title: Kubernetes Client
+  service-discovery: 服务发现
+  config-client: 配置客户端
+  health-checks: 健康检查
+  kubernetes-informer: Kubernetes Informer
+  kubernetes-operator: Kubernetes Operator
+kubernetes-client-openapi:
+  title: Kubernetes Client OpenAPI
+  kubernetes-client-openapi-service-discovery: 服务发现
+  kubernetes-client-openapi-config-client: 配置客户端
+  kubernetes-client-openapi-health-checks: 健康检查
+  kubernetes-client-openapi-watcher: Kubernetes Watcher
+  kubernetes-client-openapi-informer: Kubernetes Informer
+  kubernetes-client-openapi-operator: Kubernetes Operator
+config-import: 配置导入
+logging: 日志与调试
+breaking: 破坏性变更
+kubernetesGuides: 指南
+repository: 仓库

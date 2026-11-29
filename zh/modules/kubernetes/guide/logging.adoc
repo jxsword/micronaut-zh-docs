@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Logging and debugging](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-logging)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/logging.adoc  upstream_commit: 970f53390f91db352f634a1034033e1de2451554  upstream_hash: 88bf5e47a3f854c91cb1bbe54223b826f90e31a0  translated_at: 2026-11-30 -->
+
+如果你需要调试 Micronaut Kubernetes 模块，你需要把 `io.micronaut.kubernetes` 日志记录器级别
+设置为 `DEBUG`：
+
+[source,xml]
+----
+<logger name="io.micronaut.kubernetes" level="DEBUG"/>
+----
+
+把日志记录器级别配置为 `TRACE` 时，该模块会输出来自 Kubernetes API 的详细响应。
+
+[source,xml]
+----
+<logger name="io.micronaut.kubernetes" level="TRACE"/>
+----
+
+另一个可能产生相关日志的包是 `io.micronaut.discovery`，它属于 Micronaut Core。
+
+除此之外，另一个信息来源是
+https://docs.micronaut.io/latest/guide/index.html#environmentEndpoint[Environment 端点]，它会输出所有已解析的 ``PropertySource``s from ``ConfigMap`` 及其对应属性。

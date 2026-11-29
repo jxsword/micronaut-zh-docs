@@ -1,0 +1,94 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Kubernetes Informer](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-kubernetes-client-openapi-informer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-informer.adoc  upstream_commit: 4a80dff3979ea61ff98acf33dac3e0ae588f55d4  upstream_hash: a80ec5ac737710131ba7f7db50691c73f196c942  translated_at: 2026-11-30 -->
+
+Micronaut Kubernetes Client OpenApi Informer 实现了 Kubernetes Informer 特性。
+它构建在 Micronaut Kubernetes Client OpenApi Watcher 之上，为被监听的 Kubernetes 对象提供内部缓存。
+
+首先，你需要为 `micronaut-kubernetes-client-openapi-informer` 模块添加依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-client-openapi-informer[]
+
+然后创建一个以你选定的 Kubernetes 资源类型实现 api:kubernetes.client.openapi.informer.handler.ResourceEventHandler[] 的 bean，并添加 ann:kubernetes.client.openapi.informer.handler.Informer[] 注解，通过它为 api:kubernetes.client.openapi.informer.SharedIndexInformer[] 提供配置。
+
+下面的示例展示了为处理 Kubernetes `V1Secret` 资源的变更，配合 api:kubernetes.client.openapi.informer.handler.ResourceEventHandler[] 声明 ann:kubernetes.client.openapi.informer.handler.Informer[] 的方式。
+
+snippet::micronaut.client.secret.SecretResourceEventHandler[project-base="examples/example-kubernetes-client-openapi-informer", source="main", tags="class"]
+<1> ann:kubernetes.client.openapi.informer.handler.Informer[] 注解定义 Kubernetes 资源类型与命名空间
+<2> api:kubernetes.client.openapi.informer.handler.ResourceEventHandler[] 接口声明用于处理资源新增、更新与删除的方法处理器
+
+要为 `V1ClusterRole` 这类非命名空间作用域资源创建 Informer，请把 `@Informer` 的 namespace 配置为 `Informer.ALL_NAMESPACES`。
+
+ann:kubernetes.client.openapi.informer.handler.Informer[] 注解提供若干配置选项：
+
+.@Informer 属性
+[cols="1,5"]
+|===
+|Element | Description
+|`apiType`               | 必须继承 api:kubernetes.client.openapi.common.KubernetesObject[] 的资源 API 类型。
+                           Kubernetes 核心资源的类型可在 `io.micronaut.kubernetes.client.openapi.model` 包中找到。
+                           例如 `io.micronaut.kubernetes.client.openapi.model.V1Secret`。
+|`namespace`             | 被监听资源的命名空间。若留空，命名空间由 api:kubernetes.client.openapi.resolver.NamespaceResolver[] 解析。
+                           要监听所有命名空间中的资源，请把该参数配置为 `Informer.ALL_NAMESPACES`。
+|`namespaces`            | 被监听资源的命名空间列表。将为每个命名空间创建一个 api:kubernetes.client.openapi.informer.SharedIndexInformer[]
+                           ，所有事件都会投递到指定的 `ResourceEventHandler`。
+|`namespacesSupplier`    | 提供要监听命名空间列表的 `Supplier` 类。注意该 supplier 类需要是应用上下文中的 bean，它用于
+                           动态求值要监听的命名空间。最后，`namespace`、`namespaces` 与 `namespacesSupplier` 可以组合使用。
+|`labelSelector`         | Informer 标签选择器，更多信息见 https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors[Label selectors]。
+                           默认没有标签选择器。
+|`labelSelectorSupplier` | 用于标签选择器的 `Supplier` 类。注意该 supplier 类需要是应用上下文中的 bean。
+                           最后，`labelSelector` 与 `labelSelectorSupplier` 可以组合使用。
+|`resyncCheckPeriod`     | 检查资源是否需要重新同步的频率。若留空，则使用默认的重新同步检查周期。
+|`waitForInitialSync`    | 如果设置为 `true`，服务启动会等待由该注解创建的 informer 完成同步（既有 Kubernetes 对象加载到
+                           informer 的内存存储）或超时——超时时间在 api:kubernetes.client.openapi.informer.InformerConfiguration[] 中定义。
+|===
+
+IMPORTANT: 共享 informer 的概念意味着：对于相应的 Kubernetes 资源类型，api:kubernetes.client.openapi.informer.SharedIndexInformer[]
+在给定命名空间中只注册一次。在同一命名空间内再次注册同一 Kubernetes 资源类型的另一个 `SharedIndexInformer`，
+会抛出 `Informer has been already created` 异常。
+
+== SharedIndexInformer 的编程式创建
+
+使用 bean api:kubernetes.client.openapi.informer.SharedIndexInformerFactory[] 以编程方式创建 api:kubernetes.client.openapi.informer.SharedIndexInformer[]：
+
+snippet::micronaut.client.configmap.ConfigMapInformer[project-base="examples/example-kubernetes-client-openapi-informer", source="main", tags="class"]
+
+通过 api:kubernetes.client.openapi.informer.SharedIndexInformerFactory[] bean，你还可以获取已存在的 informer：
+
+snippet::micronaut.client.configmap.ConfigMapController[project-base="examples/example-kubernetes-client-openapi-informer", source="main", tags="get"]
+
+== SharedIndexInformer 本地缓存
+
+api:kubernetes.client.openapi.informer.SharedIndexInformer[] 拥有与权威状态最终一致的内部缓存。
+本地缓存起初为空，随后被填充与更新。
+
+缓存通过 api:kubernetes.client.openapi.informer.SharedIndexInformer[] 的 `getIndexer()` 方法暴露：
+
+snippet::micronaut.client.configmap.ConfigMapController[project-base="examples/example-kubernetes-client-openapi-informer", source="main", tags="getAll"]
+
+== 面向 Kubernetes 自定义资源的 Informer
+
+要为 Kubernetes 自定义资源创建 Informer，你需要：
+
+* 实现 api:kubernetes.client.openapi.common.KubernetesObject[] 接口的类：
+
+snippet::io.micronaut.docs.openapi.informer.example1.CustomObject[tags="get"]
+
+* 实现 api:kubernetes.client.openapi.common.KubernetesListObject[] 接口的类：
+
+snippet::io.micronaut.docs.openapi.informer.example1.CustomObjectList[tags="get"]
+
+* 该自定义资源的非阻塞操作接口
+
+snippet::io.micronaut.docs.openapi.informer.example1.CustomObjectApiReactor[tags="get"]
+
+* 该自定义资源的监听器接口
+
+snippet::io.micronaut.docs.openapi.informer.example1.CustomObjectApiWatcher[tags="get"]
+
+在官方 Java 客户端库的 OpenApi 规范中，列表类型的名称通常等于列表项类型名加 `List` 后缀。
+例如：`V1SecretList` = `V1Secret` + `List`、`V1ConfigMapList` = `V1ConfigMap` + `List` 等。如果你的实现
+api:kubernetes.client.openapi.common.KubernetesObject[] 与 api:kubernetes.client.openapi.common.KubernetesListObject[] 接口的类不符合该规律，
+你需要提供一个映射。假设你有 `CustomObject` 与 `CustomObjectCollection` 类，那么你需要一个类
+把列表类型名映射到列表项类型名，如下例所示：
+
+snippet::io.micronaut.docs.openapi.informer.example2.CustomTypeNameMapper[tags="get"]

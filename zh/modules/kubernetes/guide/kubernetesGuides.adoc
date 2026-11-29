@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Guides](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-kubernetesGuides)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/kubernetesGuides.adoc  upstream_commit: 47c63f8a287e0270efbc0788b1185113cc3fe303  upstream_hash: f98c7f0deb6fe3afa8d81d10fb53342f2728f40e  translated_at: 2026-11-30 -->
+
+请查看以下指南列表，进一步了解在 Micronaut Framework 中使用 Kubernetes 的相关内容：
+
+https://guides.micronaut.io/latest/tag-kubernetes.html

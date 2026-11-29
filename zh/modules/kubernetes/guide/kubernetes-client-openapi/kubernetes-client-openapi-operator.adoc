@@ -1,0 +1,157 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Kubernetes Operator](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-kubernetes-client-openapi-operator)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-operator.adoc  upstream_commit: 4a80dff3979ea61ff98acf33dac3e0ae588f55d4  upstream_hash: 1a8a0c816b3374d827142f00ed562fa874a7be84  translated_at: 2026-11-30 -->
+
+Micronaut Kubernetes Client OpenApi Operator 实现了 Kubernetes Controller 特性。
+它构建在 Micronaut Kubernetes Client OpenApi Informer 之上，让你能够轻松为 Kubernetes 资源创建 reconciler。
+
+首先，你需要为 `micronaut-kubernetes-client-openapi-operator` 模块添加依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-client-openapi-operator[]
+
+然后创建一个以你选定的 Kubernetes 资源类型实现 api:kubernetes.client.openapi.operator.controller.reconciler.ResourceReconciler[] 的 bean，并添加 ann:kubernetes.client.openapi.operator.Operator[] 注解，通过它为 Micronaut 为你的 reconciler 创建的控制器提供配置。
+
+下面的示例展示了把 ann:kubernetes.client.openapi.operator.Operator[] 与
+api:kubernetes.client.openapi.operator.controller.reconciler.ResourceReconciler[] 配合使用，以调协 Kubernetes `V1ConfigMap` 资源。
+
+snippet::micronaut.operator.ConfigMapReconciler[project-base="examples/example-kubernetes-client-openapi-operator", tags="reconciler", source="main"]
+<1> ann:kubernetes.client.openapi.operator.Operator[] 注解定义作为调协对象的资源类型。该定义通过 ann:kubernetes.client.openapi.informer.handler.Informer[] 注解完成。两个注解都提供其他对象特定的配置选项。
+<2> api:kubernetes.client.openapi.operator.controller.reconciler.ResourceReconciler[] 接口声明了 `reconcile` 方法，它是 Micronaut 与你的应用逻辑之间的主要交互点。
+<3> 调协输入由唯一标识调协资源的 api:kubernetes.client.openapi.operator.controller.reconciler.Request[] 以及 api:kubernetes.client.openapi.operator.OperatorResourceLister[] 组成，通过后者可以检索调协的实际对象。
+<4> 检索要调协的资源。
+<5> 幂等的调协逻辑应当放在这里。注意调协逻辑负责资源 status 的更新。
+<6> 调协方法的返回值是 api:kubernetes.client.openapi.operator.controller.reconciler.Result[]。
+
+ann:kubernetes.client.openapi.operator.Operator[] 注解提供若干配置选项：
+
+.@Operator 属性
+[cols="1,5"]
+|===
+|Element | Description
+|`name` | 操作器控制器线程的名称。默认为 `operator-<resource-type>`。
+|`informer` | 用于配置 Operator informer 的 ann:kubernetes.client.openapi.informer.handler.Informer[] 注解。该值为必需。
+|`onAddFilter` | `java.util.function.Predicate` 决定哪些新建资源需要调协。
+|`onUpdateFilter`| `java.util.function.BiPredicate` 决定哪些被更新的资源需要调协
+|`onDeleteFilter`| `java.util.function.BiPredicate` 决定哪些被删除的资源需要调协
+|===
+
+`V1ConfigMap` 资源的过滤器示例：
+
+`onAddFilter`
+
+snippet::micronaut.operator.OnAddFilter[project-base="examples/example-kubernetes-client-openapi-operator", source="main", tags="class"]
+
+`onUpdateFilter`
+
+snippet::micronaut.operator.OnUpdateFilter[project-base="examples/example-kubernetes-client-openapi-operator", source="main", tags="class"]
+
+`onDeleteFilter`
+
+snippet::micronaut.operator.OnDeleteFilter[project-base="examples/example-kubernetes-client-openapi-operator", source="main", tags="class"]
+
+IMPORTANT: 注意，对于 `onDeleteFilter`，谓词接收的是 `test` 方法的资源，但当 ResouceReconciler 的 `reconcile` 方法执行时，`lister` 会返回 `Optional.empty`，因为资源已被删除。要在资源移除时正确调协，请使用 https://kubernetes.io/docs/concepts/overview/working-with-objects/finalizers/[finalizers]。
+
+以及如何在 ann:kubernetes.client.openapi.operator.Operator[] 注解中设置过滤器：
+
+snippet::micronaut.operator.ConfigMapReconcilerWithFilters[project-base="examples/example-kubernetes-client-openapi-operator", source="main", tags="operator"]
+
+== Controller 的编程式创建
+
+使用 bean api:kubernetes.client.openapi.operator.controller.ControllerFactory[] 以编程方式创建 api:kubernetes.client.openapi.operator.controller.Controller[]。
+api:kubernetes.client.openapi.operator.controller.ControllerFactory[] 的 `createController` 方法要求针对相同命名空间中的相同 Kubernetes 资源已经创建了 api:kubernetes.client.openapi.informer.SharedIndexInformer[] 实例，即与提供给 `createController` 方法的资源与命名空间相同。
+
+snippet::micronaut.operator.SecretOperator[project-base="examples/example-kubernetes-client-openapi-operator", source="main", tags="class"]
+
+注意，informer 与控制器必须在 Micronaut 上下文完成启动流程之前创建，因为它们由
+api:kubernetes.client.openapi.informer.InformerFactoryLifecycleListener[] 与 api:kubernetes.client.openapi.operator.controller.ControllersLifecycleListener[] 启动。
+
+以编程方式或通过 ann:kubernetes.client.openapi.operator.Operator[] 注解创建的控制器只在领导者实例上运行。
+领导者实例由领导者选举后台任务选出。
+
+== Leader election（领导者选举）
+
+api:kubernetes.client.openapi.operator.leaderelection.LeaderElector[] 负责在应用副本之间进行领导者选举。
+它作为后台任务在每个应用副本上运行，尝试获取锁。任务获取锁后会持续续期锁。
+如果锁在指定时间内未续期，其他副本可能尝试获取锁并成为领导者。
+
+你可以使用 Micronaut 配置属性 `kubernetes.client.operator.leader-election.lock` 调整领导者选举器配置：
+
+.领导者选举属性
+[cols="1,5"]
+|===
+|Element | Description
+|`lease-duration` | 锁租约时长。默认为 `10s`。
+|`renew-deadline` | 锁续期截止时间。如果 api:kubernetes.client.openapi.operator.leaderelection.LeaderElector[] 未能在截止时间内续期锁，控制器就会失去锁。默认为 `8s`。
+|`retry-period` | 锁获取重试周期。默认为 `5s`。
+|===
+
+.自定义锁获取属性示例。注意值是 Duration 类型：
+[configuration]
+----
+kubernetes:
+  client:
+    operator:
+      leader-election:
+        lock:
+          lease-duration: 60s
+          renew-deadline: 50s
+          retry-period: 20s
+----
+
+api:kubernetes.client.openapi.operator.leaderelection.LeaderElector[] 发出的事件：
+
+* api:kubernetes.client.openapi.operator.leaderelection.event.LeaseAcquiredEvent[]——当该应用副本获取锁时发出
+* api:kubernetes.client.openapi.operator.leaderelection.event.LeaseLostEvent[]——当该应用副本失去锁时发出
+* api:kubernetes.client.openapi.operator.leaderelection.event.LeaderChangedEvent[]——当领导者变更时发出
+
+=== 锁标识
+
+锁标识用于唯一标识持有锁的应用。
+默认情况下，应用运行所在的 Pod 名称是锁标识的来源。这意味着应用必须运行在 Kubernetes 集群中。
+
+要创建自定义锁标识，请创建一个实现 api:kubernetes.client.openapi.operator.leaderelection.LockIdentityProvider[] 接口的 bean。
+
+=== 锁资源类型
+
+api:kubernetes.client.openapi.operator.leaderelection.LeaderElector[] 使用原生 Kubernetes 资源存储锁信息。
+当前支持的资源有：
+
+* `V1Lease`——默认
+* `V1ConfigMap`
+* `V1Endpoints`
+
+所选资源可以通过把属性 `kubernetes.client.operator.leader-election.lock.resource-kind` 配置为 `configmaps` 或 `endpoints` 来更改。
+
+注意，锁资源会在应用命名空间中创建，然后应用名会被用作锁资源名。可以通过 Micronaut 配置属性改变这一点：
+
+.配置自定义锁资源名与命名空间的示例：
+[configuration]
+----
+kubernetes:
+  client:
+    operator:
+      leader-election:
+        lock:
+          resource-name: custom-name
+          resource-namespace: custom-namespace
+----
+
+注意，如果你的 Kubernetes 集群启用了 https://kubernetes.io/docs/reference/access-authn-authz/rbac/[RBAC 授权]，
+你的应用需要针对锁资源类型正确配置角色。
+
+.`V1Lease` 锁资源类型的角色示例：
+[source,yaml]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: operator-lease-role
+rules:
+- apiGroups:
+  - coordination.k8s.io
+  resources:
+  - leases
+  verbs:
+  - get
+  - create
+  - update
+---

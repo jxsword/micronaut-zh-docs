@@ -1,0 +1,401 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Configuration Import](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-config-import)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/config-import.adoc  upstream_commit: 22aba207600f42ed25f224124249f442c371f1c1  upstream_hash: b1b645f50bc8ffcfd7b2416a431eafb662998beb  translated_at: 2026-11-30 -->
+
+[[config-import]]
+
+Configuration import 特性读取 Kubernetes ``ConfigMap`` and ``Secret`` 资源，并把它们作为
+``PropertySource`` 实例提供给你的应用。
+
+开始使用时，请声明以下依赖之一：
+
+* 如果你想使用官方 Kubernetes 客户端：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-discovery-client[]
+
+* 如果你想使用 OpenAPI Kubernetes 客户端：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-client-openapi-discovery[]
+
+然后配置指向你要加载的 Kubernetes 资源的 `micronaut.config.import` 条目。
+导入完成后，你就可以使用 `@Value` 或
+https://docs.micronaut.io/latest/guide/index.html#config[任何其他读取配置值的方式] 读取配置值。
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://config-map?name=my-config-map
+      - optional:kubernetes://secret?name=my-secret
+----
+
+与已弃用的配置客户端不同，configuration import 在 `application.yml`
+（或 `.properties`、`.json` 等）中通过 `micronaut.config.import` 配置。
+
+使用 Kubernetes configuration import 时，Micronaut 会创建一个独立的 `ApplicationContext`，它只用于
+从 Kubernetes `ConfigMap` 与 `Secret` 资源解析属性。这个内部上下文专为
+config import 处理而启动，使用与主应用上下文相同的活动环境，但只加载
+config import 处理所需的有限 bean 集合。
+
+[WARNING]
+====
+如果你拥有以下接口之一的自定义实现，它们在处理 config import 时不会被加载：
+
+* io.micronaut.kubernetes.client.openapi.config.KubeConfigLoader
+* io.micronaut.kubernetes.client.openapi.credential.KubernetesTokenLoader
+* io.micronaut.kubernetes.client.openapi.credential.ReactiveKubernetesTokenLoader
+* io.micronaut.kubernetes.client.openapi.ssl.KubernetesPrivateKeyLoader
+====
+
+## ConfigMaps
+
+``ConfigMap`` 资源支持的格式有：
+
+* Java `.properties`
+* YAML
+* JSON
+* 字面量值
+
+要按名称导入特定的 ``ConfigMap``，添加如下条目：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://config-map?name=my-config-map
+----
+
+你可以通过重复条目导入多个 config maps：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://config-map?name=my-config-map
+      - optional:kubernetes://config-map?name=other-config-map
+----
+
+除了按名称选择单个 config map 外，还可以使用 Kubernetes 标签来匹配多个 config maps：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://config-map?labels=app=my-app,env=prod
+----
+
+Config maps 也可以通过匹配 Micronaut 应用所在 Pod 的标签来选择。
+如果你使用 https://helm.sh[Helm] 这类包管理器，这会很方便。
+一个很好的例子是 `app.kubernetes.io/instance`，它是标识应用实例的唯一标签：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://config-map?podLabels=app.kubernetes.io/instance
+----
+
+此外，如果你希望当 `podLabels` 中指定的标签至少有一个未在应用 Pod 的标签中找到时抛出异常，可以启用 `exceptionOnPodLabelsMissing`。当你想防止拼写错误或配置失误的标签选择器匹配命名空间中所有 config maps 时，这会很有用：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://config-map?podLabels=app.kubernetes.io/instance&exceptionOnPodLabelsMissing=true
+----
+
+默认情况下，如果启动时读取 config maps 发生异常，该异常会被记录且服务照常启动。
+通过在导入 URI 中把 `terminateStartupOnException` 查询参数设置为 `true`，可以改为在服务因任何
+异常而无法读取 config maps 时终止服务启动：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://config-map?name=my-config-map&terminateStartupOnException=true
+----
+
+### 从挂载卷读取 ``ConfigMap`` 资源
+
+对于 ``ConfigMap`` 资源，从 Kubernetes API 读取它们需要额外权限。
+因此，你可能希望从 Pod 中挂载的卷读取它们。
+
+给定以下 ConfigMap：
+
+[source, yaml]
+----
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mounted-config
+data:
+  mounted.yml: |-
+    foo: bar
+----
+
+它可以作为卷挂载到 Pod 或 Deployment 定义中：
+
+[source, yaml]
+----
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mypod
+spec:
+  containers:
+  - name: mypod
+    image: micronautapp
+    volumeMounts:
+    - name: configuration
+      mountPath: /etc/configuration
+      readOnly: true
+  volumes:
+  - name: configuration
+    configMap:
+      name: mounted-config
+----
+
+这会让 Kubernetes 为每个数据条目创建一个文件：
+
+* `/etc/configuration/mounted.yml`
+
+要导入该挂载文件，请使用标准的 Micronaut 文件导入：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:file:///etc/configuration/mounted.yml
+----
+
+文件格式根据文件后缀推断。挂载的 ``ConfigMap`` 文件支持的格式有：
+
+* Java `.properties`
+* YAML
+* JSON
+
+[NOTE]
+====
+在 configuration import 中，挂载卷导入与 Kubernetes API 导入是独立配置的。
+如果你两者都要，请在 `micronaut.config.import` 中同时列出 `file:` 与 `kubernetes:` 条目。
+如果同一属性键在多个导入中都有定义，则适用常规的 Micronaut 属性源优先级规则。
+====
+
+### 监听 ConfigMaps 的变更
+
+对 Kubernetes configuration import 而言，监听 ConfigMap 变更默认是启用的。
+
+以下导入显式启用了它：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://config-map?name=my-config-map&watch=true
+----
+
+启用监听后，在 Kubernetes 中新增、修改或删除的匹配 ``ConfigMap`` 资源会传播到
+Micronaut `Environment` 并刷新它。
+
+这意味着这些变更无需重启即可在你的应用中生效。
+
+要禁用对 ConfigMap 变更的监听，请在导入 URI 中设置 `watch=false`。
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://config-map?name=my-config-map&watch=false
+----
+
+### 示例
+
+你可以使用以下命令基于现有文件创建 Kubernetes `ConfigMap`：
+
+`kubectl create configmap my-config --from-file=my-config.properties`
+
+或者：
+
+`kubectl create configmap my-config --from-file=my-config.yml`
+
+或者：
+
+`kubectl create configmap my-config --from-file=my-config.json`
+
+你也可以从字面量值创建 `ConfigMap`：
+
+`kubectl create configmap my-config --from-literal=special.how=very --from-literal=special.type=charm`
+
+## Secrets
+
+从 Kubernetes API 导入的 Secrets 会被 base64 解码，并作为 `PropertySource` 实例提供，因此
+它们也可以用 `@Value`、`@ConfigurationProperties` 等方式读取。
+
+要按名称导入特定的 secret，添加如下条目：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://secret?name=my-secret
+----
+
+与 ``ConfigMap`` 资源相同，你可以通过重复条目导入多个 secrets：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://secret?name=this-secret
+      - optional:kubernetes://secret?name=other-secret
+----
+
+与 ``ConfigMap`` 资源类似，标签也可用于匹配所需的 secrets：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://secret?labels=app=my-app,env=prod
+----
+
+这对 Pod 标签同样有效：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://secret?podLabels=app.kubernetes.io/instance
+----
+
+以及 `exceptionOnPodLabelsMissing`：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://secret?podLabels=app.kubernetes.io/instance&exceptionOnPodLabelsMissing=true
+----
+
+与 ``ConfigMap`` 资源类似，如果你希望在服务因任何意外异常而无法读取
+secrets 时终止服务启动，可以在导入 URI 中把 `terminateStartupOnException` 设置为 `true`：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://secret?name=my-secret&terminateStartupOnException=true
+----
+
+### 从挂载卷读取 ``Secret`` 资源
+
+对于 ``Secret`` 资源，从 Kubernetes API 读取它们需要额外权限。
+因此，你可能希望从 Pod 中挂载的卷读取它们。
+
+给定以下 secret：
+
+[source, yaml]
+----
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mounted-secret
+type: Opaque
+data:
+  application.properties: Zm9vPWJhcg==
+----
+
+其中解码后的 secret 内容为 `foo=bar`
+
+它可以作为卷挂载到 Pod 或 Deployment 定义中：
+
+[source, yaml]
+----
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mypod
+spec:
+  containers:
+  - name: mypod
+    image: redis
+    volumeMounts:
+    - name: foo
+      mountPath: "/etc/foo"
+      readOnly: true
+  volumes:
+  - name: foo
+    secret:
+      secretName: mounted-secret
+----
+
+这会让 Kubernetes 创建 `/etc/foo/application.properties` 文件。
+
+文件内容是从原始 base64 编码值解码出的配置文本。
+
+当 secret 通过 `file:` config import 条目导入时，挂载文件名必须使用一种受支持的
+配置文件扩展名，例如 `.properties`、`.json`、`.yml` 或 `.yaml`。secret 的值随后必须包含
+与该文件格式匹配的内容，这样 Micronaut 才能正确解析。
+
+例如，名为 `/etc/foo/application.yml` 的挂载 secret 文件应包含 YAML 内容，而
+`/etc/foo/application.properties` 应包含 Java properties 内容。
+
+要导入这些挂载文件，请使用标准的 Micronaut 文件导入：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:file:///etc/foo/application.properties
+----
+
+[NOTE]
+====
+挂载 secret 文件与 Kubernetes API 导入可以通过在
+`micronaut.config.import` 中同时列出 `file:` 与 `kubernetes:` 条目来组合使用。
+====
+
+### 监听 Secrets 的变更
+
+对 Kubernetes configuration import 而言，监听 Secret 变更默认是启用的。
+
+如果监听已启用，该配置模块会监听匹配的 ``Secret`` 资源的新增、修改或删除，
+变更会传播到 `Environment` 并刷新它。
+
+这意味着这些变更无需重启即可在你的应用中生效。
+
+以下导入显式启用了它：
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://secret?name=my-secret&watch=true
+----
+
+要禁用对 Secret 变更的监听，请在导入 URI 中设置 `watch=false`。
+
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - optional:kubernetes://secret?name=my-secret&watch=false
+----

@@ -7,7 +7,7 @@ files:
 - file: modules/kubernetes/guide/breaking.adoc
   blob_sha: 210329c3cfa9f9a066e336e973ddc6f23061a971
   size: 3838
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/breaking.adoc
   paragraphs: 24
   updated_at: '2026-11-30'
@@ -15,7 +15,7 @@ files:
 - file: modules/kubernetes/guide/config-import.adoc
   blob_sha: b1b645f50bc8ffcfd7b2416a431eafb662998beb
   size: 11169
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/config-import.adoc
   paragraphs: 125
   updated_at: '2026-11-30'
@@ -55,7 +55,7 @@ files:
 - file: modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-informer.adoc
   blob_sha: a80ec5ac737710131ba7f7db50691c73f196c942
   size: 7077
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-informer.adoc
   paragraphs: 34
   updated_at: '2026-11-30'
@@ -63,7 +63,7 @@ files:
 - file: modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-operator.adoc
   blob_sha: 1a8a0c816b3374d827142f00ed562fa874a7be84
   size: 9099
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-operator.adoc
   paragraphs: 53
   updated_at: '2026-11-30'
@@ -79,7 +79,7 @@ files:
 - file: modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-watcher.adoc
   blob_sha: 2bd61e4d8d3c0511760f38d1e2de472c4d16c8e5
   size: 1407
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-watcher.adoc
   paragraphs: 13
   updated_at: '2026-11-30'
@@ -135,7 +135,7 @@ files:
 - file: modules/kubernetes/guide/kubernetesGuides.adoc
   blob_sha: f98c7f0deb6fe3afa8d81d10fb53342f2728f40e
   size: 161
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/kubernetesGuides.adoc
   paragraphs: 2
   updated_at: '2026-11-30'
@@ -143,7 +143,7 @@ files:
 - file: modules/kubernetes/guide/logging.adoc
   blob_sha: 88bf5e47a3f854c91cb1bbe54223b826f90e31a0
   size: 768
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/logging.adoc
   paragraphs: 8
   updated_at: '2026-11-30'
@@ -159,7 +159,7 @@ files:
 - file: modules/kubernetes/guide/repository.adoc
   blob_sha: c44680d761fc97722ba730443c2296b49e60755a
   size: 130
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/repository.adoc
   paragraphs: 2
   updated_at: '2026-11-30'
@@ -167,7 +167,7 @@ files:
 - file: modules/kubernetes/guide/toc.yml
   blob_sha: 5b985adb402b960305a73f4a2d142b94830d348f
   size: 883
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/toc.yml
   paragraphs: 1
   updated_at: '2026-11-30'
