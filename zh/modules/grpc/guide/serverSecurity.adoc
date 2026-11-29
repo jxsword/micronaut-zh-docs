@@ -1,0 +1,62 @@
+> 本文翻译自 Micronaut gRPC 官方文档（5.2.x 分支基线，2026-11-30 锁定） [gRPC – gRPC Server Security](https://docs.micronaut.io/5.2.x/grpc/#grpc-serverSecurity)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/grpc/guide/serverSecurity.adoc  upstream_commit: 0d42745c53d2e1ff6bbfc7bd95de4e44dac7d079  upstream_hash: e766fb2952c88731c8526d476fb8efca80ae981a  translated_at: 2026-11-30 -->
+
+=== gRPC 服务器安全
+
+Micronaut gRPC 在服务器侧通过 `io.grpc.ServerInterceptor` bean 与 Micronaut Security 集成。
+
+对于基于 JWT 的认证，请添加以下两个依赖：
+
+- `dependency:io.micronaut.grpc:micronaut-grpc-server-security-jwt[]`
+- `dependency:io.micronaut.security:micronaut-security-jwt[]`
+
+JWT 模块从 gRPC metadata 读取令牌，用 Micronaut Security 的令牌校验器验证，然后针对 gRPC 方法名评估已配置的 `grpc.server.security.intercept-method-map` 规则。
+
+==== JWT Metadata（元数据）
+
+默认情况下，令牌从 `JWT` metadata 键读取。
+
+[configuration]
+----
+grpc:
+  server:
+    security:
+      token:
+        jwt:
+          enabled: true
+          metadata-key-name: JWT
+----
+
+如果您想改用 `Authorization` metadata 键，请相应设置 `metadata-key-name`。拦截器同时接受原始令牌值与 `Bearer <token>` 值。
+
+==== 授权规则
+
+gRPC 调用的授权规则通过 `grpc.server.security.intercept-method-map` 配置。每个条目包含一个 `pattern`——与完全限定的 gRPC 方法名匹配的正则表达式，例如 `helloworld.Greeter/SayHello`——以及调用匹配方法所需的 `access` 规则。条目按顺序评估，首个匹配的条目生效。
+
+[configuration]
+----
+grpc:
+  server:
+    security:
+      intercept-method-map:
+        - pattern: helloworld.Greeter/SayHello
+          access:
+            - isAuthenticated()
+        - pattern: helloworld.Admin/.*
+          access:
+            - ROLE_ADMIN
+----
+
+NOTE: Micronaut Security 的 `micronaut.security.intercept-url-map` 不应用于 gRPC 调用。它的条目是 Ant 风格的 HTTP 路径模式（例如 `/**`），因此同时暴露 HTTP 与 gRPC 端点的应用可以把 HTTP 规则留在那里，单独声明 gRPC 规则。
+
+授予的角色是 `Authentication` 即 `Authentication#getRoles()` 暴露的角色，与 `RolesFinder` bean 从其属性解析出的角色相结合，因此 JWT claims 与自定义 `GrpcServerAuthenticationFetcher` 返回的认证（例如 `Authentication.build("alice", List.of("ROLE_ADMIN"))`）都会与基于角色的规则进行匹配。
+
+如果规则要求认证而未提供令牌，服务器以 `UNAUTHENTICATED` 响应。如果提供了令牌但验证失败，或已认证主体不满足配置的访问规则，服务器以 `PERMISSION_DENIED` 响应。
+
+使用 Micronaut Security 默认的 `micronaut.security.reject-not-found=true` 时，未匹配的 gRPC 方法也会被拒绝。为您想保护的方法定义显式的 `intercept-method-map` 模式，或若未匹配方法应保持可访问，则将 `reject-not-found` 设为 `false`。
+
+==== 配置参考
+
+include::{includedir}configurationProperties/io.micronaut.grpc.server.security.GrpcServerSecurityConfiguration.adoc[]
+
+include::{includedir}configurationProperties/io.micronaut.grpc.server.security.jwt.GrpcServerSecurityJwtConfiguration.adoc[]

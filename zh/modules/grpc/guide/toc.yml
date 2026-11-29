@@ -1,0 +1,17 @@
+# > 本文翻译自 Micronaut gRPC 官方文档（5.2.x 分支基线，2026-11-30 锁定） [gRPC – gRPC](https://docs.micronaut.io/5.2.x/grpc/#grpc-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/grpc/guide/toc.yml  upstream_commit: e0d10ffd9e63e5c953827a4d0d8485a55acddeba  upstream_hash: 2ecd84362998f12f57151247f252c1cffd7aebfd  translated_at: 2026-11-30 -->
+
+introduction:
+  title: 引言
+releaseHistory: 发布历史
+gettingStarted: 开始使用
+server: gRPC 服务器
+serverSecurity: gRPC 服务器安全
+client: gRPC 客户端
+serviceDiscovery: 服务发现
+tracing: 分布式追踪
+protocolBuffers: Protocol Buffers 支持
+protocolBuffersJsonSupport: Protocol Buffers JSON 支持（实验性）
+restTranscoding: REST 转码（实验性）
+grpcWeb: gRPC-Web
+repository: 仓库

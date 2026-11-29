@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut gRPC 官方文档（5.2.x 分支基线，2026-11-30 锁定） [gRPC – Protocol Buffers Support](https://docs.micronaut.io/5.2.x/grpc/#grpc-protocolBuffers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/grpc/guide/protocolBuffers.adoc  upstream_commit: ee9aca3bcf828deb29f3c41b5f754ddda56a6b2e  upstream_hash: 3cad69b67319324416b8b08c8fa2fe9c1eab3618  translated_at: 2026-11-30 -->
+
+本项目还包含一个模块，为 Micronaut HTTP 服务器增加编解码 Protocol buffers 消息的能力。
+
+要使用它，请添加 `micronaut-protobuff-support` 依赖：
+
+dependency:micronaut-protobuff-support[groupId="io.micronaut.grpc"]
+
+Micronaut 现在将支持对 `application/x-protobuf` 类型的请求 / 响应进行编码与解码。
+
+=== 避免反射
+
+要从请求体创建消息，Micronaut 需要该消息类型的构建器（builder）。请添加 `micronaut-protobuff-processor` 注解处理器，为项目中编译的每个消息类生成一个工厂（factory），从而无需反射即可创建构建器：
+
+dependency:micronaut-protobuff-processor[groupId="io.micronaut.grpc", scope="annotationProcessor"]
+
+该处理器会一并带入 Micronaut 的注解处理（`micronaut-inject-java`），因此注解处理器路径上无需其他内容。项目必须在编译类路径（classpath）上有 `micronaut-protobuff-support`，直接引入或通过 `micronaut-protobuff-json-support` 传递均可。
+
+处理器在 `protoc` 生成的 Java 源码上运行。它通过 `@com.google.protobuf.Generated` 注解找到消息类，并为每个类写出一个小型工厂（factory），Micronaut 会像注册自己生成的服务一样注册它们，因此 GraalVM native image 无需为它们做额外的反射配置。`micronaut-protobuff-json-support` 中的 JSON 支持使用相同的工厂。
+
+为保证兼容性，没有生成工厂的消息仍然可用：Micronaut 会回退为通过反射调用其静态 `newBuilder()` 方法。这适用于在别处编译的消息（例如在不带处理器的 `.proto` 定义共享库中编译的消息），以及处理器会跳过的默认 Java 包中的消息。

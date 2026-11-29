@@ -1,0 +1,243 @@
+> 本文翻译自 Micronaut gRPC 官方文档（5.2.x 分支基线，2026-11-30 锁定） [gRPC – gRPC Server](https://docs.micronaut.io/5.2.x/grpc/#grpc-server)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/grpc/guide/server.adoc  upstream_commit: 318e4983856687a2f187c7db18f9acc813125678  upstream_hash: 89fe4747b7143fbc0c612894a478b1c8b23107db  translated_at: 2026-11-30 -->
+
+=== 编写简单的 gRPC 服务器
+
+要为前面定义的 `helloworld.proto` 定义实现一个 gRPC 服务器，您首先需要使用 Gradle 或 Maven 生成 Java stub，然后创建一个继承自 `GreeterGrpc.GreeterImplBase` 的类。
+
+例如：
+
+snippet::helloworld.GreetingEndpoint[tags="imports,clazz", source="main"]
+
+<1> 该类继承自 `GreeterGrpc.GreeterImplBase` 并标注了 `jakarta.inject.Singleton`
+<2> 您可以向实现中依赖注入其他 bean。本例中依赖注入了 `GreetingService`。
+<3> `StreamObserver` 用于向客户端发送响应。
+
+如果您通过 `reactive-grpc` 生成了 Reactor 绑定，Micronaut 可以用完全相同的方式注册生成的 `BindableService` 实现。将生成的 Reactor 基类实现为单例（singleton）bean：
+
+snippet::helloworld.ReactiveGreetingEndpoint[tags="reactive-service", source="main"]
+
+=== 运行 gRPC 服务器
+
+运行服务器请使用 `Application` 类，或对 Gradle 运行 `./gradlew run`、对 Maven 运行 `./mvnw compile exec:exec`。
+
+
+服务器默认运行在 50051 端口，但您可以通过设置 `grpc.server.port` 为任意值来配置服务器运行端口（取值 `${random.port}` 会使用随机端口）。
+
+=== 配置 gRPC 服务器
+
+服务器可以通过多种方式配置。默认情况下，Micronaut 通过 `application.yml` 配置 gRPC 的 `NettyServerBuilder`。
+
+例如：
+
+.配置 gRPC 服务器
+[configuration]
+----
+grpc:
+    server:
+        port: 8080
+        keep-alive-time: 3h
+        max-inbound-message-size: 1024
+        ssl:
+            cert-chain: 'file://path/to/my.cert' # <1>
+            private-key: 'classpath:my.key' # <2>
+----
+<1> 从 `/path/to/my.cert` 文件加载证书。
+<2> 从类路径（classpath）加载私钥。文件应位于 `src/main/resources/my.key`。
+
+==== 双向 TLS
+
+要要求客户端出示证书，请添加签署客户端证书的 CA 证书并设置 `client-auth`：
+
+.要求客户端证书
+[configuration]
+----
+grpc:
+    server:
+        ssl:
+            cert-chain: 'classpath:server.crt'
+            private-key: 'classpath:server.key'
+            trust-certificates: 'classpath:ca.crt' # <1>
+            client-auth: require # <2>
+----
+<1> 用于验证客户端证书的 PEM 编码 CA 证书。不设置时使用 JVM 默认信任库。
+<2> 取值为 `none` 时为默认行为，也可取 `optional` 或 `require`。
+
+`trust-certificates` 与 `client-auth` 需要配置 `cert-chain` 与 `private-key`。
+
+默认情况下 gRPC 服务器是启用的。要禁用 gRPC 服务器，将 `grpc.server.enabled` 设为 false。
+
+对于测试，添加 `io.micronaut.grpc:micronaut-grpc-inprocess` 模块并设置 `grpc.server.in-process-name`，将嵌入式服务器与注入的 `@GrpcChannel("grpc-server")` 测试通道切换为 gRPC 的进程内（in-process）传输，而不是打开 TCP 端口。
+
+.在测试中使用进程内服务器
+[configuration]
+----
+grpc:
+    server:
+        in-process-name: test-grpc
+----
+
+进程内传输避免了端口管理，由 Micronaut 应用生命周期管理。该模式不支持 SSL，且相关支持位于可选的 `micronaut-grpc-inprocess` 模块中，因此基于 Netty 的服务器运行时不依赖额外依赖。
+
+另外，如果您偏好编程式配置，可以编写 `BeanCreatedEventListener`，例如：
+
+snippet::helloworld.ServerBuilderListener[tags="imports,clazz", source="main", title="Configuring the ServerBuilder"]
+
+=== 自动注入的类型
+
+默认情况下，服务器会自动依赖注入以下类型的 bean：
+
+* `io.grpc.BindableService` —— 任何声明为 bean 的服务
+* `io.grpc.ServerInterceptor` —— 任何声明为 bean 的拦截器
+* `io.grpc.ServerTransportFilter` —— 任何声明为 bean 的传输过滤器
+
+此外，默认情况下服务器会配置为使用 Micronaut 的 I/O 执行器服务。
+将 `grpc.server.executor` 设置为某个 `Executor` bean 的名称，即可从配置覆盖该默认值。
+
+要在虚拟线程上运行服务方法，请使用 Micronaut 的 `blocking` 执行器，它在 JVM 支持时使用虚拟线程：
+
+.在虚拟线程上运行 gRPC 服务方法
+[configuration]
+----
+grpc:
+    server:
+        executor: blocking
+----
+
+虚拟线程适合阻塞式 stub 以及同步调用数据库或其他服务的服务方法。Kotlin 协程与 Reactor 服务不需要它们。
+
+==== 服务器拦截器顺序
+为了使服务器拦截器的执行顺序一致且可预测，
+`io.grpc.ServerInterceptor` 的实现必须满足以下之一：
+
+snippet::helloworld.CustomInterceptor[tags="imports,clazz", source="main", title="Implement the io.micronaut.core.order.Ordered interface"]
+
+<1> 将服务器拦截器声明为 bean 以自动注册
+<2> 在 `ServerInterceptor` 之外同时实现 `Ordered`
+<3> 在服务器拦截器链中提供指定的执行顺序
+
+snippet::helloworld.ServerInterceptorFactory[tags="imports,clazz", source="main", title="Wrap with io.micronaut.grpc.server.interceptor.OrderedServerInterceptor"]
+
+<1> 使用 `@Factory` 创建 `ServerInterceptor` bean 的实例
+<2> 将创建的服务器拦截器注册为 bean
+<3> 用 `OrderedServerInterceptor` 包装 `CustomInterceptor` 并提供 `order`
+
+所提供的顺序将决定接收请求消息时拦截器的执行顺序，而在发送响应消息时该顺序会反转。
+
+.3 个拦截器，各自的顺序为 `1`、`2` 与 `3`：
+[source,txt]
+----
+Request -> 1 -> 2 -> 3 -> business logic -> 3 -> 2 -> 1 -> Response
+----
+
+=== 上下文传播
+
+gRPC 将一次调用的每个事件（消息、半关闭、取消）作为服务器执行器上的独立任务交付，可能位于不同线程上。一元（unary）服务方法在客户端半关闭调用时运行，因此如果服务器拦截器在调用开始时使某个 Micronaut `PropagatedContext` 成为当前上下文，到方法真正运行时它可能已经不存在了。
+
+Micronaut 注册了一个最后运行、最贴近服务的拦截器，它会在该调用的每个后续事件中把该上下文重新置为当前。因此服务器拦截器可以添加上下文元素（例如已认证用户或 MDC 条目），服务方法能看到它们：
+
+[source,java]
+----
+@Singleton
+public class TenantInterceptor implements ServerInterceptor {
+    private static final Metadata.Key<String> TENANT = Metadata.Key.of("x-tenant", Metadata.ASCII_STRING_MARSHALLER);
+
+    @Override
+    public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(ServerCall<ReqT, RespT> call,
+                                                                 Metadata headers,
+                                                                 ServerCallHandler<ReqT, RespT> next) {
+        return PropagatedContext.getOrEmpty()
+            .plus(new Tenant(headers.get(TENANT))) // your own PropagatedContextElement
+            .propagate(() -> next.startCall(call, headers));
+    }
+}
+----
+
+这覆盖了注册为 bean 的拦截器。通过 `ServerInterceptors.intercept(..)` 应用到单个服务的拦截器运行在 Micronaut 拦截器之内，因此它们置为当前的上下文不会被带到后续事件。捕获的上下文只是回退：如果某个拦截器在后续事件（例如某条消息）周围使上下文成为当前，该上下文优先。
+
+要关闭此行为，将 `grpc.server.context-propagation.enabled` 设为 `false`。
+
+=== 健康检查
+
+==== gRPC 健康检查
+
+如果添加了 gRPC services 依赖（`io.grpc:grpc-services`），则会启用 https://github.com/grpc/grpc/blob/master/doc/health-checking.md[gRPC health checks]。
+
+要修改某个服务的状态，请在 `HealthServiceManager` 实例上调用 `setStatus` 方法，例如：
+
+snippet::helloworld.HealthService[tags="imports,clazz", source="main"]
+
+如果您希望在使用 services 依赖的同时禁用 gRPC 健康检查，可以在应用配置中将属性 `grpc.server.health.enabled` 设为 `false`。
+
+==== Management 健康检查
+
+如果添加了 management 依赖（`io.micronaut:micronaut-management`），则可以使用 Micronaut 的 Health 端点暴露 gRPC 服务器的健康状态。
+
+例如，如果 gRPC 正在运行，`/health` 端点将返回：
+[source,json,opts=novalidate]
+----
+{
+  "status": "UP",
+  "details": {
+     "grpc-server": {
+       "name": "your-project-name",
+       "status": "UP",
+       "details": {
+         "host": "localhost",
+         "port": 5050
+       }
+     }
+  },
+ ...
+}
+----
+
+如果您希望在使用 management 依赖的同时禁用 Micronaut gRPC 服务器健康检查，可以在应用配置中将属性 `grpc.server.health.enabled` 设为 `false`。
+
+=== 服务器反射
+
+https://github.com/grpc/grpc/blob/master/doc/server-reflection.md[gRPC server reflection] 服务让 https://github.com/fullstorydev/grpcurl[grpcurl]、Postman 与 grpcui 等工具无需 `.proto` 文件副本即可发现服务器暴露的服务、方法与消息类型。
+
+反射会暴露您的整个 API 面，因此默认禁用。要启用它，请添加 gRPC services 依赖（`io.grpc:grpc-services`）并将 `grpc.server.reflection.enabled` 设为 `true`：
+
+.启用服务器反射
+[configuration]
+----
+grpc:
+    server:
+        reflection:
+            enabled: true
+----
+
+Micronaut 注册 `grpc.reflection.v1.ServerReflection` 服务。它列出由 `protoc` 生成的服务（其描述符携带 `.proto` schema），以及启用 gRPC 健康检查时的健康服务。您手工构建为 `ServerServiceDefinition` 且没有 schema 描述符的服务仍可接受调用，但不会出现在反射结果中。之后您可以这样列出服务：
+
+[source,bash]
+----
+grpcurl -plaintext localhost:50051 list
+----
+
+TIP: 建议只在开发环境启用反射，例如 `application-dev.yml` 中。
+
+=== 测试服务器
+
+要测试服务器，建议使用 https://github.com/micronaut-projects/micronaut-test[Micronaut Test]。
+
+TIP: 有关如何为 Spock、JUnit 5 或 Kotest 设置 Micronaut Test 的详细说明，请参阅相关 https://micronaut-projects.github.io/micronaut-test/latest/guide/index.html[documentation]。
+
+
+您随后可以在测试源码中定义一个阻塞式 stub bean。例如：
+
+snippet::helloworld.GreetingEndpointTest[tags="clients", title="Defining Test Clients"]
+
+<1> 注入一个可与服务器通信的 `ManagedChannel`。
+<2> 创建生成的 gRPC 客户端阻塞式 stub。
+
+上面的示例使用 `@GrpcChannel` 注解注入可与运行中服务器通信的 gRPC `ManagedChannel`。应用关闭时该通道会自动关闭。
+
+有了测试客户端，编写测试就很简单了：
+
+snippet::helloworld.GreetingEndpointTest[tags="imports,test"]
+
+<1> 测试标注了 `@MicronautTest`
+<2> 客户端 stub 注入到测试中
+<3> 发送请求并断言响应。

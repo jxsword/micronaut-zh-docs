@@ -1,0 +1,257 @@
+> 本文翻译自 Micronaut gRPC 官方文档（5.2.x 分支基线，2026-11-30 锁定） [gRPC – gRPC Clients](https://docs.micronaut.io/5.2.x/grpc/#grpc-client)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/grpc/guide/client.adoc  upstream_commit: 0ca801584823ace6681aa318582972bd51ad0b91  upstream_hash: c5e0172f29778a64158fffbf1c76469f005efa5f  translated_at: 2026-11-30 -->
+
+默认情况下，Micronaut for gRPC 不会为您创建客户端 stub bean：您使用 `@Factory` 工厂暴露应用所需的 stub，如下所述。或者，添加 `micronaut-grpc-client-processor` 注解处理器并直接注入 stub（见 <<injectingStubs, 注入客户端 stub>>）。
+
+您可以向工厂中依赖注入一个 `io.grpc.ManagedChannel`。每个被注入的 `io.grpc.ManagedChannel` 都会在应用关闭时自动关闭。
+
+=== 配置 ManagedChannel 实例
+
+通道默认可以使用 `grpc.client` 下定义的属性进行配置。
+
+例如，如果您想禁用安全通信：
+
+[configuration]
+----
+grpc:
+    client:
+        plaintext: true
+        max-retry-attempts: 10
+----
+
+`grpc.client` 下的属性是全局属性，是在 `grpc.channels.[NAME]` 下不存在具名配置时使用的默认值。
+
+`io.grpc.netty.NettyChannelBuilder` 类型的任意属性都可以配置。
+
+您还可以禁用所有 gRPC 客户端通道注入，或禁用某个具名客户端：
+
+[configuration]
+----
+grpc:
+    client:
+        enabled: false
+----
+
+[configuration]
+----
+grpc:
+    client:
+        greeter:
+            enabled: false
+----
+
+客户端被禁用时，可选（optional）或可空（nullable）的 `@GrpcChannel` 注入点解析为空值，而必需的注入点则以依赖注入错误失败。
+
+对于基于 gRPC service-config 的重试与韧性（resiliency）特性，您可以将 `default-service-config` 配置为嵌套映射（map）。该映射使用 Micronaut 的嵌套/原始映射绑定，因此 `methodConfig`、`retryPolicy` 与 `hedgingPolicy` 等 gRPC service config 键会按原样保留。
+
+[configuration]
+----
+grpc:
+    client:
+        plaintext: true
+        enable-retry: true
+        max-retry-attempts: 4
+        default-service-config:
+            methodConfig:
+                -
+                    name:
+                        -
+                            service: helloworld.Greeter
+                    retryPolicy:
+                        maxAttempts: 4
+                        initialBackoff: 0.1s
+                        maxBackoff: 1s
+                        backoffMultiplier: 2
+                        retryableStatusCodes:
+                            - UNAVAILABLE
+----
+
+同一结构也可以在 `grpc.channels.<name>.default-service-config` 下按通道定义。
+
+另外，如果您偏好编程式配置，可以编写 `BeanCreatedEventListener`，例如：
+
+snippet::helloworld.ManagedChannelBuilderListener[tags="imports,clazz", source="main", title="Configuring the NettyChannelBuilder"]
+
+==== TLS 与双向 TLS
+
+通道可以针对您自己的 CA 证书验证服务器，并向要求客户端证书的服务器出示证书：
+
+.为通道配置 TLS
+[configuration]
+----
+grpc:
+    channels:
+        greeter:
+            address: 'greeter.internal:50051'
+            ssl:
+                trust-certificates: 'classpath:ca.crt' # <1>
+                cert-chain: 'classpath:client.crt' # <2>
+                private-key: 'classpath:client.key'
+----
+<1> 用于验证服务器的 PEM 编码 CA 证书。不设置时使用 JVM 默认信任库。
+<2> 客户端证书及其 PKCS#8 私钥，用于双向 TLS。要么全部配置，要么都不配置。
+
+`grpc.client.ssl` 下的属性是那些没有自己的 `ssl` 设置的通道的默认值。位置支持 `classpath:` 与 `file:` 前缀。不要将这些设置与 `plaintext: true` 组合使用。
+
+==== 客户端执行器
+
+每个通道都在 Micronaut 的 I/O 执行器上运行其回调，例如异步 stub 的 `StreamObserver.onNext`。将 `grpc.client.executor` 设置为另一个 `Executor` bean 的名称可对所有通道生效，设置 `grpc.channels.[NAME].executor` 则仅对单个通道生效。例如，在虚拟线程上运行回调：
+
+[configuration]
+----
+grpc:
+    client:
+        executor: blocking
+    channels:
+        greeter:
+            executor: io
+----
+
+该值也可以是编程式属性源提供的 `Executor` 实例。未知的执行器名称会在通道创建时失败。测试中使用的连接嵌入式服务器的内置 `@GrpcChannel("grpc-server")` 通道始终使用 I/O 执行器。
+
+=== 自动注入的类型
+
+默认情况下，每个通道会自动依赖注入以下类型的 bean：
+
+* `io.grpc.ClientInterceptor` —— 任何声明为 bean 的客户端拦截器
+* `io.grpc.NameResolver` —— 已配置的名称解析器
+
+==== 上下文传播
+
+gRPC 在通道的执行器上运行调用的响应回调，例如异步 stub 的 `StreamObserver.onNext`。Micronaut 在 `ClientCall.start` 运行时捕获发起调用的线程的 `PropagatedContext`——stub 会替您完成该调用——并在这些回调中将其重新置为当前，因此调用方的 MDC 条目、追踪上下文与其他上下文元素在那里可用。客户端拦截器也会在其响应监听器中看到它，包括拦截器自行完成而未到达服务器的调用。已在传播的上下文内运行的回调会保持该上下文。
+
+要关闭此行为，将 `grpc.client.context-propagation.enabled` 设为 `false`。
+
+[[injectingStubs]]
+=== 注入客户端 stub
+
+将客户端处理器添加到编译 `.proto` 文件的模块的注解处理器路径中：
+
+dependency:micronaut-grpc-client-processor[groupId="io.micronaut.grpc", scope="annotationProcessor"]
+
+对 `protoc-gen-grpc-java` 生成的每个服务类，处理器都会为其 stub 生成一个 bean 工厂。之后您可以通过 `@GrpcChannel` 按字段或构造器注入阻塞式、异步与 future stub：
+
+[source,java]
+----
+@Singleton
+public class GreetingClient {
+
+    private final GreeterGrpc.GreeterBlockingStub greeter;
+
+    public GreetingClient(@GrpcChannel("greeter") GreeterGrpc.GreeterBlockingStub greeter) {
+        this.greeter = greeter;
+    }
+}
+----
+
+通道的解析与配置与注入 `ManagedChannel` 时完全一致，包括 `grpc.channels.[NAME]` 配置、拦截器与服务发现。同一通道的所有 stub 共享一个 `ManagedChannel`。被禁用通道的 stub 表现与被禁用通道一致：`@Nullable` 或 `Optional` 注入点不会收到 stub。
+
+生成的工厂是次级（secondary）bean，因此您自己在 `@Factory` 中定义的 stub bean 优先。其他代码生成器（例如 grpc-kotlin 协程 stub）的 stub 不会被生成，仍需要工厂。
+
+=== 创建客户端 stub bean
+
+`@GrpcChannel` 注解的值可用于指定目标服务器，其配置也可以外部化：
+
+snippet::helloworld.ExternalizedClients[tags="clazz", source="main"]
+
+上面的示例要求在 `application.yml` 中指定 `my.server` 与 `my.port`，或通过环境变量 `MY_SERVER` 与 `MY_PORT` 指定。您还可以进一步将其外部化到配置中，并提供通道专属配置。
+
+例如，给定以下配置：
+
+[configuration]
+----
+grpc:
+    channels:
+        greeter:
+            address: '${my.server}:${my.port}'
+            plaintext: true
+            enable-retry: true
+            max-retry-attempts: 4
+            default-service-config:
+                methodConfig:
+                    -
+                        name:
+                            -
+                                service: helloworld.Greeter
+                        retryPolicy:
+                            maxAttempts: 4
+                            initialBackoff: 0.1s
+                            maxBackoff: 1s
+                            backoffMultiplier: 2
+                            retryableStatusCodes:
+                                - UNAVAILABLE
+----
+
+您可以这样定义 `@GrpcChannel` 注解：
+
+snippet::helloworld.NamedChannelClients[tags="clazz", source="main"]
+
+ID `greeter` 用于引用 `grpc.channels.greeter` 的配置。
+
+以这种方式使用服务 ID 是设置 gRPC 客户端的首选方式，因为它与服务发现配合得很好（见下一节）。
+
+如果您通过 `reactive-grpc` 生成了 Reactor 绑定，请在同类的工厂中定义生成的 Reactor stub，并用 `@GrpcChannel` 注入 `ManagedChannel`：
+
+snippet::helloworld.ReactiveGreetingEndpointTest[tags="reactive-client", indent=0]
+
+生成的 stub 之后可以注入到您的应用或测试中，并直接配合 Reactor 操作符使用：
+
+snippet::helloworld.ReactiveGreetingEndpointTest[tags="reactive-test"]
+
+=== 断路器
+
+具名通道可以由基于 https://docs.micronaut.io/latest/guide/#retry[Micronaut Retry] 构建的断路器守护。当服务器持续失败时，断路器打开，调用立即以 `UNAVAILABLE` 失败，而不是等待连接或截止时间，这同时保护了调用方与疲于应对的服务器。
+
+要使用它，请添加 Micronaut Retry 依赖：
+
+dependency:micronaut-retry[groupId="io.micronaut"]
+
+然后为通道启用断路器：
+
+.启用断路器
+[configuration]
+----
+grpc:
+    channels:
+        greeter:
+            address: 'greeter.internal:50051'
+            plaintext: true
+            circuit-breaker:
+                enabled: true
+                failure-threshold: 5
+                reset-timeout: 20s
+                failure-status-codes:
+                    - UNAVAILABLE
+                    - DEADLINE_EXCEEDED
+----
+
+|===
+|属性 |默认值 |描述
+
+|`enabled`
+|`false`
+|通道是否启用断路器。
+
+|`failure-threshold`
+|`5`
+|打开断路器所需的连续失败调用次数。
+
+|`reset-timeout`
+|`20s`
+|断路器保持打开的时长。之后放行一次试探调用：成功则关闭断路器，失败则再次打开。试探进行中的调用快速失败。
+
+|`failure-status-codes`
+|`UNAVAILABLE`、`DEADLINE_EXCEEDED`
+|计入失败的的状态码。其他状态码（例如 `INVALID_ARGUMENT` 或 `NOT_FOUND`）属于应用错误，会重置计数。
+|===
+
+断路器打开期间，调用以状态 `UNAVAILABLE` 与描述 `Circuit breaker for gRPC channel [greeter] is open` 结束，不会到达网络。客户端拦截器 bean 仍会看到这些调用，因此追踪与指标会记录它们。
+
+从同一通道创建的所有 stub 共享一个断路器。注入 `GrpcCircuitBreakerRegistry` 可读取其状态，例如在健康指示器（health indicator）中：
+
+[source,java]
+----
+CircuitState state = registry.currentState("greeter").orElse(CircuitState.CLOSED);
+----
+
+NOTE: 断路器从不重试调用，因为流式调用无法重放。要重试失败的调用，请在通道的 gRPC service config 中启用重试，它在调用计入失败之前生效。

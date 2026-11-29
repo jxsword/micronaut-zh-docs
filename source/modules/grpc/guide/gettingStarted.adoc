@@ -1,0 +1,287 @@
+include::build/generated/docs/guide-version-attributes.adoc[]
+
+To get started you need first create a Micronaut project. The easiest way to do this is with the Micronaut Launch:
+
+* Go to https://micronaut.io/launch/[Micronaut Launch]
+* Select "gRPC Application" under "Application Type"
+* Choose a Language / Build System etc.
+* Click Generate
+
+TIP: Replace `java` with `kotlin` or `groovy` to change language and the `build` flag with `maven` to use Maven instead.
+
+Or alternatively you can create a project with `curl`:
+
+[source,bash]
+----
+curl --location --request GET 'https://launch.micronaut.io/create/grpc/demo?lang=JAVA&build=GRADLE' --output demo.zip
+unzip demo.zip -d demo
+cd demo
+----
+
+To manually setup gRPC you can create an application:
+
+[source,bash]
+----
+$ mn create-app helloworld
+----
+
+TIP: Add `--lang kotlin` or `--lang groovy` to create a Kotlin or Groovy application and `--build maven` to use Maven instead of Gradle.
+
+Then follow the below steps depending on the build system and language chosen. The Gradle examples are shown for both the Groovy DSL (`build.gradle`) and the Kotlin DSL (`build.gradle.kts`).
+
+=== Configuring Gradle
+
+The `com.google.protobuf` plugin registers the generated sources with the corresponding source sets, so no additional `sourceSets` configuration is required.
+
+==== Java and Groovy Projects
+
+For Java or Groovy projects, add the `com.google.protobuf` plugin to your existing `plugins` block:
+
+[source.multi-language-sample,gradle-groovy,subs="attributes+"]
+----
+plugins {
+    ...
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle[tags=plugin]
+}
+----
+[source.multi-language-sample,gradle-kotlin,subs="attributes+"]
+----
+plugins {
+    ...
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle.kts[tags=plugin]
+}
+----
+
+Then configure protobuf source generation:
+
+[source.multi-language-sample,gradle-groovy,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle[tags=config]
+----
+[source.multi-language-sample,gradle-kotlin,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle.kts[tags=config]
+----
+
+NOTE: If you are using JDK 9 or above, provide the following compiler option to the gRPC plugin to skip `javax.annotation.Generated` stubs: `option '@generated=omit'` (added in link:https://github.com/grpc/grpc-java/releases/tag/v1.64.0[gRPC Java v1.64.0]). See link:https://github.com/grpc/grpc-java/issues/9179[issue 9179] for background.
+
+[source.multi-language-sample,gradle-groovy,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle[tags=omit-generated]
+----
+[source.multi-language-sample,gradle-kotlin,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle.kts[tags=omit-generated]
+----
+
+==== Kotlin Projects
+
+Kotlin projects additionally generate coroutine-based stubs with https://github.com/grpc/grpc-kotlin[gRPC Kotlin]. Use the following Gradle configuration:
+
+[source.multi-language-sample,gradle-groovy,subs="attributes+"]
+----
+plugins {
+    ...
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle[tags=plugin]
+}
+
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle[tags=variables]
+
+dependencies {
+    ...
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle[tags=dependencies]
+}
+
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle[tags=config]
+----
+[source.multi-language-sample,gradle-kotlin,subs="attributes+"]
+----
+plugins {
+    ...
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle.kts[tags=plugin]
+}
+
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle.kts[tags=variables]
+
+dependencies {
+    ...
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle.kts[tags=dependencies]
+}
+
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle.kts[tags=config]
+----
+
+==== Reactor Stubs
+
+If you want to generate Reactor-based stubs with https://github.com/salesforce/reactive-grpc[reactive-grpc], add the generator plugin and stub dependency alongside the standard gRPC code generation:
+
+[source.multi-language-sample,gradle-groovy,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle[tags=variables]
+
+dependencies {
+    ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle[tags=dependencies]
+}
+
+protobuf {
+    plugins {
+        ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle[tags=plugin]
+    }
+    generateProtoTasks {
+        all()*.plugins {
+            ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle[tags=config]
+        }
+    }
+}
+----
+[source.multi-language-sample,gradle-kotlin,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle.kts[tags=variables]
+
+dependencies {
+    ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle.kts[tags=dependencies]
+}
+
+protobuf {
+    plugins {
+        ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle.kts[tags=plugin]
+    }
+    generateProtoTasks {
+        all().configureEach {
+            plugins {
+                ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle.kts[tags=config]
+            }
+        }
+    }
+}
+----
+
+==== Dependencies
+
+Finally, add the following dependencies to your build:
+
+For gRPC servers:
+
+dependency:micronaut-grpc-server-runtime[groupId="io.micronaut.grpc"]
+
+For gRPC clients:
+
+dependency:micronaut-grpc-client-runtime[groupId="io.micronaut.grpc"]
+
+NOTE: If you wish to use gRPC standalone without the Micronaut HTTP server you should comment out the `micronaut-http-server-netty` dependency.
+
+You can then run:
+
+[source,bash]
+----
+$ ./gradlew generateProto
+----
+
+To generate the Java (and, for Kotlin projects, Kotlin) sources from protobuf definitions in `src/main/proto`.
+
+The generated sources are the service stubs, not the server implementation. Before starting the application, create a bean that extends the generated `*ImplBase` type (or `*CoroutineImplBase` for Kotlin) as shown in the next section.
+
+=== Configuring Maven
+
+For Maven create a Maven project first:
+
+[source,bash]
+----
+$ mn create-app helloworld --build maven
+----
+
+Add `--lang kotlin` or `--lang groovy` for a Kotlin or Groovy project.
+
+==== Java and Groovy Projects
+
+Define the gRPC and Protobuf versions in the `properties` section of your `pom.xml`:
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-java-setup.xml[tags=properties, indent=0]
+----
+
+Add the `os-maven-plugin` build extension, which detects the classifier of the `protoc` executable for the current platform:
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-java-setup.xml[tags=extensions, indent=0]
+----
+
+Then configure the Protobuf plugin appropriately:
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-java-setup.xml[tags=plugin, indent=0]
+----
+
+The generated code requires the following dependencies, in addition to the Micronaut gRPC dependencies listed above:
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-java-setup.xml[tags=dependencies, indent=0]
+----
+
+==== Kotlin Projects
+
+Kotlin projects additionally generate coroutine-based stubs with https://github.com/grpc/grpc-kotlin[gRPC Kotlin]. Define the versions in the `properties` section of your `pom.xml`:
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-kotlin-setup.xml[tags=properties, indent=0]
+----
+
+Add the `os-maven-plugin` build extension:
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-kotlin-setup.xml[tags=extensions, indent=0]
+----
+
+Configure the Protobuf plugin to run both the gRPC Java and the gRPC Kotlin generators:
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-kotlin-setup.xml[tags=plugin, indent=0]
+----
+
+Add the generated sources to the `compile` execution of the `kotlin-maven-plugin` (the `kotlin.version` property is defined by the Micronaut parent POM):
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-kotlin-setup.xml[tags=kotlin-plugin, indent=0]
+----
+
+The generated code requires the following dependencies, in addition to the Micronaut gRPC dependencies listed above:
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-kotlin-setup.xml[tags=dependencies, indent=0]
+----
+
+You can then run:
+
+[source,bash]
+----
+$ ./mvnw generate-sources
+----
+
+To generate the Java (and, for Kotlin projects, Kotlin) sources from protobuf definitions in `src/main/proto`.
+
+=== Defining a Protobuf File
+
+Once you have the build setup you can define a Protobuf file for your gRPC service. For example:
+
+.src/main/proto/helloworld.proto
+[source,protobuf]
+----
+include::test-suite/src/main/proto/helloworld.proto[]
+----
+
+TIP: With the Micronaut 1.1 or above CLI you can generate a service with `mn create-grpc-service helloworld` which will create the `proto` file and class that implements the stub.

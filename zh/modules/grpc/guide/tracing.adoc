@@ -1,0 +1,25 @@
+> 本文翻译自 Micronaut gRPC 官方文档（5.2.x 分支基线，2026-11-30 锁定） [gRPC – Distributed Tracing](https://docs.micronaut.io/5.2.x/grpc/#grpc-tracing)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/grpc/guide/tracing.adoc  upstream_commit: 1ead7765969befd47e3515cd5f6399c37a097e05  upstream_hash: 67162641b67028583baf960b455d315296fe2ca3  translated_at: 2026-11-30 -->
+
+Micronaut gRPC 包含基于 OpenTracing 的旧式追踪支持。对于使用 Micronaut Tracing 的新应用，请添加 OpenTelemetry gRPC 集成：
+
+dependency:micronaut-tracing-opentelemetry-grpc[scope="compile", groupId="io.micronaut.tracing"]
+
+Micronaut Tracing 随后会为 gRPC 客户端请求、服务器请求、客户端响应与服务器响应创建跨度（span）。
+
+要将追踪导出到 Google Cloud Trace，请添加 Google Cloud OpenTelemetry 导出器：
+
+dependency:exporter-auto[scope="runtime", groupId="com.google.cloud.opentelemetry"]
+
+然后配置 OpenTelemetry 使用 `google_cloud_trace` 导出器：
+
+[configuration]
+----
+otel:
+  traces:
+    exporter: google_cloud_trace
+----
+
+在 Google Cloud 之外运行时，请通过 `GOOGLE_APPLICATION_CREDENTIALS` 环境变量（或 `gcloud auth application-default login`）提供 Application Default Credentials，并在无法自动检测项目时设置 `GOOGLE_CLOUD_PROJECT`。
+
+更多导出器选项与认证细节，请参阅 https://micronaut-projects.github.io/micronaut-tracing/latest/guide/#exporters[Micronaut Tracing OpenTelemetry exporter documentation]。

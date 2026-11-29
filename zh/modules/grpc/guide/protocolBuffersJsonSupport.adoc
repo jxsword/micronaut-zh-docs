@@ -1,0 +1,78 @@
+> 本文翻译自 Micronaut gRPC 官方文档（5.2.x 分支基线，2026-11-30 锁定） [gRPC – Protocol Buffers Json Support (Experimental)](https://docs.micronaut.io/5.2.x/grpc/#grpc-protocolBuffersJsonSupport)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/grpc/guide/protocolBuffersJsonSupport.adoc  upstream_commit: 25aa25dec694e0c64255bd185ab4e93326134167  upstream_hash: d091bd16ec23f7d92465aeb818b63ed0bc197494  translated_at: 2026-11-30 -->
+
+[[protocolBuffersJsonSupport]]
+本项目还包含一个模块，使其能够通过 Micronaut HTTP
+服务器，经一次 POST HTTP 1.1 调用发送 JSON 序列化的消息。
+
+要使用它，请添加 `micronaut-protobuff-json-support` 依赖：
+
+dependency:micronaut-protobuff-json-support[groupId="io.micronaut.grpc"]
+
+`grpc.rest.json.exposed=true`
+
+然后在 gRPC 服务定义上加 `@GrpcRestJsonExposed` 注解：
+
+snippet::helloworld.GreeterService[tags="imports,clazz", source="main"]
+
+Micronaut 现在将支持通过 http 1.1 对 `application/json` 类型的请求 / 响应进行编码与解码。
+面向浏览器的 gRPC-Web 支持请参阅专指南章节 <<grpcWeb, gRPC-Web>>。
+
+== 工作原理
+
+== Controller 创建
+
+1. Controller 创建后，创建后注解处理会遍历以 `@GrpcRestJsonExposed`
+注解标注服务方法所创建的 bean。
+2. 对每个 bean，检视其分配的 gRPC 方法。
+3. 将该 bean 注册进缓存
+
+该 controller 端点使用 Google 内建的 JSON/ProtocolBuffer 序列化。遗憾的是，目前尚无法打印请求的完整 API schema。不过，要创建 JSON 请求输出，可以将任意 gRPC 请求 protocol buffer 用 `io.micronaut.protobuf.json.ProtobufJsonTranscoder` 类转换为
+JSON。
+
+
+[#_usage]
+== 用法
+请求进入后按如下方式匹配：
+
+[source]
+----
+/grpc-json/{serviceName}/{method}
+----
+
+其中 `serviceName` 是 gRPC 服务的名称，`method` 是方法的名称。
+
+下面是一个 gRPC 服务定义的示例。
+
+例如：
+
+[source,protobuf]
+----
+include::test-suite/src/main/proto/greeter.proto[]
+----
+
+把它映射到 grpc 服务后，请求会是这样：
+
+`http://localhost:8080/grpc-json/GreeterService/sayHello`
+
+其中 `GreeterService` 是服务名，`sayHello` 是方法名。
+
+载荷会是这样：
+
+[source,json]
+----
+{"name": "YourName"}
+----
+
+接收 `application/json` 形式的 `POST`，请求应当能干净地映射为一个 grpc 响应。
+
+== 使用 `cURL` 的客户端示例
+
+如果您运行 `test-suite-protobuff-json-java` 项目并发出以下 cURL 调用：
+
+[source,bash]
+----
+curl -X POST http://localhost:8080/grpc-json/GreeterService/sayHello \
+-H "Content-Type: application/json" \
+-d '{"name": "YourName"}'
+----

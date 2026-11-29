@@ -1,0 +1,64 @@
+> 本文翻译自 Micronaut gRPC 官方文档（5.2.x 分支基线，2026-11-30 锁定） [gRPC – REST Transcoding (Experimental)](https://docs.micronaut.io/5.2.x/grpc/#grpc-restTranscoding)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/grpc/guide/restTranscoding.adoc  upstream_commit: e0d10ffd9e63e5c953827a4d0d8485a55acddeba  upstream_hash: 80797a84ed4937ea1c0462f4ccf35a87f5c5b9f7  translated_at: 2026-11-30 -->
+
+`micronaut-protobuff-json-support` 模块可以按照 `.proto` 文件中 `google.api.http` 注解的 https://cloud.google.com/endpoints/docs/grpc/transcoding[HTTP to gRPC transcoding] 规则，把一元（unary）gRPC 方法暴露为 REST 端点。该特性为实验性。
+
+用以下方式启用：
+
+[configuration]
+----
+grpc:
+  rest:
+    transcoding:
+      enabled: true
+      timeout: 30s
+----
+
+为您想暴露的方法添加注解：
+
+[source,protobuf]
+----
+import "google/api/annotations.proto";
+
+service LibraryService {
+  rpc GetShelf(GetShelfRequest) returns (Shelf) {
+    option (google.api.http) = { get: "/v1/{name=shelves/*}" };
+  }
+  rpc UpdateBook(UpdateBookRequest) returns (Book) {
+    option (google.api.http) = {
+      put: "/v1/books/{book.id}"
+      body: "book"
+      additional_bindings { patch: "/v1/books/{book.id}" body: "book" }
+    };
+  }
+  rpc GetBookTitle(GetBookRequest) returns (Book) {
+    option (google.api.http) = { get: "/v1/books/{id}/title" response_body: "title" };
+  }
+}
+----
+
+规则在应用启动时从服务的 protobuf 描述符读取。该模块不使用反射，也不需要生成的代码。它支持以下内容：
+
+* `get`、`post`、`put`、`patch` 与 `delete` 方法、自定义方法（`custom: { kind: "..." }`，其中 `kind: "*"` 匹配任意 HTTP 方法，除非该方法的专属规则也匹配）以及 `additional_bindings`。
+* 带字面量段的路径模板、`*` 与 `**` 通配符、带或不带子模板的变量（`{name=shelves/*}`）、嵌套字段路径（`{book.id}`）与动词后缀（`/v1/books/{id}:archive`）。
+* `body: "*"`、`body: "<field>"` 或无请求体。当请求体不是 `*` 时，查询参数会设置剩余字段。查询参数可使用 proto 字段名或 JSON 名，包括形如 `paging.token` 的嵌套路径，重复字段接受重复参数。由路径或请求体绑定的字段不会被查询参数覆盖，无论参数使用哪种名称。
+* `response_body`，它返回响应的单一字段而非整个消息。
+
+请求在路由前先与规则匹配。不匹配任何规则的请求继续流向您的控制器。匹配的请求经应用的 `ServerInterceptor` bean 在进程内分派给 gRPC 服务。HTTP 请求头会成为 gRPC metadata，但逐跳（hop-by-hop）与传输层头、`grpc-*` 头以及二进制（`-bin`）头除外。因此，从 metadata 认证的拦截器同样适用于 REST 调用。
+
+请求与响应体使用 protobuf JSON 映射。调用失败时，gRPC 状态会按与 Google API 相同的方式映射为 HTTP 状态：`INVALID_ARGUMENT` 变为 `400`，`NOT_FOUND` 变为 `404`，`UNAUTHENTICATED` 变为 `401`，依此类推。响应体形如：
+
+[source,json]
+----
+{"error": {"code": 404, "message": "Shelf not found", "status": "NOT_FOUND"}}
+----
+
+非有效 JSON 或与请求消息不匹配的请求体，将以 `400` 拒绝。
+
+以下内容不受支持：
+
+* 流式方法：客户端、服务器或双向流式方法上的规则会连同警告一起跳过。
+* `google.protobuf.Any` 字段，因为未配置类型注册表。
+* 未知查询参数会被忽略，而非拒绝。
+
+与上述 `/grpc-json` 端点不同，转码不使用 `@GrpcRestJsonExposed` 注解。它只暴露标注了 `google.api.http` 的方法，并使用这些注解定义的路径与 HTTP 方法。

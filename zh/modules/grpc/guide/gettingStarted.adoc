@@ -1,0 +1,290 @@
+> 本文翻译自 Micronaut gRPC 官方文档（5.2.x 分支基线，2026-11-30 锁定） [gRPC – Getting Started](https://docs.micronaut.io/5.2.x/grpc/#grpc-gettingStarted)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/grpc/guide/gettingStarted.adoc  upstream_commit: 4d5f8bad32dc248781f07061ebde22d74300be39  upstream_hash: a245a3e4f625d523de5649ccdb81c697fb935700  translated_at: 2026-11-30 -->
+
+include::build/generated/docs/guide-version-attributes.adoc[]
+
+要开始使用，您首先需要创建一个 Micronaut 项目。最简单的方式是使用 Micronaut Launch：
+
+* 前往 https://micronaut.io/launch/[Micronaut Launch]
+* 在 "Application Type" 下选择 "gRPC Application"
+* 选择语言 / 构建系统等
+* 点击 Generate
+
+TIP: 将 `java` 替换为 `kotlin` 或 `groovy` 以更换语言，并将 `build` 标志替换为 `maven` 以改用 Maven。
+
+或者，您也可以使用 `curl` 创建项目：
+
+[source,bash]
+----
+curl --location --request GET 'https://launch.micronaut.io/create/grpc/demo?lang=JAVA&build=GRADLE' --output demo.zip
+unzip demo.zip -d demo
+cd demo
+----
+
+若要手动搭建 gRPC，您可以创建一个应用：
+
+[source,bash]
+----
+$ mn create-app helloworld
+----
+
+TIP: 添加 `--lang kotlin` 或 `--lang groovy` 以创建 Kotlin 或 Groovy 应用，并添加 `--build maven` 以改用 Maven 而非 Gradle。
+
+然后根据所选的构建系统与语言执行以下步骤。Gradle 示例同时给出 Groovy DSL（`build.gradle`）与 Kotlin DSL（`build.gradle.kts`）两种形式。
+
+=== 配置 Gradle
+
+`com.google.protobuf` 插件会把生成的源码注册到对应的源集（source sets），因此无需额外的 `sourceSets` 配置。
+
+==== Java 与 Groovy 项目
+
+对于 Java 或 Groovy 项目，请将 `com.google.protobuf` 插件添加到您现有的 `plugins` 块中：
+
+[source.multi-language-sample,gradle-groovy,subs="attributes+"]
+----
+plugins {
+    ...
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle[tags=plugin]
+}
+----
+[source.multi-language-sample,gradle-kotlin,subs="attributes+"]
+----
+plugins {
+    ...
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle.kts[tags=plugin]
+}
+----
+
+然后配置 protobuf 源码生成：
+
+[source.multi-language-sample,gradle-groovy,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle[tags=config]
+----
+[source.multi-language-sample,gradle-kotlin,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle.kts[tags=config]
+----
+
+NOTE: 如果您使用 JDK 9 或以上版本，请为 gRPC 插件提供以下编译器选项以跳过 `javax.annotation.Generated` stub：`option '@generated=omit'`，于 link:https://github.com/grpc/grpc-java/releases/tag/v1.64.0[gRPC Java v1.64.0] 加入。背景见 link:https://github.com/grpc/grpc-java/issues/9179[issue 9179]。
+
+[source.multi-language-sample,gradle-groovy,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle[tags=omit-generated]
+----
+[source.multi-language-sample,gradle-kotlin,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-java-setup.gradle.kts[tags=omit-generated]
+----
+
+==== Kotlin 项目
+
+Kotlin 项目还会通过 https://github.com/grpc/grpc-kotlin[gRPC Kotlin] 额外生成基于协程的 stub。使用以下 Gradle 配置：
+
+[source.multi-language-sample,gradle-groovy,subs="attributes+"]
+----
+plugins {
+    ...
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle[tags=plugin]
+}
+
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle[tags=variables]
+
+dependencies {
+    ...
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle[tags=dependencies]
+}
+
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle[tags=config]
+----
+[source.multi-language-sample,gradle-kotlin,subs="attributes+"]
+----
+plugins {
+    ...
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle.kts[tags=plugin]
+}
+
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle.kts[tags=variables]
+
+dependencies {
+    ...
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle.kts[tags=dependencies]
+}
+
+include::src/main/docs/guide/snippets/gradle-kotlin-setup.gradle.kts[tags=config]
+----
+
+==== Reactor Stub
+
+如果您想通过 https://github.com/salesforce/reactive-grpc[reactive-grpc] 生成基于 Reactor 的 stub，请在标准 gRPC 代码生成之外添加生成器插件与 stub 依赖：
+
+[source.multi-language-sample,gradle-groovy,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle[tags=variables]
+
+dependencies {
+    ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle[tags=dependencies]
+}
+
+protobuf {
+    plugins {
+        ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle[tags=plugin]
+    }
+    generateProtoTasks {
+        all()*.plugins {
+            ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle[tags=config]
+        }
+    }
+}
+----
+[source.multi-language-sample,gradle-kotlin,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle.kts[tags=variables]
+
+dependencies {
+    ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle.kts[tags=dependencies]
+}
+
+protobuf {
+    plugins {
+        ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle.kts[tags=plugin]
+    }
+    generateProtoTasks {
+        all().configureEach {
+            plugins {
+                ...
+include::src/main/docs/guide/snippets/gradle-reactive-setup.gradle.kts[tags=config]
+            }
+        }
+    }
+}
+----
+
+==== 依赖
+
+最后，将以下依赖添加到您的构建中：
+
+对于 gRPC 服务器：
+
+dependency:micronaut-grpc-server-runtime[groupId="io.micronaut.grpc"]
+
+对于 gRPC 客户端：
+
+dependency:micronaut-grpc-client-runtime[groupId="io.micronaut.grpc"]
+
+NOTE: 如果您希望脱离 Micronaut HTTP 服务器独立使用 gRPC，应注释掉 `micronaut-http-server-netty` 依赖。
+
+之后您可以运行：
+
+[source,bash]
+----
+$ ./gradlew generateProto
+----
+
+从 `src/main/proto` 中的 protobuf 定义生成 Java（对于 Kotlin 项目还有 Kotlin）源码。
+
+生成的源码是服务 stub，而非服务器实现。启动应用之前，请按下一节所示创建一个扩展自生成的 `*ImplBase` 类型（Kotlin 项目为 `*CoroutineImplBase`）的 bean。
+
+=== 配置 Maven
+
+对于 Maven，先创建一个 Maven 项目：
+
+[source,bash]
+----
+$ mn create-app helloworld --build maven
+----
+
+Kotlin 项目添加 `--lang kotlin`，Groovy 项目添加 `--lang groovy`。
+
+==== Java 与 Groovy 项目
+
+在 `pom.xml` 的 `properties` 段中定义 gRPC 与 Protobuf 版本：
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-java-setup.xml[tags=properties, indent=0]
+----
+
+添加 `os-maven-plugin` 构建扩展，它会检测当前平台对应的 `protoc` 可执行文件的分类器（classifier）：
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-java-setup.xml[tags=extensions, indent=0]
+----
+
+然后适当配置 Protobuf 插件：
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-java-setup.xml[tags=plugin, indent=0]
+----
+
+除上面列出的 Micronaut gRPC 依赖外，生成的代码还需要以下依赖：
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-java-setup.xml[tags=dependencies, indent=0]
+----
+
+==== Kotlin 项目
+
+Kotlin 项目还会通过 https://github.com/grpc/grpc-kotlin[gRPC Kotlin] 额外生成基于协程的 stub。请在 `pom.xml` 的 `properties` 段中定义版本：
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-kotlin-setup.xml[tags=properties, indent=0]
+----
+
+添加 `os-maven-plugin` 构建扩展：
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-kotlin-setup.xml[tags=extensions, indent=0]
+----
+
+配置 Protobuf 插件同时运行 gRPC Java 与 gRPC Kotlin 生成器：
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-kotlin-setup.xml[tags=plugin, indent=0]
+----
+
+将生成的源码添加到 `kotlin-maven-plugin` 的 `compile` 执行中（`kotlin.version` 属性由 Micronaut 父 POM 定义）：
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-kotlin-setup.xml[tags=kotlin-plugin, indent=0]
+----
+
+除上面列出的 Micronaut gRPC 依赖外，生成的代码还需要以下依赖：
+
+[source,xml,subs="attributes+"]
+----
+include::src/main/docs/guide/snippets/maven-kotlin-setup.xml[tags=dependencies, indent=0]
+----
+
+之后您可以运行：
+
+[source,bash]
+----
+$ ./mvnw generate-sources
+----
+
+从 `src/main/proto` 中的 protobuf 定义生成 Java（对于 Kotlin 项目还有 Kotlin）源码。
+
+=== 定义 Protobuf 文件
+
+构建配置完成后，您就可以为 gRPC 服务定义 Protobuf 文件了。例如：
+
+.src/main/proto/helloworld.proto
+[source,protobuf]
+----
+include::test-suite/src/main/proto/helloworld.proto[]
+----
+
+TIP: 使用 Micronaut 1.1 或以上版本的 CLI，您可以通过 `mn create-grpc-service helloworld` 生成服务，它会创建 `proto` 文件以及实现该 stub 的类。

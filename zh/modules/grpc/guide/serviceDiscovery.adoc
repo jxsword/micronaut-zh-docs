@@ -1,0 +1,74 @@
+> 本文翻译自 Micronaut gRPC 官方文档（5.2.x 分支基线，2026-11-30 锁定） [gRPC – Service Discovery](https://docs.micronaut.io/5.2.x/grpc/#grpc-serviceDiscovery)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/grpc/guide/serviceDiscovery.adoc  upstream_commit: 2db483337662b36b623c910b8ff03510dc1ff778  upstream_hash: c4aaef6e72a6124620a708f5edd9c96d46fc5ed4  translated_at: 2026-11-30 -->
+
+当 `@GrpcChannel` 配合服务 ID 使用而未显式配置服务地址时，会触发 gRPC 的 `NameResolver` 并尝试进行服务发现。
+
+默认策略是使用基于 DNS 的发现。例如您可以这样：
+
+snippet::helloworld.DnsClients[tags="clazz", source="main"]
+
+其中 DNS 已配置为知道 `greeter` 服务的地址。
+
+另外，如果您偏好使用服务发现服务器，可以使用与 Micronaut 服务发现的集成。
+
+=== 通过 Consul 进行服务发现
+
+您可以将 Micronaut 内建的服务发现特性与任何受支持的服务器（当前为 Consul 与 Eureka）一起使用。
+
+其方式与常规 Micronaut 服务的做法 https://docs.micronaut.io/latest/guide/index.html#serviceDiscoveryConsul[相同]。
+
+==== 在 Consul 中注册 gRPC 服务
+
+要在 Consul 中注册 gRPC 服务，首先添加 `micronaut-discovery-client` 依赖：
+
+dependency:micronaut-discovery-client[groupId="io.micronaut.discovery", scope="runtime"]
+
+然后正确设置 Consul：
+
+[configuration]
+----
+micronaut:
+    application:
+        name: greeter
+consul:
+    client:
+        registration:
+            enabled: true
+        defaultZone: "${CONSUL_HOST:localhost}:${CONSUL_PORT:8500}"
+----
+
+使用服务发现时，Micronaut 会以 `micronaut.application.name` 中定义的名称在 Consul 中注册服务。
+如果应用还使用 HTTP 服务器（Netty、Tomcat 等），Micronaut 会以相同
+名称但不同端口在 Consul 中注册该应用。如果您想为 Consul 中的 gRPC 服务使用不同的名称：
+
+[configuration]
+----
+micronaut:
+    application:
+        name: greeter # <1>
+grpc:
+    server:
+        instance-id: 'hello-grpc' # <2>
+----
+<1> HTTP 端口将以 `greeter` 名称注册到 Consul
+<2> gRPC 端口将以 `hello-grpc` 名称注册到 Consul
+
+
+==== 通过 Consul 发现服务
+
+要通过 Consul 与 Micronaut 的 `DiscoveryClient` 抽象发现服务，请启用 Consul 与 gRPC 服务发现：
+
+[configuration]
+----
+grpc:
+    client:
+        discovery:
+            enabled: true
+consul:
+    client:
+        defaultZone: "${CONSUL_HOST:localhost}:${CONSUL_PORT:8500}"
+----
+
+然后在注入通道时使用值 `greeter` 来发现服务：
+
+snippet::helloworld.DiscoveryClients[tags="clazz", source="main"]

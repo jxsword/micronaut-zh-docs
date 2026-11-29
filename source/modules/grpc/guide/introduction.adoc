@@ -1,0 +1,9 @@
+This project allows building https://grpc.io[gRPC] servers and clients with Micronaut.
+
+Micronaut adds the following features to the gRPC experience:
+
+* Compile Time Dependency Injection (DI) and Aspect Oriented Programming (AOP)
+* Service Discovery and Registrations
+* Distributed Tracing
+* Cloud Native Configuration
+
