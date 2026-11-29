@@ -1,0 +1,57 @@
+schema: v1
+upstream:
+  remote: https://github.com/micronaut-projects/micronaut-aot
+  baseline_commit: e58393d02cff12009f6080e8ee2112655871aa39
+  snapshot_date: '2026-11-30'
+files:
+- file: modules/aot/guide/diagnosticsReport.adoc
+  blob_sha: f23a6f2981593e6195e647ff1ae89a93a3645b69
+  size: 3006
+  status: current
+  zh: zh/modules/aot/guide/diagnosticsReport.adoc
+  paragraphs: 24
+  updated_at: '2026-11-30'
+- file: modules/aot/guide/introduction.adoc
+  blob_sha: 202a23d8497e7e13971205ab3bad4553c5f4b098
+  size: 1414
+  status: current
+  zh: zh/modules/aot/guide/introduction.adoc
+  paragraphs: 4
+  updated_at: '2026-11-30'
+- file: modules/aot/guide/quickStart.adoc
+  blob_sha: 880308f954912475661093ca3c79560e8e949b67
+  size: 7938
+  status: current
+  zh: zh/modules/aot/guide/quickStart.adoc
+  paragraphs: 47
+  updated_at: '2026-11-30'
+- file: modules/aot/guide/releaseHistory.adoc
+  blob_sha: 27a32c8d794821198b94792d5480f7985d5dce77
+  size: 161
+  status: current
+  zh: zh/modules/aot/guide/releaseHistory.adoc
+  paragraphs: 2
+  updated_at: '2026-11-30'
+- file: modules/aot/guide/repository.adoc
+  blob_sha: c44680d761fc97722ba730443c2296b49e60755a
+  size: 130
+  status: current
+  zh: zh/modules/aot/guide/repository.adoc
+  paragraphs: 2
+  updated_at: '2026-11-30'
+- file: modules/aot/guide/standardOptimizers.adoc
+  blob_sha: 8d3f65f85c0f82fe892b8f357074468077ac8f06
+  size: 312
+  status: current
+  zh: zh/modules/aot/guide/standardOptimizers.adoc
+  paragraphs: 3
+  updated_at: '2026-11-30'
+- file: modules/aot/guide/toc.yml
+  blob_sha: 0e6c47b5154acb1da72c178eb7118d45a587888d
+  size: 211
+  status: current
+  zh: zh/modules/aot/guide/toc.yml
+  paragraphs: 1
+  updated_at: '2026-11-30'
+ref: 3.1.x
+locked_at: '2026-11-30'

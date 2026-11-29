@@ -126,6 +126,7 @@
 | object-storage | OBJECT-STORAGE-02 | 5+toc | 1291 | 1292 | — | current（object-storage 收口 100%） |
 | discovery-client | DISCOVERY-01 | 19 | 3391 | 3429 | — | current（ref 5.2.x） |
 | discovery-client | DISCOVERY-02 | 4+toc | 374 | 384 | — | current（discovery-client 收口 100%） |
+| aot | AOT-01 | 6+toc | 1624 | 1637 | — | current（aot 单批收口 100%，ref 3.1.x） |
 | kubernetes | KUBERNETES-01 | 8 | 3334 | 3411 | — | current（ref 9.2.x） |
 | kubernetes | KUBERNETES-02 | 5 | 3413 | 3500 | — | current |
 | kubernetes | KUBERNETES-03 | 8+toc | 2017 | 2082 | — | current（kubernetes 收口 100%） |

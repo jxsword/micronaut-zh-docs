@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut AOT 官方文档（3.1.x 分支基线，2026-11-30 锁定） [AOT – Introduction](https://docs.micronaut.io/5.2.x/aot/#aot-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aot/guide/introduction.adoc  upstream_commit: e58393d02cff12009f6080e8ee2112655871aa39  upstream_hash: 202a23d8497e7e13971205ab3bad4553c5f4b098  translated_at: 2026-11-30 -->
+
+WARNING: 与其他 Micronaut 模块不同，Micronaut AOT 不是一个需要添加到应用中的依赖：它是一个框架，需要与你的构建过程集成：通常旨在集成到构建工具插件中。如果你在寻找关于如何配置 Micronaut AOT 的文档，应该查看相应构建工具的文档。
+
+Micronaut AOT 支持由 https://micronaut-projects.github.io/micronaut-gradle-plugin/latest/#_micronaut_aot_plugin[Micronaut Gradle 插件] 和 https://micronaut-projects.github.io/micronaut-maven-plugin/latest/examples/aot.html[Micronaut Maven 插件] 实现。
+
+Micronaut AOT 是一个实现了 Micronaut 应用和库的 _ahead-of-time_ (AOT) 优化的框架。
+这些优化包括在构建时计算那些通常在运行时才会进行的操作。
+这包括但不限于：
+
+- 预解析配置文件（yaml、properties 等）
+- 预计算 bean 需求以减少启动时间
+- 用针对特定环境的"优化版本"替换类
+
+Micronaut AOT 可以为不同环境生成特定的优化，特别是可以区分 JIT 模式（传统 JVM 应用）所需的优化和原生模式（使用 GraalVM `native-image` 编译的应用）所需的优化。

@@ -1,0 +1,130 @@
+> 本文翻译自 Micronaut AOT 官方文档（3.1.x 分支基线，2026-11-30 锁定） [AOT – Quick Start](https://docs.micronaut.io/5.2.x/aot/#aot-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aot/guide/quickStart.adoc  upstream_commit: e58393d02cff12009f6080e8ee2112655871aa39  upstream_hash: 880308f954912475661093ca3c79560e8e949b67  translated_at: 2026-11-30 -->
+
+== 适用性
+
+Micronaut AOT 的目标是为特定部署环境创建一个优化过的"二进制文件"。
+它**不是**为了加快开发体验：因为构建时优化需要对应用进行深度分析，如果你使用优化后的二进制文件，实际上会让本地开发变慢。
+
+你应当把 Micronaut AOT 看作类似于 GraalVM 的 `native-image` 工具：一个"编译器"，它生成一个针对特定运行时的_不同_应用。也就是说，根据启用的优化，AOT 优化后的二进制文件可能在特定部署环境下工作，也可能不工作。
+
+因此，建议在与部署环境相同的环境中构建 Micronaut AOT 优化的应用。
+请参阅你的构建工具文档了解配置选项。
+
+以下文档面向希望实现自己 AOT 优化器的用户。
+
+== Micronaut AOT 项目
+
+Micronaut AOT 项目包含 4 个主要模块：
+
+- `micronaut-aot-core` 提供实现"AOT 优化器"或代码生成器的 API。
+- `micronaut-aot-api` 暴露与 AOT 编译器交互的公共 API。它主要包含 `MicronautAotOptimizer` 类，负责通过_服务加载_加载不同的 AOT 模块，然后驱动 AOT 过程。
+- `micronaut-aot-std-optimizers` 实现了一些标准的 Micronaut AOT 优化器。
+- `micronaut-aot-cli` 是负责调用 AOT 编译器的命令行工具。建议通过此 CLI 与 Micronaut AOT 集成，以确保正确的类加载器隔离。
+
+== 如何工作
+
+=== 优化过程
+
+Micronaut AOT 是一个_后处理_工具。
+这意味着它接收常规 Micronaut 应用编译的输出，然后对其进行分析，生成新的类、资源等，这些再被用来创建一个_新的二进制文件——jar、原生二进制文件等。
+
+简而言之，Micronaut AOT 的输入包括：
+
+- 应用运行时类路径
+- Micronaut AOT 运行时——包括 AOT 优化器
+- AOT 优化器配置——包括目标运行时，如 JIT 与原生模式
+
+其输出包括：
+
+- 生成的源文件及其编译后的版本（`.class`）
+- 生成的资源文件
+- 应从最终二进制文件中移除的资源列表——例如，如果 YAML 文件被 Java 配置替换，则会生成一个类，但我们知道最终二进制文件中不再需要该 YAML 文件
+- 日志文件（用于诊断 AOT 过程中发生的情况）
+
+`MicronautAotOptimizer` 类是代码生成器的特例，它集成了动态加载的 AOT 优化器，并生成一个 `ApplicationContextConfigurer`，用于初始化优化。
+
+随后，集成者负责获取这些输出以生成不同的二进制文件。
+
+=== 用户代码加载
+
+为了执行优化，需要使用所谓的_优化器_——或 AOT 模块。
+这些模块需要访问_应用上下文_，以便例如确定某个 bean 在特定部署环境中是否需要。
+或者，它们可能需要访问从外部源动态加载的配置，以生成_静态_配置。
+
+因此，AOT 编译器需要在与应用代码_相同的类加载器_中执行。
+这就是为什么 AOT 编译器有两个不同的类路径：
+
+- _应用_类路径对应应用运行时类路径。技术上讲，它是先前编译结果加上应用（或库）所需的所有传递依赖的结果。
+- _AOT_类路径——即 AOT 编译器和 AOT 优化器的类路径。
+
+==== 应用上下文配置器的作用
+
+给定应用类路径，AOT 编译器会实例化一个 `ApplicationContext`，它会自动应用所有的__上下文配置器__——实现 `ApplicationContextConfigurer` 接口并带有 `@ContextConfigurer` 注解的类。
+这就是 AOT 编译器"知道"特定应用上下文定制的方式，这些定制可以由用户完成。
+
+因此，必须清楚地理解：AOT 编译器无法推断任意的应用上下文定制。
+例如，在以下代码中：
+
+snippet::example.opaque.Application[project-base="doc-examples/example", source="main", indent="0", tags="class"]
+
+这里有一个 `environmentPropertySource()` 调用，对 AOT 编译器来说是_不透明_的：它无法知道应用是这样配置的（要做到这一点，它实际上必须_启动_应用并执行运行时拦截，这太昂贵或不可能）。
+
+因此，所有定制都需要使用不同的模式：
+
+snippet::example.configurer.Application[project-base="doc-examples/example", source="main", indent="0", tags="class"]
+
+因为 `@ContextConfigurer` 确保_任何_创建的应用上下文都会应用该配置器，AOT 编译器为内部使用创建的应用上下文_将_看到这些定制。
+
+== 实现 AOT 优化器
+
+=== 当前能力
+
+既然我们理解了 AOT 优化环境的引导方式，就可以开始实现 AOT 优化器。
+
+优化器可以执行以下一项或多项操作：
+
+- 生成静态初始化器，它们将通过 `ApplicationContextConfigurer` 机制自动加载
+- 生成新的源文件
+- 生成新的资源文件
+- 执行一个类到另一个类的替换
+- 过滤掉资源
+
+新能力将作为 AOT 开发的一部分陆续加入。
+
+=== 代码生成器
+
+AOT 优化的核心是_代码生成器_。
+代码生成器需要实现 `AOTCodeGenerator` 接口并带有 `@AOTModule` 注解。
+
+实现类应从 AOT 优化器模块的常规 Java 源码根目录编译而来，例如 `src/main/java`。
+通过 Java 的 `ServiceLoader` 机制注册生成器，即将其完全限定类名添加到 `src/main/resources/META-INF/services/io.micronaut.aot.core.AOTCodeGenerator`。
+构建工具集成从 AOT 优化器类路径加载优化器模块；例如，Gradle 用户可以将优化器工件或项目依赖添加到 `aotPlugins` 配置中。
+
+`AOTModule` 注解负责提供关于代码生成器的元数据，包括：
+
+- `id` 用于标识代码生成器，并通过配置启用/禁用它
+- 若干选项（`@Option`）——用于描述代码生成器接受的参数（这些通过配置提供）
+- 可能对其他代码生成器的依赖——例如，某些代码生成器可能仅在它们在另一个生成器_之后_执行时才能正常工作
+- 适用的目标运行时
+
+代码生成器通过 `AOTContext` 接口贡献代码，它允许：
+
+- 获取生成类的包名
+- 注册生成的代码（源文件等）
+- 获取 `ApplicationContext` 的访问权
+- 共享状态
+- 获取目标运行时的访问权
+
+例如，一个生成资源文件的简单代码生成器可以声明如下：
+
+snippet::example.optimizer.MyResourceGenerator[project-base="doc-examples/example", source="main", indent="0", tags="class"]
+
+然后在配置文件中，代码生成器可按如下方式配置：
+
+```
+my.resource.generator.enabled=true
+greeter.message=Hello, world!
+```
+
+NOTE: 不同的代码生成器可能共享相同的选项值：这是合法的，但通常是必需的——例如，如果针对特定优化有基于目标运行时的不同实现。

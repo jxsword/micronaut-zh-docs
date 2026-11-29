@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut AOT 官方文档（3.1.x 分支基线，2026-11-30 锁定） [AOT – Standard Optimizers](https://docs.micronaut.io/5.2.x/aot/#aot-standardOptimizers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aot/guide/standardOptimizers.adoc  upstream_commit: e58393d02cff12009f6080e8ee2112655871aa39  upstream_hash: 8d3f65f85c0f82fe892b8f357074468077ac8f06  translated_at: 2026-11-30 -->
+
+== 可用优化器
+
+Micronaut AOT 包含可在 Micronaut AOT 配置中启用或禁用的标准优化器。
+每个优化器由其模块 ID 标识。
+要启用优化器，请设置 `<module id>.enabled=true`。
+
+include::{includedir}configurationProperties/standard-optimizers.adoc[]

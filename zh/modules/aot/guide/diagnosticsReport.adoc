@@ -1,0 +1,105 @@
+> 本文翻译自 Micronaut AOT 官方文档（3.1.x 分支基线，2026-11-30 锁定） [AOT – Diagnostics Report](https://docs.micronaut.io/5.2.x/aot/#aot-diagnosticsReport)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aot/guide/diagnosticsReport.adoc  upstream_commit: e58393d02cff12009f6080e8ee2112655871aa39  upstream_hash: f23a6f2981593e6195e647ff1ae89a93a3645b69  translated_at: 2026-11-30 -->
+
+Micronaut AOT 可以为构建工具和 CI 系统编写结构化的诊断报告。
+该报告默认禁用，除非启用，否则不会更改生成的源文件、生成的资源或日志文件。
+
+通过以下配置属性启用报告：
+
+[source,properties]
+----
+micronaut.aot.report.enabled=true
+----
+
+使用 CLI 进行 AOT 运行时，可以通过以下方式启用相同行为：
+
+[source,bash]
+----
+micronaut-aot --classpath app.jar --runtime jit --package example.aot --config aot.properties --output build/aot --report
+----
+
+默认输出文件为：
+
+[source]
+----
+<output.directory>/reports/micronaut-aot-report.json
+----
+
+使用 `micronaut.aot.report.output` 或 `--report-output` 可选择不同的报告目录。
+Micronaut AOT 会在该目录下写入固定文件名。
+
+默认报告格式为 JSON。
+默认值为：
+
+[source,properties]
+----
+micronaut.aot.report.format=json
+----
+
+设置 `micronaut.aot.report.format=html` 或 `micronaut.aot.report.format=json,html` 可生成 HTML 报告。
+CLI 接受相同的值配合 `--report-format`。
+固定的输出文件名为：
+
+* `micronaut-aot-report.json`
+* `micronaut-aot-report.html`
+
+不支持的格式会导致 AOT 运行因配置错误而失败。
+
+JSON 报告使用版本化的模式。
+版本 1 包含：
+
+* `schemaVersion`
+* `generatedAt`
+* `micronautVersion`
+* `runtime`
+* `packageName`
+* `activeEnvironments`
+* `optimizers`，包括优化器 ID、实现类、描述、启用状态、禁用原因、选项键、依赖 ID 和支持的运行时
+* `generatedSources`
+* `generatedResources`
+* `filteredResources`
+* `excludedServiceImplementations`
+* `buildTimeInitClasses`
+* `diagnostics`
+* `diagnostics`
+
+示例：
+
+[source,json]
+----
+{
+  "schemaVersion": 1,
+  "runtime": "JIT",
+  "packageName": "example.aot",
+  "optimizers": [
+    {
+      "id": "netty.properties",
+      "enabled": true,
+      "options": [
+        {
+          "key": "netty.machine.id",
+          "configured": true,
+          "redacted": true
+        }
+      ]
+    }
+  ],
+  "generatedSources": [
+    {
+      "className": "example.aot.AOTApplicationContextConfigurer",
+      "path": "example/aot/AOTApplicationContextConfigurer.java"
+    }
+  ],
+  "generatedResources": [
+    "META-INF/services/io.micronaut.context.ApplicationContextConfigurer"
+  ]
+}
+----
+
+配置值不会写入报告。
+优化器选项仅显示选项键、该键是否已配置，以及该值是否被脱敏。
+这可以防止密码、令牌、凭证和数据源值等常见机密默认被复制到诊断产物中。
+
+构建工具集成可以为 AOT 调用启用报告属性，并将打印的报告路径或 JSON 文件作为构建产物发布。
+启用 HTML 时，集成方也可以将 `micronaut-aot-report.html` 作为人类可读的构建产物发布。
+现有日志文件仍可用于详细诊断。
