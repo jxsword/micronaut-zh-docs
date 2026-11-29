@@ -1,0 +1,27 @@
+When using Micronaut Data with JDBC you can execute native SQL queries using the ann:data.annotation.Query[] annotation:
+
+snippet::example.BookRepository[project-base="doc-examples/jdbc-example", source="main", tags="native", indent="0"]
+
+The above example will execute the raw SQL against the database.
+
+NOTE: For <<pagination, Pagination>> queries that return a api:data.model.Page[] you also need to specify a native `countQuery`. See <<dbcExplicitQueriesPagination, Explicit Queries and Pagination>> for how a `Pageable` is applied to an explicit query.
+
+For Oracle raw `@Query` methods with a `RETURNING` clause, write the returned columns and `INTO` placeholders explicitly, for example `RETURNING id, name INTO ?, ?`. The `INTO` clause must use positional `?` placeholders. You can also provide the full `BEGIN ... END;` block yourself.
+
+== Explicit Queries and Joins
+
+When writing an explicit SQL query if you specify any joins within the query you may want the resulting data bound to the returned entity. Micronaut Data will not automatically do this, instead you need to specify the associated ann:data.annotation.Join[] annotation.
+
+For example:
+
+snippet::example.ProductRepository[project-base="doc-examples/jdbc-example", source="main", tags="native"]
+
+In the above example the query uses an alias called `m_` to query the `manufacturer` table via an `INNER JOIN`. Since the returned `Product` entity features a `manufacturer` association it may be nice to materialize this object as well. The `alias` member of the ann:data.annotation.Join[] annotation is used to specify which alias to materialize the `Manufacturer` instance from.
+
+NOTE: It is necessary to use the "logical name" of the field in the `@Join` (the name used in the `@Entity` class) and not the name used in the native query itself. In the previous example, if the name in the class were `myManufacturer`, then you would need to use `Join(value = "myManufacturer", alias = "m_")` without modifying anything on the native sql query.
+
+The above example demonstrated a custom query with a many-to-one relation whilst the following example defines a custom query with one-to-many relation:
+
+snippet::example.BookRepository[project-base="doc-examples/jdbc-example", source="main", tags="onetomanycustom"]
+
+If alias is not configured in the `@Join` annotation then default alias will be `@Join` annotation value plus underscore. In this example alias will be `reviews_`.

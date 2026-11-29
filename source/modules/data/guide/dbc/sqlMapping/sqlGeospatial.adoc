@@ -1,0 +1,483 @@
+Micronaut Data supports geospatial persistence through Micronaut repositories using the `io.micronaut.data.model.geo` model types:
+
+* api:data.model.geo.Point[]
+* api:data.model.geo.MultiPoint[]
+* api:data.model.geo.LineString[]
+* api:data.model.geo.MultiLineString[]
+* api:data.model.geo.Polygon[]
+* api:data.model.geo.MultiPolygon[]
+* api:data.model.geo.GeometryCollection[]
+
+The implementation is database-aware. Micronaut Data uses JSON and WKT converters in the Java model,
+and then applies dialect-specific SQL functions when reading from or writing to native spatial columns.
+
+== JSON and WKT converters
+
+The model types in `io.micronaut.data.model.geo` are declared with `@TypeDef(type = DataType.STRING, converter = GeometryJsonConverter.class)`,
+so GeoJSON is the default mapping.
+
+api:data.model.runtime.convert.GeometryJsonConverter[] converts between Micronaut Data geospatial objects and GeoJSON strings.
+api:data.model.runtime.convert.GeometryWktConverter[] converts the same model types to and from Well-Known Text (WKT).
+
+Use the default GeoJSON mapping when you want Micronaut Data to serialize geospatial values as JSON:
+
+snippet::example.GeometryEntityJson[project-base="doc-examples/jdbc-geospatial", source="main", tags="get"]
+
+Use `@MappedProperty(converter = GeometryWktConverter.class)` when you want WKT conversion instead:
+
+snippet::example.GeometryEntityWkt[project-base="doc-examples/jdbc-geospatial", source="main", tags="get"]
+
+NOTE: The converter controls the Java-side representation. The generated SQL still uses database-specific spatial functions
+and native spatial column definitions when the dialect supports them.
+
+== SRID and coordinate reference system type
+
+Use api:data.annotation.Srid[] to declare the spatial reference system identifier used for a persistent geospatial
+property. Micronaut Data uses the SRID value when it generates read and write conversion SQL, schema metadata, and
+predicate argument conversion.
+
+Use the constants declared on `Srid` for common spatial reference systems:
+
+* `Srid.WGS_84` (4326) - World Geodetic System 1984
+* `Srid.WEB_MERCATOR` (3857) - Web Mercator
+* `Srid.ETRS_89` (4258) - European Terrestrial Reference System 1989
+
+For example, use `@Srid(value = Srid.WGS_84, type = Srid.CrsType.GEOGRAPHIC)` for WGS 84 coordinates.
+
+Micronaut Data uses `Srid.CrsType` to choose the distance function for dialects that have different functions
+for planar and spherical distance checks:
+
+[cols="1,1,2"]
+|===
+| Dialect | `Srid.CrsType` | Distance predicate
+
+| MySQL and MariaDB
+| `Srid.CrsType.PROJECTED`
+| `ST_Distance(column, convertedValue) <= distanceValue`
+
+| MySQL and MariaDB
+| `Srid.CrsType.GEOGRAPHIC`
+| `ST_Distance_Sphere(column, convertedValue) <= distanceValue`
+
+| H2 / H2GIS
+| `Srid.CrsType.PROJECTED`
+| `ST_DWithin(column, convertedValue, distanceValue)`
+
+| H2 / H2GIS
+| `Srid.CrsType.GEOGRAPHIC`
+| `ST_DistanceSphere(column, convertedValue) <= distanceValue`
+|===
+
+For the other supported SQL dialects, `Srid.CrsType` does not currently change the generated `Near` predicate function.
+For PostgreSQL / PostGIS and SQL Server, `Srid.CrsType.GEOGRAPHIC` selects the native `GEOGRAPHY` column type and matching
+read and write conversions. Other dialects retain their native geometry column type. An explicit
+`@MappedProperty(definition = "...")` always takes precedence over the inferred column type.
+
+== Query predicates
+
+Micronaut Data also translates repository finder methods and criteria predicates for geospatial comparisons into
+dialect-specific SQL.
+
+For example, the following repository method fragments are supported for SQL dialects with geospatial support:
+
+* `findByLocationGeoWithin(geometry)`
+* `findByLocationGeoIntersects(geometry)`
+* `findByLocationNear(geometry, distance)`
+
+The same operations are available through the criteria API with `geoWithin`, `geoIntersects`, and `near` predicates.
+
+Micronaut Data applies the same GeoJSON or WKT conversion rules described above to the predicate arguments, and each
+database section below documents the exact spatial functions emitted for that dialect.
+
+`Near` expects the second argument to be a numeric distance value. Micronaut Data passes that value through as a bind
+parameter and uses the most appropriate distance predicate available for the active dialect.
+
+== Database vendor details
+
+Each supported SQL dialect uses its own built-in spatial functions for read and write conversion,
+generates its own spatial column definitions, and emits its own index DDL.
+
+=== Oracle
+
+Oracle stores spatial values in `SDO_GEOMETRY` columns.
+
+Micronaut Data uses the following functions to read and write spatial data:
+[cols="1,1,1,1"]
+|===
+| Mapping | Read conversion | Write conversion | Write conversion with SRID
+
+| GeoJSON
+| `SDO_UTIL.TO_GEOJSON(column)`
+| `SDO_UTIL.FROM_GEOJSON(?)`
+| `SDO_UTIL.FROM_GEOJSON(?, NULL, srid)`
+
+| WKT
+| `SDO_UTIL.TO_WKTGEOMETRY(column)`
+| `SDO_UTIL.FROM_WKTGEOMETRY(TO_CHAR(?))`
+| `SDO_UTIL.FROM_WKTGEOMETRY(TO_CHAR(?), srid)`
+|===
+
+WARNING: Oracle `SDO_UTIL.FROM_GEOJSON` currently does not accept `NULL`. The bug has been reported and the fix will be released soon.
+Until the bug fix gets released, you can use GeoJSON conversion only for geospatial columns that are required.
+Otherwise you can use WKT conversion.
+
+==== Schema generation
+
+The Oracle database requires rows in `USER_SDO_GEOM_METADATA` for spatial columns that are indexed. Micronaut Data generates
+those metadata statements automatically if you use Micronaut Data's internal schema-generation tooling, which is intended
+for tests rather than production schema management. In that case, the generated metadata depends on the SRID.
+The internal schema-generation tooling currently supports the following SRIDs:
+
+* `Srid.WGS_84` (4326) - WGS 84 - World Geodetic System 1984
+* `Srid.WEB_MERCATOR` (3857) - Web Mercator
+* `Srid.ETRS_89` (4258) - ETRS89 - Geodetic coordinate system for Europe
+
+If using the internal schema-generation tooling and another SRID, a new row will not be inserted into the `USER_SDO_GEOM_METADATA` table.
+
+In production you will insert those metadata rows using a SQL migration tool such as
+https://micronaut-projects.github.io/micronaut-flyway/latest/guide/index.html[Flyway] or
+https://micronaut-projects.github.io/micronaut-liquibase/latest/guide/index.html[Liquibase].
+
+If using the internal schema-generation tooling, spatial indexes will be created for all columns whose properties
+are annotated with `@Index`:
+
+[source,sql]
+----
+CREATE INDEX "IDX_GEOMETRY_ENTITY_JSON_LOCATION" ON "GEOMETRY_ENTITY_JSON" ("LOCATION") INDEXTYPE IS MDSYS.SPATIAL_INDEX
+----
+
+==== Query predicates
+
+Micronaut Data translates geospatial repository methods and criteria predicates to the following Oracle spatial functions:
+
+[cols="1,4"]
+|===
+| Predicate | Oracle spatial function
+
+| `GeoWithin`
+| `SDO_INSIDE(column, convertedValue) = 'TRUE'`
+
+| `GeoIntersects`
+| `SDO_ANYINTERACT(column, convertedValue) = 'TRUE'`
+
+| `Near`
+| `SDO_WITHIN_DISTANCE(column, convertedValue, 'distance=distanceValue') = 'TRUE'`
+|===
+
+`convertedValue` is the Oracle spatial conversion call such as `SDO_UTIL.FROM_GEOJSON(?, NULL, srid)` or
+`SDO_UTIL.FROM_WKTGEOMETRY(TO_CHAR(?), srid)`.
+
+=== PostgreSQL
+
+PostgreSQL geospatial support requires the PostGIS extension because the spatial types, functions, and indexes used by
+Micronaut Data come from PostGIS.
+
+PostGIS stores spatial values in `GEOMETRY` or `GEOGRAPHY` columns. Micronaut Data uses the `GEOMETRY` column type
+by default. To change the column type to `GEOGRAPHY`, set `@MappedProperty(definition = "geography")`:
+
+snippet::example.GeographyEntityJson[project-base="doc-examples/jdbc-geospatial", source="main", tags="get"]
+
+For WKT conversion, use:
+
+snippet::example.GeographyEntityWkt[project-base="doc-examples/jdbc-geospatial", source="main", tags="get"]
+
+Micronaut Data uses the following functions to read and write spatial data:
+[cols="1,1,1,1"]
+|===
+| Mapping | Read conversion | Write conversion | Write conversion with SRID
+
+| GeoJSON
+| `ST_AsGeoJSON(column)`
+| `ST_GeomFromGeoJSON(?)`
+| `ST_SetSRID(ST_GeomFromGeoJSON(?), srid)`
+
+| WKT
+| `ST_AsText(column)`
+| `ST_GeomFromText(?)`
+| `ST_GeomFromText(?, srid)`
+|===
+
+For `GEOGRAPHY` data type Micronaut Data still uses the same `ST_GeomFromGeoJSON`, `ST_GeomFromText`, `ST_AsGeoJSON`,
+and `ST_AsText` functions, but casts through `::geography` on writes and `::geometry` on reads because
+the PostGIS JSON and text conversion functions operate on geometry values.
+
+==== Schema generation
+
+If using the internal schema-generation tooling, spatial indexes will be created for all columns whose properties are
+annotated with `@Index`:
+
+[source,sql]
+----
+CREATE INDEX "idx_geography_entity_json_location" ON "geography_entity_json" USING GIST ("location");
+----
+
+==== Query predicates
+
+Micronaut Data translates geospatial repository methods and criteria predicates to the following PostgreSQL / PostGIS spatial functions:
+
+[cols="1,3"]
+|===
+| Predicate | PostgreSQL / PostGIS spatial function
+
+| `GeoWithin`
+| `ST_CoveredBy(column, convertedValue)`
+
+| `GeoIntersects`
+| `ST_Intersects(column, convertedValue)`
+
+| `Near`
+| `ST_DWithin(column, convertedValue, distanceValue)`
+|===
+
+`convertedValue` is the PostGIS conversion call such as `ST_SetSRID(ST_GeomFromGeoJSON(?), srid)` or
+`ST_GeomFromText(?, srid)`.
+
+=== MySQL
+
+MySQL stores spatial values in `GEOMETRY` columns.
+
+Micronaut Data uses the following functions to read and write spatial data:
+[cols="1,1,1,1"]
+|===
+| Mapping | Read conversion | Write conversion | Write conversion with SRID
+
+| GeoJSON
+| `ST_AsGeoJSON(column)`
+| `ST_GeomFromGeoJSON(?)`
+| `ST_GeomFromGeoJSON(?, 1, srid)`
+
+| WKT
+| `ST_AsText(column /*!80001 , 'axis-order=long-lat' */)`
+| `ST_GeomFromText(?)`
+| `ST_GeomFromText(?, srid /*!80001 , 'axis-order=long-lat' */)`
+|===
+
+WKT coordinates use `(x, y)` order, which is `(longitude, latitude)` for geographic SRIDs.
+MySQL 8.0.1 and later use the SRID's axis order by default, so Micronaut Data explicitly sets
+`axis-order=long-lat` for WKT writes with an SRID, predicate arguments, and reads. The option is wrapped
+in a MySQL executable comment so MariaDB and older MySQL versions retain their existing x/y behavior.
+
+[WARNING]
+====
+Existing WKT-mapped data on MySQL 8.0.1 and later with a geographic SRID such as 4326 requires a one-time migration.
+Since geospatial support was introduced in Micronaut Data 5.0.0, versions before this axis-order fix stored
+longitude and latitude swapped: `ST_GeomFromText(?, 4326)` used the SRID's axis order, and `ST_AsText(column)`
+swapped them back on reads, making round-trips appear correct. Longitudes outside ±90 were rejected.
+With the explicit `axis-order=long-lat` option, those existing rows are read back with longitude and latitude
+flipped and can be excluded from `Near` query results.
+
+When upgrading, repair affected values once with `ST_SwapXY`. For example, if all rows in
+`delivery_driver_wkt` were written with the old behavior:
+
+[source,sql]
+----
+UPDATE delivery_driver_wkt SET location = ST_SwapXY(location);
+----
+
+Adapt the table and column names to your schema. If old and corrected rows coexist, restrict the update
+to rows written with the old behavior. Micronaut Data cannot distinguish them automatically.
+Do not apply this update to newly written or already migrated values: running it again swaps the axes back.
+====
+
+==== Schema generation
+
+If using the internal schema-generation tooling, spatial indexes will be created for all columns whose properties are
+annotated with `@Index`:
+
+[source,sql]
+----
+CREATE SPATIAL INDEX `idx_geometry_entity_json_location` ON `geometry_entity_json` (`location`);
+----
+
+==== Query predicates
+
+Micronaut Data translates geospatial repository methods and criteria predicates to the following MySQL spatial functions:
+
+[cols="1,3"]
+|===
+| Predicate | MySQL spatial function
+
+| `GeoWithin`
+| `ST_Within(column, convertedValue)`
+
+| `GeoIntersects`
+| `ST_Intersects(column, convertedValue)`
+
+| `Near` with `Srid.CrsType.PROJECTED`
+| `ST_Distance(column, convertedValue) <= distanceValue`
+
+| `Near` with `Srid.CrsType.GEOGRAPHIC`
+| `ST_Distance_Sphere(column, convertedValue) <= distanceValue`
+|===
+
+`convertedValue` is the MySQL spatial conversion call such as `ST_GeomFromGeoJSON(?, 1, srid)` or
+`ST_GeomFromText(?, srid /*!80001 , 'axis-order=long-lat' */)`.
+
+=== MariaDB
+
+MariaDB uses the same converter model as MySQL in Micronaut Data. The generated SQL and function handling
+follow the same MySQL-style `GEOMETRY` storage model, `ST_AsGeoJSON` and `ST_AsText` read conversion,
+`ST_GeomFromGeoJSON` and `ST_GeomFromText` write conversion, and `CREATE SPATIAL INDEX ...` DDL.
+
+[cols="1,1,1,1"]
+|===
+| Mapping | Read conversion | Write conversion | Write conversion with SRID
+
+| GeoJSON
+| `ST_AsGeoJSON(column)`
+| `ST_GeomFromGeoJSON(?)`
+| `ST_GeomFromGeoJSON(?, 1, srid)`
+
+| WKT
+| `ST_AsText(column /*!80001 , 'axis-order=long-lat' */)`
+| `ST_GeomFromText(?)`
+| `ST_GeomFromText(?, srid /*!80001 , 'axis-order=long-lat' */)`
+|===
+
+If you are targeting MariaDB, use the same mapping guidance as MySQL unless your database version introduces different
+spatial-function behavior.
+
+==== Query predicates
+
+Micronaut Data translates geospatial repository methods and criteria predicates to the following MariaDB spatial functions:
+
+[cols="1,3"]
+|===
+| Predicate | MariaDB spatial function
+
+| `GeoWithin`
+| `ST_Within(column, convertedValue)`
+
+| `GeoIntersects`
+| `ST_Intersects(column, convertedValue)`
+
+| `Near` with `Srid.CrsType.PROJECTED`
+| `ST_Distance(column, convertedValue) <= distanceValue`
+
+| `Near` with `Srid.CrsType.GEOGRAPHIC`
+| `ST_Distance_Sphere(column, convertedValue) <= distanceValue`
+|===
+
+`convertedValue` is the MariaDB spatial conversion call such as `ST_GeomFromGeoJSON(?, 1, srid)` or
+`ST_GeomFromText(?, srid /*!80001 , 'axis-order=long-lat' */)`.
+
+=== H2
+
+H2 geospatial support requires the H2GIS extension because the spatial types, functions, and indexes used by Micronaut
+Data come from H2GIS.
+
+H2GIS stores spatial values in `GEOMETRY` columns.
+
+Micronaut Data uses the following functions to read and write spatial data:
+[cols="1,1,1,1"]
+|===
+| Mapping | Read conversion | Write conversion | Write conversion with SRID
+
+| GeoJSON
+| `ST_AsGeoJSON(column)`
+| `ST_GeomFromGeoJSON(?)`
+| `ST_SetSRID(ST_GeomFromGeoJSON(?), srid)`
+
+| WKT
+| `ST_AsText(column)`
+| `ST_GeomFromText(?)`
+| `ST_GeomFromText(?, srid)`
+|===
+
+==== Schema generation
+
+If using the internal schema-generation tooling, spatial indexes will be created for all columns whose properties are
+annotated with `@Index`:
+
+[source,sql]
+----
+CREATE SPATIAL INDEX `idx_geometry_entity_json_location` ON `geometry_entity_json` (`location`);
+----
+
+==== Query predicates
+
+Micronaut Data translates geospatial repository methods and criteria predicates to the following H2 / H2GIS spatial functions:
+
+[cols="1,3"]
+|===
+| Predicate | H2 / H2GIS spatial function
+
+| `GeoWithin`
+| `ST_Within(column, convertedValue)`
+
+| `GeoIntersects`
+| `ST_Intersects(column, convertedValue)`
+
+| `Near` with `Srid.CrsType.PROJECTED`
+| `ST_DWithin(column, convertedValue, distanceValue)`
+
+| `Near` with `Srid.CrsType.GEOGRAPHIC`
+| `ST_DistanceSphere(column, convertedValue) <= distanceValue`
+|===
+
+`convertedValue` is the H2GIS conversion call such as `ST_SetSRID(ST_GeomFromGeoJSON(?), srid)` or
+`ST_GeomFromText(?, srid)`.
+
+=== SQL Server
+
+SQL Server stores spatial values in `GEOMETRY` or `GEOGRAPHY` columns. Micronaut Data uses the `GEOMETRY` column type
+by default. To change the column type to `GEOGRAPHY`, set `@MappedProperty(definition = "geography")`:
+
+snippet::example.GeographyEntityWkt[project-base="doc-examples/jdbc-geospatial", source="main", tags="get"]
+
+SQL Server uses WKT conversion for both the default `GeometryJsonConverter` mapping and explicit
+`GeometryWktConverter` mappings. SQL Server does not provide built-in GeoJSON conversion for its spatial types.
+When the conversion context identifies SQL Server, `GeometryJsonConverter` delegates both reading and writing
+to `GeometryWktConverter` to match the generated spatial SQL. This also applies to geospatial predicate arguments;
+no explicit converter annotation is required. Other database types and conversion contexts without database
+information continue to use GeoJSON with `GeometryJsonConverter`.
+
+Micronaut Data uses the following functions to read and write spatial data:
+[cols="1,1,2"]
+|===
+| Mapping | Read conversion | Write conversion
+
+| WKT
+| `column.STAsText()`
+| `geometry::STGeomFromText(?, srid)` or `geography::STGeomFromText(?, srid)`
+|===
+
+If using the internal schema-generation tooling, spatial indexes will be created for all columns whose properties are
+annotated with `@Index`:
+
+[source,sql]
+----
+CREATE SPATIAL INDEX [idx_geography_entity_wkt_location] ON [geography_entity_wkt] ([location]);
+----
+
+When the indexed column definition contains `geometry`, the internal schema-generation tooling also appends the geometry
+grid bounding box clause using default coordinates for `Srid.WEB_MERCATOR` (3857):
+
+[source,sql]
+----
+CREATE SPATIAL INDEX [idx_geometry_entity_wkt_location] ON [geometry_entity_wkt] ([location])
+USING GEOMETRY_GRID WITH (BOUNDING_BOX = (-20037508.3427892, -20037508.3427892, 20037508.3427892,  20037508.3427892));
+----
+
+That clause is generated for `geometry` SQL Server mappings and is not used for the `geography` mapping.
+
+==== Query predicates
+
+Micronaut Data translates geospatial repository methods and criteria predicates to the following SQL Server spatial functions:
+
+[cols="1,3"]
+|===
+| Predicate | SQL Server spatial function
+
+| `GeoWithin`
+| `column.STWithin(convertedValue) = 1`
+
+| `GeoIntersects`
+| `column.STIntersects(convertedValue) = 1`
+
+| `Near`
+| `column.STDistance(convertedValue) <= distanceValue`
+|===
+
+`convertedValue` is the SQL Server spatial conversion call such as `geometry::STGeomFromText(?, srid)` or
+`geography::STGeomFromText(?, srid)`.

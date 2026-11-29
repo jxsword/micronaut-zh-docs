@@ -1,0 +1,157 @@
+introduction: Introduction
+buildConfig:
+  title: Build Configuration
+shared:
+  title: Shared Concepts
+  repositories:
+    title: Repository Interfaces
+  validation:
+    title: Validation
+  querying:
+    title: Writing Queries
+    criteria: Query Criteria
+    pagination: Pagination
+    cursored-pagination: Cursored Pagination
+    paginationHttp: Pagination in HTTP Controllers
+    ordering: Ordering
+    projections: Query Projections
+    dto: DTO Projections
+    explicitQueries: Explicit Queries
+    whereAnnotation: Modifying Queries with @Where
+    async: Asynchronous Queries
+    reactive: Reactive Queries
+  dataUpdates:
+    title: Accessing data
+    inserts: Inserting
+    updates: Updating
+    upserts: Upserting
+    deletes: Deleting
+    timestamps: Entity Timestamps
+    entityEvents: Entity Events
+    exceptions: Exception Handling
+  jakartaData:
+      title: Jakarta Data
+  criteriaSpecifications:
+    title: Repositories with Jakarta Criteria API
+    criteriaExecuteQuery: Querying
+    criteriaExecuteUpdate: Updating
+    criteriaExecuteDelete: Deleting
+    otherRepositoryVariations: Different repository variations
+    typeSafeJava: Type-Safe Java queries
+  transactions:
+    title: Transactions
+    programmaticTransactions: Programmatic Transactions
+    transactionalEvents: Transactional Events
+    oracleTransactions:
+      title: Oracle Transactions
+      transactionPriority: Oracle Transaction Priority
+      recoverableTransactions: Oracle Transaction Recovery
+      sessionlessTransactions: Oracle Sessionless Transactions
+  kotlinCriteria: Kotlin Criteria API extensions
+  multitenancy:
+    title: Multi-tenancy
+    discriminatormode: Discriminator Mode
+    datasourcemode: DataSource Mode
+    schemamode: Schema Mode
+dbc:
+  title: Micronaut Data JDBC and R2DBC
+  jdbc:
+    title: JDBC
+    jdbcQuickStart: Quick Start
+    jdbcConfiguration: Configuration
+  r2dbc:
+    title: R2DBC
+    r2dbcQuickStart: Quick Start
+    r2dbcConfiguration: Configuration
+    r2querying: Reactive repositories
+    r2transactionManagement: Transactions
+    r2entityEvents: Reactive Entity Events
+  dbcRepositories:
+    title: Repositories
+    sqlInserts: Accessing data
+    optimisticLocking: Optimistic locking
+    pessimisticLocking: Pessimistic Locking
+  dbcCriteriaSpecifications:
+    title: Repositories with Criteria API
+  sqlMapping:
+    title: Mapping Entities
+    sqlAnnotations: SQL Annotations
+    sqlExpandableQueries: Expandable queries
+    sqlIdGenerator: ID Generation
+    sqlCompositeId: Composite Primary Keys
+    sqlConstructorArguments: Constructor Arguments
+    sqlNaming: SQL Naming Strategies
+    sqlAssociationMapping: Association Mapping
+    sqlAssociationFetching: Association Fetching
+    columnTransformer: Using @ColumnTransformer
+    mappedPropertyAlias: Using @MappedProperty alias
+    sqlGeospatial: Geospatial Support
+    sqlJsonType: JSON Column Support
+    sqlReservable: Oracle Reservable Columns
+    sqlJsonView: JSON View
+    sqlOracleBoolean: Oracle BOOLEAN Support
+    sqlVectorType: SQL Vector Type Mapping
+    javaRecords: Support for Java Records
+    kotlinData: Support for Kotlin immutable data classes
+  dbcDataTypes: Data Types
+  dbcAttributeConverter: Using Attribute Converter
+  dbcJoinQueries: Join Queries
+  dbcNativeQueries: Explicit Queries
+  dbcExplicitQueriesPagination: Explicit Queries and Pagination
+  dbcProcedures: Procedures
+hibernate:
+  title: Micronaut Data JPA Hibernate
+  hibernateJpaAnnotations: JPA Annotations
+  hibernateQuickStart:
+    title: Quick Start
+  hibernateLogging: Logging SQL with Micronaut Data JPA Hibernate
+  hibernateJoinQueries: Join queries
+  hibernateExplicitQueries: Explicit queries
+  hibernateNativeQueries: Native queries
+  hibernateStreaming: Streaming Large Result Sets
+  hibernateProcedures: Procedures
+
+hibernateReactive: Micronaut Data Hibernate Reactive
+mongo:
+  title: Micronaut Data MongoDB
+  mongoQuickStart: Quick Start
+  mongoRepositories:
+    title: Repositories
+    mongoInsertsAndUpdates: Accessing data
+    mongoCustomQueries: Custom Queries and Options
+  mongoMapping:
+    title: Mapping Entities
+    mongoAnnotations: Mapping Annotations
+    mongoIdGenerator: ID Generation
+    mongoCompositeId: Composite Primary Keys
+    mongoConstructorArguments: Constructor Arguments
+    mongoNaming: Naming Strategies
+    mongoAssociationMapping: Association Mapping
+    mongoAssociationFetching: Association Fetching
+  mongoJoinQueries: Join Queries
+  mongoAttributeConverter: Using Attribute Converter
+  mongoCriteriaSpecifications: Repositories with Criteria API
+  mongoOptimisticLocking: Optimistic locking
+azureCosmos:
+  title: Micronaut Data Azure Cosmos
+  azureCosmosQuickStart: Quick Start
+  azureCosmosConfiguration: Configuration
+  azureCosmosRepositories:
+    title: Repositories
+  azureCosmosCriteriaSpecifications: Repositories with Criteria API
+  azureCosmosSpecifics: Azure Cosmos Specifics
+  azureCosmosAttributeConverter: Using Attribute Converter
+  azureCosmosOptimisticLocking: Optimistic locking
+howItWorks:
+  title: How Micronaut Data Works
+graal:
+  title: Going Native with GraalVM
+spring:
+  title: Spring Data Support
+dataGuides: Guides
+releaseNotes:
+  title: Release Notes
+  whatsNew: What's New?
+  breaks: Breaking Changes
+  releaseHistory: Release History
+repository: Repository

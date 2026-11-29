@@ -220,9 +220,9 @@
     "cassandra": {
       "title": "Cassandra",
       "group": "Data Access",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-cassandra",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "CASSANDRA",
       "page": "cassandra.html"
     },
     "chatbots": {
@@ -236,9 +236,9 @@
     "coherence": {
       "title": "Coherence",
       "group": "Data Access",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-coherence",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "COHERENCE",
       "page": "coherence.html"
     },
     "control-panel": {
@@ -268,9 +268,9 @@
     "data": {
       "title": "Data",
       "group": "Data Access",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-data",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "DATA",
       "page": "data.html"
     },
     "discovery-client": {
@@ -284,9 +284,9 @@
     "eclipsestore": {
       "title": "EclipseStore",
       "group": "Data Access",
-      "repo": null,
-      "branch": "5.2.x",
-      "batch_prefix": null,
+      "repo": "micronaut-projects/micronaut-eclipsestore",
+      "branch": "2.1.x",
+      "batch_prefix": "ECLIPSESTORE",
       "page": "eclipsestore.html"
     },
     "elasticsearch": {
@@ -308,9 +308,9 @@
     "flyway": {
       "title": "Flyway",
       "group": "Database Migration",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-flyway",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "FLYWAY",
       "page": "flyway.html"
     },
     "gcp": {
@@ -410,9 +410,9 @@
     "jms": {
       "title": "JMS",
       "group": "Messaging",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-jms",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "JMS",
       "page": "jms.html"
     },
     "jmx": {
@@ -434,9 +434,9 @@
     "kafka": {
       "title": "Kafka",
       "group": "Messaging",
-      "repo": null,
-      "branch": "5.2.x",
-      "batch_prefix": null,
+      "repo": "micronaut-projects/micronaut-kafka",
+      "branch": "6.3.x",
+      "batch_prefix": "KAFKA",
       "page": "kafka.html"
     },
     "kotlin": {
@@ -466,9 +466,9 @@
     "liquibase": {
       "title": "Liquibase",
       "group": "Database Migration",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-liquibase",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "LIQUIBASE",
       "page": "liquibase.html"
     },
     "logging": {
@@ -498,17 +498,17 @@
     "mongodb": {
       "title": "MongoDB",
       "group": "Data Access",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-mongodb",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "MONGODB",
       "page": "mongodb.html"
     },
     "mqtt": {
       "title": "MQTT",
       "group": "Messaging",
-      "repo": null,
-      "branch": "5.2.x",
-      "batch_prefix": null,
+      "repo": "micronaut-projects/micronaut-mqtt",
+      "branch": "4.2.x",
+      "batch_prefix": "MQTT",
       "page": "mqtt.html"
     },
     "multitenancy": {
@@ -522,17 +522,17 @@
     "nats": {
       "title": "NATS",
       "group": "Messaging",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-nats",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "NATS",
       "page": "nats.html"
     },
     "neo4j": {
       "title": "Neo4j",
       "group": "Data Access",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-neo4j",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "NEO4J",
       "page": "neo4j.html"
     },
     "object-storage": {
@@ -602,25 +602,25 @@
     "pulsar": {
       "title": "Pulsar",
       "group": "Messaging",
-      "repo": null,
-      "branch": "5.2.x",
-      "batch_prefix": null,
+      "repo": "micronaut-projects/micronaut-pulsar",
+      "branch": "3.2.x",
+      "batch_prefix": "PULSAR",
       "page": "pulsar.html"
     },
     "r2dbc": {
       "title": "R2DBC",
       "group": "Data Access",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-r2dbc",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "R2DBC",
       "page": "r2dbc.html"
     },
     "rabbitmq": {
       "title": "RabbitMQ",
       "group": "Messaging",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-rabbitmq",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "RABBITMQ",
       "page": "rabbitmq.html"
     },
     "reactor": {
@@ -634,9 +634,9 @@
     "redis": {
       "title": "Redis",
       "group": "Data Access",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-redis",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "REDIS",
       "page": "redis.html"
     },
     "rss": {
@@ -706,9 +706,9 @@
     "sql": {
       "title": "SQL",
       "group": "Data Access",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-sql",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "SQL",
       "page": "sql.html"
     },
     "test": {

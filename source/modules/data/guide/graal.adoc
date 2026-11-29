@@ -1,0 +1,12 @@
+Micronaut Data supports GraalVM native images for both the JPA and JDBC implementations.
+
+The currently supported databases are:
+
+* H2
+* Postgres
+* Oracle
+* MariaDB
+* MySQL
+* MS SQLServer
+
+Micronaut Data will automatically detect the driver and configure the driver correctly for each database as appropriate.

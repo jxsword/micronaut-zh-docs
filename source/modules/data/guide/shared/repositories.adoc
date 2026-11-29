@@ -1,0 +1,80 @@
+Micronaut Data repositories are defined as interfaces that are annotated with the ann:data.annotation.Repository[] annotation.
+
+The ann:data.annotation.Repository[] annotation accepts an optional string value which represents the name of the connection or datasource in a multiple datasource scenario. By default, Micronaut Data will look for the default datasource.
+
+It's possible to annotate the repository injection point with ann:data.annotation.Repository[] and set the data source name. Note that you cannot inject generic repositories, each repository needs to be bound to an entity.
+
+The entity to treat as the root entity for the purposes of querying is established either from the method signature or from the generic type parameter specified to the api:data.repository.GenericRepository[] interface.
+
+If no root entity can be established then a compilation error will occur.
+
+The following table summarizes the repository interfaces that come with Micronaut Data:
+
+.Builtin Repository Interfaces
+[cols=2*]
+|===
+|*Interface*
+|*Description*
+
+|api:data.repository.GenericRepository[]
+|A root interface that features no methods but defines the entity type and ID type as generic arguments
+
+|api:data.repository.CrudRepository[]
+|Extends api:data.repository.GenericRepository[] and adds methods to perform CRUD
+
+|api:data.jpa.repository.JpaRepository[]
+|Extends api:data.repository.CrudRepository[] and adds JPA specific methods like `merge` and `flush`. (requires JPA implementation)
+
+|api:data.repository.PageableRepository[]
+|Extends api:data.repository.CrudRepository[] and adds methods for pagination
+
+|api:data.repository.async.AsyncCrudRepository[]
+|Extends api:data.repository.GenericRepository[] and adds methods for asynchronous CRUD execution
+
+|api:data.repository.async.AsyncPageableRepository[]
+|Extends api:data.repository.async.AsyncCrudRepository[] and adds methods for pagination
+
+|api:data.repository.reactive.ReactiveStreamsCrudRepository[]
+|Extends api:data.repository.GenericRepository[] and adds CRUD methods that return rs:Publisher[]
+
+|api:data.repository.reactive.ReactiveStreamsPageableRepository[]
+|Extends api:data.repository.reactive.ReactiveStreamsCrudRepository[] and adds methods for pagination
+
+|api:data.repository.reactive.ReactorCrudRepository[]
+|Extends api:data.repository.reactive.ReactiveStreamsCrudRepository[] and is using Reactor return types
+
+|api:data.repository.reactive.ReactorPageableRepository[]
+|Extends api:data.repository.reactive.ReactorCrudRepository[] and adds methods for pagination
+
+|api:data.repository.reactive.RxJavaCrudRepository[]
+|Extends api:data.repository.GenericRepository[] and adds CRUD methods that return RxJava 3 types
+
+|api:data.repository.kotlin.KotlinCrudRepository[]
+|Extends api:data.repository.GenericRepository[] and adds blocking CRUD methods using Kotlin nullable types instead of `Optional`
+
+|api:data.repository.kotlin.KotlinPageableCrudRepository[]
+|Extends api:data.repository.kotlin.KotlinCrudRepository[] and adds methods for pagination
+
+|api:data.repository.kotlin.CoroutineCrudRepository[]
+|Extends api:data.repository.GenericRepository[] and is using Kotlin coroutines for reactive CRUD operations
+
+|api:data.repository.kotlin.CoroutinePageableCrudRepository[]
+|Extends api:data.repository.kotlin.CoroutineCrudRepository[] and adds methods for pagination
+|===
+
+The built-in CRUD repository interfaces provide three distinct write operations:
+`save` / `saveAll` perform a conditional save, inserting entities without an identity value and updating entities with a generated or always auto-populated identity value already present.
+Entities with non-generated assigned identities are inserted by default.
+`insert` / `insertAll` require an insert operation.
+`update` / `updateAll` require an update operation.
+
+To temporarily restore the Micronaut Data 4 behavior where `save` and `saveAll` always issue insert operations, set `micronaut.data.save-as-insert` to `true`.
+For new code, prefer `insert` and `insertAll` when an insert is required.
+For entities with non-generated assigned identity values, `micronaut.data.save-assigned-id-fallback-to-update` can be enabled to try an insert first and fall back to update when the insert fails because the row already exists.
+This fallback is not applied to entities that define a version property for optimistic locking; a duplicate insert failure is propagated.
+
+Note that in addition to interfaces you can also define repositories as abstract classes:
+
+snippet::example.AbstractBookRepository[project-base="doc-examples/hibernate-example", source="main"]
+
+As you can see from the above example, using abstract classes can be useful as it allows you to combine custom code that interacts with a repository interface implemented automatically by Micronaut Data.

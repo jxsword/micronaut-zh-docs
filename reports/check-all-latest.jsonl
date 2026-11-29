@@ -1,4 +1,4 @@
-{"site":"core","code":0,"sha8":"cca2a1ce"}
+{"site":"core","code":0,"sha8":"7b642856"}
 {"site":"http","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"security","code":0,"sha8":"cc524538"}
 {"site":"langchain4j","code":-1,"sha8":"","note":"not-snapshotted"}
@@ -31,7 +31,7 @@
 {"site":"elasticsearch","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"micrometer","code":0,"sha8":"c4d064ee"}
 {"site":"jmx","code":-1,"sha8":"","note":"not-snapshotted"}
-{"site":"tracing","code":-1,"sha8":"","note":"not-snapshotted"}
+{"site":"tracing","code":0,"sha8":"bda8bec7"}
 {"site":"opensearch","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"spring","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"graphql","code":-1,"sha8":"","note":"not-snapshotted"}
@@ -61,12 +61,12 @@
 {"site":"cache","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"email","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"chatbots","code":-1,"sha8":"","note":"not-snapshotted"}
-{"site":"session","code":-1,"sha8":"","note":"not-snapshotted"}
+{"site":"session","code":0,"sha8":"b7a27d7d"}
 {"site":"crac","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"rxjava3","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"reactor","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"rss","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"views","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"multitenancy","code":-1,"sha8":"","note":"not-snapshotted"}
-{"site":"hibernate-validator","code":-1,"sha8":"","note":"not-snapshotted"}
-{"site":"validation","code":0,"sha8":"079f75dc"}
+{"site":"hibernate-validator","code":0,"sha8":"302eedc8"}
+{"site":"validation","code":0,"sha8":"730a8724"}

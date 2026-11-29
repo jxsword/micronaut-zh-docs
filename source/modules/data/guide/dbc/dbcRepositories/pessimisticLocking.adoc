@@ -1,0 +1,16 @@
+Pessimistic locking is supported through the use of `find*ForUpdate` methods.
+
+snippet::example.AccountBalanceRepository[project-base="doc-examples/jdbc-example", source="main", tags="forUpdate", indent="0"]
+
+<1> The `ForUpdate` suffix indicates that the selected record should be locked.
+<2> Both read and write operations are wrapped in a single transaction.
+<3> A locking read is performed, preventing other queries from accessing the record.
+<4> The record is updated safely.
+
+All `find` methods can be declared as `ForUpdate`:
+
+snippet::example.ProductLockingRepository[project-base="doc-examples/jdbc-example", source="main", tags="forUpdate", indent="0"]
+
+The queries generated for these methods make use of the `FOR UPDATE` SQL clause or the `UPDLOCK` and `ROWLOCK` query hints in the case of SQL Server.
+
+WARNING: The semantics of the `FOR UPDATE` clause may vary depending on the database. Make sure to check the relevant documentation for your engine.

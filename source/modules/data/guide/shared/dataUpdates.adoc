@@ -1,0 +1,5 @@
+There are various ways to perform read/write operations with Micronaut Data interfaces:
+
+- extend one of the <<repositories, builtin repository interfaces>>
+- simply define a new method with a <<criteria, criteria query naming convention>>
+- define a new method with a custom query using ann:data.annotation.Query[] annotation
