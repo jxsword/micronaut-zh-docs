@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut CRaC 官方文档（3.1.x 分支基线，2026-11-30 锁定） [CRaC – Context Provider](https://docs.micronaut.io/5.2.x/crac/#crac-context)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/crac/guide/context.adoc  upstream_commit: a540279e946ebc00f92f7b15ab4f54d18c9daa8d  upstream_hash: f22e920dc76fa92c052105d5c2bc38fbd2d18ddf  translated_at: 2026-11-30 -->
+
+api:crac.GlobalCracContextProvider[] 是 Micronaut CRaC 的 api:crac.CracContextProvider[] 默认实现，它返回全局上下文。你可以为 api:crac.CracContextProvider[] 提供替代实现，并提供自定义的 https://crac.github.io/openjdk-builds/javadoc/api/java.base/jdk/crac/Context.html[Context]。

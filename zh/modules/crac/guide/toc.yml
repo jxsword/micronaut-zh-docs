@@ -1,0 +1,22 @@
+# > 本文翻译自 Micronaut CRaC 官方文档（3.1.x 分支基线，2026-11-30 锁定） [CRaC – CRaC](https://docs.micronaut.io/5.2.x/crac/#crac-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/crac/guide/toc.yml  upstream_commit: a540279e946ebc00f92f7b15ab4f54d18c9daa8d  upstream_hash: 274fa676df97e034cae9ffe7c4e14d85c66d0262  translated_at: 2026-11-30 -->
+
+introduction: 引言
+releaseHistory: 发布历史
+installation: 安装
+resource:
+  title: CRaC 资源
+  datasource: 数据源
+  redis: Redis
+  custom: 自定义 CRaC 资源
+refresh: 刷新作用域
+events: 事件
+context: Context 提供者
+docker: Docker 支持
+testing:
+  title: 测试
+  disableEager: 禁用急切单例初始化
+  checkpointSimulator: 使用 CheckpointSimulator
+info: 信息来源
+cracGuides: 指南
+repository: 仓库

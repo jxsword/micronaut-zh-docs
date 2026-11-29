@@ -1,0 +1,14 @@
+> 本文翻译自 Micronaut CRaC 官方文档（3.1.x 分支基线，2026-11-30 锁定） [CRaC – Disable Eager Singleton Initialization](https://docs.micronaut.io/5.2.x/crac/#crac-disableEager)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/crac/guide/testing/disableEager.adoc  upstream_commit: a540279e946ebc00f92f7b15ab4f54d18c9daa8d  upstream_hash: d3c88db9d7a016a14b2bd1bc8e6b358dae4b9776  translated_at: 2026-11-30 -->
+
+当你创建一个 Micronaut Framework 应用（无论通过 https://launch.micronaut.io 还是命令行应用）时，它会创建一个启用 https://docs.micronaut.io/latest/guide/index.html#eagerInit[急切单例初始化] 的 https://docs.micronaut.io/latest/api/io/micronaut/context/annotation/ContextConfigurer.html[ContextConfigurer]。
+
+由于带有 `@MicronautTest` 注解的测试隐式处于 `Singleton` 作用域中，这可能导致注入某些 bean（例如 `HttpClient`）到测试类时出现问题。
+
+为了避免这种情况，你可以为测试禁用急切单例初始化，或者手动获取你通常会注入的 bean 的实例。例如，要获取一个 `HttpClient`，可以这样做：
+
+snippet::io.micronaut.crac.EagerHttpClientCreationTest[tags=test,indent=0,title=Lazily get an HttpClient in a test]
+
+<1> 像往常一样注入 `EmbeddedServer`
+<2> 在首次调用时懒惰地创建 `HttpClient`
+<3> 获取 `HttpClient` 并发起请求

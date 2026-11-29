@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut CRaC 官方文档（3.1.x 分支基线，2026-11-30 锁定） [CRaC – DataSources](https://docs.micronaut.io/5.2.x/crac/#crac-datasource)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/crac/guide/resource/datasource.adoc  upstream_commit: a540279e946ebc00f92f7b15ab4f54d18c9daa8d  upstream_hash: 64142e4836fdce59e9cf838c60960c703ea100dc  translated_at: 2026-11-30 -->
+
+我们目前支持允许挂起的 https://micronaut-projects.github.io/micronaut-sql/latest/guide[Hikari DataSource]，配置如下：
+
+[configuration]
+----
+datasources:
+  default:
+    allow-pool-suspension: true
+----
+
+当获取检查点时，连接池会被挂起并关闭连接。当检查点恢复时，连接池会恢复并重新建立连接。

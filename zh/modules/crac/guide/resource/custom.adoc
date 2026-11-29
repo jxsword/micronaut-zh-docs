@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut CRaC 官方文档（3.1.x 分支基线，2026-11-30 锁定） [CRaC – Custom CRaC Resources](https://docs.micronaut.io/5.2.x/crac/#crac-custom)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/crac/guide/resource/custom.adoc  upstream_commit: a540279e946ebc00f92f7b15ab4f54d18c9daa8d  upstream_hash: 14e55dcf6453f4198f514fe33144c1e1e60a3c0c  translated_at: 2026-11-30 -->
+
+要提供自定义 CRaC 资源，请创建类型为 api:crac.OrderedResource[] 的 bean。
+
+Micronaut CRaC 会为你向 CRaC 上下文注册资源。你只需专注于在资源中提供 `OrderedResource::beforeCheckpoint` 和 `OrderedResource::afterRestore` 的实现。
+
+Micronaut CRaC 按顺序注册资源。你可以通过重写 `OrderedResource::getOrder` 来控制顺序。

@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut CRaC 官方文档（3.1.x 分支基线，2026-11-30 锁定） [CRaC – Docker Support](https://docs.micronaut.io/5.2.x/crac/#crac-docker)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/crac/guide/docker.adoc  upstream_commit: a540279e946ebc00f92f7b15ab4f54d18c9daa8d  upstream_hash: 1f66fc691ec43ee9934fd6468c39cf1da70d05b5  translated_at: 2026-11-30 -->
+
+Micronaut 的 https://micronaut-projects.github.io/micronaut-gradle-plugin/latest/#_micronaut_crac_plugin[Gradle] 或 https://micronaut-projects.github.io/micronaut-maven-plugin/snapshot/examples/package.html#building_crac_based_docker_images[Maven] 插件提供了对构建 CRaC 启用的 Docker 镜像的支持。两者均能生成包含 CRaC 启用的 JDK 和预热、已检查点应用的 Docker 镜像。

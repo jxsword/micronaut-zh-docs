@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut CRaC 官方文档（3.1.x 分支基线，2026-11-30 锁定） [CRaC – Installation](https://docs.micronaut.io/5.2.x/crac/#crac-installation)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/crac/guide/installation.adoc  upstream_commit: a540279e946ebc00f92f7b15ab4f54d18c9daa8d  upstream_hash: bd2c01918faf519114d4612cf493ed4be5824374  translated_at: 2026-11-30 -->
+
+向你的构建中添加以下依赖：
+
+dependency:io.micronaut.crac:micronaut-crac[]

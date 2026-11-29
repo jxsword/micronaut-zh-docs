@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut CRaC 官方文档（3.1.x 分支基线，2026-11-30 锁定） [CRaC – Events](https://docs.micronaut.io/5.2.x/crac/#crac-events)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/crac/guide/events.adoc  upstream_commit: a540279e946ebc00f92f7b15ab4f54d18c9daa8d  upstream_hash: bc3786e7e971032a0698a27432286fe710c0c03c  translated_at: 2026-11-30 -->
+
+要在默认 Resource 处理器执行时通知外部组件，有两个事件：api:crac.events.BeforeCheckpointEvent[] 和 api:crac.events.AfterRestoreEvent[]。
+这些事件包含动作完成的 `java.time.Instant`、执行动作所花费的时间（纳秒），以及被操作的 Resource。
+
+关于如何监听这些事件的信息，请参阅 https://docs.micronaut.io/latest/guide/#contextEvents[Micronaut Framework 指南]。

@@ -1,0 +1,26 @@
+> 本文翻译自 Micronaut CRaC 官方文档（3.1.x 分支基线，2026-11-30 锁定） [CRaC – Using a CheckpointSimulator](https://docs.micronaut.io/5.2.x/crac/#crac-checkpointSimulator)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/crac/guide/testing/checkpointSimulator.adoc  upstream_commit: a540279e946ebc00f92f7b15ab4f54d18c9daa8d  upstream_hash: 7b3f78570e4534433be6ccc7c5685dc70935601a  translated_at: 2026-11-30 -->
+
+使用 CRaC 时，你将应用运行到某个点，然后对其进行"检查点"操作。这会调用应用关闭所有套接字和文件句柄，并将内存转储到磁盘。当从该快照恢复启动时，它会再次调用应用告知其已恢复，然后可以重新打开文件和网络连接。
+
+模拟器允许你合成这两个调用（检查点前和恢复后），以便在测试中检查你的服务在关闭并重新创建后是否仍能正常工作。
+
+以下示例演示了如何编写和测试自定义 OrderedResource 实现。这里为了示例什么也不做，但在实际中它会有需要关闭的套接字或文件，或类似的内容。
+
+snippet::io.micronaut.crac.ResourceBean[tags=bean,indent=0,title=A resource bean]
+
+<1> 模拟 bean 的状态
+
+实现了 OrderedResource 的 ResourceBean，它会在检查点前停止，在恢复后重新启动。
+
+snippet::io.micronaut.crac.ResourceBeanResource[tags=resource,indent=0,title=An `OrderedResouce` for the bean]
+
+<1> 实现 `OrderedResource` 接口
+<2> 重写以在检查点前停止资源
+<3> 重写以在恢复后重新启动资源
+
+snippet::io.micronaut.crac.OrderedResourceCheckpointSimulatorTest[tags=test,indent=0,title=Using `CheckpointSimulator` in a test]
+
+<1> 从运行环境中获取 `CheckpointSimulator`
+<2> 模拟检查点并断言 bean 不再运行
+<3> 模拟恢复并断言 bean 再次运行
