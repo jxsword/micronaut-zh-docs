@@ -1,0 +1,147 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Quick Start](https://docs.micronaut.io/5.2.x/data/#data-hibernateQuickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/hibernate/hibernateQuickStart.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 5830f94629de691a8034628063516f6c8fc59725  translated_at: 2026-11-29 -->
+
+[[hibernateQuickStart]]
+最快的上手方式是用 https://micronaut.io/launch/[Micronaut Launch] 创建一个新的 Micronaut 应用，并选择 `data-jpa`、一个数据库驱动、连接池以及一个数据库迁移框架特性。
+
+TIP: 在 Micronaut Guide 中你也可以找到一篇关于构建 Micronaut Data JPA 应用的优秀指南，包含多种语言的示例代码：https://guides.micronaut.io/latest/micronaut-jpa-hibernate.html[使用 Micronaut Data JPA 访问数据库]
+
+点击下表中的链接会带你进入 https://micronaut.io/launch/[Micronaut Launch]，并已按你选择的语言与构建工具预配置好相应选项：
+
+.用 Micronaut Launch 创建应用
+
+[cols=3*]
+|===
+|
+|*Gradle*
+|*Maven*
+
+|*Java*
+
+|https://micronaut.io/launch?features=data-jpa&features=flyway&features=mysql&features=jdbc-hikari&lang=JAVA&build=GRADLE[Open]
+
+|https://micronaut.io/launch?features=data-jpa&features=flyway&features=mysql&features=jdbc-hikari&lang=JAVA&build=MAVEN[Open]
+
+
+|*Kotlin*
+
+|https://micronaut.io/launch?features=data-jpa&features=flyway&features=mysql&features=jdbc-hikari&lang=KOTLIN&build=GRADLE[Open]
+
+|https://micronaut.io/launch?features=data-jpa&features=flyway&features=mysql&features=jdbc-hikari&lang=KOTLIN&build=MAVEN[Open]
+
+|*Groovy*
+
+|https://micronaut.io/launch?features=data-jpa&features=flyway&features=mysql&features=jdbc-hikari&lang=GROOVY&build=GRADLE[Open]
+
+|https://micronaut.io/launch?features=data-jpa&features=flyway&features=mysql&features=jdbc-hikari&lang=GROOVY&build=MAVEN[Open]
+
+|===
+
+.用 CLI 创建应用
+[source,bash]
+----
+# For Maven add: --build maven
+$ mn create-app --lang java example --features data-jpa,flyway,mysql,jdbc-hikari
+----
+
+或通过 `curl`：
+
+.用 `curl` 创建应用
+[source,bash]
+----
+# For Maven add to the URL: &build=maven
+$ curl https://launch.micronaut.io/demo.zip?lang=java&features=data-jpa,flyway,mysql,jdbc-hikari -o demo.zip && unzip demo.zip -d demo && cd demo
+----
+
+要把 Micronaut Data JPA 加入既有项目，添加 Micronaut Data JPA 模块：
+
+dependency:io.micronaut.data:micronaut-data-hibernate-jpa[]
+
+来自 Micronaut SQL 项目的 JDBC 连接池模块（Hikari、Tomcat JDBC、DBCP 或 UCP），它会创建 Hibernate 所使用的 `DataSource`：
+
+dependency:io.micronaut.sql:micronaut-jdbc-hikari[scope="runtimeOnly"]
+
+你的数据库对应的 JDBC 驱动，例如 H2：
+
+dependency:com.h2database:h2[scope="runtimeOnly"]
+
+以及 Micronaut Data 注解处理器：
+
+dependency:io.micronaut.data:micronaut-data-processor[scope="annotationProcessor"]
+
+NOTE: 对于 Kotlin，请在 https://docs.micronaut.io/latest/guide/#kaptOrKsp[kapt 或 ksp 作用域]中添加 `micronaut-data-processor` 依赖；对于 Groovy，请在 compileOnly 作用域中添加 `micronaut-data-processor`。
+
+IMPORTANT: 没有连接池模块时不会创建 `DataSource`，应用将在启动时以 `No bean of type [io.micronaut.data.operations.PrimaryRepositoryOperations] exists` 失败。参见 <<buildConfig, 构建配置>>。
+
+关于配置 https://micronaut-projects.github.io/micronaut-sql/latest/guide/index.html#hibernate[Hibernate]、https://micronaut-projects.github.io/micronaut-sql/latest/guide/index.html#jdbc[JDBC 与连接池]的更多信息，请使用 Micronaut SQL 项目文档。
+
+你需要在应用配置文件中配置数据源。例如 H2：
+
+[configuration]
+----
+datasources:
+  default:
+    url: jdbc:h2:mem:devDb
+    driverClassName: org.h2.Driver
+    username: sa
+    password: ''
+    schema-generate: CREATE_DROP
+    dialect: H2
+----
+
+并在应用配置文件中添加如下配置。
+
+[configuration]
+----
+jpa:
+  default:
+    entity-scan:
+        packages: 'example.domain'
+----
+
+其中 `jpa.default.entity-scan.packages` 引用你的 `@Entity` 类所在的根包。
+
+然后你可以定义一个 `@Entity`：
+
+snippet::example.Book[project-base="doc-examples/hibernate-example", source="main"]
+
+随后定义一个扩展自 api:data.repository.CrudRepository[] 的仓库接口：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="repository"]
+
+<1> 该接口标注 ann:data.annotation.Repository[]
+<2> `CrudRepository` 接口接受 2 个泛型参数：实体类型（本例中为 `Book`）与 ID 类型（本例中为 `Long`）
+
+现在你可以对该实体执行 CRUD（创建、读取、更新、删除）操作。`example.BookRepository` 的实现是在编译期创建的。要获得它的引用，只需注入该 bean：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-example", tags="inject", indent="0"]
+
+== 保存实例（创建）
+
+要保存实例，使用 `CrudRepository` 接口的 `save` 方法：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-example", tags="save", indent="0"]
+
+== 读取实例（读取）
+
+要把书读回来，使用 `findById`：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-example", tags="read", indent="0"]
+
+== 更新实例（更新）
+
+要更新实例，再次使用 `save`：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-example", tags="update", indent="0"]
+
+对于实体的部分更新，可以使用这样的自定义更新方法：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main" tags="update3", indent="0"]
+
+在此示例中，为了让更新传播到当前会话，你可以添加 `QueryHint` 注解来强制刷新会话。
+
+== 删除实例（删除）
+
+要删除实例，使用 `deleteById`：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-example", tags="delete", indent="0"]

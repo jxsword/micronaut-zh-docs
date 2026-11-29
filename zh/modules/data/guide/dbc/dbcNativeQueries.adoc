@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Explicit Queries](https://docs.micronaut.io/5.2.x/data/#data-dbcNativeQueries)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/dbcNativeQueries.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 3c676eecb4d67155d0ed94d1a7db23e0c02e5966  translated_at: 2026-11-29 -->
+
+将 Micronaut Data 与 JDBC 一起使用时，你可以使用 ann:data.annotation.Query[] 注解执行原生 SQL 查询：
+
+snippet::example.BookRepository[project-base="doc-examples/jdbc-example", source="main", tags="native", indent="0"]
+
+上面的示例会对数据库执行原始 SQL。
+
+NOTE: 对于返回 api:data.model.Page[] 的 <<pagination, 分页>> 查询，你还需要指定一个原生 `countQuery`。关于 `Pageable` 如何应用于显式查询，参见 <<dbcExplicitQueriesPagination, 显式查询与分页>>。
+
+对于 Oracle 中带 `RETURNING` 子句的原生 `@Query` 方法，需要显式写出返回列与 `INTO` 占位符，例如 `RETURNING id, name INTO ?, ?`。`INTO` 子句必须使用位置式 `?` 占位符。你也可以自己提供完整的 `BEGIN ... END;` 块。
+
+== 显式查询与连接
+
+编写显式 SQL 查询时，如果你在查询中指定了连接，可能希望把结果数据绑定到返回的实体上。Micronaut Data 不会自动这么做——你需要指定相应的 ann:data.annotation.Join[] 注解。
+
+例如：
+
+snippet::example.ProductRepository[project-base="doc-examples/jdbc-example", source="main", tags="native"]
+
+在上面的示例中，查询使用名为 `m_` 的别名通过 `INNER JOIN` 查询 `manufacturer` 表。由于返回的 `Product` 实体具有 `manufacturer` 关联，把这个对象也物化出来会更好。ann:data.annotation.Join[] 注解的 `alias` 成员用于指定从哪个别名物化 `Manufacturer` 实例。
+
+NOTE: 必须在 `@Join` 中使用字段的「逻辑名称」（`@Entity` 类中使用的名称），而不是原生查询本身使用的名称。在上一个示例中，如果类中的名称是 `myManufacturer`，那么你需要使用 `Join(value = "myManufacturer", alias = "m_")`，而无需对原生 SQL 查询做任何修改。
+
+上面的示例演示了带多对一关系的自定义查询；下面的示例定义带一对多关系的自定义查询：
+
+snippet::example.BookRepository[project-base="doc-examples/jdbc-example", source="main", tags="onetomanycustom"]
+
+如果 `@Join` 注解中没有配置别名，则默认别名是 `@Join` 注解值加下划线。本例中别名为 `reviews_`。

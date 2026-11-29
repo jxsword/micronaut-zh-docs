@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Procedures](https://docs.micronaut.io/5.2.x/data/#data-hibernateProcedures)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/hibernate/hibernateProcedures.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 01dad4597aaf2f40b8709f2ae63d44d4b9ba9602  translated_at: 2026-11-29 -->
+
+[[hibernateProcedures]]
+可以使用 JPA 提供者执行存储过程：
+
+带存储过程方法的仓库：
+
+snippet::example.ProductRepository[project-base="doc-examples/hibernate-example", source="main", tags="procedure"]
+
+<1> 该定义引用 `Product` 实体中定义的命名存储过程
+<2> 该定义引用原生数据库存储过程名
+
+定义了命名存储过程的实体：
+
+snippet::example.Product[project-base="doc-examples/hibernate-example", source="main", tags="entitywithprocedures"]
+
+NOTE: 出参（如存在）定义为该存储过程的最后一个出参

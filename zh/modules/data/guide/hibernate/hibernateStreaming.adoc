@@ -1,0 +1,52 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Streaming Large Result Sets](https://docs.micronaut.io/5.2.x/data/#data-hibernateStreaming)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/hibernate/hibernateStreaming.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 45a0f16ace43f7712a702ae5960e82b2f79d4443  translated_at: 2026-11-29 -->
+
+在数据库查询中处理大数据集时，一次性把全部结果加载进内存可能导致 OutOfMemoryError（OOM）。Micronaut Data JPA Hibernate 提供使用 `java.util.stream.Stream` 的流式查询结果支持，让你可以增量地处理数据而无需把所有内容载入内存。
+
+本指南说明如何有效使用流式处理、避免常见陷阱，以及正确管理资源。
+
+== 不做分离（detach）时流式处理为何会 OOM
+
+Hibernate 维护一个一级缓存（会话缓存），跟踪所有已加载的实体。在不分离实体的情况下流式处理大结果集时，这个缓存会无限增长，可能导致 OOM 错误。每个加载进会话的实体都保持受管状态，占用内存直到会话被清除或关闭。
+
+为缓解这一点，你必须在处理后分离实体，或定期清除会话。
+
+== 使用 TransactionOperations 保持会话打开
+
+流需要一个打开的 Hibernate 会话来延迟获取数据。使用 `TransactionOperations` 在事务中执行操作，确保消费流期间会话保持打开。
+
+使用编程式事务加载流：
+
+snippet::example.UserRepositorySpec[project-base="doc-examples/hibernate-example", source="test", tags="stream_and_count"]
+
+== 使用 @Fetch 设置抓取大小与只读查询
+
+`@Fetch` 注解设置 JDBC fetch size，控制每次从数据库抓取多少行。这为大流优化内存使用。
+
+仓库示例：
+
+snippet::example.UserRepository[project-base="doc-examples/hibernate-example", source="main", tags="fetch_size_streaming"]
+
+对于没有用 api:data.annotation.Fetch[] 注解指明抓取大小的操作，应用会尝试从 `jpa.<datasource>.properties.default-fetch-size` 配置读取，若无该配置则回退到默认值 1000。
+
+出于性能考虑，流默认以只读模式执行。
+
+[NOTE]
+Hibernate Reactive：@Fetch 不适用。Hibernate Reactive 使用非阻塞驱动；响应式查询上没有 fetch size API。
+
+== 逐行分离实体和/或定期清除会话
+
+处理后分离实体以将其从会话缓存移除——上面的示例即采用了这一做法。
+示例还展示了如何定期清除会话；如果实体正在被分离，这一步可能并非必需。
+
+== 使用 DTO 或原生投影流
+
+DTO 投影或返回 DTO 的原生查询不会创建受管实体，从而避免会话缓存问题：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="stream_projection"]
+
+== 警告
+
+- **分离后不要访问延迟关联**：分离的实体无法加载延迟关系。
+- **在事务内完整消费流**：部分消费可能使会话意外保持打开。
+- **不要把流泄漏到方法之外**：只有会被立即消费时才返回流；否则转换为列表。

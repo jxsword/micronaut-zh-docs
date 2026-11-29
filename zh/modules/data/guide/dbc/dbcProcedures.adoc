@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Procedures](https://docs.micronaut.io/5.2.x/data/#data-dbcProcedures)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/dbcProcedures.adoc  upstream_commit: f06fa2bf6b50b644e48e121398fd8977ca6e7864  upstream_hash: a906257731aa63d11c355391a175c17afd87315c  translated_at: 2026-11-29 -->
+
+[[dbcProcedures]]
+Micronaut Data 支持执行简单的 SQL 存储过程。只需用 ann:data.annotation.sql.Procedure[] 注解仓库方法。
+方法的全部参数将用作存储过程的入参，非 void 的结果会绑定为出参。
+默认使用方法名作为存储过程名；要自定义名称，可以使用 `value` 属性：
+
+snippet::example.BookRepository[project-base="doc-examples/jdbc-example", source="main", tags="procedure", indent="0"]

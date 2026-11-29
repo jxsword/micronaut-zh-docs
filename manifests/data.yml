@@ -119,7 +119,7 @@ files:
 - file: modules/data/guide/dbc/dbcExplicitQueriesPagination.adoc
   blob_sha: 0d32170f4000f1b57f3c8f968e00f719009db524
   size: 6353
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/dbcExplicitQueriesPagination.adoc
   paragraphs: 29
   updated_at: '2026-11-29'
@@ -135,7 +135,7 @@ files:
 - file: modules/data/guide/dbc/dbcNativeQueries.adoc
   blob_sha: 3c676eecb4d67155d0ed94d1a7db23e0c02e5966
   size: 2446
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/dbcNativeQueries.adoc
   paragraphs: 14
   updated_at: '2026-11-29'
@@ -143,7 +143,7 @@ files:
 - file: modules/data/guide/dbc/dbcProcedures.adoc
   blob_sha: a906257731aa63d11c355391a175c17afd87315c
   size: 518
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/dbcProcedures.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
@@ -415,7 +415,7 @@ files:
 - file: modules/data/guide/hibernate.adoc
   blob_sha: c252f796fa9fdf3cecb2fed6d9ceefb4bfc4cfb2
   size: 135
-  status: missing
+  status: current
   zh: zh/modules/data/guide/hibernate.adoc
   paragraphs: 1
   updated_at: '2026-11-29'
@@ -423,7 +423,7 @@ files:
 - file: modules/data/guide/hibernate/hibernateExplicitQueries.adoc
   blob_sha: 2710397345cf618f77182bad1e3f1596b93307b6
   size: 765
-  status: missing
+  status: current
   zh: zh/modules/data/guide/hibernate/hibernateExplicitQueries.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -431,7 +431,7 @@ files:
 - file: modules/data/guide/hibernate/hibernateJoinQueries.adoc
   blob_sha: ceb17632f78021f4bcbf28cbc99c6e2e0cfb7c19
   size: 2100
-  status: missing
+  status: current
   zh: zh/modules/data/guide/hibernate/hibernateJoinQueries.adoc
   paragraphs: 17
   updated_at: '2026-11-29'
@@ -439,7 +439,7 @@ files:
 - file: modules/data/guide/hibernate/hibernateJpaAnnotations.adoc
   blob_sha: 7aa42b7e8923dc79420ba78c866c22ffe1c32a00
   size: 241
-  status: missing
+  status: current
   zh: zh/modules/data/guide/hibernate/hibernateJpaAnnotations.adoc
   paragraphs: 1
   updated_at: '2026-11-29'
@@ -447,7 +447,7 @@ files:
 - file: modules/data/guide/hibernate/hibernateLogging.adoc
   blob_sha: 9f164571ff031e1a8f690aa400a05c050daa5c53
   size: 177
-  status: missing
+  status: current
   zh: zh/modules/data/guide/hibernate/hibernateLogging.adoc
   paragraphs: 1
   updated_at: '2026-11-29'
@@ -455,7 +455,7 @@ files:
 - file: modules/data/guide/hibernate/hibernateNativeQueries.adoc
   blob_sha: 892479e492db5cbd331db7a99ace5caaf52ab998
   size: 468
-  status: missing
+  status: current
   zh: zh/modules/data/guide/hibernate/hibernateNativeQueries.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -463,7 +463,7 @@ files:
 - file: modules/data/guide/hibernate/hibernateProcedures.adoc
   blob_sha: 01dad4597aaf2f40b8709f2ae63d44d4b9ba9602
   size: 636
-  status: missing
+  status: current
   zh: zh/modules/data/guide/hibernate/hibernateProcedures.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
@@ -471,7 +471,7 @@ files:
 - file: modules/data/guide/hibernate/hibernateQuickStart.adoc
   blob_sha: 5830f94629de691a8034628063516f6c8fc59725
   size: 5891
-  status: missing
+  status: current
   zh: zh/modules/data/guide/hibernate/hibernateQuickStart.adoc
   paragraphs: 53
   updated_at: '2026-11-29'
@@ -479,7 +479,7 @@ files:
 - file: modules/data/guide/hibernate/hibernateStreaming.adoc
   blob_sha: 45a0f16ace43f7712a702ae5960e82b2f79d4443
   size: 3088
-  status: missing
+  status: current
   zh: zh/modules/data/guide/hibernate/hibernateStreaming.adoc
   paragraphs: 24
   updated_at: '2026-11-29'
@@ -487,7 +487,7 @@ files:
 - file: modules/data/guide/hibernateReactive.adoc
   blob_sha: 95263dea741b356ad83a3ee9bc100e7e8a8c0f73
   size: 4323
-  status: missing
+  status: current
   zh: zh/modules/data/guide/hibernateReactive.adoc
   paragraphs: 39
   updated_at: '2026-11-29'
@@ -511,7 +511,7 @@ files:
 - file: modules/data/guide/mongo.adoc
   blob_sha: e25bc81af715626f394f39a05985ece5fdcbcb04
   size: 778
-  status: missing
+  status: current
   zh: zh/modules/data/guide/mongo.adoc
   paragraphs: 3
   updated_at: '2026-11-29'

@@ -1,0 +1,72 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Explicit Queries and Pagination](https://docs.micronaut.io/5.2.x/data/#data-dbcExplicitQueriesPagination)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/dbcExplicitQueriesPagination.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 0d32170f4000f1b57f3c8f968e00f719009db524  translated_at: 2026-11-29 -->
+
+[[dbcExplicitQueriesPagination]]
+显式 ann:data.annotation.Query[] 方法可以像查询方法一样声明 api:data.model.Pageable[] 或 api:data.model.Sort[] 参数。Micronaut Data 不解析你写的 SQL：在执行时它把分页追加到查询末尾：
+
+* 一个 `ORDER BY` 子句——如果 `Pageable` 或 `Sort` 已排序
+* 方言特定的 limit 与 offset 子句（例如 H2、MySQL 或 PostgreSQL 的 `LIMIT 2 OFFSET 2`，Oracle 或 SQL Server 的 `OFFSET 2 ROWS FETCH NEXT 2 ROWS ONLY`）——如果 `Pageable` 已分页
+
+查询末尾已有的 `FOR UPDATE` 子句保持在最后。未分页且未排序的 `Pageable`——即 `Pageable.UNPAGED`——不会改动查询。
+
+以下仓库定义了分页的显式查询：
+
+snippet::example.PagedBookRepository[project-base="doc-examples/jdbc-example", source="main", tags="explicit", indent="0"]
+
+<1> 该查询从 `book` 表用 `book_` 别名选择。它是 Micronaut Data 在生成的查询中为 `Book` 实体使用的别名，它追加的 `ORDER BY` 子句引用带该别名的列（参见下方 <<sortingExplicitQueries, 排序>>）
+<2> 返回 api:data.model.Page[] 的方法必须定义 `countQuery` 成员——计算结果总数的查询。它在编译期是必需的：缺少它时编译会以 `Query returns a Page and does not specify a 'countQuery' member.` 失败
+<3> 返回 api:data.model.Slice[] 或 `List` 的方法不执行 count 查询，因此不需要 `countQuery`
+<4> `Sort` 参数只追加 `ORDER BY` 子句
+
+这些方法可以像其他分页方法一样使用：
+
+snippet::example.PagedBookRepositorySpec[project-base="doc-examples/jdbc-example", tags="explicit-usage", indent="0"]
+
+<1> 两本书的第二页，按页数排序
+<2> `Page` 会先执行带 `ORDER BY` 与 limit 子句的查询，再执行 `countQuery`
+<3> `Slice` 只执行查询本身
+<4> `List` 最多包含三本书
+<5> 书按标题排序，全部返回
+
+对于 `Page` 方法，执行的查询是：
+
+[source,sql]
+----
+SELECT book_.* FROM book book_ WHERE book_.pages > ? ORDER BY book_.`pages` DESC LIMIT 2 OFFSET 2
+SELECT COUNT(*) FROM book book_ WHERE book_.pages > ?
+----
+
+`countQuery` 接收与查询相同的方法参数（可以使用其中任意参数），并按原样执行：`ORDER BY` 与 limit 子句永远不会追加到它上面。只有当方法返回 `Page` 或 api:data.model.CursoredPage[] 时，Micronaut Data 才执行 count 查询。
+
+WARNING: 由于子句是追加到查询上的，已经以 `ORDER BY` 子句结尾的查询无法与已排序的 `Pageable` 或 `Sort` 组合——那会产生带两个 `ORDER BY` 子句的无效查询。自带 `ORDER BY` 子句的查询可以与未排序的 `Pageable` 一起工作，例如 `Pageable.from(1, 10)`，此时只追加 limit 子句。不要在接收分页 `Pageable` 的查询中写 `LIMIT` 子句。
+
+[[sortingExplicitQueries]]
+== 排序
+
+`Pageable` 或 `Sort` 的排序属性如何翻译为 `ORDER BY` 子句，取决于 ann:data.annotation.Query[] 的 `nativeQuery` 成员：
+
+* 默认情况下（`nativeQuery = false`），排序属性是*实体属性名*。它们会被校验并翻译为列名，加上 Micronaut Data 在生成查询中使用的实体别名前缀。别名是实体名的 snake case 后跟下划线（`Book` 为 `book_`，`BookAuthor` 为 `book_author_`），或 `@MappedEntity(alias = "...")` 的值。查询必须对根表使用该别名，否则会以诸如 `Column "BOOK_.TITLE" not found` 的错误失败。按不存在的属性排序会以 `Cannot sort on non-existent property path` 失败。
+* 使用 `nativeQuery = true` 时，排序属性*原样*用作 SQL 标识符：一个列名，或由查询表别名限定的列名。它们不会映射到列，因此要使用列名（`total_pages`）而非属性名（`totalPages`）。为防止 SQL 注入，原生排序属性必须由字母、数字与下划线组成，可选地以点分隔，否则查询会以 `Invalid native query sort property` 失败。
+
+以下原生查询使用查询的 `b` 别名按列排序：
+
+snippet::example.PagedBookRepository[project-base="doc-examples/jdbc-example", source="main", tags="native", indent="0"]
+
+<1> `nativeQuery = true` 使排序属性成为 SQL 标识符
+
+snippet::example.PagedBookRepositorySpec[project-base="doc-examples/jdbc-example", tags="native-usage", indent="0"]
+
+<1> `b.pages` 被原样使用：`ORDER BY b.pages ASC LIMIT 3`
+
+TIP: 当排序来自用户时（例如来自 HTTP 请求，参见 <<paginationHttp, HTTP 控制器中的分页>>），请对照你允许排序的属性列表校验请求的属性——尤其对原生查询，其中查询的任何列都可能被引用。
+
+NOTE: 在 SQL Server 上，如果查询没有 `ORDER BY` 子句且 `Pageable` 未排序，Micronaut Data 会按实体标识排序结果，因为 SQL Server 要求 `OFFSET ... FETCH` 子句必须有 `ORDER BY` 子句。
+
+== 游标分页
+
+显式查询的方法也可以返回 api:data.model.CursoredPage[]（参见 <<cursored-pagination, 游标分页>>）。与 `Page` 一样，`countQuery` 成员是必需的。对游标查询，Micronaut Data 必须修改查询本身而不只是追加子句：
+
+* 标识被加入排序，使其唯一
+* 游标值上的条件被插入到查询的第一个 `WHERE` 关键字之后（既有条件被括号包裹，游标条件以 `AND` 加入），或查询不含 `WHERE` 时追加一个 `WHERE` 子句
+
+因此，只在简单的 `SELECT ... FROM ... WHERE ...` 查询上使用游标分页：`WHERE` 关键字必须大写，查询的第一个 `WHERE` 必须是主查询的（而非子查询的），且查询不得以 `GROUP BY`、`HAVING`、`ORDER BY` 或 `LIMIT` 子句结尾。排序属性遵循上文所述的相同规则。

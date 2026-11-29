@@ -1,0 +1,5 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Micronaut Data JPA Hibernate](https://docs.micronaut.io/5.2.x/data/#data-hibernate)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/hibernate.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: c252f796fa9fdf3cecb2fed6d9ceefb4bfc4cfb2  translated_at: 2026-11-29 -->
+
+[[hibernate]]
+Micronaut Data JPA 为仓库添加了编译期生成查询、JPA Criteria 与事务管理的支持。

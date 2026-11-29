@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Explicit queries](https://docs.micronaut.io/5.2.x/data/#data-hibernateExplicitQueries)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/hibernate/hibernateExplicitQueries.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: 2710397345cf618f77182bad1e3f1596b93307b6  translated_at: 2026-11-29 -->
+
+如果你希望对编译期生成的查询有更多控制，可以使用 ann:data.annotation.Query[] 注解来指定显式查询：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="explicit", indent="0"]
+
+使用冒号（`:`）后跟名称的形式来指定命名参数，它们必须与方法声明的参数匹配，否则会发生编译错误；使用反斜杠 `\:` 转义不是参数说明的冒号。
+
+注意，如果方法返回 api:data.model.Page[] 用于分页，则你还必须使用 ann:data.annotation.Query[] 注解的 `countQuery` 成员额外指定一个执行等效 count 的查询。

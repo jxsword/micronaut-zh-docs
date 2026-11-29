@@ -1,0 +1,114 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Micronaut Data Hibernate Reactive](https://docs.micronaut.io/5.2.x/data/#data-hibernateReactive)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/hibernateReactive.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 95263dea741b356ad83a3ee9bc100e7e8a8c0f73  translated_at: 2026-11-29 -->
+
+[[hibernateReactive]]
+Hibernate Reactive 把响应式带给了传统 JPA。
+
+通过将 Hibernate Reactive 与 Micronaut Data 结合使用，你可以以响应式的方式使用与仓库、JPA criteria 等相同的特性。
+
+关于 Hibernate Reactive 的更多信息参见 https://hibernate.org/reactive/documentation/[官方文档]。
+
+引入 Hibernate Reactive 的 Micronaut Data 支持：
+
+dependency:io.micronaut.data:micronaut-data-hibernate-reactive[]
+
+NOTE: Micronaut Data 中的 Hibernate Reactive 要求 Hibernate 6
+
+配置与普通的 <<hibernateQuickStart, Hibernate 快速开始>> 不同，因为 Hibernate Reactive 不使用传统 JDBC 驱动，而是使用 https://vertx.io/docs/#databases[Vertx 项目]提供的自定义驱动。你需要为你的数据库选择合适的驱动：
+
+对于 MySQL：
+
+dependency:vertx-mysql-client[groupId="io.vertx"]
+
+对于 Postgres：
+
+dependency:vertx-pg-client[groupId="io.vertx"]
+
+对于 Microsoft SQLServer：
+
+dependency:vertx-mssql-client[groupId="io.vertx"]
+
+对于 Oracle：
+
+dependency:vertx-oracle-client[groupId="io.vertx"]
+
+并基于 https://micronaut-projects.github.io/micronaut-sql/latest/guide/index.html#hibernate[Micronaut SQL Hibernate Reactive 支持]进行配置。
+
+[configuration]
+----
+jpa:
+  default:
+    reactive: true
+    properties:
+      hibernate:
+        hbm2ddl:
+          auto: create-drop
+        show_sql: true
+        connection:
+          url: jdbc:mysql://localhost:3307/my_db
+          username: myUser
+          password: myPassword
+----
+
+Hibernate Reactive 是非阻塞的，你定义的仓库接口与类应扩展响应式仓库之一：
+
+.内置响应式仓库接口
+[cols=2*]
+|===
+|*接口*
+|*描述*
+
+|api:data.repository.reactive.ReactiveStreamsCrudRepository[]
+|扩展 api:data.repository.GenericRepository[]，添加返回 rs:Publisher[] 的 CRUD 方法
+
+|api:data.repository.reactive.ReactorCrudRepository[]
+|扩展 api:data.repository.reactive.ReactiveStreamsCrudRepository[]，使用 Reactor 返回类型
+
+|api:data.repository.reactive.RxJavaCrudRepository[]
+|扩展 api:data.repository.GenericRepository[]，添加返回 RxJava 3 类型的 CRUD 方法
+
+|api:data.repository.kotlin.CoroutineCrudRepository[]
+|扩展 api:data.repository.GenericRepository[]，使用 Kotlin 协程执行响应式 CRUD 操作
+
+|api:data.repository.jpa.reactive.ReactiveStreamsJpaSpecificationExecutor[]
+|响应式 JPA Criteria 执行器
+
+|api:data.repository.jpa.reactive.ReactorJpaSpecificationExecutor[]
+|响应式 JPA Criteria 执行器，暴露使用 Reactor `Flux`/`Mono` 类的方法
+|===
+
+以下是一个 Hibernate Reactive 仓库示例：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-reactive-example", source="main", tags="repository"]
+
+<1> 该接口标注 ann:data.annotation.Repository[]
+<2> `ReactorCrudRepository` 接口接受 2 个泛型参数：实体类型（本例中为 `Book`）与 ID 类型（本例中为 `Long`）
+
+
+== 保存实例（创建）
+
+要保存实例，使用 `ReactorCrudRepository` 接口的 `save` 方法：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-reactive-example", tags="save", indent="0"]
+
+== 读取实例（读取）
+
+要把书读回来，使用 `findById`：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-reactive-example", tags="read", indent="0"]
+
+== 更新实例（更新）
+
+要更新实例，我们使用自定义方法在事务中执行更新：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-reactive-example", tags="update", indent="0"]
+
+== 删除实例（删除）
+
+要删除实例，使用 `deleteById`：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-reactive-example", tags="delete", indent="0"]
+
+NOTE: 示例使用 `block` 获取结果；在你的应用中永远不要阻塞响应式仓库，因为这可能导致性能问题，且底层实现可能不支持。
+
+TIP: 了解更多请参见指南 https://guides.micronaut.io/latest/micronaut-data-hibernate-reactive.html[使用 Micronaut Data 与 Hibernate Reactive 访问数据库]。

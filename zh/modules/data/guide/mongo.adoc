@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Micronaut Data MongoDB](https://docs.micronaut.io/5.2.x/data/#data-mongo)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/mongo.adoc  upstream_commit: de6948dc527cdafb11181770c8b25022cac9dc10  upstream_hash: e25bc81af715626f394f39a05985ece5fdcbcb04  translated_at: 2026-11-29 -->
+
+[[mongo]]
+Micronaut Data MongoDB 支持 JPA 与 JDBC/R2DBC 实现中大多数可行的能力，包括：
+
+- <<mongoRepositories, 带编译期生成过滤与聚合的仓库>> 及 <<projections, 投影>> 查询
+- <<mongoAssociationMapping, 实体关系与级联>>
+- <<transactions, 事务>>
+- <<mongoJoinQueries, 连接关系>>
+- <<mongoCriteriaSpecifications, JPA Criteria API>>
+- <<mongoAttributeConverter, 属性转换器>>
+- <<mongoOptimisticLocking, 乐观锁>>
+
+对象层与 MongoDB 驱动序列化/反序列化之间的交互使用 https://micronaut-projects.github.io/micronaut-serialization/1.0.x/guide[Micronaut Serialization] 与 BSON 支持实现。

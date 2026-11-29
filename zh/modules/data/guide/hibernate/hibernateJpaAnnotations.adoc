@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – JPA Annotations](https://docs.micronaut.io/5.2.x/data/#data-hibernateJpaAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/hibernate/hibernateJpaAnnotations.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 7aa42b7e8923dc79420ba78c866c22ffe1c32a00  translated_at: 2026-11-29 -->
+
+Micronaut Data JPA 5.x 使用 Hibernate 7 与 Jakarta Persistence 3.2。用 `jakarta.persistence` 注解（如 `jakarta.persistence.Entity`）映射你的实体。Hibernate 7 不支持旧式的 `javax.persistence` 注解。

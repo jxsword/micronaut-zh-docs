@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Native queries](https://docs.micronaut.io/5.2.x/data/#data-hibernateNativeQueries)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/hibernate/hibernateNativeQueries.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: 892479e492db5cbd331db7a99ace5caaf52ab998  translated_at: 2026-11-29 -->
+
+将 Micronaut Data 与 JPA 一起使用时，你可以在 ann:data.annotation.Query[] 注解中把 `nativeQuery` 设为 true 来执行原生 SQL 查询：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="native", indent="0"]
+
+上面的示例会对数据库执行原始 SQL。
+
+NOTE: 对于返回 api:data.model.Page[] 的 <<pagination, 分页>> 查询，你还需要指定一个原生 `countQuery`。

@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Logging SQL with Micronaut Data JPA Hibernate](https://docs.micronaut.io/5.2.x/data/#data-hibernateLogging)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/hibernate/hibernateLogging.adoc  upstream_commit: f9183ae9fa0d5fb2bf1f1b436a9a25d6b82a2b77  upstream_hash: 9f164571ff031e1a8f690aa400a05c050daa5c53  translated_at: 2026-11-29 -->
+
+你可以在应用配置中把 `jpa.default.properties.hibernate.show_sql` 与 `jpa.default.properties.hibernate.format_sql` 设置为 `true` 来记录查询日志。

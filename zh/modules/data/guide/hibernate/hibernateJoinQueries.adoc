@@ -1,0 +1,37 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Join queries](https://docs.micronaut.io/5.2.x/data/#data-hibernateJoinQueries)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/hibernate/hibernateJoinQueries.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: ceb17632f78021f4bcbf28cbc99c6e2e0cfb7c19  translated_at: 2026-11-29 -->
+
+为了优化查询，你可能需要调整连接，以便在结果集中精确获取你需要的数据。
+
+TIP: 如果出现 `LazyInitializationException`，这不是 Micronaut Data 或 Hibernate 的 bug，而是提示你应该调整查询连接以获取实现你的用例所需的关联数据。
+
+考虑一个 `Product` 实体：
+
+snippet::example.Product[project-base="doc-examples/hibernate-example", source="main", tags="entity"]
+
+它有一个指向 `Manufacturer` 实体的关联：
+
+snippet::example.Manufacturer[project-base="doc-examples/hibernate-example", source="main"]
+
+在这种情况下，从数据库读取每个 `Product` 时都需要额外的 select 来获取每个 `Product` 的 `Manufacturer`。这会导致 `N + 1` 查询。
+
+要解决这个问题，你可以在仓库接口上使用 ann:data.annotation.Join[] 注解，指定应执行 `JOIN FETCH` 来取回关联的 `Manufacturer`。
+
+snippet::example.ProductRepository[project-base="doc-examples/hibernate-example", source="main",tags="join"]
+
+
+<1> ann:data.annotation.Join[] 用于指示应包含 `JOIN FETCH` 子句。
+
+注意 ann:data.annotation.Join[] 注解可重复，因此可以为不同关联多次指定。此外，注解的 `type` 成员可用于指定连接类型，例如 `LEFT`、`INNER` 或 `RIGHT`。
+
+== JPA 2.1 实体图
+
+指定查询连接的 JPA 特有替代方式是使用 JPA 2.1 实体图。使用实体图时，你把选择合适连接类型的工作交给 JPA 实现：
+
+snippet::example.ProductRepository[project-base="doc-examples/hibernate-example", source="main",tags="entitygraph", indent="0"]
+
+<1> `attributePaths` 成员用于指定要包含在实体图中的路径。
+
+== 测试
+
+请注意，在使用连接集合的测试中，为确保连接被一致地获取，测试可能需要用 `@MicronautTest(transactional = false)` 设为非事务性。
