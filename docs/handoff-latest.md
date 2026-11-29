@@ -1,8 +1,24 @@
 # 交接文档（handoff-latest）
 
-> 更新：2026-11-29 ｜ 会话：M4.2 会话 6 续（总会话 6）——**DR-008 + DATA-05…13 九批接力，data 全模块收口（129/129 = 100%）**｜ 下一会话任务：**sql+liquibase+flyway 组开工**，随后 mongodb+redis+neo4j+cassandra 组（启动提示词见 `docs/新会话启动提示词.md`）
+> 更新：2026-11-29 ｜ 会话：M4.2 会话 7（sql+liquibase+flyway 组 + mongodb+redis+neo4j+cassandra 组，**P1 完成 11/17 模块**）｜ 下一会话任务：**coherence+eclipsestore 组**（eclipsestore ref=2.1.x）随后 messaging 6 模块（启动提示词见 `docs/新会话启动提示词.md`）
 
-## 已完成清单（M4.2 会话 6 续，DATA-05…13 + data 收口，全部随收尾提交入库）
+## 已完成清单（M4.2 会话 7，全部随收尾提交入库）
+
+| 工作单元 | 说明 |
+|---|---|
+| 周检 | check_all 8 模块全 0 变更（code=0；sha8 为上游 HEAD 值属正常），无需开 issue |
+| 快照 ×7 + inventory | sql @ 7b00646a（30 条目/242 段）、liquibase @ 4c9bfe13（8/79）、flyway @ 5eec8522（11/72，configuration 0字节壳 skipped）、mongodb @ 9f5c6ac4（8/67）、redis @ e530c467（10/81）、neo4j @ 94d22b79（8/43）、cassandra @ 0296dcce（8/38）——sha 全部与前置核实一致；七模块均单批放行 |
+| SQL-01（ffcf140） | 29 文件+toc 七步全流程，30 条目全 current（sql 30/30 = 100%）；validate 首轮拦 1 项 ③（toc jooq-graalvm「GraalVM 原生镜像」→保留英文，core toc-python 先例）；首行注入 [[jdbc]]（批内 4 处 <<jdbc,…>> 目标页闭环）；glossary modules.sql 分节新建 +2（data source→数据源 / SQL dialect→SQL 方言）；上游笔误保留备案（vertx healthchecks 不平衡 `<` + dependency 行缺 `[groupId=`） |
+| LIQUIBASE-01（9becb3b） | 7 文件+toc，8/8 = 100%；validate 首轮全绿（模块作用域隔离实测：sql 分节术语不进 liquibase 扫描集）；changelog 保留英文（upsert 先例）；零新术语 |
+| FLYWAY-01（5e456e0） | 10 文件+toc，10 current + 1 skipped（configuration 0字节壳分组键）= 100%；validate 首轮全绿；零新术语 |
+| 组收口（62df98c） | 渲染 failureCount 0、三页悬空 href 归零（sql.html id="jdbc" 闭环）、HTTP 6 页全 200；**基建修复：assemble_zh.py yml 头部加 `# ` 前缀**（zh toc 非法 YAML 致 render yaml.load 失败——DATA-01 当时手工修正的锐边固化，py_compile + .adoc 逐字节回归冒烟） |
+| MONGODB-01（80cf2e5） | 7 文件+toc，8/8 = 100%；validate 首轮拦 3 真缺陷全修复（④ breaks 标题层级 `===` L3 + ③ dependency 行 `micronaut-mongo-reactive` 触发 reactive 散文落「响应式流」+ ② testing 未终止代码块尾部空行）；首行注入 [[testing]]（breaks 的 xref:#testing 批内目标） |
+| REDIS-01（6c8186d） | 9 文件+toc，10/10 = 100%；validate 首轮全绿；**setup.adoc 生成期写入损坏 2 次**（错 hash/杂质/漏表格行）被占位符计数比对 + 新增垃圾 `{{` 残留检查当场拦截，逐行对照重写全净——自查扩为四件套 |
+| NEO4J-01（d65e020） | 7 文件+toc，8/8 = 100%；validate 首轮全绿；dependency 行内嵌 ATTRREF 占位符整体保留 |
+| CASSANDRA-01（9a84864） | 7 文件+toc，8/8 = 100%；validate 首轮全绿；releaseHistory 生成期占位符损坏 2 次被自查拦截 |
+| 四模块组收口（33d7dad） | 四页渲染 failureCount 0、悬空 href 归零（mongodb.html id="testing" 闭环）、HTTP 4 页全 200；progress 七模块 100%；看板批次行 +7 + 会话 7 注记 ×2 |
+
+## 已完成清单（M4.2 会话 6 续，DATA-05…13 + data 收口，保留供追溯）
 
 | 工作单元 | 说明 |
 |---|---|
@@ -74,15 +90,16 @@
 | 渲染上线 | security.html（SEC-01 片段，55/144 渲染）0 真实失败；id="login"/"authenticationProviders"/"secured" 与对应 href 闭环实测通过；core/micrometer/validation 页无回归；**render 门禁修复（ca0c0f8）**：部分翻译模块不再硬拦 CI（missingPage 警告+诚实导航+部分译文提示），deploy-pages 曾被 8 条「zh 镜像缺失」拦死 |
 | 图片体量复测 | security 单模块 resources 5.9MB（不含 .sketch）；71 模块外推 <300MB 结论维持，**git-lfs 不启用** |
 
-## 状态快照（2026-11-29，M4.2 会话 6 续收尾）
+## 状态快照（2026-11-29，M4.2 会话 7 收尾）
 
-- 分支 main，**data 全模块 129/129 = 100%**（13 批，tag 待 M4.2 全 17 模块 100% 后统一打 v1.2）+ P0 层 7 模块 100%（v1.1）；glossary modules.terms 30 条（data 分节 4 条，DATA-02…13 零新术语）
-- **data.html 悬空 href = 0（归零）**；failureCount 0、missingPage 0、「部分译文」横幅消失；HTTP 9 页全 200；progress data 100.0% / core 388 全绿
-- modules.json：P1 17 模块 repo/branch/batch_prefix 已补填；**仅 data 有账本**，sql/liquibase/flyway 等其余 16 模块快照随组开工落地（sql @ 5.2.x 7b00646a / liquibase 4c9bfe13 / flyway 5eec8522）
+- 分支 main，**P1 已完成 11/17 模块 = 100%**：data 129、sql 30、liquibase 8、flyway 11（10 current + 1 skipped 壳）、mongodb 8、redis 10、neo4j 8、cassandra 8，另有 P0 层 7 模块 100%（v1.1）；tag v1.2 待 M4.2 全 17 模块 100% 后统一打
+- 渲染：13 页 failureCount 0；已完成模块各页悬空 href 0（sql id="jdbc" / mongodb id="testing" 闭环实测）；HTTP 13 页全 200
+- glossary modules.terms **32 条**（sql 分节 +2：data source→数据源 / SQL dialect→SQL 方言；data/micrometer/validation/security/tracing/session 分节零新增）
+- modules.json：P1 17 模块 repo/branch/batch_prefix 已补填；**已快照模块 14 个**（core/security/micrometer/validation/hibernate-validator/tracing/session/data/sql/liquibase/flyway/mongodb/redis/neo4j/cassandra），余 3 模块（coherence/eclipsestore + messaging 6）快照随组开工落地
 - 预存在噪音备案不变：core overloads.adoc 未入 toc 渲染缺口（实测结论 18）；render 重复自动 id 噪音
-- 下一会话首要：**sql+liquibase+flyway 组**（快照 ×3 → inventory 切批 → 逐批翻译）；随后 mongodb+redis+neo4j+cassandra 组 → coherence+eclipsestore（eclipsestore ref=2.1.x）→ messaging 6 模块
+- 下一会话首要：**coherence+eclipsestore 组**（eclipsestore ref=2.1.x，勿用默认分支 2.2.x——坑位 30）随后 messaging 6 模块（kafka 6.3.x / pulsar 3.2.x / mqtt 4.2.x 默认分支口径见批次报告前置表）
 
-## 实测结论（M4.0 结论 1–7 + M4.1 会话 1 结论 8–10 + 会话 2 结论 12–14 + 会话 3 结论 15–17 + 会话 4 结论 18–19 + 会话 6 结论 22–27，继承 M3 结论 1–8 与 B01–B32 全部结论）
+## 实测结论（M4.0 结论 1–7 + M4.1 会话 1 结论 8–10 + 会话 2 结论 12–14 + 会话 3 结论 15–17 + 会话 4 结论 18–19 + 会话 6 结论 22–27 + 会话 7 结论 28–29，继承 M3 结论 1–8 与 B01–B32 全部结论）
 
 1. **dest 前缀约定**：`--manifest manifests/<site>.yml` ⇔ `source/modules/<site>/` ⇔ `zh/modules/<site>/` ⇔ 账本 file 字段 `modules/<site>/…` ⇔ 页 `<site>.html` ⇔ 锚 `<site>-<basename>`——全部由 manifest 文件名 stem 一一推导，无第二处配置。
 2. **模块结构同构性**：micrometer/validation 与 core 完全同构（guide/toc.yml + 嵌套 dict + title 键），segment/protect/validate/assemble/inventory 零改动复用成立；但**源文件可能是纯导读页**（metricsAndReporters.adoc 仅标题+一段，21 个 reporter 各为独立页）——切批后先 cat 源文件确认边界，勿按文件名推测内容。
@@ -111,14 +128,16 @@
 25. **锚预注入必须以译文文件实际内容核验，不可只记批次报告**（会话 6 阶段 1 渲染冒烟发现）：DATA-03 批次报告写「预注入 [[upserts]]/[[entityEvents]] 2 处」但 entityEvents-translated.txt 首行实际漏注入——报告先写了、操作漏了，渲染冒烟 `id="entityEvents"` 缺失才暴露。教训：批次报告的锚注入清单与译文文件是两处状态，**收尾时以 `head -1 <translated>.txt` 逐锚核验**（已入 DATA 批次收尾动作）；渲染冒烟的 id 闭环核对（grep id=）是最后兜底。悬空 href 计数守恒口径：旧债消解 − N 与新译文新增引用 + M 分开记录（本会话 17 − 5 + 5 = 22，非「22→17」单调递减）。
 26. **validate ③ en 匹配必须词边界**（DATA-11 实测修复）：check_terms 原为纯子串 `en in src_prose`，satisfactory ⊃ factory 触发误报（mongoNaming，散文无 factory 语义且无自然落点）——改为 `re.search(rf"\b{en}\b", src_prose)`（py_compile + pytest validate/term 32 用例冒烟 + 4 既有文件复验无回归）。同批关联实测：③ 的 zh 命中仍为连续子串（「可空性（nullability）注解」被括注分隔不算命中，须「可空性注解」连续出现——括注应放译名之后）。
 27. **已译页互引缺锚是模块收口必查项**（data 收口渲染实测）：悬空 href 收口前余 4 条（pagination/cursored-pagination/otherRepositoryVariations/azureCosmosCriteriaSpecifications）——全部为「目标页已译但译出当时无引用者、后续批次新引用出现后未回溯注入」；单批视角的「无引用不注入」在收口视角必然产生余债，**收口渲染的悬空清单必须逐条回溯注入清零**（回溯注入先例累计 10 次）。mark-current 前必须显式确认 validate 全绿（DATA-08 流水时序失误备案）。
+28. **生成期写入损坏是真实风险，自查必须含垃圾占位符残留检查**（M4.2 会话 7 实证，REDIS setup ×2 / CASSANDRA releaseHistory ×2 共 4 处）：翻译初稿的 Write 落盘可能产生「错 hash / 空格替代下划线 / 混入杂质文本 / 漏表格行」式损坏——占位符计数比对（sorted multiset 全等）可拦 hash 类错误，但漏行与杂质需靠「垃圾 `{{`（非 PROTECTED_ 开头）残留检查」与逐行对照受保护源重写；自查三件套扩为**四件套**（邻接 grep + 占位符计数 + 垃圾残留 + restore 兜底），初稿每文件写完立即核验、拦下即重写，不带病进 restore。
+29. **assemble_zh.py 对 .yml 文件的溯源头部须加 `# ` 前缀**（M4.2 会话 7 修复，62df98c）：build_header 对所有文件产出 `> …` 引用块 + `<!-- … -->` 注释，.yml 文件不修正则 zh toc.yml 非法 YAML（render.mjs 直接 yaml.load）→ 模块渲染直接崩；DATA-01 当时手工修正过属未固化锐边，每模块 toc 必踩。修复=build_header 末尾对 rel.endswith(".yml") 分支两行头部加前缀；回归口径：py_compile + 既有 .adoc 重装配逐字节一致 + 新 toc YAML parse 验证。
 
-## 待办（下一会话：sql+liquibase+flyway 组，随后 mongodb 组）
+## 待办（下一会话：coherence+eclipsestore 组，随后 messaging 6 模块）
 
-1. **sql+liquibase+flyway 组开工**：快照 ×3（`sync_upstream.py --repo micronaut-projects/micronaut-sql --doc-root src/main/docs --manifest manifests/sql.yml --ref 5.2.x`，liquibase/flyway 同理 @ 4c9bfe13 / 5eec8522）→ 首检（0 壳/白名单外告警）→ `--collect-commits` 批次首日 → inventory 切批（SQL 29 adoc / LIQUIBASE 7 / FLYWAY 10，预估词数开工实测）→ 逐批七步全流程（SOP 同 data：自查三件套 + 锚注入三口径 + 每批收尾 squash commit+报告+push）。
-2. **跨模块 ⑤ 注意**：sql 组散文涉及 data 组术语（JPA/SQL 通用），validate ③ 扫描集 = 通用 + sql 模块术语——data 的 4 条 data 术语不进 sql 扫描集（模块作用域隔离，B22 教训）；新术语写回 glossary modules.sql 分节。
-3. **其余组顺序**：mongodb+redis+neo4j+cassandra（快照各单批量小，mongodb 实仓=micronaut-mongodb）→ coherence+eclipsestore（**eclipsestore ref=2.1.x**，勿用默认分支）→ messaging 6 模块（kafka 6.3.x / pulsar 3.2.x / mqtt 4.2.x 默认分支口径见批次报告前置表）。
+1. **coherence+eclipsestore 组开工**：快照 ×2（`sync_upstream.py --init --repo https://github.com/micronaut-projects/micronaut-coherence --doc-root src/main/docs --manifest manifests/coherence.yml --ref 5.2.x`；**eclipsestore 用 `--ref 2.1.x`**，默认分支 2.2.x 与官方徽标 v2.1.0 不一致——坑位 30 反向判定先例）→ 首检 → `--collect-commits` 批次首日 → inventory 切批 → 逐批七步全流程（自查四件套：邻接 grep + 占位符计数比对 + 垃圾 `{{` 残留 + restore 兜底；锚注入三口径；mark-current 前显式确认 validate 全绿）。
+2. **生成期写入损坏防线（本会话实证）**：译文文件初稿写完后立即跑占位符计数比对 + 垃圾 `{{` 残留检查——本会话拦下 4 处生成故障式损坏（REDIS setup ×2、CASSANDRA releaseHistory ×2：错 hash/空格替代下划线/混入杂质/漏表格行），拦下即重写逐行对照受保护源。
+3. **messaging 6 模块**：kafka 6.3.x / pulsar 3.2.x / mqtt 4.2.x（默认分支口径见 DATA-01 报告前置表）+ rabbitmq/nats/jms @ 5.2.x；快照随组开工落地。
 4. **M4.2 收口**：17 模块 100% 后 progress 全绿 → 看板收口 → **tag v1.2**（层间收尾主动产出交接并建议开新会话——纪律 9）。
-5. **周检例行**：`bash scripts/check_all.sh`（data 收口后仍 8 模块有账本）；检出变更开 issue `[upstream-sync][<site>] <sha>`；core 增量复译优先于模块新批次（DR-006 §6），同会话不混排。
+5. **周检例行**：`bash scripts/check_all.sh`（sql 组入列后 **14 模块有账本**）；检出变更开 issue `[upstream-sync][<site>] <sha>`；core 增量复译优先于模块新批次（DR-006 §6），同会话不混排。
 6. 届时单独决策（DR-009 起）：5.3.x 基线切换、guides 二期、Maven/Platform 外链、configuration-reference、render 重复自动 id 噪音、core overloads 未入 toc 缺口（实测结论 18 备案）。
 
 ## 调试经验与坑位（M4.1 会话 1 增补 24–25，继承 1–23）
@@ -131,6 +150,7 @@
 29. **assemble_zh.py build_header 潜伏缺陷（DATA-01 实测修复）**：回退路径引用 `main()` 局部变量 `manifest`（NameError），此前所有模块会话先跑 --collect-commits 再 assemble 故从未触发；M4.2 起按 SOP §4 把 collect-commits 延后到批次首日必然踩中。教训：**「实测结论 4」的两级兜底是设计意图而非实测事实**——引用某机制作保障前先确认其真被 exercised；修复=一行（manifest→m）+ 实跑冒烟（纪律 10）。
 30. **官方徽标≠默认分支（eclipsestore 反向判定首例）**：官方 /5.2.x/eclipsestore/ 徽标 v2.1.0，默认分支 2.2.x 的 docs 树与 2.1.x **不一致**（相邻线 blob 比对发现）——坑位 28 的「默认分支+双重验证」在验证不通过时应**反向取官方徽标对应版本分支**（2.1.x），而非机械使用默认分支；kafka（6.2.x≡6.3.x）为正常同向例。另：mongodb 实仓=micronaut-mongodb（micronaut-mongo 不存在），slug 规律 17 仓 16 命中——404 时先 org 仓库列表搜索再下结论（M4.0 jackson-xml/sql 教训的正确解法）。官方徽标核实通道：docs.micronaut.io 直连超时走代理（2026-11-29 实测）。
 31. **上下文熔断误判（M4.2 会话 6 教训；DR-007 动因，口径后经 DR-008 取消人工熔断）**：agent 无 token 读数，凭对话量主观感知判「上下文过半」提前熔断交接，UI 实读仅 19.9%（19.9万/100万）——误差数倍，且小窗口时代直觉在 1M 窗口整体失效；PLAN §5.1「每批次一个 agent 会话」旧口径叠加放大中断次数。教训最终形态（DR-008）：**无读数不猜测，也不做人工熔断**——依赖自动压缩 + 状态落盘连续跑完任务，交接只在里程碑/用户要求时发生。
+32. **未终止代码块（无闭合 `----`）的译文尾部换行口径**（MONGODB-01 ② 实测）：上游源文件代码块缺闭合 `----` 时，保护器把整块（含尾部 `\n`）收进一个 CODEBLOCK 占位符——译文文件若在占位符后再写一个尾部换行，还原后块内容多出一个空行，validate ② 以「代码块不一致（源 1 / 译 1）」拦截且报错不显示具体差异。处置：译文尾部占位符后**不加换行**（Write/Edit 内容到占位符即止）；同类未终止结构（unterminated table/block）渲染时 asciidoctor 告警属上游原样，非回归。
 |---|---|
 | 基建套件（4de82c6） | sync_upstream.py `--doc-root/--manifest` 参数化（manifests/<site>.yml ↔ modules/<site>/ 前缀一一对应，账本顶层 ref+locked_at，克隆缓存按仓库 slug 分目录）；validate `--manifest` + ⑤ 模块文档树前缀 + ③ 扫描集=通用+当前模块术语；assemble_zh 模块账本/toc/官方 URL（core 引用块格式 385 文件逐字节不变实测）；inventory `--manifest`+批次前缀（modules.json batch_prefix）；progress 多账本聚合按模块分组；render.mjs 聚合（modules.json 驱动逐模块单页 + landing.html 官方 18 组导航复刻 + 各页顶部模块切换条）；新增 check_all.sh；CI validate/sync workflows 模块化；pytest 100→123 绿 |
 | 试点快照（6e33c11） | micrometer（30 文件，基线 c4d064ee3af4）+ validation（12 文件，基线 079f75dc6ba8），ref 5.2.x + locked_at 2026-11-23；无 0 字节壳、无图片；inventory 切批 MICRO-01(27 文件 3239 词)/MICRO-02(2 文件 327 词)/VALID-01(11 文件 1463 词) |
