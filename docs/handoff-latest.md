@@ -103,6 +103,20 @@
 
 ## 状态快照（2026-11-29，M4.2 收口）
 
+### 里程碑进度一览（tag 状态）
+
+| 里程碑 | 内容 | tag | 状态 |
+|---|---|---|---|
+| M3 core 全量 | 主指南 388 条目 | v1.0 | ✅ 已完成 |
+| M4.0 基建+试点 + M4.1 P0 安全与观测 7 模块 | micrometer/validation/security/tracing/session/hibernate-validator + core | v1.1 | ✅ 已完成 |
+| M4.2 P1 数据与消息 17 模块 | 单会话四组 12 批 | v1.2 | ✅ 已完成（2026-11-29） |
+| M4.3 P2 API 与集成 11 模块 | openapi★ → graphql+grpc → serde 组 → servlet 组 | v1.3 | ❌ 未开始（下一里程碑） |
+| M4.4 P3 云与部署 10 模块 | aws★/gcp★/azure/kubernetes/oracle 组/aot 组 | v1.4 | ❌ 未开始 |
+| M4.5 P4 语言与测试 6 模块 | kotlin/groovy/graal-languages/test 组 | v1.5 | ❌ 未开始 |
+| M4.6 P5 长尾 ~20 模块 | 清完余量，全模块收官 | v1.6 | ❌ 未开始 |
+
+> 注：「→v1.x」= 完成该层后打该 tag；M4.3–M4.6 为待办，勿当作已完成记录。
+
 - 分支 main，**M4.2 P1 数据与消息 17/17 模块全部 100%**（data 129、sql 30、liquibase 8、flyway 11、mongodb 8、redis 10、neo4j 8、cassandra 8、coherence 50、eclipsestore 27、kafka 40、rabbitmq 40、nats 38、jms 25、pulsar 13、mqtt 41 条目）+ P0 层 7 模块 100%（v1.1）
 - **全站 23 页 1076 片段全渲染 failureCount 0**；全部已完成模块页悬空 href 0；HTTP 全 200（本地 8321 预览运行中）
 - glossary modules.terms 32 条（sql 分节 +2；其余模块零新增——本会话 12 批全部零新术语，通用术语集覆盖良好）
