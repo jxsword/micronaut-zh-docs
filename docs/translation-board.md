@@ -71,6 +71,10 @@
 | sql | SQL-01 | 29+toc | 2544 | 2620 | 242 | current |
 | liquibase | LIQUIBASE-01 | 7+toc | 618 | 645 | 79 | current |
 | flyway | FLYWAY-01 | 10+toc | 665 | 688 | 72 | current（+1 skipped 壳） |
+| mongodb | MONGODB-01 | 7+toc | 626 | 648 | 67 | current |
+| redis | REDIS-01 | 9+toc | 876 | 898 | 81 | current |
+| neo4j | NEO4J-01 | 7+toc | 410 | 420 | 43 | current |
+| cassandra | CASSANDRA-01 | 7+toc | 309 | 322 | 38 | current |
 
 - SEC-03（2026-11-23 完成）：29 文件七步全流程，validate 112 文件全绿（豁免 3 条均为既有跟踪：loginController 悬空 + wwwAuthenticate 上游不平衡 xref ×2）；**注入 4 锚**（[[oauth]]/[[openid-authorization-code]]/[[keys]] 消解 SEC-01/02 遗留豁免新消解 3 条 + [[openid-configuration]] 批内闭环）；批内裸 xref 3 处走 SEC-01 口径；validate 拦 ⑦ 邻接 ×1 与 ③ bean 口径 ×13 文件（新译大写 Bean 统一改小写，SEC-01 先例）；术语 +4（refresh token→刷新令牌、access token→访问令牌、Client Credentials Grant→客户端凭证许可、nonce 不译；state/issuer 试用撤回——词形通用致 ③ 误报）。详见 reports/batch-SEC-03.md。
 - **SEC-04（2026-11-23 完成，security 收口）**：28 文件七步全流程，validate 140 文件全绿；**security 145 条目全部处置完成（140 current + 5 skipped = 100%）**。注入 [[protectedResourceMetadata]] + **回溯补注入 5 锚**（runAs/jwks/ipPattern/interceptUrlMap/builtInEndpointsAccess——批内引用触发的既有页缺锚，B16/B30/SEC-02 先例第 3 次复用）；③ bean 口径修正 ×4。**全量渲染冒烟**：144/144 片段、10 锚闭环、failureCount 0；实测发现 render.mjs 两处内容缺口（无页分组键无标题页头致 5 导航死链 + 根层 securityRule/ldap 未入 toc 内容静默缺失）并修复（3ee6dde，回归对照四页逐字节一致）；「部分译文」横幅随 missingPage=0 消失。详见 reports/batch-SEC-04.md。
@@ -111,6 +115,13 @@
   - **基建修复（assemble_zh.py yml 头部前缀）**：zh toc.yml 头部两行未加 `# ` 前缀致 render yaml.load 失败（DATA-01 当时手工修正、属未固化锐边，每模块 toc 必踩）——build_header 对 .yml 文件头部两行加 `# ` 前缀；py_compile + .adoc 重装配逐字节回归冒烟 + 三 toc YAML 验证。
   - **组收口**：sql 29/29、liquibase 7/7、flyway 10/10 片段全渲染 failureCount 0（flyway missingChapter 1 = 0 字节壳分组键页头，设计行为）；**三页悬空 href 归零**（sql.html id="jdbc" 闭环实测）；HTTP 6 页全 200；progress 三模块 100%。
   - **下一组**：mongodb+redis+neo4j+cassandra（mongodb 实仓=micronaut-mongodb @ 5.2.x）→ coherence+eclipsestore（eclipsestore ref=2.1.x）→ messaging 6 模块。
+- **M4.2 会话 7 续（2026-11-29，mongodb+redis+neo4j+cassandra 组当日收官）**：
+  - **快照 ×4 + inventory**：mongodb @ 9f5c6ac4（8 条目/67 段）、redis @ e530c467（10 条目/81 段）、neo4j @ 94d22b79（8 条目/43 段）、cassandra @ 0296dcce（8 条目/38 段）——四模块均 0 壳/0 白名单外告警、单批放行（626/876/410/309 非代码词）。
+  - **MONGODB-01**：validate 首轮拦 3 真缺陷全修复（④ breaks 标题层级 `===` L3、③ dependency 行 `micronaut-mongo-reactive` 触发 reactive 散文落「Reactive Streams（响应式流）」、② testing 未终止代码块尾部空行——源文件无闭合 `----`，占位符自带尾部 \n，译文须删尾部换行）；首行注入 `[[testing]]`（breaks 的 `xref:#testing` 批内目标）。详见 reports/batch-MONGODB-01.md。
+  - **REDIS-01**：validate 首轮全绿；**setup.adoc 生成期写入损坏 2 次**（错 hash/杂质/漏表格行）被占位符计数比对 + 新增的垃圾 `{{` 残留检查当场拦截，第三遍逐行对照重写全净——自查三件套扩展为四件套（邻接 + 计数 + 垃圾残留 + restore 兜底）。详见 reports/batch-REDIS-01.md。
+  - **NEO4J-01**：validate 首轮全绿；dependency 行内嵌 ATTRREF 占位符（`version="{{…}}"`）整体保留。详见 reports/batch-NEO4J-01.md。
+  - **CASSANDRA-01**：validate 首轮全绿；releaseHistory 生成期占位符损坏 2 次（空格替代下划线/hash 尾部错写）同样被自查拦下。详见 reports/batch-CASSANDRA-01.md。
+  - **组收口**：四页（mongodb 7/redis 9/neo4j 7/cassandra 7 片段）全渲染 failureCount 0；**四页悬空 href 归零**（mongodb.html id="testing" 闭环实测）；HTTP 4 页全 200；progress 四模块 100%。**P1 已完成 11/17 模块**（data+sql+liquibase+flyway+mongodb+redis+neo4j+cassandra），余 coherence+eclipsestore+messaging 6 模块。
 
 ## 批次状态明细
 
