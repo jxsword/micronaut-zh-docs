@@ -1,0 +1,26 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Updating](https://docs.micronaut.io/5.2.x/data/#data-updates)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/dataUpdates/updates.adoc  upstream_commit: bd651d739d89745077116e61f48def53d3ec70c7  upstream_hash: dda58c60c0a9169f54a11a145f07839e011701ce  translated_at: 2026-11-29 -->
+
+要更新一个已存在的实体，将该实体传递给 `update` 方法：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="update", indent="0"]
+
+当你希望 Micronaut Data 根据实体标识值在插入与更新之间做出选择时，使用 `save`。
+当实体必须已存在时，使用 `update`。
+不过，通常更高效的做法是使用批量更新，只更新实际发生了变化的属性。
+
+实现批量更新有几种方式。一种方式是定义一个包含标注了 ann:data.annotation.Id[] 注解的参数、并以词干 `update` 开头的方法：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="update1", indent="0"]
+
+在这种情况下，实体的 ID 将用于查询，并使用所有其余参数（在本例中为 `pages`）对该实体执行更新。如果某个参数与实体的既有属性不匹配，则会发生编译错误。
+
+另一种替代方式是使用 `updateBy*`，该方法同样应返回 `void` 或 `Number`，以指示被更新的记录数：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="update2", indent="0"]
+
+在这种情况下，你可以使用任意查找表达式按任意属性查询，而任何不构成查询表达式一部分的其余参数都会用于更新。同样，如果某个其余参数与实体的既有属性不匹配，则会发生编译错误。
+
+你还可以为更新方法指定自定义查询：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="updateCustomQuery", indent="0"]

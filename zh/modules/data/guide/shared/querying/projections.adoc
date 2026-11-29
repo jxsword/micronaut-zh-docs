@@ -1,0 +1,58 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Query Projections](https://docs.micronaut.io/5.2.x/data/#data-projections)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying/projections.adoc  upstream_commit: f06fa2bf6b50b644e48e121398fd8977ca6e7864  upstream_hash: 39ef5defb7139f38f5ccbe247442573d0e7b7fff  translated_at: 2026-11-29 -->
+
+通常情况下，你可能不希望获取某个实体的全部数据，而只想获取实体的单个属性或关联，或者执行某种计算并只取得该结果。这正是查询投影的用武之地。
+
+最简单的投影形式是获取一个属性或关联。例如：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="simple-projection", indent="0"]
+
+在上面的示例中，`findTitleByPagesGreaterThan` 方法解析 `Book` 实体的 `title` 属性，并将数据作为 `String` 的 `List` 返回。
+
+NOTE: 如果被投影的属性类型与返回的泛型类型不匹配，Micronaut Data 将无法编译该方法。
+
+你还可以在关联路径上使用投影，例如，如果存在 `author` 关联，你可以编写 `findAuthorNameByPagesGreaterThan` 来获取所有作者的名字。
+
+除此之外，Micronaut Data 还支持投影表达式。下表总结了可能的表达式，并附有示例与说明：
+
+.投影表达式
+[cols=3*]
+|===
+|*表达式*
+|*示例*
+|*描述*
+
+|`Count`
+|`countTitleByPagesGreaterThan`
+|对值计数
+
+|`CountDistinct`
+|`countDistinctTitleByPagesGreaterThan`
+|对去重后的值计数
+
+|`Distinct`
+|`findDistinctTitleByPagesGreaterThan`
+|查找去重后的属性值
+
+|`Max`
+|`findMaxPagesByTitleLike`
+|查找最大属性值
+
+|`Min`
+|`findMinPagesByTitleLike`
+|查找最小属性值
+
+|`Sum`
+|`findSumPagesByTitleLike`
+|求所有属性值的总和
+
+|`Avg`
+|`findAvgPagesByTitleLike`
+|求所有属性值的平均值
+|===
+
+你还可以使用 `top` 或 `first` 来限制返回的结果（作为分页的简单替代）：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="top-projection", indent="0"]
+
+上面的查询会返回给定查询表达式的前 3 条结果。

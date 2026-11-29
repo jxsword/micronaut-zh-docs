@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Reactive Queries](https://docs.micronaut.io/5.2.x/data/#data-reactive)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying/reactive.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 9de7eff94d75705fd6a7fff2742a1fd9bd40a285  translated_at: 2026-11-29 -->
+
+Micronaut Data 通过定义返回 rs:Publisher[]、Reactor 或 RxJava 3 类型的方法来支持响应式查询执行。如果使用 Kotlin，你可以使用协程和 `Flow`。
+
+在响应式执行的情况下，如果底层实现是阻塞式的，Micronaut Data 会使用 https://docs.micronaut.io/latest/guide/index.html#reactiveServer[已配置的 I/O 线程池]将查询执行调度到另一个线程上。
+
+如果底层实现在驱动层原生支持响应式类型，则不会使用 I/O 线程池，而是假定驱动会以非阻塞方式处理查询。
+
+以下是一个包含若干响应式方法的示例：
+
+snippet::example.ProductRepository[project-base="doc-examples/hibernate-example", source="main",tags="reactive", indent="0"]
+
+上面的示例定义了两个使用 RxJava 3 响应式返回类型的方法，你可以使用其 API 来组合查询操作：
+
+snippet::example.ProductRepositorySpec[project-base="doc-examples/hibernate-example"tags="reactive", indent="0"]
+
+对于 JPA，每个操作都会在自己的事务和会话中运行，因此需要注意获取正确的数据并避免游离（detached）对象。
+
+此外，对于更复杂的操作，编写使用单个会话的自定义代码可能更高效。

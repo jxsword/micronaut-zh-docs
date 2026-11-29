@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Explicit Queries](https://docs.micronaut.io/5.2.x/data/#data-explicitQueries)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying/explicitQueries.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 913e29156a612aba4d7d2450e518d3acee2bdee0  translated_at: 2026-11-29 -->
+
+[[explicitQueries]]
+如果你希望对 JPA-QL 查询有更多控制，可以使用 ann:data.annotation.Query[] 注解来指定显式查询：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="explicit", indent="0"]
+
+使用冒号（`:`）后跟名称的形式来指定命名参数，它们必须与方法声明的参数匹配，否则会发生编译错误；使用反斜杠 `\:` 转义不是参数说明的冒号。
+
+NOTE: 目前，Micronaut Data 不会解析 JPA-QL AST，也不会执行任何进一步的类型检查，因此在使用显式查询时应更加小心。这在 Micronaut Data 的未来版本中可能会改变。
+
+显式查询方法可以声明 api:data.model.Pageable[] 或 api:data.model.Sort[] 参数。排序会作为 `ORDER BY` 子句追加到查询中，页则作为 limit 和 offset 应用，因此当与已排序的 `Pageable` 或 `Sort` 一起使用时，查询不应包含自己的 `ORDER BY` 子句。
+
+注意，如果方法返回 api:data.model.Page[] 用于分页，则你还必须使用 ann:data.annotation.Query[] 注解的 `countQuery` 成员额外指定一个执行等效 count 的查询，否则编译会失败。对于返回 api:data.model.Slice[] 或 `List` 的方法，不需要 count 查询。
+
+对于 Micronaut Data JDBC 与 R2DBC（其显式查询为 SQL 查询），分页如何应用以及排序的规则参见 <<dbcExplicitQueriesPagination, 显式查询与分页>>。

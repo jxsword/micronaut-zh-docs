@@ -1,0 +1,58 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Inserting](https://docs.micronaut.io/5.2.x/data/#data-inserts)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/dataUpdates/inserts.adoc  upstream_commit: bd651d739d89745077116e61f48def53d3ec70c7  upstream_hash: 298e460ffafa5bbf625590cb0320392fff85808c  translated_at: 2026-11-29 -->
+
+要显式插入数据，可以使用内置 CRUD 仓库接口的 `insert` 和 `insertAll`，或者定义一个需要执行插入操作的仓库方法。
+与 `save` 和 `saveAll` 不同，显式插入方法总是会发出插入操作，并且在实体已存在时可能失败。
+
+[source,java]
+----
+Book insert(Book entity);
+List<Book> insertAll(Iterable<Book> entities);
+----
+
+内置 CRUD 仓库变体涵盖同步、异步与响应式接口，它们包含带有各自原生返回类型的插入方法：
+
+[cols=2*]
+|===
+|*仓库*
+|*插入方法*
+
+|api:data.repository.CrudRepository[]
+|`S insert(S entity)`、`List<S> insertAll(Iterable<S> entities)`
+
+|api:data.repository.async.AsyncCrudRepository[]
+|`CompletableFuture<S> insert(S entity)`、`CompletableFuture<? extends Iterable<S>> insertAll(Iterable<S> entities)`
+
+|api:data.repository.reactive.ReactiveStreamsCrudRepository[]
+|`Publisher<S> insert(S entity)`、`Publisher<S> insertAll(Iterable<S> entities)`
+
+|api:data.repository.reactive.ReactorCrudRepository[]
+|`Mono<S> insert(S entity)`、`Flux<S> insertAll(Iterable<S> entities)`
+
+|api:data.repository.reactive.RxJavaCrudRepository[]
+|`Single<S> insert(S entity)`、`Flowable<S> insertAll(Iterable<S> entities)`
+
+|api:data.repository.kotlin.CoroutineCrudRepository[]
+|`suspend fun <S : E> insert(entity: S): S`、`fun <S : E> insertAll(entities: Iterable<S>): Flow<S>`
+|===
+
+自定义插入方法必须接受一个作为实体的参数，并以 `persist`、`insert` 或 `store` 开头，或者标注 ann:data.annotation.Insert[] 注解。
+要持久化多个实体，方法需要接受实体的 `java.lang.Iterable`。
+以 `save` 开头的方法执行条件保存：没有标识值的实体会被插入；带有生成式或总是自动填充标识值且已存在的实体则会被更新。
+具有非生成式手动指定标识的实体默认会被插入。
+
+要临时恢复 Micronaut Data 4 的行为——仓库的 `save` 和 `saveAll` 总是发出插入操作——可将 `micronaut.data.save-as-insert` 设置为 `true`。
+对于具有非生成式手动指定标识值的实体，可以启用 `micronaut.data.save-assigned-id-fallback-to-update`：优先尝试插入，当插入因该行已存在而失败时回退为更新。
+此回退不适用于为乐观锁定定义了 version 属性的实体；重复插入的失败会向外传播。
+
+另外，你也可以定义一个参数名与实体属性名相匹配的方法：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="save2", indent="0"]
+
+在这种情况下，如果打算更新整个实体，你必须为除声明为 `@Nullable` 或 `@GeneratedValue` 之外的所有属性指定参数，否则会发生编译错误。
+
+插入方法可以有由 ann:data.annotation.Query[] 注解定义的自定义查询：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="inserts", indent="0"]
+
+TIP: 在部分更新中不能使用实体作为返回类型，因为这将需要额外的 select 来获取附加信息。可以返回数字类型（int、long 等）来指示被更新的行数。在大多数场景下应检查被更新的行数，以确保更新确实影响了该行。

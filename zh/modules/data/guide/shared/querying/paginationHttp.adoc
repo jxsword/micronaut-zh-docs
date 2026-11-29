@@ -1,0 +1,116 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Pagination in HTTP Controllers](https://docs.micronaut.io/5.2.x/data/#data-paginationHttp)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying/paginationHttp.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 2acc212c9504d40d9ba560238510ebd2711154dc  translated_at: 2026-11-29 -->
+
+[[paginationHttp]]
+当 Micronaut HTTP server 位于类路径上时，Micronaut Data 会注册一个请求参数绑定器（api:data.runtime.http.PageableRequestArgumentBinder[]），它会从请求的查询参数创建 api:data.model.Pageable[]。因此，控制器方法可以声明一个 `Pageable` 参数而无需任何注解，并将其传递给仓库方法：
+
+snippet::example.BookController[project-base="doc-examples/jdbc-example", source="main", tags="controller", indent="0"]
+
+<1> 处理 `GET /books`
+<2> `Pageable` 从请求的 `page`、`size` 和 `sort` 查询参数绑定而来
+<3> 仓库方法 `Page<BookSummary> list(Pageable pageable)` 以 DTO 投影的形式返回所请求的页。返回的 api:data.model.Page[] 会被序列化为 JSON
+
+以下查询参数会被绑定：
+
+[cols="1,4"]
+|===
+|参数 |描述
+
+|`page`
+|页码，从 `0` 开始，即第一页。默认为 `0`，负值会被当作 `0` 处理。
+
+|`size`
+|每页的元素数量。默认为 `micronaut.data.pageable.default-page-size`，后者本身默认为 `micronaut.data.pageable.max-page-size`，即 `100`。请求的 size 大于最大页大小时会被缩减为最大页大小；低于 `1` 的 size 会被替换为默认页大小。
+
+|`sort`
+|一个排序规则，可以是属性名（`sort=title`），也可以是属性名与方向的组合，两者以逗号分隔（`sort=pages,desc`）。方向可以是 `asc` 或 `desc`，不区分大小写；若缺失或无法识别，则按升序处理。重复该参数可按多个属性排序，排序按参数出现的次序应用。未提供 `sort` 参数时，`Pageable` 是未排序的。
+|===
+
+例如，以下请求要求返回 3 本书中的第二页，先按页数降序、再按标题排序：
+
+snippet::example.BookControllerTest[project-base="doc-examples/jdbc-example", tags="request", indent="0"]
+
+<1> `page=1&size=3&sort=pages,desc&sort=title` 被绑定为 `Pageable.from(1, 3, Sort.of(Sort.Order.desc("pages"), Sort.Order.asc("title")))`
+<2> JSON 响应可以读回为一个 `Page`
+
+`Page` 会连同其内容、所请求的 `Pageable` 以及元素总数一起序列化：
+
+[source,json]
+----
+{
+  "content": [
+    {"title": "The Border", "pages": 700},
+    {"title": "The Shining", "pages": 600},
+    {"title": "The Power of the Dog", "pages": 500}
+  ],
+  "pageable": {
+    "size": 3,
+    "number": 1,
+    "sort": {
+      "orderBy": [
+        {"nullOrdering": "NONE", "ignoreCase": false, "direction": "DESC", "property": "pages", "ascending": false},
+        {"nullOrdering": "NONE", "ignoreCase": false, "direction": "ASC", "property": "title", "ascending": true}
+      ]
+    },
+    "mode": "OFFSET"
+  },
+  "totalSize": 8
+}
+----
+
+返回 api:data.model.Slice[] 的方式相同，但它不包含 `totalSize`。
+
+排序属性会按请求原样传递给仓库。对于派生查询和 criteria 查询，以及非原生的显式查询，它们必须是实体的属性，否则查询会失败。对于原生查询，它们会被用作 SQL 标识符（参见 <<dbcExplicitQueriesPagination, 显式查询与分页>>）。请校验客户端可以请求的排序属性，例如将 `pageable.getSort().getOrderBy()` 与你希望允许的属性进行比对。
+
+NOTE: 单独的 api:data.model.Sort[] 参数没有对应的绑定器，请改用 `Pageable` 参数及其 `getSort()` 方法。
+
+查询参数的名称、页大小以及排序处理方式可以通过以下配置属性修改：
+
+[configuration]
+----
+micronaut:
+  data:
+    pageable:
+      max-page-size: 50
+      default-page-size: 20
+      page-parameter-name: p
+      size-parameter-name: limit
+      sort-parameter-name: orderBy
+      sort-delimiter: ':'
+      sort-ignore-case: true
+----
+
+[cols="2,1,4"]
+|===
+|属性 |默认值 |描述
+
+|`micronaut.data.pageable.max-page-size`
+|`100`
+|最大页大小。请求的 size 大于该值时会被缩减为该值。
+
+|`micronaut.data.pageable.default-page-size`
+|最大页大小
+|请求未指定 size 时使用的页大小。
+
+|`micronaut.data.pageable.page-parameter-name`
+|`page`
+|页码参数的名称。
+
+|`micronaut.data.pageable.size-parameter-name`
+|`size`
+|页大小参数的名称。
+
+|`micronaut.data.pageable.sort-parameter-name`
+|`sort`
+|排序参数的名称。
+
+|`micronaut.data.pageable.sort-delimiter`
+|`,`
+|排序参数中属性名与方向之间的分隔符。
+
+|`micronaut.data.pageable.sort-ignore-case`
+|`false`
+|排序是否不区分大小写（对 SQL 数据库使用 `LOWER(...)` 比较属性）。
+|===
+
+使用上述配置后，`GET /books?p=2&limit=10&orderBy=title:desc` 会请求每页十本中的第三页，按标题降序且不区分大小写排序。

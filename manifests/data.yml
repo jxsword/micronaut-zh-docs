@@ -751,7 +751,7 @@ files:
 - file: modules/data/guide/shared/dataUpdates.adoc
   blob_sha: fe74a46f1dda439196597f30795a401a2995fceb
   size: 326
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/dataUpdates.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
@@ -783,7 +783,7 @@ files:
 - file: modules/data/guide/shared/dataUpdates/inserts.adoc
   blob_sha: 298e460ffafa5bbf625590cb0320392fff85808c
   size: 3482
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/dataUpdates/inserts.adoc
   paragraphs: 14
   updated_at: '2026-11-29'
@@ -799,7 +799,7 @@ files:
 - file: modules/data/guide/shared/dataUpdates/updates.adoc
   blob_sha: dda58c60c0a9169f54a11a145f07839e011701ce
   size: 1811
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/dataUpdates/updates.adoc
   paragraphs: 11
   updated_at: '2026-11-29'
@@ -863,7 +863,7 @@ files:
 - file: modules/data/guide/shared/querying/async.adoc
   blob_sha: 6faefd115a95bd7565c17b28e4f188ec14d56aee
   size: 1123
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/querying/async.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
@@ -887,7 +887,7 @@ files:
 - file: modules/data/guide/shared/querying/dto.adoc
   blob_sha: e487d44e8251318cea96722c1be2bd2aee69bb32
   size: 917
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/querying/dto.adoc
   paragraphs: 8
   updated_at: '2026-11-29'
@@ -895,7 +895,7 @@ files:
 - file: modules/data/guide/shared/querying/explicitQueries.adoc
   blob_sha: 913e29156a612aba4d7d2450e518d3acee2bdee0
   size: 1630
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/querying/explicitQueries.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
@@ -903,7 +903,7 @@ files:
 - file: modules/data/guide/shared/querying/ordering.adoc
   blob_sha: d736d312d74fab1518b1f127cc37e788533789c1
   size: 492
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/querying/ordering.adoc
   paragraphs: 3
   updated_at: '2026-11-29'
@@ -919,7 +919,7 @@ files:
 - file: modules/data/guide/shared/querying/paginationHttp.adoc
   blob_sha: 2acc212c9504d40d9ba560238510ebd2711154dc
   size: 4990
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/querying/paginationHttp.adoc
   paragraphs: 21
   updated_at: '2026-11-29'
@@ -927,7 +927,7 @@ files:
 - file: modules/data/guide/shared/querying/projections.adoc
   blob_sha: 39ef5defb7139f38f5ccbe247442573d0e7b7fff
   size: 2062
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/querying/projections.adoc
   paragraphs: 13
   updated_at: '2026-11-29'
@@ -935,7 +935,7 @@ files:
 - file: modules/data/guide/shared/querying/reactive.adoc
   blob_sha: 9de7eff94d75705fd6a7fff2742a1fd9bd40a285
   size: 1379
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/querying/reactive.adoc
   paragraphs: 9
   updated_at: '2026-11-29'
@@ -943,7 +943,7 @@ files:
 - file: modules/data/guide/shared/querying/whereAnnotation.adoc
   blob_sha: a08550f4b386b9b2fdf31ba4f50ea025b58e510a
   size: 1562
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/querying/whereAnnotation.adoc
   paragraphs: 11
   updated_at: '2026-11-29'

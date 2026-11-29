@@ -15,7 +15,7 @@
 {"site":"redis","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"neo4j","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"cassandra","code":-1,"sha8":"","note":"not-snapshotted"}
-{"site":"data","code":-1,"sha8":"","note":"not-snapshotted"}
+{"site":"data","code":0,"sha8":"45963d42"}
 {"site":"r2dbc","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"coherence","code":-1,"sha8":"","note":"not-snapshotted"}
 {"site":"eclipsestore","code":-1,"sha8":"","note":"not-snapshotted"}

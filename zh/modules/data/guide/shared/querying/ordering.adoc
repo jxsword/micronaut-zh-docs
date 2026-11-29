@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Ordering](https://docs.micronaut.io/5.2.x/data/#data-ordering)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying/ordering.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: d736d312d74fab1518b1f127cc37e788533789c1  translated_at: 2026-11-29 -->
+
+可以在方法名末尾追加 `OrderBy*` 表达式来控制结果的排序：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="ordering", indent="0"]
+
+`OrderBy*` 表达式指向用于排序的属性名，并且可以选择性地追加 `Asc` 或 `Desc` 来控制升序或降序。多个条件可以通过 `And` 连接使用，例如 `findByTypeOrderByNameAndDate`。

@@ -1,0 +1,28 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Modifying Queries with @Where](https://docs.micronaut.io/5.2.x/data/#data-whereAnnotation)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying/whereAnnotation.adoc  upstream_commit: 032c4adff43c2282221c81a1d8ed0cc6a430da16  upstream_hash: a08550f4b386b9b2fdf31ba4f50ea025b58e510a  translated_at: 2026-11-29 -->
+
+你可以使用 ann:data.annotation.Where[] 注解，通过额外的查询条件来修改编译期生成的查询。
+
+这样的一个常见用例是实现软删除。例如，考虑以下声明了 `enabled` 属性的 `User` 实体：
+
+snippet::example.User[project-base="doc-examples/jdbc-example", source="main"]
+
+<1> ann:data.annotation.Where[] 注解用于声明所有查询都应包含 `enabled = true`，而 `@` 是查询别名的占位符。
+<2> 实体上存在 `enabled` 属性
+
+之后你就可以轻松地修改 `delete` 操作，使其改为发出更新。例如，考虑以下仓库实现：
+
+snippet::example.UserRepository[project-base="doc-examples/jdbc-example", source="main"]
+
+<1> 该接口扩展了 api:data.repository.CrudRepository[]
+<2> `deleteById` 被重写为通过将 `enabled` 设置为 false 来执行软删除。
+<3> 添加了一个额外的方法，以便在需要时使用显式查询返回已禁用的实体。
+
+对该实体执行的所有其他查询都会在查询语句中包含 `enabled = true`。
+
+也可以通过在仓库方法上标注 ann:data.annotation.Where[] 注解来覆盖实体上的 ann:data.annotation.Where[] 注解。
+此时 `findDisabled` 示例将变为：
+
+snippet::example.UserRepositoryWithWhere[project-base="doc-examples/jdbc-example", source="main"]
+
+如果你想从特定的仓库方法中移除 ann:data.annotation.Where[] 条件，可以使用 ann:data.annotation.IgnoreWhere[]。

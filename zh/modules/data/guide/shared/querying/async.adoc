@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Asynchronous Queries](https://docs.micronaut.io/5.2.x/data/#data-async)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying/async.adoc  upstream_commit: f06fa2bf6b50b644e48e121398fd8977ca6e7864  upstream_hash: 6faefd115a95bd7565c17b28e4f188ec14d56aee  translated_at: 2026-11-29 -->
+
+Micronaut Data 通过定义返回 `CompletionStage`、`CompletableFuture` 或 `Future` 的方法来支持异步查询执行。
+
+在异步执行的情况下，如果底层实现是阻塞式的，Micronaut Data 会使用 https://docs.micronaut.io/latest/guide/index.html#reactiveServer[已配置的 I/O 线程池]将查询执行调度到另一个线程上。
+
+以下是一个包含若干异步方法的示例：
+
+snippet::example.ProductRepository[project-base="doc-examples/hibernate-example", source="main",tags="async"]
+
+上面的示例定义了两个以 `CompletableFuture` 为返回类型的方法，你可以使用其 API 来组合查询操作：
+
+snippet::example.ProductRepositorySpec[project-base="doc-examples/hibernate-example"tags="async", indent="0"]
+
+NOTE: 对于 JPA，每个操作都会在自己的事务和会话中运行，因此需要注意获取正确的数据并避免游离（detached）对象。此外，对于更复杂的操作，编写使用单个会话的自定义代码可能更高效。

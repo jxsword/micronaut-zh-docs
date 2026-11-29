@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Accessing data](https://docs.micronaut.io/5.2.x/data/#data-dataUpdates)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/dataUpdates.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: fe74a46f1dda439196597f30795a401a2995fceb  translated_at: 2026-11-29 -->
+
+[[dataUpdates]]
+使用 Micronaut Data 接口执行读写操作有多种方式：
+
+- 扩展 <<repositories, 内置仓库接口>> 之一
+- 使用 <<criteria, criteria 查询命名约定>> 简单地定义一个新方法
+- 使用 ann:data.annotation.Query[] 注解定义带自定义查询的新方法

@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – DTO Projections](https://docs.micronaut.io/5.2.x/data/#data-dto)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/querying/dto.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: e487d44e8251318cea96722c1be2bd2aee69bb32  translated_at: 2026-11-29 -->
+
+如果返回类型标注了 `@Introspected`，Micronaut Data 支持免反射的数据传输对象（DTO）投影。
+
+例如，如果你想在一个名为 `Book` 的实体上进行投影，可以按如下方式定义一个 DTO：
+
+snippet::example.BookDTO[project-base="doc-examples/hibernate-example", source="main", indent="0"]
+
+DTO 应包含与你希望投影的属性名相匹配的属性（在本例中为 `title` 和 `pages`）。如果有任何属性不匹配，则会发生编译错误。
+
+然后你可以将 DTO 对象用作查询方法的返回类型：
+
+snippet::example.BookRepository[project-base="doc-examples/hibernate-example", source="main", tags="dto", indent="0"]
+
+Micronaut Data 会优化查询，只从数据库中选择必要的属性。
+
+NOTE: 你可以使用 ann:data.annotation.NamingStrategy[] 注解来覆盖默认的命名策略。
