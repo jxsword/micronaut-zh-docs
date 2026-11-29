@@ -1,8 +1,25 @@
 # 交接文档（handoff-latest）
 
-> 更新：2026-11-29 ｜ 会话：M4.2 会话 2（总会话 6）——**DATA-02…04 三批收口（data 35/129）**｜ 下一会话任务：**DATA-05…13（data 剩余 94 条目），随后 sql+liquibase+flyway 组**（启动提示词见 `docs/新会话启动提示词.md`）
+> 更新：2026-11-29 ｜ 会话：M4.2 会话 6 续（总会话 6）——**DR-008 + DATA-05…13 九批接力，data 全模块收口（129/129 = 100%）**｜ 下一会话任务：**sql+liquibase+flyway 组开工**，随后 mongodb+redis+neo4j+cassandra 组（启动提示词见 `docs/新会话启动提示词.md`）
 
-## 已完成清单（M4.2 会话 2，全部随收尾提交入库）
+## 已完成清单（M4.2 会话 6 续，DATA-05…13 + data 收口，全部随收尾提交入库）
+
+| 工作单元 | 说明 |
+|---|---|
+| DR-008（e96bf3f） | 按用户新全局约定取消人工熔断阈值（DR-007 → 已替代）：依赖 ZCode 自动压缩连续跑完任务，交接仅在里程碑/用户要求；翻译计划 v1.3（§5.1 一批一会话旧口径废止 / §9 / §10 / 附录 C R5）；提示词改模板/实例分离 |
+| 阶段 1 渲染补做 | DATA-02…04 十新页上线（failureCount 0）；**发现并修复 entityEvents 锚漏注入**（DATA-03 报告与实际不符——实测结论 25）；DATA-03 报告已修正；实测结论 25 = 锚注入以译文文件实核 + 悬空计数守恒口径 |
+| DATA-05（26a7763） | 11 文件（143 段）；首行注入 5 锚 + 回溯补注入 projections/dto（双侧同步）；自查拦 recoverableTransactions 生成期丢段五大节 |
+| DATA-06（7799238） | 10 文件（207 段）；首行注入 5 锚消解 buildConfig/introduction 悬空 3 条；⑦ 拦 URL 占位符紧跟 CJK（「够https」）——URL 占位符前补空格入自查清单 |
+| DATA-07（096cadc） | 14 文件（136 段）；首行注入 4 锚（dbcExplicitQueriesPagination 消解 DATA-01 三处引用的开局大债）；③ 工厂 1 处 |
+| DATA-08（d2e69f9） | 3 文件（168 段，sqlGeospatial 101 占位 470 行 6 厂商）；预注入 2 锚；邻接拦 SRID 括号模式 7 处；④ SQL Server 标题括注；**备案 validate→mark-current 流水时序失误一次**（账本先核销门禁后补全复验一致——教训：mark-current 前显式确认 validate 全绿） |
+| DATA-09（aaf0ba5） | 6 文件（201 段，sqlVectorType 97 占位）；预注入 3 锚；邻接拦 9 处；**备案 heredoc 直写违规一次**（hook 漏网，内容复验正确，后续严格 Write/Edit） |
+| DATA-10（5ef511e） | 14 文件（199 段）；首行注入 6 锚消解 buildConfig 悬空 4 条 + whatsNew 预注入 2 锚 |
+| DATA-11（e2d8e56） | 17 文件（192 段，最大批次）；首行注入 8 锚；**基建修复：validate ③ en 匹配改词边界**（satisfactory⊃factory 子串误报实证；pytest 32 用例冒烟 + 4 既有文件回归无差）；③ reactive 真缺陷 1 处 |
+| DATA-12（58bfea4） | 13 文件（166 段）；首行注入 11 锚；whatsNew 版本史 16 节（④ 版本标题加「版本」后缀 ×15；③ 可空性注解连续子串） |
+| DATA-13（fa1ede6） | 6 文件（102 段，收官批）；`[[breaks]]` 消解 DATA-01 开局注入债最后一条；**data 129/129 = 100%** |
+| data 收口 | 收口渲染 failureCount 0、**data.html 悬空 href 归零**（前 4 条回溯注入补救：pagination/cursored-pagination/otherRepositoryVariations/azureCosmosCriteriaSpecifications——已译页互引缺锚为收口必查项）；missingPage 0、部分译文横幅消失；HTTP 9 页全 200；progress data 100.0% / core 388 全绿 |
+
+## 已完成清单（M4.2 会话 2，保留供追溯）
 
 | 工作单元 | 说明 |
 |---|---|
@@ -57,15 +74,15 @@
 | 渲染上线 | security.html（SEC-01 片段，55/144 渲染）0 真实失败；id="login"/"authenticationProviders"/"secured" 与对应 href 闭环实测通过；core/micrometer/validation 页无回归；**render 门禁修复（ca0c0f8）**：部分翻译模块不再硬拦 CI（missingPage 警告+诚实导航+部分译文提示），deploy-pages 曾被 8 条「zh 镜像缺失」拦死 |
 | 图片体量复测 | security 单模块 resources 5.9MB（不含 .sketch）；71 模块外推 <300MB 结论维持，**git-lfs 不启用** |
 
-## 状态快照（2026-11-29，M4.2 会话 2 收尾）
+## 状态快照（2026-11-29，M4.2 会话 6 续收尾）
 
-- 分支 main，P0 层 7 模块 100%（tag v1.1 已推送）+ **M4.2 data 35/129（DATA-01…04 收口，本会话 +25 条目）**；glossary modules.terms **30 条**（micrometer 2、validation 1、security 15、tracing 6、session 1、data 4）
-- modules.json：P1 17 模块 repo/branch/batch_prefix 已全部补填；**仅 data 有账本**（manifests/data.yml），其余 16 模块快照随各批次开工落地
-- data 剩余 9 批（DATA-05…13，94 条目）：DATA-05(11 文件 2928 词) 起步；悬空 href 17 条为未译页目标（批内 5 锚 + DATA-02 3 锚 + DATA-04 2 锚已闭环，validation 回溯注入 1 处），随 DATA-05…13 消解
-- 聚合站 8 页 + landing 维持 failureCount 0（本会话未渲染，data.html 未重生成——DATA-02…04 的 10 个新译页尚未上线，下一会话渲染冒烟时一并核对）；core overloads 未入 toc 缺口维持备案（实测结论 18）
-- 下一会话首要：**DATA-05…13 逐批推进**（预计 3–4 个批次会话）；随后 sql+liquibase+flyway 组（快照 @ 各自 5.2.x 开工）
+- 分支 main，**data 全模块 129/129 = 100%**（13 批，tag 待 M4.2 全 17 模块 100% 后统一打 v1.2）+ P0 层 7 模块 100%（v1.1）；glossary modules.terms 30 条（data 分节 4 条，DATA-02…13 零新术语）
+- **data.html 悬空 href = 0（归零）**；failureCount 0、missingPage 0、「部分译文」横幅消失；HTTP 9 页全 200；progress data 100.0% / core 388 全绿
+- modules.json：P1 17 模块 repo/branch/batch_prefix 已补填；**仅 data 有账本**，sql/liquibase/flyway 等其余 16 模块快照随组开工落地（sql @ 5.2.x 7b00646a / liquibase 4c9bfe13 / flyway 5eec8522）
+- 预存在噪音备案不变：core overloads.adoc 未入 toc 渲染缺口（实测结论 18）；render 重复自动 id 噪音
+- 下一会话首要：**sql+liquibase+flyway 组**（快照 ×3 → inventory 切批 → 逐批翻译）；随后 mongodb+redis+neo4j+cassandra 组 → coherence+eclipsestore（eclipsestore ref=2.1.x）→ messaging 6 模块
 
-## 实测结论（M4.0 结论 1–7 + M4.1 会话 1 结论 8–10 + 会话 2 结论 12–14 + 会话 3 结论 15–17 + 会话 4 结论 18–19 + 会话 6 结论 22–23，继承 M3 结论 1–8 与 B01–B32 全部结论）
+## 实测结论（M4.0 结论 1–7 + M4.1 会话 1 结论 8–10 + 会话 2 结论 12–14 + 会话 3 结论 15–17 + 会话 4 结论 18–19 + 会话 6 结论 22–27，继承 M3 结论 1–8 与 B01–B32 全部结论）
 
 1. **dest 前缀约定**：`--manifest manifests/<site>.yml` ⇔ `source/modules/<site>/` ⇔ `zh/modules/<site>/` ⇔ 账本 file 字段 `modules/<site>/…` ⇔ 页 `<site>.html` ⇔ 锚 `<site>-<basename>`——全部由 manifest 文件名 stem 一一推导，无第二处配置。
 2. **模块结构同构性**：micrometer/validation 与 core 完全同构（guide/toc.yml + 嵌套 dict + title 键），segment/protect/validate/assemble/inventory 零改动复用成立；但**源文件可能是纯导读页**（metricsAndReporters.adoc 仅标题+一段，21 个 reporter 各为独立页）——切批后先 cat 源文件确认边界，勿按文件名推测内容。
@@ -92,16 +109,17 @@
 23. **占位符计数比对是译丢段的 fastest 定位手段**（DATA-04 exceptions 实测）：初稿漏译整节时 restore 门禁会拦，但报错只给文件不给位置——`diff <(grep -o '{{PROTECTED_…}}' protected.txt | sort | uniq -c) <(同 translated.txt)` 直接列出缺失占位符及其出现次数，节名可由缺失占位符的上下文秒判。已固化为 DATA 批次初稿自查三件套：grep `}}（` 邻接 + 占位符计数比对 + restore 门禁兜底。
 24. **【已废止 → DR-008】会话熔断折算口径（DR-007，M4.2 会话 6 校准）**：~~熔断线 = 上下文窗口 × 75%，按批次折算达 ~70 万触发~~——DR-008 取消人工熔断（依赖 ZCode 自动压缩，交接仅在里程碑/用户要求）。**保留价值的部分**：折算系数仍可作进度估算参考——固定开工开销 ≈4–5 万（通读清单+周检）+ 每批次边际 ≈5 万（会话 6 实测 19.9 万拆分）；每批 push 降丢工作风险的做法保留；长会话抗压缩三保障（批次报告落盘 / handoff 滚动追加 / 账本唯一状态源）升级为常态机制——自动压缩发生后重读 handoff + 最新批次报告即可续接。
 25. **锚预注入必须以译文文件实际内容核验，不可只记批次报告**（会话 6 阶段 1 渲染冒烟发现）：DATA-03 批次报告写「预注入 [[upserts]]/[[entityEvents]] 2 处」但 entityEvents-translated.txt 首行实际漏注入——报告先写了、操作漏了，渲染冒烟 `id="entityEvents"` 缺失才暴露。教训：批次报告的锚注入清单与译文文件是两处状态，**收尾时以 `head -1 <translated>.txt` 逐锚核验**（已入 DATA 批次收尾动作）；渲染冒烟的 id 闭环核对（grep id=）是最后兜底。悬空 href 计数守恒口径：旧债消解 − N 与新译文新增引用 + M 分开记录（本会话 17 − 5 + 5 = 22，非「22→17」单调递减）。
+26. **validate ③ en 匹配必须词边界**（DATA-11 实测修复）：check_terms 原为纯子串 `en in src_prose`，satisfactory ⊃ factory 触发误报（mongoNaming，散文无 factory 语义且无自然落点）——改为 `re.search(rf"\b{en}\b", src_prose)`（py_compile + pytest validate/term 32 用例冒烟 + 4 既有文件复验无回归）。同批关联实测：③ 的 zh 命中仍为连续子串（「可空性（nullability）注解」被括注分隔不算命中，须「可空性注解」连续出现——括注应放译名之后）。
+27. **已译页互引缺锚是模块收口必查项**（data 收口渲染实测）：悬空 href 收口前余 4 条（pagination/cursored-pagination/otherRepositoryVariations/azureCosmosCriteriaSpecifications）——全部为「目标页已译但译出当时无引用者、后续批次新引用出现后未回溯注入」；单批视角的「无引用不注入」在收口视角必然产生余债，**收口渲染的悬空清单必须逐条回溯注入清零**（回溯注入先例累计 10 次）。mark-current 前必须显式确认 validate 全绿（DATA-08 流水时序失误备案）。
 
-## 待办（下一会话：DATA-05…13，随后 sql+liquibase+flyway 组）
+## 待办（下一会话：sql+liquibase+flyway 组，随后 mongodb 组）
 
-1. **DATA-05…13 逐批推进**（data 账本 94 条目剩余）：每批七步流程；批内引用目标先行 grep zh/ 与悬空清单确定锚注入集（首行注入批内目标 + 预注入被批外引用的目标 + 回溯补注入批外已译目标）；**单会话连续推进跑完任务（不设人工熔断，DR-008），不设批次数上限，每批收尾 squash commit + 报告 + push**；data 全模块收口跑 render + 回归差异穷举核对（实测结论 18/21/22 口径）。
-2. **data 批次后续注意**：DATA-05 的 dbc/jdbc 与 DATA-06 r2dbc 组有大量 JPA/SQL 术语（已收 4 条 data 术语，滚动写回）；`api:data.*[]` / `ann:*[]` 宏路径与 dependency 行 groupId 会触发 ③（实测结论 19 口径：散文落术语兜底——criteriaExecuteUpdate/Delete 的「仓库接口」为先例）；**初稿自查三件套**：grep `}}（` 邻接 + 占位符计数比对（DATA-04 exceptions 译丢整节靠此定位）+ 逐节核对 restore 门禁兜底。
-3. **sql+liquibase+flyway 组**（data 收口后）：快照 @ 各自 5.2.x（7b00646a / 4c9bfe13 / 5eec8522）→ inventory（SQL 29 adoc / LIQUIBASE 7 / FLYWAY 10）→ 逐批翻译。
-4. **其余组顺序**：mongodb+redis+neo4j+cassandra（快照各单批量小）→ coherence+eclipsestore（eclipsestore **ref=2.1.x**，账本/快照命令勿用默认分支）→ messaging 6 模块（kafka ref=6.3.x / pulsar 3.2.x / mqtt 4.2.x 默认分支口径见批次报告前置表）。
-5. **M4.2 收口**：17 模块 100% 后 progress 全绿 → 看板收口 → **tag v1.2**（层间收尾主动产出交接并建议开新会话——纪律 9）。
-6. **周检例行**：`bash scripts/check_all.sh`（8 模块有账本）；检出变更开 issue `[upstream-sync][<site>] <sha>`；core 增量复译优先于模块新批次（DR-006 §6），同会话不混排。
-7. 届时单独决策（DR-007 起）：5.3.x 基线切换、guides 二期、Maven/Platform 外链、configuration-reference、render 重复自动 id 噪音、core overloads 未入 toc 缺口（实测结论 18 备案）。
+1. **sql+liquibase+flyway 组开工**：快照 ×3（`sync_upstream.py --repo micronaut-projects/micronaut-sql --doc-root src/main/docs --manifest manifests/sql.yml --ref 5.2.x`，liquibase/flyway 同理 @ 4c9bfe13 / 5eec8522）→ 首检（0 壳/白名单外告警）→ `--collect-commits` 批次首日 → inventory 切批（SQL 29 adoc / LIQUIBASE 7 / FLYWAY 10，预估词数开工实测）→ 逐批七步全流程（SOP 同 data：自查三件套 + 锚注入三口径 + 每批收尾 squash commit+报告+push）。
+2. **跨模块 ⑤ 注意**：sql 组散文涉及 data 组术语（JPA/SQL 通用），validate ③ 扫描集 = 通用 + sql 模块术语——data 的 4 条 data 术语不进 sql 扫描集（模块作用域隔离，B22 教训）；新术语写回 glossary modules.sql 分节。
+3. **其余组顺序**：mongodb+redis+neo4j+cassandra（快照各单批量小，mongodb 实仓=micronaut-mongodb）→ coherence+eclipsestore（**eclipsestore ref=2.1.x**，勿用默认分支）→ messaging 6 模块（kafka 6.3.x / pulsar 3.2.x / mqtt 4.2.x 默认分支口径见批次报告前置表）。
+4. **M4.2 收口**：17 模块 100% 后 progress 全绿 → 看板收口 → **tag v1.2**（层间收尾主动产出交接并建议开新会话——纪律 9）。
+5. **周检例行**：`bash scripts/check_all.sh`（data 收口后仍 8 模块有账本）；检出变更开 issue `[upstream-sync][<site>] <sha>`；core 增量复译优先于模块新批次（DR-006 §6），同会话不混排。
+6. 届时单独决策（DR-009 起）：5.3.x 基线切换、guides 二期、Maven/Platform 外链、configuration-reference、render 重复自动 id 噪音、core overloads 未入 toc 缺口（实测结论 18 备案）。
 
 ## 调试经验与坑位（M4.1 会话 1 增补 24–25，继承 1–23）
 

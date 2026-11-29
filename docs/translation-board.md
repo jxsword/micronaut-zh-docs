@@ -96,6 +96,11 @@
   - **DATA-03（4 文件）**：2861 非代码词（upserts.adoc 70 段为 data 前 5 大文件）；validate 4/4 首轮全绿零缺陷；锚预注入 2 处（upserts/entityEvents，防 DATA-06/12 引用页回溯债）；**upsert 保留英文不译**（业界通用操作名）。
   - **DATA-04（10 文件）**：3196 非代码词；restore 首轮拦 exceptions 译丢整节（按占位符计数比对定位）；邻接自查拦 6 处；③ 拦 2 处宏路径 repository 按实测结论 19 散文落词；**首行注入 5 锚**（transactions/criteriaSpecifications 消解 DATA-01 悬空 2 条，悬空 19→17）+ **节级 [[_pagination]] 自页内闭环**（实测结论 22）+ 回溯补注入 [[validation]]（先例第 4 次）。
   - 会话 3 批合计 +25 条目，data 进度 **35/129**；悬空 href 22→17；validate 全绿零豁免新增；详见 reports/batch-DATA-02/03/04.md。
+- **M4.2 会话 6 续（2026-11-29，DR-008 + DATA-05…13 连续推进，data 收口）**：
+  - **DR-008（决策）**：按用户新全局约定取消人工熔断阈值（替代 DR-007），上下文接续依赖 ZCode 自动压缩，会话连续跑完任务——本会话单会话连续完成 9 个批次 + data 收口，验证了该口径。
+  - **DATA-05…13 九批接力**（26a7763→fa1ede6）：每批七步全流程 + 自查三件套（邻接 grep + 占位符计数比对 + restore 兜底，六批次连续生效拦下 4 处生成期丢段/16 处邻接违规）；③ 宏路径触发散文落词 ×6；④ 版本标题加「版本」后缀 ×15（whatsNew 版本史 16 节）；**validate ③ en 匹配改词边界**（satisfactory⊃factory 子串误报实证，pytest 32 用例冒烟）。
+  - **data 全模块收口**：**129/129 = 100%**（anchor 首行注入 31 + 预注入 8 + 回溯补注入 10 处，先例累计 10 次）；DATA-01 开局 22 条注入债全部消解；**data.html 悬空 href 归零**（收口渲染前 4 条回溯注入补救：pagination/cursored-pagination/otherRepositoryVariations/azureCosmosCriteriaSpecifications——已译页互引缺锚的收口必查项）；failureCount 0、missingPage 0、「部分译文」横幅消失（128 片段全渲染）；HTTP 9 页全 200；progress data 100.0% / core 388 条目全绿。
+  - **下一组**：sql+liquibase+flyway（快照 @ 各自 5.2.x：7b00646a / 4c9bfe13 / 5eec8522）→ 后续 mongodb+redis+neo4j+cassandra → coherence+eclipsestore（ref 2.1.x）→ messaging 6 模块。
 
 ## 批次状态明细
 
