@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Consumer](https://docs.micronaut.io/5.2.x/nats/#nats-js_consumer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/jetstream/streams/js_consumer.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: ec3d7fa6050c6c655f96cd5ce6a7fcf5855f4bff  translated_at: 2026-11-29 -->
+
+消费者（consumer）是 stream 的有状态视图。它充当客户端消费 stream 中消息子集的接口，并跟踪哪些消息已被客户端投递与确认。
+
+与 core NATS 对消息只提供「至多一次」投递保证不同，消费者可以提供「至少一次」投递保证。这通过两者的结合实现：发布的消息持久化到 stream，同时消费者在客户端接收并处理每条消息时跟踪其投递与确认。JetStream 消费者支持多种确认类型与多种确认策略。它们会自动重投未被确认（或被 nack）的消息，直至用户指定的最大投递尝试次数（消息达到该上限时会发出一条 advisory）。
+
+消费者可以是推模式——消息投递到指定主题（subject）；也可以是拉模式——客户端按需请求一批消息。用哪种消费者取决于用例：客户端应用需要自己对 stream 中的消息做单独重放时，通常用「有序推消费者」；需要处理消息并方便地水平扩展时，用「拉消费者」。
+
+除推/拉的选择外，消费者还可以是 ephemeral 或 durable。创建消费者时在 Durable 字段显式设置了名称即为 durable，否则视为 ephemeral。两者的行为完全一致，区别在于 ephemeral 会在一段时间不活动后被自动清理（删除）——具体是无订阅绑定到该消费者时。默认情况下，durable 即使有不活动期也会保留（除非显式设置了 InactiveThreshold）。

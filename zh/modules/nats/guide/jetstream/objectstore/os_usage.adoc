@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Usage](https://docs.micronaut.io/5.2.x/nats/#nats-os_usage)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/jetstream/objectstore/os_usage.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 43c07a92b8e3b1eaf9ffa4bdc8a00144db77b8bc  translated_at: 2026-11-29 -->
+
+Nats.io 提供 link:{apinats}/io/nats/client/api/ObjectStore.html[ObjectStore] 接口用于对象存储的使用。
+
+要使用它，只需按如下方式注入你的对象存储：
+
+snippet::io.micronaut.nats.docs.jetstream.os.ObjectStoreHolder[tags="imports,clazz", indent=0, project-base="docs-examples/example"]
+
+<1> 通过 ann:nats.jetstream.annotation.ObjectStore[] 注解直接注入对象存储。

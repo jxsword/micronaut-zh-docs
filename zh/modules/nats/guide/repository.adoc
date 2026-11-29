@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Repository](https://docs.micronaut.io/5.2.x/nats/#nats-repository)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/repository.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: f10e226dd6738bf53249fb9cae8bb07bf715b274  translated_at: 2026-11-29 -->
+
+你可以在以下仓库找到本项目的源代码：
+
+https://github.com/{githubSlug}[https://github.com/{githubSlug}]

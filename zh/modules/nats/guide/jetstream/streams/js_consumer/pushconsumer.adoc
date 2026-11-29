@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Push based](https://docs.micronaut.io/5.2.x/nats/#nats-pushconsumer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/jetstream/streams/js_consumer/pushconsumer.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: a920e15addffa7f824755be8e4fb28f7a99ba6f4  translated_at: 2026-11-29 -->
+
+推消费者由服务端控制并向客户端发送消息。可以根据你的用例将其设为 durable 或 ephemeral。
+
+推消费者与已知的 `@NatsListener` 非常相似。看一个快速示例。
+
+snippet::io.micronaut.nats.docs.jetstream.ProductListener[tags="imports,clazz",project-base="docs-examples/example"]
+
+<1> 该类需要标注 ann:configuration.nats.jetstream.annotation.JetstreamListener[]。
+<2> ann:configuration.nats.jetstream.annotation.PushConsumer[] 配置要监听的 stream（`value`）与 `subject`。可以使用 link:{apinats}/io/nats/client/SubscribeOptions.html[SubscribeOptions] 与 link:{apinats}io/nats/client/PushSubscribeOptions.html[PushSubscribeOptions] 的所有已知值，例如 `durable`。
+
+TIP: 要用单个消费者消费 stream 的多个主题，使用 `filterSubjects`，例如 `@PushConsumer(value = "events", durable = "orders-and-payments", filterSubjects = {"events.orders.>", "events.payments.>"})`。使用 `filterSubjects` 时 `subject` 是可选的；若设置，必须是其过滤主题之一。单值的 `filterSubject` 已弃用。

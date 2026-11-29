@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Object Store (Experimental)](https://docs.micronaut.io/5.2.x/nats/#nats-objectstore)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/jetstream/objectstore.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 3f10a24d7cc58f85c677cccce9c42ec838fac41d  translated_at: 2026-11-29 -->
+
+WARNING: 实验性预览
+
+对象存储允许你通过分块机制存储任意（即大型）大小的数据，例如存储与取回任意大小的文件（即对象）——把文件与路径和文件名（即键）关联。你从 JetStream 上下文获取 ObjectStoreManager 对象。
+

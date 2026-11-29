@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Pull based](https://docs.micronaut.io/5.2.x/nats/#nats-pullconsumer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/jetstream/streams/js_consumer/pullconsumer.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: e31c0857f8cae6e99efe5c7fb7dc5b1174041dba  translated_at: 2026-11-29 -->
+
+拉消费者允许你控制服务端何时向客户端发送消息。
+
+要创建新的拉订阅，需要注入 api:nats.jetstream.PullConsumerRegistry[]。
+
+看一个快速示例。
+
+snippet::io.micronaut.nats.docs.jetstream.PullConsumerHelper[tags="imports,clazz", indent=0, project-base="docs-examples/example"]
+
+<1> 创建新的拉订阅需要注入 api:nats.jetstream.PullConsumerRegistry[]。
+<2> 用要订阅的 `subjects` 与必要的 link:{apinats}/io/nats/client/PullSubscribeOptions.html[PullSubscribeOptions] 创建新的 link:{apinats}/io/nats/client/JetStreamSubscription.html[JetStreamSubscription]。
+<3> 从该订阅获取消息。
+<4> 确认取到的消息。

@@ -1,0 +1,52 @@
+# > 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – NATS](https://docs.micronaut.io/5.2.x/nats/#nats-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/nats/guide/toc.yml  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 6e3561d80891dfd415484e74f8d4de7f3a47e79e  translated_at: 2026-11-29 -->
+
+introduction: 介绍
+releaseHistory: 发布历史
+cli: 使用 Micronaut CLI
+quickStart: NATS 快速开始
+config: 配置连接
+producer:
+  title: NATS 生产者
+  producerMethods:
+    title: 定义 @NatsClient 方法
+    producerParameters:
+      title: 发布参数
+      producerSubject: 主题（Subject）
+      producerHeaders: 头
+      producerBody: 消息体
+consumer:
+  title: NATS 消费者
+  consumerMethods:
+    title: 定义 @NatsListener 方法
+    consumerParameters:
+      title: 消费者参数
+      consumerSubject: 主题（Subject）
+      consumerHeaders: 头
+      consumerTypes: Nats 类型
+      consumerBody: 消息体
+      consumerCustom: 自定义参数绑定
+rpc: Request-Reply（RPC）
+serdes:
+  title: 消息序列化/反序列化（SerDes）
+  custom: 自定义 SerDes
+health: NATS 健康指示器
+jetstream:
+  title: Jetstream
+  streams:
+    title: Streams
+    configuration: 配置
+    js_producer: 生产者
+    js_consumer:
+      title: 消费者
+      pushconsumer: 推模式
+      pullconsumer: 拉模式
+  keyvalue:
+    title: 键/值存储
+    kv_configuration: 配置
+    usage: 用法
+  objectstore:
+    title: 对象存储（实验性）
+    os_configuration: 配置
+    os_usage: 用法
+repository: 仓库

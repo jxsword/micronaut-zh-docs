@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Producer](https://docs.micronaut.io/5.2.x/nats/#nats-js_producer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/jetstream/streams/js_producer.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 868cb06f82ca3bb4af7c00ac16b455448ca2ce19  translated_at: 2026-11-29 -->
+
+快速开始中的示例展示了用 ann:nats.jetstream.annotation.JetstreamClient[] 注解自动实现接口的简单定义。
+
+不过，驱动 `@JetstreamClient` 的实现（由 api:nats.jetstream.intercept.JetStreamIntroductionAdvice[] 类定义）非常灵活，为定义 Jetstream 客户端提供了一系列选项。
+
+`@JetstreamClient` 扩展了默认的 `@NatsClient` 并基于相同的方法。
+因此你仍然可以使用已知的全部头与主题（subject）功能。
+
+
+`@JetstreamClient` 对要发布的选项有一项特殊扩展。
+
+snippet::io.micronaut.nats.docs.jetstream.ProductClient[tags="imports,clazz", indent=0, project-base="docs-examples/example"]
+
+<1> 使用 link:{apinats}/io/nats/client/PublishOptions.html[PublishOptions] 可以为经 jetstream 发布消息定义额外选项。你还可以获取代表启用 JetStream 的服务器确认的 link:{apinats}/io/nats/client/api/PublishAck.html[PublishAck] 对象。

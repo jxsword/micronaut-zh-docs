@@ -1,0 +1,27 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Key/Value Store](https://docs.micronaut.io/5.2.x/nats/#nats-keyvalue)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/jetstream/keyvalue.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: c23038206250b7a23424a9320947d7e4669d0cc9  translated_at: 2026-11-29 -->
+
+JetStream——NATS 的持久化层——不仅提供与「流式」相关的高服务质量与特性，还支持一些消息系统中没有的功能。
+
+其中之一是键/值（Key/Value）存储功能，它允许客户端应用创建「bucket」并用作即时一致的持久化关联数组。
+
+你可以用 KV bucket 执行即时一致键/值存储的典型操作：
+
+- put：把值关联到键
+- get：取出与键关联的值
+- delete：清空与键关联的任何值
+- purge：清空所有键关联的所有值
+- create：仅当该键当前没有关联值时才把值关联到键（即比较 null 后设置）
+- update：对键的值做比较并设置（即 compare-and-swap）
+- keys：获取所有键（及其关联值或操作）的副本
+
+你可以为 bucket 设置限制，例如：
+- bucket 的最大大小
+- 任何单个值的最大大小
+- TTL：存储保留值多久
+
+最后，你甚至可以做通常键/值存储做不到的事情：
+
+- watch：监视某个键上发生的变化，类似于订阅（发布/订阅意义上的）该键：watcher 会实时收到因对该键的 put 或 delete 操作而产生的更新
+- watch all：监视 bucket 中所有键上发生的全部变化
+- history：取回每个键随时间关联的值（及删除操作）的历史（默认 bucket 的 history 设为 1，即只保存最新值/操作）

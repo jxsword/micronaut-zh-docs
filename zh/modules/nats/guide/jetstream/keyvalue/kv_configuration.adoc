@@ -1,0 +1,62 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Configuration](https://docs.micronaut.io/5.2.x/nats/#nats-kv_configuration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/jetstream/keyvalue/kv_configuration.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: e3e8ea929b188e0e5576028e8273cf3ed28bbb10  translated_at: 2026-11-29 -->
+
+link:{apinats}/io/nats/client/JetStreamOptions.Builder.html[JetStreamOptions.Builder] 与 link:{apinats}/io/nats/client/api/KeyValueConfiguration.Builder.html[KeyValueConfiguration.Builder] 上的所有属性都可以修改——通过配置或 link:{apimicronaut}context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 均可。
+
+键值配置可用的属性如下：
+
+include::{includedir}configurationProperties/io.micronaut.nats.connect.NatsConnectionFactoryConfig$JetStreamConfiguration$KeyValueConfiguration.adoc[]
+
+include::{includedir}configurationProperties/io.nats.client.api.KeyValueConfiguration$Builder.adoc[]
+
+键值的简单配置示例：
+
+[configuration]
+----
+nats:
+  default:
+    jetstream:
+      keyvalue:
+        examplebucket:
+          storage-type: Memory
+          max-history-per-key: 5
+----
+
+
+压缩、元数据、放置与重新发布可以像 streams 一样配置：
+
+[configuration]
+----
+nats:
+  default:
+    jetstream:
+      keyvalue:
+        examplebucket:
+          compression: true
+          metadata:
+            owner: team-a
+          placement:
+            cluster: east
+          republish:
+            source: "$KV.examplebucket.>"
+            destination: "changes.examplebucket.>"
+----
+
+bucket 也可以镜像另一个 bucket，或从其他 bucket 获取来源。名称指 bucket，底层 stream 的 `KV_` 前缀会自动添加。
+
+[configuration]
+----
+nats:
+  default:
+    jetstream:
+      keyvalue:
+        examplebucket-mirror:
+          mirror:
+            name: examplebucket
+        aggregated-bucket:
+          sources:
+            - name: examplebucket
+            - name: otherbucket
+----
+
+NOTE: 条目被镜像进 `KV_<mirror bucket>` stream 时保留源 bucket 的主题，因此通过镜像 bucket 名称读取它们不会返回内容。应改为通过源 bucket 读取；镜像被允许响应这些读取（mirror direct）。
