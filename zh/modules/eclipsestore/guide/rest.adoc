@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – REST API](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-rest)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/rest.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 5b05f5341ee5acfcf2ad5118c34450ed3021a0e1  translated_at: 2026-11-29 -->
+
+EclipseStore Storage 不是带有管理工具的典型数据库服务器，它是嵌入应用运行的纯 Java 持久化引擎。
+开发 EclipseStore 应用时，能够检查当前存储中的实体图会很有用。
+
+`micronaut-eclipsestore-rest` 库从 Micronaut 应用内部暴露了 https://docs.eclipsestore.io/manual/storage/rest-interface/rest-api.html[EclipseStore REST API]。

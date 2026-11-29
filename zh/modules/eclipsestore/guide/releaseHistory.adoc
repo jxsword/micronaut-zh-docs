@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Release History](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/releaseHistory.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 27a32c8d794821198b94792d5480f7985d5dce77  translated_at: 2026-11-29 -->
+
+本项目的版本发布列表（含发行说明）见：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]

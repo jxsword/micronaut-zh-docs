@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Metrics](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-eclipsestoreMetrics)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/eclipsestoreMetrics.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 3ee1a7c0443eee4ad1a9111dfa338e9d4f4e41f0  translated_at: 2026-11-29 -->
+
+可以通过启用 https://micronaut-projects.github.io/micronaut-micrometer/latest/guide[Micrometer Metrics] 来开启 EclipseStore 指标收集。
+
+如果不想收集 EclipseStore 指标，可以在 `application.yml` 中将 `micronaut.metrics.binders.eclipsestore.enabled` 设为 `false`。

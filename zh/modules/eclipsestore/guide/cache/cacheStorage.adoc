@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Cache Storage](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-cacheStorage)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/cache/cacheStorage.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 77350ad5f5176184fa109977daefeb5b4be73b71  translated_at: 2026-11-29 -->
+
+如果需要跨重启持久化的缓存，可以用 Storage Manager 为 EclipseStore 缓存提供后备存储。
+
+[configuration]
+.src/main/resources/application.yml
+----
+include::test-suite/src/test/resources/application-cachepersist.yml[]
+----
+
+<1> 定义一个名为 `backing` 的存储管理器
+<2> 定义一个名为 `counter` 的缓存，存储 String 键与 Long 值
+<3> 配置缓存使用 `backing` 存储管理器
+
+上例中的缓存随后将跨重启持久化。

@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Storage](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-storage)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/storage.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: ecb32fc814696977868c9a05dc834f946b6744c1  translated_at: 2026-11-29 -->
+
+下面的示例展示如何为该仓库创建实现：
+
+snippet::io.micronaut.eclipsestore.docs.CustomerRepository[]

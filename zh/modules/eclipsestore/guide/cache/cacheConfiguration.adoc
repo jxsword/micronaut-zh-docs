@@ -1,0 +1,24 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Cache Configuration](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-cacheConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/cache/cacheConfiguration.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: d820a677cc3d01fb7c65ea79d729d9717943f751  translated_at: 2026-11-29 -->
+
+要使用 EclipseStore 缓存抽象，必须声明对以下库的依赖：
+
+dependency:micronaut-eclipsestore-cache[groupId="io.micronaut.eclipsestore"]
+
+然后可以在应用中添加以下配置来定义缓存：
+
+[configuration]
+.src/main/resources/application.yml
+----
+include::test-suite/src/test/resources/application-cache.yml[]
+----
+
+<1> 定义一个名为 `counter` 的缓存，其键为 String、值为 Long。
+
+随后可通过以下方式使用该缓存：
+
+snippet::io.micronaut.eclipsestore.docs.CounterService[]
+
+<1> 使用 `counter` 缓存。
+<2> 该调用的结果会被缓存。
+<3> 设置计数器将使该键的缓存失效。

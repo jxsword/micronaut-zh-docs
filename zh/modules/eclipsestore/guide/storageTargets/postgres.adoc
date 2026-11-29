@@ -1,0 +1,55 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Postgres](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-postgres)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/storageTargets/postgres.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: aec07b1a5b58f8ba20fa1cc058a3f3f5135687af  translated_at: 2026-11-29 -->
+
+配置 https://docs.eclipsestore.io/manual/storage/storage-targets/sql-databases/postgresql.html[Postgres 存储目标] 需要定义 https://micronaut-projects.github.io/micronaut-sql/latest/guide/#jdbc[Postgres JDBC 数据源]。
+
+首先添加以下依赖：
+
+dependency:micronaut-jdbc-hikari[groupId=io.micronaut.sql,scope=runtime]
+
+dependency:postgresql[groupId=org.postgresql,scope=runtime]
+
+dependency:afs-sql[groupId=org.eclipse.store,scope=runtime]
+
+以下定义了一个名为 `default`、连接 Postgres 数据库的数据源：
+
+[configuration]
+----
+datasources:
+    default:
+        url: jdbc:postgresql://host:port/database
+        username: «user»
+        password: «password»
+        driverClassName: org.postgresql.Driver
+----
+
+随后可以按如下方式配置 Postgres 存储目标：
+
+[configuration]
+----
+eclipsestore:
+    postgres:
+        storage:
+            default:                               # <1>
+                table-name: eclipsestore            # <2>
+                root-class: com.example.model.Root # <3>
+----
+<1> 该 Storage Manager 的名称
+<2> 数据库中要使用的表名称
+<3> 要存储的对象图的根类
+
+存储管理器会先尝试查找与 Storage Manager 同名的 DataSource，找不到时再尝试查找未具名的 DataSource。
+
+如果需要使用不同名称的 DataSource，可通过 `datasource-name` 属性按如下方式配置。
+
+[configuration]
+----
+eclipsestore:
+    postgres:
+        storage:
+            backing:
+                table-name: eclipsestore
+                root-class: com.example.model.Root
+                datasource-name: default # <1>
+----
+<1> 要使用的 DataSource 的名称

@@ -1,0 +1,31 @@
+introduction:
+  title: Introduction
+releaseHistory: Release History
+breaks: Breaking Changes
+dependency: Dependency
+configuration: Configuration
+rootInstance: Root Instance
+annotations: Annotations
+storage:
+  title: Storage
+  storageWithStorageManager: StorageManager
+  storageWithStore: Working with Annotations
+storageTargets:
+  title: Storage Targets
+  postgres: Postgres
+  s3: S3
+  dynamodb: DynamoDB
+  blob: Blob
+cache:
+  title: Cache
+  cacheConfiguration: Cache Configuration
+  cacheStorage: Cache Storage
+eclipsestoreMetrics: Metrics
+storageHealth: Health
+rest:
+  title: REST API
+  restSetup: Enabling the REST API
+  restConfiguration: Configuration options
+  restGui: GUI
+repository: Repository
+

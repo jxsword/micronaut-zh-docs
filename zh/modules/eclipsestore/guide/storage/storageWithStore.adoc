@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Working with Annotations](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-storageWithStore)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/storage/storageWithStore.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 80f78ae3d3587c4d338520d3580cd8e3d408d774  translated_at: 2026-11-29 -->
+
+下面的示例展示如何创建一个利用 <<annotations, Micronaut EclipseStore 注解>> 简化对象存储的等价实现。
+
+snippet::io.micronaut.eclipsestore.docs.CustomerRepositoryStoreImpl[tags=clazz]
+
+<1> 你也可以注入 api:eclipsestore.RootProvider[] 实例来便捷地访问 EclipseStore 根实例。如果 Micronaut 应用只有一个 EclipseStore 实例，注入它无需指定名称限定符。
+<2> https://docs.eclipsestore.io/manual/storage/storing-data/index.html[规则是：「被修改的对象必须被存储！」]。
+<3> https://docs.eclipsestore.io/manual/storage/storing-data/index.html[要存储新建对象，请存储该对象的「所有者」]。
+
+NOTE: <<annotations, Micronaut EclipseStore 注解>> 只对同步方法生效。它不会对返回 `Publisher` 或 `CompletableFuture` 的方法做任何处理。对于这些场景，请直接使用 `StorageManager`。

@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – StorageManager](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-storageWithStorageManager)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/storage/storageWithStorageManager.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 21f457ae09a4ff70424829ce0401e870480dd2d0  translated_at: 2026-11-29 -->
+
+下面的示例展示如何创建一个注入 `StorageManager` 并获取根实例的仓库：
+
+snippet::io.micronaut.eclipsestore.docs.CustomerRepositoryImpl[tags=clazz]
+
+<1> 如果 Micronaut 应用只有一个 EclipseStore 实例，注入 `StorageManager` 时无需指定名称限定符。
+<2> 当你 https://docs.eclipsestore.io/manual/storage/root-instances.html#_shared_mutable_data[在多线程环境中使用 EclipseStore 技术] 时，
+对这个共享对象图的读写必须同步。
+<3> https://docs.eclipsestore.io/manual/storage/storing-data/index.html[要存储新建对象，请存储该对象的「所有者」]。

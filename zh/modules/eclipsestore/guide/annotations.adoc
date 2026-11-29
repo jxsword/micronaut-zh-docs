@@ -1,0 +1,27 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Annotations](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-annotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/annotations.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: cb151ff88cf3445114798229be749ae8ae30ca6b  translated_at: 2026-11-29 -->
+
+[[annotations]]
+Micronaut EclipseStore 提供以下环绕方法注解。
+它们简化了向关联的 Storage Manager 存储对象的过程。
+
+这些注解会包装被修饰的方法以确保线程隔离。
+
+[cols="1,1"]
+|===
+| ann:eclipsestore.annotations.StoreParams[]
+| 它存储注解值中指定的方法参数。
+
+| ann:eclipsestore.annotations.StoreReturn[]
+| 它存储方法返回值
+
+| ann:eclipsestore.annotations.StoreRoot[]
+| 它存储根对象。
+
+| ann:eclipsestore.annotations.Store[]
+| Micronaut EclipseStore 会把其他注解映射到该注解。你不会直接使用这个注解。
+|===
+
+如果你使用多个 EclipseStore 实例，可以向注解提供名称限定符来指定所操作的实例。
+
+此外，你可以通过注解指定 api:eclipsestore.annotations.StoringStrategy[]。默认情况下，`LAZY` 是默认存储模式。

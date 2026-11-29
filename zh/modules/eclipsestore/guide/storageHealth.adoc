@@ -1,0 +1,42 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Health](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-storageHealth)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/storageHealth.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 22241ce15ae0f21da950bb7717eb865407b4e8b6  translated_at: 2026-11-29 -->
+
+https://docs.micronaut.io/latest/guide/#healthEndpoint[Health 端点] 暴露 Micronaut 应用中 EclipseStore 实例的状态。
+
+添加 https://docs.micronaut.io/latest/guide/#management[`management`] 依赖后，
+拥有一个名为 `blue` 的 EclipseStore 实例的 Micronaut 应用，其 `/health` 端点将返回：
+
+[source,json]
+----
+{
+  "name": "application",
+  "status": "UP",
+  "details": {
+    "eclipsestore.blue": {
+      "name": "application",
+      "status": "UP",
+      "details": {
+        "startingUp": false,
+        "running": true,
+        "active": true,
+        "acceptingTasks": true,
+        "shuttingDown": false,
+        "shutdown": false
+      }
+    },
+    ...
+  }
+}
+----
+
+NOTE: 默认情况下，上表可见的详细信息只向已认证用户展示。如何配置该设置参见 https://docs.micronaut.io/latest/guide/#healthEndpoint[Health 端点] 文档。
+
+如果希望在使用 `management` 依赖的同时禁用 EclipseStore 健康检查，可以在应用配置中将属性 `endpoints.health.eclipsestore.enabled` 设为 `false`。
+
+[source,yaml]
+----
+endpoints:
+  health:
+    eclipsestore:
+      enabled: false
+----

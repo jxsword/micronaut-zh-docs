@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Storage Targets](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-storageTargets)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/storageTargets.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 3b25a103a037dcc09acf89053d95a732a8adffe2  translated_at: 2026-11-29 -->
+
+.https://docs.eclipsestore.io/manual/storage/storage-targets/index.html
+> EclipseStore 支持多种存储目标。通过抽象文件系统（AFS），可以连接到许多不同的后端。AFS 允许像在所有常见文件系统中那样使用文件夹与文件，但借助不同的连接器，可以使用不同的方案作为实际存储
+
+默认情况下，Micronaut Framework 的 EclipseStore 集成会使用本地目录作为对象图的后备存储。
+
+你可以通过配置切换到其他目标。
+当前支持的目标包括：
+
+

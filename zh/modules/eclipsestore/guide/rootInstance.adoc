@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Root Instance](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-rootInstance)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/rootInstance.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: e51ef418ce5e584fd39116fd597c4dc4fc4ac1f7  translated_at: 2026-11-29 -->
+
+下面的示例创建一个 https://docs.eclipsestore.io/manual/storage/root-instances.html[根实例（Root Instance）] 来存储 ``Customer``：
+
+snippet::io.micronaut.eclipsestore.docs.Data[]
+
+而 `Customer` 的定义如下：
+
+snippet::io.micronaut.eclipsestore.docs.Customer[]
+
+<1> 该类型标注了 https://micronaut-projects.github.io/micronaut-serialization/snapshot/api/io/micronaut/serde/annotation/Serdeable.html[@Serdeable] 以启用序列化/反序列化
+
+通过配置指定根类：
+
+[source,yaml]
+.src/main/resources/application.yml
+----
+include::test-suite/src/test/resources/application-data.yml[]
+----
+
+<1> 为 EclipseStore 实例指定名称限定符
+<2> 指定实体图根的类。

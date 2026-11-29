@@ -1,0 +1,41 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – EclipseStore](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-firestore)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/storageTargets/firestore.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: d22f44d0f04d3afa06b002228ad759864e08dc1c  translated_at: 2026-11-29 -->
+
+配置 https://docs.eclipsestore.io/manual/storage/storage-targets/blob-stores/google-cloud-firestore.html[Firestore 存储目标] 需要一个 `Firestore` 类型的 bean 与相应配置。
+
+首先添加以下依赖：
+
+dependency:google-cloud-firestore[groupId=com.google.cloud,scope=runtime]
+
+dependency:afs-googlecloud-firestore[groupId=org.eclipse.store,scope=runtime]
+
+随后可以按如下方式定义配置：
+
+[configuration]
+----
+eclipsestore:
+    firestore:
+        storage:
+            default:                               # <1>
+                logical-directory: eclipsestore          # <2>
+                root-class: com.example.model.Root # <3>
+----
+<1> 所创建 Storage Manager 的名称
+<2> eclipsestore 内部用于区分同一 Firebase 数据库中多个 eclipse-store 实例的名称
+<3> 要存储的对象图的根类
+
+存储管理器会先尝试查找与 Storage Manager 同名的 Firestore (Client)，找不到时再尝试查找未具名的 Firestore bean。
+
+如果需要使用不同名称的 Firestore，可通过 `firestore-client-name` 属性按如下方式配置。
+
+[configuration]
+----
+eclipsestore:
+    firestore:
+        storage:
+            default:
+                firestore-client-name: my-firestore-client       # <1>
+                logical-directory: eclipsestore
+                root-class: com.example.model.Root
+----
+<1> 要使用的 Firestore (Client) bean 的名称

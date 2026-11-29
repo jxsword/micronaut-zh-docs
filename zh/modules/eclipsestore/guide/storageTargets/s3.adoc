@@ -1,0 +1,43 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – S3](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-s3)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/storageTargets/s3.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 7e3199d766c5de41b31963469c7b27edf78f0ccf  translated_at: 2026-11-29 -->
+
+配置 https://docs.eclipsestore.io/manual/storage/storage-targets/blob-stores/aws-s3.html[S3 存储目标] 需要一个 `S3Client` 类型的 bean 与相应配置。
+
+首先添加以下依赖：
+
+dependency:s3[groupId=software.amazon.awssdk,scope=runtime]
+
+dependency:micronaut-aws-sdk-v2[groupId=io.micronaut.aws,scope=runtime]
+
+dependency:afs-aws-s3[groupId=org.eclipse.store,scope=runtime]
+
+随后可以按如下方式定义配置：
+
+[configuration]
+----
+eclipsestore:
+    s3:
+        storage:
+            default:                               # <1>
+                bucket-name: eclipsestore          # <2>
+                root-class: com.example.model.Root # <3>
+----
+<1> 所创建 Storage Manager 的名称
+<2> 用于存储的 S3 存储桶名称
+<3> 要存储的对象图的根类
+
+存储管理器会先尝试查找与 Storage Manager 同名的 S3Client，找不到时再尝试查找未具名的 S3Client bean。
+
+如果需要使用不同名称的 S3Client，可通过 `s3-client-name` 属性按如下方式配置。
+
+[configuration]
+----
+eclipsestore:
+    s3:
+        storage:
+            default:
+                s3-client-name: my-s3-client       # <1>
+                bucket-name: eclipsestore
+                root-class: com.example.model.Root
+----
+<1> 要使用的 S3Client bean 的名称

@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Configuration](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-configuration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/configuration.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: a34d8710af90aa50452e815d965f61f9c20b8152  translated_at: 2026-11-29 -->
+
+一个 Micronaut 应用可以拥有多个 EclipseStore 实例。
+每个 EclipseStore 实例代表一个连贯的持久化数据实体图。
+
+你可以使用 https://docs.eclipsestore.io/manual/storage/configuration/index.html[EclipseStore 配置文档] 中描述的相同值。
+
+以下配置示例配置了两个 api:eclipsestore.conf.EmbeddedStorageConfigurationProvider[] 类型的 bean，分别带有 https://docs.micronaut.io/latest/guide/#qualifiers[名称 bean 限定符]：`orange` 与 `blue`。
+
+[source,yaml]
+.src/main/resources/application.yml
+----
+include::test-suite/src/test/resources/application-multiple.yml[]
+----
+
+<1> 为每个 EclipseStore 实例指定不同的名称限定符
+<2> 指定实体图根的类。

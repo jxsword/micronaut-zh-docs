@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Configuration options](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-restConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/rest/restConfiguration.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 196c4fb74a93d2234d5d7de18ca87dd3b46bda08  translated_at: 2026-11-29 -->
+
+API 路径默认为 `/eclipsestore`。
+
+NOTE: 定义了多个存储管理器时，URL 必须以管理器名称 `/eclipsestore/«storage-name»` 作为后缀。
+
+该前缀可以通过配置来设置。
+
+[source,yaml]
+.src/main/resources/application.yml
+----
+eclipsestore:
+  rest:
+    path: custom-prefix
+----
+
+上述配置会把 REST API 暴露在 `/custom-prefix`。（如果定义了多个存储管理器则为 `/custom-prefix/«storage-name»`）。

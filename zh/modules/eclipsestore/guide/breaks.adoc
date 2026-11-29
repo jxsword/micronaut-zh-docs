@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Breaking Changes](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/breaks.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 8040ce2ca26cb30173c6ba0f3ae3da7b4e7996e0  translated_at: 2026-11-29 -->
+
+
+本节将记录在里程碑版本、候选发布版本以及主版本（例如 1.x.x → 2.x.x）期间可能出现的破坏性变更。
+
+== Micronaut EclipseStore 2.0.0 破坏性变更
+
+- 注解映射器已从 `micronaut-eclipsestore-annotations` 迁移到新模块 `micronaut-eclipsestore-processor`。
++
+你需要把项目中的 `micronaut-eclipsestore-annotations` 注解处理器（Groovy 项目则为 `compileOnly` 依赖）替换为 `micronaut-eclipsestore-processor`。

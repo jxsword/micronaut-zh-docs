@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Enabling the REST API](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-restSetup)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/rest/restSetup.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: e0ade153d1ac6655ae08f11b30fe161f9247f973  translated_at: 2026-11-29 -->
+
+要启用它，请向应用添加以下依赖。
+
+dependency:micronaut-eclipsestore-rest[groupId="{projectGroup}",scope="developmentOnly"]
+
+你还需要在配置中启用它——出于安全考虑，它默认处于禁用状态。
+
+[source,yaml]
+.src/main/resources/application.yml
+----
+eclipsestore:
+  rest:
+    enabled: true
+----
+
+如果 REST 端点已启用，每次应用启动时都会输出一条警告，提示不应将其部署到生产环境。

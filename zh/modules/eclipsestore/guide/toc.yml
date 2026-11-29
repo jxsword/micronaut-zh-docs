@@ -1,0 +1,33 @@
+# > 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – EclipseStore](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/eclipsestore/guide/toc.yml  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: a8af3739a3dc85b3283d44bb105b142973f17d79  translated_at: 2026-11-29 -->
+
+introduction:
+  title: 介绍
+releaseHistory: 发布历史
+breaks: 破坏性变更
+dependency: 依赖
+configuration: 配置
+rootInstance: 根实例
+annotations: 注解
+storage:
+  title: 存储
+  storageWithStorageManager: StorageManager
+  storageWithStore: 使用注解
+storageTargets:
+  title: 存储目标
+  postgres: Postgres
+  s3: S3
+  dynamodb: DynamoDB
+  blob: Blob
+cache:
+  title: 缓存
+  cacheConfiguration: 缓存配置
+  cacheStorage: 缓存存储
+eclipsestoreMetrics: 指标
+storageHealth: 健康
+rest:
+  title: REST API
+  restSetup: 启用 REST API
+  restConfiguration: 配置选项
+  restGui: GUI
+repository: 仓库

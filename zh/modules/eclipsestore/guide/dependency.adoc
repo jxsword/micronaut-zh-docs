@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – Dependency](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-dependency)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/dependency.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: 79970a33e153e46f6c6d60f8f6c4c6d39c3cf980  translated_at: 2026-11-29 -->
+
+首先，将以下依赖添加到类路径。
+
+dependency:micronaut-eclipsestore-processor[groupId="io.micronaut.eclipsestore",scope=annotationProcessor]
+
+dependency:micronaut-eclipsestore[groupId="io.micronaut.eclipsestore"]

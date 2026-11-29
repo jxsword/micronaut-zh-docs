@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut EclipseStore 官方文档（2.1.x 分支基线，2026-11-29 锁定） [EclipseStore – GUI](https://docs.micronaut.io/5.2.x/eclipsestore/#eclipsestore-restGui)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/eclipsestore/guide/rest/restGui.adoc  upstream_commit: a968c09aa83bc4fac863b6aecc3697015cf88f9f  upstream_hash: f29130d742ca3b65b10edc9111c968dafa639155  translated_at: 2026-11-29 -->
+
+与该 REST API 交互的最简方式是使用 EclipseStore 客户端 GUI。
+
+下载与运行它的说明见 https://docs.eclipsestore.io/manual/storage/rest-interface/client-gui.html[此链接]。
