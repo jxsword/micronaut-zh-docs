@@ -338,9 +338,9 @@
     "graphql": {
       "title": "GraphQL",
       "group": "API",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-graphql",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "GRAPHQL",
       "page": "graphql.html"
     },
     "groovy": {
@@ -354,17 +354,17 @@
     "grpc": {
       "title": "gRPC",
       "group": "API",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-grpc",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "GRPC",
       "page": "grpc.html"
     },
     "guice": {
       "title": "Guice",
       "group": "API",
-      "repo": null,
-      "branch": "5.2.x",
-      "batch_prefix": null,
+      "repo": "micronaut-projects/micronaut-guice",
+      "branch": "2.2.x",
+      "batch_prefix": "GUICE",
       "page": "guice.html"
     },
     "hibernate-validator": {
@@ -386,25 +386,25 @@
     "jackson-xml": {
       "title": "Jackson XML",
       "group": "API",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-jackson-xml",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "JACKSONXML",
       "page": "jackson-xml.html"
     },
     "jakarta-el": {
       "title": "Jakarta EL",
       "group": "API",
-      "repo": null,
-      "branch": "5.2.x",
-      "batch_prefix": null,
+      "repo": "micronaut-projects/micronaut-jakarta-el",
+      "branch": "1.1.x",
+      "batch_prefix": "JAKARTAEL",
       "page": "jakarta-el.html"
     },
     "jaxrs": {
       "title": "JAX-RS",
       "group": "API",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-jaxrs",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "JAXRS",
       "page": "jaxrs.html"
     },
     "jms": {
@@ -426,9 +426,9 @@
     "json-schema": {
       "title": "JSON Schema",
       "group": "API",
-      "repo": null,
-      "branch": "5.2.x",
-      "batch_prefix": null,
+      "repo": "micronaut-projects/micronaut-json-schema",
+      "branch": "2.3.x",
+      "batch_prefix": "JSONSCHEMA",
       "page": "json-schema.html"
     },
     "kafka": {
@@ -546,9 +546,9 @@
     "openapi": {
       "title": "OpenAPI",
       "group": "API",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-openapi",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "OPENAPI",
       "page": "openapi.html"
     },
     "openrewrite": {
@@ -666,17 +666,17 @@
     "serde": {
       "title": "Serialization",
       "group": "API",
-      "repo": null,
-      "branch": "5.2.x",
-      "batch_prefix": null,
+      "repo": "micronaut-projects/micronaut-serialization",
+      "branch": "3.2.x",
+      "batch_prefix": "SERDE",
       "page": "serde.html"
     },
     "servlet": {
       "title": "Servlet",
       "group": "API",
-      "repo": null,
+      "repo": "micronaut-projects/micronaut-servlet",
       "branch": "5.2.x",
-      "batch_prefix": null,
+      "batch_prefix": "SERVLET",
       "page": "servlet.html"
     },
     "session": {
@@ -698,9 +698,9 @@
     "spring": {
       "title": "Spring",
       "group": "API",
-      "repo": null,
-      "branch": "5.2.x",
-      "batch_prefix": null,
+      "repo": "micronaut-projects/micronaut-spring",
+      "branch": "6.2.x",
+      "batch_prefix": "SPRING",
       "page": "spring.html"
     },
     "sql": {
