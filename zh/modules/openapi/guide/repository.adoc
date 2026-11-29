@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Repository](https://docs.micronaut.io/5.2.x/openapi/#openapi-repository)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/repository.adoc  upstream_commit: 9b27fce85a2b1ed5c96624e905517920a6fafa88  upstream_hash: c44680d761fc97722ba730443c2296b49e60755a  translated_at: 2026-11-30 -->
+
+您可以在以下仓库中找到本项目的源代码：
+
+https://github.com/{githubSlug}[https://github.com/{githubSlug}]

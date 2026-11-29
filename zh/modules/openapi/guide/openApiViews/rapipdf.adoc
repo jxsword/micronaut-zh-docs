@@ -1,0 +1,33 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – RapiPdf](https://docs.micronaut.io/5.2.x/openapi/#openapi-rapipdf)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/openApiViews/rapipdf.adoc  upstream_commit: 287773fd7a8b041859a01424531bf4623a31c8f5  upstream_hash: 2d45a2a27a2a962df7a1e228ad1d716079ce71e5  translated_at: 2026-11-30 -->
+
+视图还支持 https://mrin9.github.io/RapiPdf/[RapiPdf]，要启用它请使用 `rapipdf.enabled=true`。
+
+RapiPdf 支持以下选项：
+
+|===
+| `rapipdf.enabled` | `true` 或 `false`
+| `rapipdf.js.url` | 用于查找 js 文件的覆盖路径。该路径必须包含名为 rapdipdf-min.js 的文件。取值可以是形如 "https://unpkg.com/rapipdf/dist/" 的 URL 路径。必须以斜杠结尾。
+| `rapipdf.spec.url` | swagger 文件路径行中的覆盖路径。如果不设置，取值将为 `<context-path>/swagger/<spec_filename>`。您可以使用占位符 `${filename}`，它会被替换为生成的 swagger 文件的最终名称。
+| `rapipdf.copy-resources` | 是否复制本地 JS 与 CSS 资源。如果您使用外部资源（例如 https://unpkg.com/rapipdf/dist/），请设为 `false`。默认为 `true`
+| `rapipdf.include-api-details`
+| `rapipdf.pdf-title`
+| `rapipdf.include-api-list`
+| `rapipdf.include-security`
+| `rapipdf.input-bg`
+| `rapipdf.hide-input`
+| `rapipdf.pdf-footer-text`
+| `rapipdf.pdf-primary-color`
+| `rapipdf.pdf-schema-style`
+| `rapipdf.button-label`
+| `rapipdf.pdf-alternate-color`
+| `rapipdf.include-info`
+| `rapipdf.include-toc`
+| `rapipdf.button-color`
+| `rapipdf.style`
+| `rapipdf.input-color`
+|===
+
+说明见 https://mrin9.github.io/RapiPdf/[RapiPdf Attributes]。
+
+它会在视图中添加一个按钮，用于从规格文件生成 PDF。

@@ -1,0 +1,98 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – HttpServerFilter](https://docs.micronaut.io/5.2.x/openapi/#openapi-serverFilter)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/serverContext/serverFilter.adoc  upstream_commit: 39e349342fd8d7ae2315c267ae1b63d3cdb3ef38  upstream_hash: 73dd3437b1049544e5f7b244c3fb4c2611e5183a  translated_at: 2026-11-30 -->
+
+使用 `HttpServerFilter` 添加一个包含上下文路径的 cookie。这可以通过两种方式实现：
+
+* 从静态属性设置上下文路径（必须在编译期设置），或
+* 从请求头解析上下文路径。如果您的应用运行在反向代理之后（代理会在转发请求到应用之前剥离上下文路径），这尤其有用。大多数反向代理都应提供把被剥离的上下文路径设置为请求头的能力（例如 traefik 的 X-Forwarded-Prefix）。
+
+=== 静态属性
+
+创建一个 `HttpServerFilter`，它会添加一个名为 `contextPath` 的 cookie。
+
+.静态上下文路径的 HttpServerFilter
+[source,java]
+----
+import java.time.Duration;
+
+import org.reactivestreams.Publisher;
+
+import io.micronaut.context.annotation.Requires;
+import io.micronaut.context.annotation.Value;
+import io.micronaut.core.async.publisher.Publishers;
+import io.micronaut.http.HttpMethod;
+import io.micronaut.http.HttpRequest;
+import io.micronaut.http.MutableHttpResponse;
+import io.micronaut.http.annotation.Filter;
+import io.micronaut.http.cookie.Cookie;
+import io.micronaut.http.filter.HttpServerFilter;
+import io.micronaut.http.filter.ServerFilterChain;
+
+@Requires(property = "micronaut.server.context-path")
+@Filter(methods = {HttpMethod.GET, HttpMethod.HEAD}, patterns = {"/**/rapidoc*", "/**/redoc*", "/**/swagger-ui*"})
+public class OpenApiViewCookieContextPathFilter implements HttpServerFilter {
+
+    private final Cookie contextPathCookie;
+
+    OpenApiViewCookieContextPathFilter(@Value("${micronaut.server.context-path}") String contextPath) {
+        contextPathCookie = Cookie.of("contextPath", contextPath).maxAge(Duration.ofMinutes(2L));
+    }
+
+    @Override
+    public Publisher<MutableHttpResponse<?>> doFilter(HttpRequest<?> request, ServerFilterChain chain) {
+        return Publishers.map(chain.proceed(request), response -> response.cookie(contextPathCookie));
+    }
+
+}
+----
+
+=== 来自 HTTP 请求头
+
+该 `HttpServerFilter` 与上面那个非常相似。主要区别在于它从请求头解析 `context-path` 的值。
+
+.从请求头解析的 HttpServerFilter
+[source,java]
+----
+import java.time.Duration;
+
+import org.reactivestreams.Publisher;
+
+import io.micronaut.context.annotation.Requires;
+import io.micronaut.context.annotation.Value;
+import io.micronaut.core.async.publisher.Publishers;
+import io.micronaut.http.HttpMethod;
+import io.micronaut.http.HttpRequest;
+import io.micronaut.http.MutableHttpResponse;
+import io.micronaut.http.annotation.Filter;
+import io.micronaut.http.cookie.Cookie;
+import io.micronaut.http.filter.HttpServerFilter;
+import io.micronaut.http.filter.ServerFilterChain;
+
+
+@Filter(
+	methods = {HttpMethod.GET, HttpMethod.HEAD},
+	patterns = {"/**/rapidoc*", "/**/redoc*", "/**/swagger-ui*"}
+)
+@Requires(property = "micronaut.server.context-path-header")
+public class OpenApiContextPathFilter implements HttpServerFilter {
+
+	private final String contextPathHeader;
+
+	OpenApiContextPathFilter(@Value("${micronaut.server.context-path-header}") String contextPathHeader) {
+		this.contextPathHeader = contextPathHeader;
+	}
+
+	@Override
+	public Publisher<MutableHttpResponse<?>> doFilter(HttpRequest<?> request, ServerFilterChain chain) {
+		final String contextPath = request.getHeaders().get(contextPathHeader);
+
+		if (contextPath != null) {
+			Cookie contextPathCookie = Cookie.of("contextPath", contextPath).maxAge(Duration.ofMinutes(2L));
+			return Publishers.map(chain.proceed(request), response -> response.cookie(contextPathCookie));
+		} else {
+			return chain.proceed(request);
+		}
+	}
+
+}
+----

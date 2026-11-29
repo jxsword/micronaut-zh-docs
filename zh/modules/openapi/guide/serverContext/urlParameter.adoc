@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – URL Parameter](https://docs.micronaut.io/5.2.x/openapi/#openapi-urlParameter)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/serverContext/urlParameter.adoc  upstream_commit: 8eb4a9c9fd37e978bd589699a1d714324a4e099a  upstream_hash: 3c4822342abc21bc8ae39f7f12c8a97cc620a1b4  translated_at: 2026-11-30 -->
+
+只需在视图 URL 中添加一个参数即可。例如，如果上下文路径设置为 `/context/path`，您将通过 `http://localhost:8080/context/path/swagger-ui?contextPath=%2Fcontext%2Fpath` 访问您的视图。

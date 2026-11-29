@@ -92,6 +92,8 @@
 | jms | JMS-02 | 4+toc | 875 | 881 | 33 | current |
 | pulsar | PULSAR-01 | 12+toc | 3244 | 3262 | 123 | current（ref 3.2.x，+1 skipped 壳） |
 | mqtt | MQTT-01 | 40+toc | 3415 | 3436 | 186 | current（ref 4.2.x） |
+| openapi | OPENAPI-01 | 44+toc | 3379 | 3492 | — | current（ref 5.2.x） |
+| openapi | OPENAPI-02 | 14 | 1435 | 1460 | — | current（openapi 收口 100%） |
 
 - SEC-03（2026-11-23 完成）：29 文件七步全流程，validate 112 文件全绿（豁免 3 条均为既有跟踪：loginController 悬空 + wwwAuthenticate 上游不平衡 xref ×2）；**注入 4 锚**（[[oauth]]/[[openid-authorization-code]]/[[keys]] 消解 SEC-01/02 遗留豁免新消解 3 条 + [[openid-configuration]] 批内闭环）；批内裸 xref 3 处走 SEC-01 口径；validate 拦 ⑦ 邻接 ×1 与 ③ bean 口径 ×13 文件（新译大写 Bean 统一改小写，SEC-01 先例）；术语 +4（refresh token→刷新令牌、access token→访问令牌、Client Credentials Grant→客户端凭证许可、nonce 不译；state/issuer 试用撤回——词形通用致 ③ 误报）。详见 reports/batch-SEC-03.md。
 - **SEC-04（2026-11-23 完成，security 收口）**：28 文件七步全流程，validate 140 文件全绿；**security 145 条目全部处置完成（140 current + 5 skipped = 100%）**。注入 [[protectedResourceMetadata]] + **回溯补注入 5 锚**（runAs/jwks/ipPattern/interceptUrlMap/builtInEndpointsAccess——批内引用触发的既有页缺锚，B16/B30/SEC-02 先例第 3 次复用）；③ bean 口径修正 ×4。**全量渲染冒烟**：144/144 片段、10 锚闭环、failureCount 0；实测发现 render.mjs 两处内容缺口（无页分组键无标题页头致 5 导航死链 + 根层 securityRule/ldap 未入 toc 内容静默缺失）并修复（3ee6dde，回归对照四页逐字节一致）；「部分译文」横幅随 missingPage=0 消失。详见 reports/batch-SEC-04.md。
@@ -151,6 +153,10 @@
   - **RABBITMQ/NATS/JMS**：serdes/consumerCustom 模式复用三模块（锚批内闭环）；NATS-01 漏尾节 ×2（head 截断教训升级硬性纪律：全文读完才开译）；JMS-01 备案 mark-current 先于 validate 的时序失误一次（JMS-02 纠正执行）；jms 收口渲染拦 3 已译页互引缺锚（binding/customizing/topicSubscriptions），按实测结论 27 回溯注入闭环（先例累计 13 次）。
   - **PULSAR/MQTT**：multitenancy 漏大半 + releaseHistory 漏 5 版本标题段补译；schemas.adoc 与 protobuf.adoc 上游同文重复（壳 skipped）；MQTT 收尾逐锚核验拦 5 目标页漏锚补注入。
   - **组收口**：kafka 39/39、rabbitmq 39/39、nats 37/37、jms 23/23、pulsar 11/11、mqtt 40/40 片段全渲染 failureCount 0；**六页悬空 href 归零**（jms 3 锚回溯闭环 + 其余页逐项实测）；HTTP 6 页全 200；progress 六模块 100%。**P1 17/17 模块全部 100%，M4.2 达成收口条件**（tag v1.2 待收口动作后统一打）。
+- **M4.3 开工（2026-11-29/30，会话 8，openapi★ 先行）**：
+  - **开工前置**：P2 11 模块逐一 gh api 核实 repo/branch 补填 modules.json（0ab4d57）——6 模块 5.2.x 直接命中（openapi/graphql/grpc/jackson-xml/jaxrs/servlet）；serde 仓库名 404 → 实仓=micronaut-serialization（slug 规律第 2 例不命中）；5 个无 5.2.x 模块官方徽标 + 相邻线 blob 双重验证：serde 徽标 v3.2.6≠默认 3.3.x（blob 差 4 文件）→ 反向取 3.2.x（eclipsestore 先例）、json-schema 徽标 v2.3.1≠默认 2.4.x → 反向取 2.3.x、spring 徽标 v6.1.0≡默认 6.2.x（blob 全一致）→ 取默认（kafka 同向先例）、guice 2.2.x / jakarta-el 1.1.x 徽标与默认一致。
+  - **OPENAPI-01（44+toc，3625360）**：3379 非代码词，四件套自查 0 缺陷、validate 首轮 45/45 全绿、restore 45/45；首行注入 [[swaggerAnnotations]]/[[propertiesFileConfiguration]] 2 锚（批内闭环）+ 批外预注入债 versionsAndGroups 1 条；③ classpath/meta annotation/configuration properties 散文落词；零新术语。详见 reports/batch-OPENAPI-01.md。
+  - **OPENAPI-02（14 文件，openapi 收口 100%）**：四件套拦 convertToAdoc 邻接 1 处 + rapidoc 生成期损坏 1 次（整文件重写）；validate 拦 breaks ④（版本标题加「版本」后缀，DATA-12 口径）；[[versionsAndGroups]] 预注入落位消解批 1 债务；**openapigroup `xref:../versionsAndGroups.adoc` 规范化为裸 xref**（COHERENCE-01 先例——相对页面链接单页站 404，规范化后 href↔id 闭环）。收口渲染 failureCount 0、悬空 0、三锚闭环、HTTP 200。详见 reports/batch-OPENAPI-02.md。
 
 ## 批次状态明细
 

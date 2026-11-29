@@ -1,0 +1,55 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Redoc](https://docs.micronaut.io/5.2.x/openapi/#openapi-redoc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/openApiViews/redoc.adoc  upstream_commit: 5d6de2f77f9790ae55ba7eee87e3179a47d15a82  upstream_hash: 4f364a595058b27b74f7e4adb5fe91499323cc0d  translated_at: 2026-11-30 -->
+
+视图支持 https://github.com/Rebilly/ReDoc[Redoc]，要启用它请使用 `redoc.enabled=true`。
+
+视图将生成到项目类输出目录的 `META-INF/swagger/views/redoc` 目录中。
+
+|===
+| `redoc.enabled` | `true` 或 `false`。设为 'true' 时生成 Redoc 视图。
+| `redoc.js.url` | 用于查找 js 文件的覆盖路径。该路径必须包含名为 redoc.standalone.js 的文件。取值可以是形如 "https://unpkg.com/redoc/bundles/" 的 URL 路径。必须以斜杠结尾。
+| `redoc.spec.url` | swagger 文件路径行中的覆盖路径。如果不设置，取值将为 `<context-path>/swagger/<spec_filename>`。您可以使用占位符 `${filename}`，它会被替换为生成的 swagger 文件的最终名称。
+| `redoc.copy-resources` | 是否复制本地 JS 与 CSS 资源。如果您使用外部资源（例如 https://unpkg.com/redoc/bundles/），请设为 `false`。默认为 `true`
+| `redoc.expand-single-schema-field` |
+| `redoc.expand-default-server-variables` |
+| `redoc.menu-toggle` |
+| `redoc.only-required-in-samples` |
+| `redoc.payload-sample-idx` |
+| `redoc.sort-props-alphabetically` |
+| `redoc.untrusted-spec` |
+| `redoc.expand-responses` |
+| `redoc.show-extensions` |
+| `redoc.native-scrollbars` |
+| `redoc.path-in-middle-panel` |
+| `redoc.suppress-warnings` |
+| `redoc.hide-hostname` |
+| `redoc.disable-search` |
+| `redoc.json-sample-expand-level` |
+| `redoc.scroll-y-offset` |
+| `redoc.hide-download-button` |
+| `redoc.no-auto-auth` |
+| `redoc.theme` |
+| `redoc.hide-single-request-sample-tab` |
+| `redoc.required-props-first` |
+| `redoc.hide-loading` |
+|===
+
+上述属性的说明见 https://github.com/Redocly/redoc#redoc-options-object[Redoc Options]。
+
+要暴露 `redoc` 视图，您还必须暴露生成的 `yaml`：
+
+.暴露 Swagger YAML 与 Redoc 视图
+[configuration]
+----
+micronaut:
+  router:
+    static-resources:
+      swagger:
+        paths: classpath:META-INF/swagger
+        mapping: /swagger/**
+      redoc:
+        paths: classpath:META-INF/swagger/views/redoc
+        mapping: /redoc/**
+----
+
+完成上述配置后，运行应用时即可在 +http://localhost:8080/redoc+. 访问您的 Swagger 文档

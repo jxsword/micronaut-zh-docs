@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Versions and groups](https://docs.micronaut.io/5.2.x/openapi/#openapi-versionsAndGroups)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/versionsAndGroups.adoc  upstream_commit: 6c487c1c87e72d628ee56b0d1d84d2d860a944b7  upstream_hash: 269983949292cac8b460365af50dc0e2bb4c92cb  translated_at: 2026-11-30 -->
+
+[[versionsAndGroups]]
+Micronaut OpenAPI 允许您把端点的描述拆分到多个
+文件中。为此，您可以使用 Micronaut 内建的版本化机制（使用
+`@Version` 注解）和/或通过 `@OpenAPIGroup`
+注解或配置对端点分组。

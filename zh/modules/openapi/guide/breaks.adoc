@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Breaking Changes](https://docs.micronaut.io/5.2.x/openapi/#openapi-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/breaks.adoc  upstream_commit: 8ac633892d6e654fa8edb62a02457104d75e2e71  upstream_hash: 383a9d7d42b8cecd5bafa4f83f36bf03d3889a23  translated_at: 2026-11-30 -->
+
+本节记录 Micronaut OpenAPI 各版本之间的破坏性变更：
+
+== Micronaut OpenAPI 4.0.0 版本
+
+使用 `@ApiResponse` 注解时，Micronaut OpenAPI 不再生成 `200` 或 `default` HTTP 状态码响应。由用户自行定义所有相应的状态码。

@@ -1,0 +1,165 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Micronaut versioning](https://docs.micronaut.io/5.2.x/openapi/#openapi-versions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/versionsAndGroups/versions.adoc  upstream_commit: 5d6de2f77f9790ae55ba7eee87e3179a47d15a82  upstream_hash: bb82314cbc1f5ad74f14c1d05ff760df3d9017ad  translated_at: 2026-11-30 -->
+
+`@Version` 注解的用法可在此阅读：link:https://docs.micronaut.io/latest/guide/#apiVersioning[Micronaut API 版本化]。
+
+Micronaut OpenAPI 支持这种版本化，并会自动根据您的 `application.yml` 添加带版本的参数或请求头。
+
+例如：
+
+.VersionedController.java
+[source,java]
+----
+@Controller("/versioned")
+public class VersionedController {
+
+    @Version("1")
+    @Get("/hello")
+    public String helloV1() {
+        return "helloV1";
+    }
+
+    @Version("2")
+    @Post("/hello")
+    public String helloV2(UserDto userDto) {
+        return "helloV2";
+    }
+
+    @Post("/common")
+    public String common() {
+        return null;
+    }
+
+    public static class UserDto {
+
+        public String name;
+        public int age;
+        public String secondName;
+        @NotNull
+        public String address;
+    }
+}
+----
+
+.application.yml
+[configuration]
+----
+micronaut:
+  router:
+    versioning:
+      enabled: true
+      parameter:
+        enabled: true
+        names: version
+----
+
+注解处理器处理完成后，您将看到 2 个 swagger 文件：
+
+.生成的 swagger-1.yml
+[source,yaml]
+----
+openapi: 3.0.1
+info:
+  title: Api
+  version: "1.0"
+paths:
+  /versioned/common:
+    post:
+      operationId: common
+      parameters:
+      - name: version
+        in: query
+        description: API version
+        schema:
+          type: string
+      responses:
+        "200":
+          description: common 200 response
+          content:
+            application/json:
+              schema:
+                type: string
+  /versioned/hello:
+    get:
+      operationId: helloV1
+      parameters:
+      - name: version
+        in: query
+        description: API version
+        schema:
+          type: string
+      responses:
+        "200":
+          description: helloV1 200 response
+          content:
+            application/json:
+              schema:
+                type: string
+----
+
+.生成的 swagger-2.yml
+[source,yaml]
+----
+openapi: 3.0.1
+info:
+  title: Api
+  version: "2.0"
+paths:
+  /versioned/common:
+    post:
+      operationId: common
+      parameters:
+      - name: version
+        in: query
+        description: API version
+        schema:
+          type: string
+      responses:
+        "200":
+          description: common 200 response
+          content:
+            application/json:
+              schema:
+                type: string
+  /versioned/hello:
+    post:
+      operationId: helloV2
+      parameters:
+      - name: version
+        in: query
+        description: API version
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userDto:
+                  $ref: '#/components/schemas/UserDto'
+        required: true
+      responses:
+        "200":
+          description: helloV2 200 response
+          content:
+            application/json:
+              schema:
+                type: string
+components:
+  schemas:
+    UserDto:
+      required:
+      - address
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+          format: int32
+        secondName:
+          type: string
+        address:
+          type: string
+----

@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Compile Time Resolution](https://docs.micronaut.io/5.2.x/openapi/#openapi-compileResolution)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/serverContext/compileResolution.adoc  upstream_commit: 6c487c1c87e72d628ee56b0d1d84d2d860a944b7  upstream_hash: 8770857637943308f5e79ae3fd10fb6b9c9a58d9  translated_at: 2026-11-30 -->
+
+将 `micronaut.openapi.server.context.path` 设置为系统属性或写入 `openapi.properties`，随后所有路径都会在编译期加上指定的值作为前缀。
+
+如果您希望在运行期解析上下文路径，请使用以下方法之一：

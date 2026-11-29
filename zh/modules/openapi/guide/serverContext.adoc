@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Server Context](https://docs.micronaut.io/5.2.x/openapi/#openapi-serverContext)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/serverContext.adoc  upstream_commit: 8eb4a9c9fd37e978bd589699a1d714324a4e099a  upstream_hash: 6774e68fc038ab85ad225e98e2faa5cfc59b2f12  translated_at: 2026-11-30 -->
+
+在 micronaut 配置文件中，您可以定义服务器上下文路径（通过 `micronaut.server.context-path`），它作为所有路由的基础路径。
+由于 YAML 规格文件与视图在编译期生成，这些资源感知不到运行期的变化（例如 context-path 由反向代理决定）。
+
+在定义了上下文路径的情况下，视图仍然可以工作：
+
+* 设置 `micronaut.openapi.server.context.path` 属性以进行编译期解析，或
+* 使用会添加 cookie 的 `HttpServerFilter`，或
+* 在 URL 中添加一个参数。
+
+视图会首先查找 cookie，若不存在则查找参数。

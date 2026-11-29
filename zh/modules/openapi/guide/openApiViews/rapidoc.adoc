@@ -1,0 +1,71 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – RapiDoc](https://docs.micronaut.io/5.2.x/openapi/#openapi-rapidoc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/openApiViews/rapidoc.adoc  upstream_commit: c10d8f948934b64dbd457bdb7f47f167a7e91f8a  upstream_hash: 22795101c3b18541120a3f87922a48ebf0972b62  translated_at: 2026-11-30 -->
+
+视图将生成到项目类输出目录的 `META-INF/swagger/views/rapidoc` 目录中。
+
+|===
+| `rapidoc.enabled` | `true` 或 `false`。设为 'true' 时生成 RapiDoc 视图。
+| `rapidoc.js.url` | 用于查找 js 文件的覆盖路径。该路径必须包含名为 rapidoc-min.js 的文件。取值可以是形如 "https://unpkg.com/rapidoc/dist/" 的 URL 路径。必须以斜杠结尾。
+| `rapidoc.spec.url` | swagger 文件路径行中的覆盖路径。如果不设置，取值将为 `<context-path>/swagger/<spec_filename>`。您可以使用占位符 `${filename}`，它会被替换为生成的 swagger 文件的最终名称。
+| `rapidoc.copy-resources` | 是否复制本地 JS 与 CSS 资源。如果您使用外部资源（例如 https://unpkg.com/rapidoc/dist/），请设为 `false`。默认为 `true`
+| `rapidoc.style` |
+| `rapidoc.sort-tags` |
+| `rapidoc.sort-endpoints-by` |
+| `rapidoc.heading-text` |
+| `rapidoc.goto-path` |
+| `rapidoc.theme` |
+| `rapidoc.bg-color` |
+| `rapidoc.text-color` |
+| `rapidoc.header-color` |
+| `rapidoc.regular-font`|
+| `rapidoc.mono-font`|
+| `rapidoc.font-size`|
+| `rapidoc.nav-bg-color`|
+| `rapidoc.nav-text-color`|
+| `rapidoc.nav-hover-bg-color`|
+| `rapidoc.nav-hover-text-color`|
+| `rapidoc.nav-accent-color`|
+| `rapidoc.nav-item-spacing`|
+| `rapidoc.layout`|
+| `rapidoc.render-style`|
+| `rapidoc.schema-style`|
+| `rapidoc.schema-expand-level`|
+| `rapidoc.schema-description-expanded`|
+| `rapidoc.default-schema-tab`|
+| `rapidoc.response-area-height`|
+| `rapidoc.show-info`|
+| `rapidoc.info-description-headings-in-navbar`|
+| `rapidoc.show-components`|
+| `rapidoc.show-header`|
+| `rapidoc.allow-authentication`|
+| `rapidoc.allow-spec-url-load`|
+| `rapidoc.allow-spec-file-load`|
+| `rapidoc.allow-search`|
+| `rapidoc.allow-try`|
+| `rapidoc.allow-server-selection`|
+| `rapidoc.api-key-name`|
+| `rapidoc.api-key-value`|
+| `rapidoc.api-key-location`|
+| `rapidoc.server-url`|
+| `rapidoc.default-api-server`|
+|===
+
+https://mrin9.github.io/RapiDoc/api.html[RapiDoc Options] 的说明见上。
+
+要暴露 `rapidoc` 视图，您还必须暴露生成的 `yaml`：
+
+.暴露 Swagger YAML 与 Rapidoc 视图
+[configuration]
+----
+micronaut:
+  router:
+    static-resources:
+      swagger:
+        paths: classpath:META-INF/swagger
+        mapping: /swagger/**
+      rapidoc:
+        paths: classpath:META-INF/swagger/views/rapidoc
+        mapping: /rapidoc/**
+----
+
+完成上述配置后，运行应用时即可在 +http://localhost:8080/rapidoc+. 访问您的 Swagger 文档

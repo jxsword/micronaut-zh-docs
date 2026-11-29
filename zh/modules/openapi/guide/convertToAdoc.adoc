@@ -1,0 +1,24 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Conversion to Asciidoc](https://docs.micronaut.io/5.2.x/openapi/#openapi-convertToAdoc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/convertToAdoc.adoc  upstream_commit: 5d6de2f77f9790ae55ba7eee87e3179a47d15a82  upstream_hash: a40a69ab93ab57c8e6a31723f5c32df9c3e35267  translated_at: 2026-11-30 -->
+
+您也可以生成 Asciidoc 格式的文件。然后您可以把 Asciidoc 转换为其他格式：`Markdown`、`HTML`、`PDF` 或 `DOCX`。
+
+要启用以 adoc 格式生成文件，只需设置属性 `-Dmicronaut.openapi.adoc.enabled=true` 并将 micronaut-openapi-adoc 依赖添加到类路径（classpath）：
+
+[source,groovy]
+----
+annotationProcessor("io.micronaut.openapi:micronaut-openapi-adoc")
+----
+
+Adoc 生成器基于 Apache Freemarker 模板，您可以覆盖整个模板，或只定制其中的一部分。
+
+.可用选项
+[%header,caption=,cols=".^10a,.^14a,.^10a"]
+|===
+|`micronaut.openapi.adoc.enabled` | 启用或禁用 open api asciidoc 转换的系统属性。 | 默认值：`true`
+|`micronaut.openapi.adoc.template.dir` | 模板目录路径。 | 默认值：`classpath:/template`
+|`micronaut.openapi.adoc.template.filename` | 主模板文件名。 | 默认值：`openApiDoc.ftl`，位于类路径（classpath）中
+|`micronaut.openapi.adoc.output.dir` | 输出目录路径。 | 默认值：标准的 micronaut openapi 输出目录路径
+|`micronaut.openapi.adoc.output.filename` | 最终的 `adoc` 文件名。 | 默认值：与 openapi 规格文件名相同
+|`micronaut.openapi.adoc.templates.*` | 自定义模板名称的前缀。您可以覆盖默认实现中使用的任意模板，只修改结果文档的一部分。 |
+|===

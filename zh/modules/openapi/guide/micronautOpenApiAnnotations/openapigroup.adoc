@@ -33,4 +33,4 @@ public class ApiController {
 
 处理完成后，您将得到 2 个不同的 swagger 文件。第一个文件面向分组 *v1*，包含端点 `/save` 与 `/read/{id}` 的描述。第二个文件将包含端点 `/save` 与 `/save/{id}` 的描述。
 
-关于分组的更多内容可在此阅读：xref:../versionsAndGroups.adoc[版本与分组]
+关于分组的更多内容可在此阅读：<<versionsAndGroups, 版本与分组>>
