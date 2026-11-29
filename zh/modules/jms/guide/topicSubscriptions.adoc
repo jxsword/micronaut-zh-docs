@@ -1,6 +1,7 @@
 > 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Durable and Shared Topic Subscriptions](https://docs.micronaut.io/5.2.x/jms/#jms-topicSubscriptions)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/jms/guide/topicSubscriptions.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: dfe342d17a83a65cf08c98c633986309d97a57f8  translated_at: 2026-11-29 -->
 
+[[topicSubscriptions]]
 默认情况下，`@Topic` 监听器方法创建非持久订阅：只接收其连接期间发布的消息，且每个监听器都会收到每条消息。
 
 设置 `subscription` 为订阅命名，然后用 `durable` 与 `shared` 选择订阅类型：

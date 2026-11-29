@@ -1,6 +1,7 @@
 > 本文翻译自 Micronaut JMS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [JMS – Parameter Binding](https://docs.micronaut.io/5.2.x/jms/#jms-binding)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/jms/guide/binding.adoc  upstream_commit: fe2c6998a6e8c04dc1427e97e2d5a8ccf7aa06a5  upstream_hash: d7e92168b25ea91487f62ed8451484072171a78a  translated_at: 2026-11-29 -->
 
+[[binding]]
 标注了 `@JMSProducer` 与 `@JMSListener` 的类/接口中的方法使用参数绑定注解来访问 JMS `Message`、消息体与消息头。
 
 === @MessageBody

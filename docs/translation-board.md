@@ -80,6 +80,18 @@
 | coherence | COHERENCE-03 | 9 | 3401 | 3470 | 216 | current |
 | coherence | COHERENCE-04 | 9 | 1839 | 1883 | 84 | current |
 | eclipsestore | ECLIPSESTORE-01 | 26+toc | 1736 | 1781 | 163 | current（ref 2.1.x） |
+| kafka | KAFKA-01 | 11+toc | 2915 | 2946 | 237 | current（ref 6.3.x） |
+| kafka | KAFKA-02 | 10 | 2892 | 2911 | 178 | current |
+| kafka | KAFKA-03 | 13 | 2814 | 2848 | 223 | current |
+| kafka | KAFKA-04 | 3 | 133 | 136 | 8 | current |
+| rabbitmq | RABBITMQ-01 | 23 | 3269 | 3286 | 167 | current |
+| rabbitmq | RABBITMQ-02 | 16+toc | 1816 | 1822 | 83 | current |
+| nats | NATS-01 | 26 | 3239 | 3273 | 190 | current |
+| nats | NATS-02 | 11+toc | 1426 | 1448 | 63 | current |
+| jms | JMS-01 | 19 | 3151 | 3162 | 173 | current |
+| jms | JMS-02 | 4+toc | 875 | 881 | 33 | current |
+| pulsar | PULSAR-01 | 12+toc | 3244 | 3262 | 123 | current（ref 3.2.x，+1 skipped 壳） |
+| mqtt | MQTT-01 | 40+toc | 3415 | 3436 | 186 | current（ref 4.2.x） |
 
 - SEC-03（2026-11-23 完成）：29 文件七步全流程，validate 112 文件全绿（豁免 3 条均为既有跟踪：loginController 悬空 + wwwAuthenticate 上游不平衡 xref ×2）；**注入 4 锚**（[[oauth]]/[[openid-authorization-code]]/[[keys]] 消解 SEC-01/02 遗留豁免新消解 3 条 + [[openid-configuration]] 批内闭环）；批内裸 xref 3 处走 SEC-01 口径；validate 拦 ⑦ 邻接 ×1 与 ③ bean 口径 ×13 文件（新译大写 Bean 统一改小写，SEC-01 先例）；术语 +4（refresh token→刷新令牌、access token→访问令牌、Client Credentials Grant→客户端凭证许可、nonce 不译；state/issuer 试用撤回——词形通用致 ③ 误报）。详见 reports/batch-SEC-03.md。
 - **SEC-04（2026-11-23 完成，security 收口）**：28 文件七步全流程，validate 140 文件全绿；**security 145 条目全部处置完成（140 current + 5 skipped = 100%）**。注入 [[protectedResourceMetadata]] + **回溯补注入 5 锚**（runAs/jwks/ipPattern/interceptUrlMap/builtInEndpointsAccess——批内引用触发的既有页缺锚，B16/B30/SEC-02 先例第 3 次复用）；③ bean 口径修正 ×4。**全量渲染冒烟**：144/144 片段、10 锚闭环、failureCount 0；实测发现 render.mjs 两处内容缺口（无页分组键无标题页头致 5 导航死链 + 根层 securityRule/ldap 未入 toc 内容静默缺失）并修复（3ee6dde，回归对照四页逐字节一致）；「部分译文」横幅随 missingPage=0 消失。详见 reports/batch-SEC-04.md。
@@ -133,6 +145,12 @@
   - **COHERENCE-02（13 文件）→ 03（9 文件）→ 04（9 文件）**：三批接力，validate 全绿；**回溯补注入 2 锚**（[[bootstrap]] 批 2 / [[injectNamedTopic]] 批 3，先例累计 12 次）+ 批 3 闭环 [[messagingWithTopics]] + 批 4 闭环 [[distributedConfiguration]]/[[filterBinding]]/[[valueExtractorBinding]]；批 4 收尾按实测结论 25 以 head -1 逐锚核验发现 filterBinding/valueExtractorBinding 两锚首译漏落并补注入重装配；entryProcessorEvent/valueExtractorBinding 生成期损坏 2 次被四件套拦截。详见各批次报告。
   - **ECLIPSESTORE-01（26 文件+toc 单批全模块）**：1736 词/163 段；⑦ 拦 URL 前紧贴 1 处（DATA-06 口径）；[[annotations]] 首行注入批内闭环。详见 reports/batch-ECLIPSESTORE-01.md。
   - **组收口**：coherence 48/48、eclipsestore 25/25 片段全渲染 failureCount 0；**两页悬空 href 归零**（coherence 7 锚 + eclipsestore annotations 锚 id 闭环逐项实测）；HTTP 2 页全 200；progress 两模块 100%。**P1 已完成 13/17 模块**，余 messaging 6 模块（kafka/rabbitmq/nats/jms/pulsar/mqtt）。
+- **M4.2 会话 7 四（2026-11-29，messaging 6 模块当日收官，P1 17/17 全 100%）**：
+  - **快照 ×6 + inventory**：kafka @ 07f5515f（6.3.x，4 批 10024 词）、rabbitmq @ 327f89b9（5.2.x，2 批 5094 词）、nats @ 79105936（5.2.x，2 批 4682 词）、jms @ fe2c6998（5.2.x，2 批 4039 词）、pulsar @ 6200ecef（3.2.x，单批 3244 词）、mqtt @ d9cd3764（4.2.x，单批 3415 词）——共 **12 批 13 次收口**。
+  - **KAFKA 4 批**：validate ④ 标题正则跨行缺陷修复（裸 ==== 分隔符，`\s+`→`[ \t]+`，pytest 123 + 15 账本回归）与 ⑤ 模块内页级 xref 相对解析修复（同目录目标 zh_rel.parent 回退）两项基建修复；kafkaStreams 漏「配置 Kafka Streams」整大节 28 占位符被计数比对定位补译；kafkaSerialization/kafkaClientScope/kafkaDockerized 三锚批内闭环。详见各批次报告。
+  - **RABBITMQ/NATS/JMS**：serdes/consumerCustom 模式复用三模块（锚批内闭环）；NATS-01 漏尾节 ×2（head 截断教训升级硬性纪律：全文读完才开译）；JMS-01 备案 mark-current 先于 validate 的时序失误一次（JMS-02 纠正执行）；jms 收口渲染拦 3 已译页互引缺锚（binding/customizing/topicSubscriptions），按实测结论 27 回溯注入闭环（先例累计 13 次）。
+  - **PULSAR/MQTT**：multitenancy 漏大半 + releaseHistory 漏 5 版本标题段补译；schemas.adoc 与 protobuf.adoc 上游同文重复（壳 skipped）；MQTT 收尾逐锚核验拦 5 目标页漏锚补注入。
+  - **组收口**：kafka 39/39、rabbitmq 39/39、nats 37/37、jms 23/23、pulsar 11/11、mqtt 40/40 片段全渲染 failureCount 0；**六页悬空 href 归零**（jms 3 锚回溯闭环 + 其余页逐项实测）；HTTP 6 页全 200；progress 六模块 100%。**P1 17/17 模块全部 100%，M4.2 达成收口条件**（tag v1.2 待收口动作后统一打）。
 
 ## 批次状态明细
 
