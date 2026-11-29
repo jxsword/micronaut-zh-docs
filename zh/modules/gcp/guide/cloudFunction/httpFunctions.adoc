@@ -1,0 +1,91 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – HTTP Functions](https://docs.micronaut.io/5.2.x/gcp/#gcp-httpFunctions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/cloudFunction/httpFunctions.adoc  upstream_commit: c46e43b5bb8df9b00c9aac2669f59a2e6fc49f57  upstream_hash: 18dd50b3b94460e0c4075f79f664023b5e741736  translated_at: 2026-11-30 -->
+
+常见的需求是只截取常规 Micronaut HTTP 服务器应用的一部分，把它作为函数部署。
+
+=== 配置
+
+为了支持这一模型，Micronaut GCP 包含一个额外的模块，让你能够使用常规 Micronaut 注解（如 `@Controller` 与 `@Get`）来定义可部署到云函数的函数。
+
+使用这一模型时，你需要向应用添加 `micronaut-gcp-function-http` 依赖：
+
+dependency:io.micronaut.gcp:micronaut-gcp-function-http[]
+
+并把 Google Function API 定义为仅在开发时使用的依赖：
+
+dependency:com.google.cloud.functions:functions-framework-api[scope="developmentOnly"]
+
+=== 本地运行函数
+
+首先，要在本地运行函数，你应当把常规 Micronaut 服务器变为 `developmentOnly` 依赖，因为没有必要把它包含在将要部署到 Cloud Function 的 JAR 文件中：
+
+dependency:io.micronaut:micronaut-http-server-netty[scope="developmentOnly"]
+
+然后你就可以使用 `./gradlew run` 或 `./mvnw compile exec:exec`，借助 Micronaut 基于 Netty 的服务器在本地运行函数。
+
+或者，你可以配置 https://github.com/GoogleCloudPlatform/functions-framework-java[Java 版 Google Function Framework]，它包含一个 Maven 插件；对于 Gradle 则包含以下内容：
+
+.在 Gradle 中配置 Function 框架
+[source,groovy]
+----
+
+configurations {
+    invoker
+}
+
+dependencies {
+    invoker 'com.google.cloud.functions.invoker:java-function-invoker:1.0.0-beta1'
+}
+
+
+task('runFunction', type: JavaExec, dependsOn: classes) {
+    main = 'com.google.cloud.functions.invoker.runner.Invoker'
+    classpath(configurations.invoker)
+    args(
+            '--target', 'io.micronaut.gcp.function.http.HttpFunction',
+            '--classpath', (configurations.runtimeClasspath + sourceSets.main.output).asPath,
+            '--port', 8081
+
+    )
+}
+----
+
+就位之后，你就可以运行 `./gradlew runFunction` 在本地运行函数。
+
+=== 部署
+
+把函数部署到 Cloud Function 时，你应当使用 api:gcp.function.http.HttpFunction[] 类作为处理器引用。
+
+首先用以下命令构建函数：
+
+```bash
+$ ./gradlew clean shadowJar
+```
+
+然后 `cd` 进入 `build/libs` 目录（部署必须在 JAR 文件所在的位置执行）：
+
+```bash
+$ cd build/libs
+```
+
+要部署函数，请确保你已安装 `gcloud` CLI，然后运行：
+
+```bash
+$ gcloud beta functions deploy myfunction --entry-point io.micronaut.gcp.function.http.HttpFunction --runtime java11 --trigger-http
+```
+
+在上面的示例中，`myfunction` 指的是你的函数名，可以改成你喜欢的任何名称。
+
+要获取触发器 URL，你可以使用以下命令：
+
+```bash
+$ YOUR_HTTP_TRIGGER_URL=$(gcloud beta functions describe myfunction --format='value(httpsTrigger.url)')
+```
+
+然后你就可以使用该变量测试函数调用：
+
+```bash
+$ curl -i $YOUR_HTTP_TRIGGER_URL/hello/John
+```
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-google-cloud-http-function.html[把 HTTP 函数部署到 Google Cloud Functions] 指南。

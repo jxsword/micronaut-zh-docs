@@ -1,0 +1,69 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Simple Functions](https://docs.micronaut.io/5.2.x/gcp/#gcp-simpleFunctions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/cloudFunction/simpleFunctions.adoc  upstream_commit: 07c0680a1afd8231292fec8278b3b4fd0709ec24  upstream_hash: cba8b109e80200df2c96b63f8eaa4a9c455c42bf  translated_at: 2026-11-30 -->
+
+Micronaut GCP 提供两种使用 Micronaut 编写云函数的方式。第一种方式更底层，使用 Micronaut 内置的函数支持。只需向类路径添加以下依赖：
+
+dependency:io.micronaut.gcp:micronaut-gcp-function[]
+
+然后把 Cloud Function API 作为 `compileOnly` 依赖添加（使用 Maven 时为 `provided`）：
+
+dependency:com.google.cloud.functions:functions-framework-api[scope="compileOnly"]
+
+现在定义一个实现 Google Cloud Found 某个接口（例如 `com.google.cloud.functions.BackgroundFunction`）并继承 `io.micronaut.function.executor.FunctionInitializer` 的类。
+
+下面是一个同时使用 Micronaut 与 Google Cloud Function 的 `BackgroundFunction` 示例：
+
+snippet::example.background.Example[source="main", languages="java,kotlin,groovy"]
+
+<1> 该函数继承自 `io.micronaut.function.executor.FunctionInitializer`
+<2> 该函数实现了 `com.google.cloud.functions.BackgroundFunction`
+<3> 依赖注入可以用于字段上
+
+[.lang-python]
+NOTE: Google Cloud Function 需要一个 Java 入口点类，Functions Framework 会在任何 Micronaut 应用上下文（以及随之存在的 Python 运行时）创建之前实例化它，因此原生函数无法用 Python 编写。请改用下文描述的 HTTP 函数，它们运行一个常规的 Micronaut 应用。
+
+当你继承 `FunctionInitializer` 时，Micronaut `ApplicationContext` 会被初始化，依赖注入会在函数实例上执行。你可以照常使用 `jakarta.inject.Inject` 注入任何 bean。
+
+WARNING: 函数要求无参构造器，因此在向函数本身注入依赖时必须使用字段注入（在 Kotlin 中要求 `lateinit`）。
+
+`FunctionInitializer` 基类提供了许多可以重写的方法，以便你按需自定义 `ApplicationContext` 的构建方式。
+
+=== 本地运行函数
+
+原生函数无法在本地执行。可以通过实例化函数并检查副作用来测试它们，即提供 mock 参数或 mock 依赖的 bean。
+
+=== 部署
+
+把函数部署到 Cloud Function 时，你应当使用函数类的全限定名作为处理器引用。
+
+首先用以下命令构建函数：
+
+```bash
+$ ./gradlew clean shadowJar
+```
+
+然后 `cd` 进入 `build/libs` 目录（部署必须在 JAR 文件所在的位置执行）：
+
+```bash
+$ cd build/libs
+```
+
+要部署函数，请确保你已安装 `gcloud` CLI，然后运行：
+
+```bash
+$ gcloud beta functions deploy myfunction --entry-point example.function.Function --runtime java11 --trigger-http
+```
+
+在上面的示例中，`myfunction` 指的是你的函数名，可以改成你喜欢的任何名称。`example.function.Function` 指的是你函数类的全限定名。
+
+要获取触发器 URL，你可以使用以下命令：
+
+```bash
+$ YOUR_HTTP_TRIGGER_URL=$(gcloud beta functions describe myfunction --format='value(httpsTrigger.url)')
+```
+
+然后你就可以使用该变量测试函数调用：
+
+```bash
+$ curl -i $YOUR_HTTP_TRIGGER_URL
+```

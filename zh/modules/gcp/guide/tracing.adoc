@@ -1,0 +1,28 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Stackdriver Trace](https://docs.micronaut.io/5.2.x/gcp/#gcp-tracing)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/tracing.adoc  upstream_commit: c46e43b5bb8df9b00c9aac2669f59a2e6fc49f57  upstream_hash: 53557fdc5e098ec159a54832227d08d5e9d253c8  translated_at: 2026-11-30 -->
+
+`micronaut-gcp-tracing` 把 Micronaut 与 Google Cloud Operations（前身 Stackdriver）的 https://cloud.google.com/trace[Cloud Trace] 集成起来。
+
+要启用它，请添加以下依赖：
+
+dependency:io.micronaut.gcp:micronaut-gcp-tracing[]
+
+然后在你的应用配置中启用 Zipkin 追踪：
+
+.启用 Stackdriver Trace
+[configuration]
+----
+tracing:
+    zipkin:
+        enabled: true
+        sampler:
+            probability=1.0
+    gcp:
+        tracing:
+            enabled: true
+----
+
+- `sampler.probability`：可选；为开发/测试目的把采样概率设置为 100%，以观察追踪
+- `gcp.tracing.enabled`：可选；启用/禁用 Stackdriver Trace 配置，默认为 true
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-cloud-trace-google.html[使用 Google Cloud Trace 与 Micronaut Framework 的 OpenTelemetry 追踪] 指南。

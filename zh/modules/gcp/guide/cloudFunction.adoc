@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Cloud Function Support](https://docs.micronaut.io/5.2.x/gcp/#gcp-cloudFunction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/cloudFunction.adoc  upstream_commit: 5450ebbf10174acb6c48a76c779ed4727f0203fa  upstream_hash: 479d952b188c38b5de3b1bf8fbb76d413fcdaea4  translated_at: 2026-11-30 -->
+
+Micronaut GCP 为 Google Cloud Function——专为 serverless 工作负载设计——提供了扩展支持。

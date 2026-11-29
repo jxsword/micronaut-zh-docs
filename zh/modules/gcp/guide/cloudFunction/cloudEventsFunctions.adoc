@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – CloudEvents Functions](https://docs.micronaut.io/5.2.x/gcp/#gcp-cloudEventsFunctions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/cloudFunction/cloudEventsFunctions.adoc  upstream_commit: 07c0680a1afd8231292fec8278b3b4fd0709ec24  upstream_hash: 94e519036887b8aa5cd92b146a67a4a3b4c58695  translated_at: 2026-11-30 -->
+
+要使用 https://cloudevents.io[CloudEvents]，请添加以下依赖：
+
+dependency:micronaut-gcp-function-cloudevents[groupId=io.micronaut.gcp]
+
+在你的应用中，创建一个继承 api:gcp.function.cloudevents.GoogleCloudEventsFunction[] 的类。Google 为 https://github.com/googleapis/google-cloudevents-java[Google Cloud Events] 发布了 POJO。例如，要订阅 https://cloud.google.com/storage[Google Cloud Storage] 事件，你的函数可能类似这样：
+snippet::example.cloudevents.Example[source="main", languages="java,kotlin,groovy"]
+
+<1> 该函数继承自 api:gcp.function.cloudevents.GoogleCloudEventsFunction[]，并指定事件数据的类型
+<2> `accept` 方法接收 CloudEvent 上下文与反序列化后的事件数据
+
+[.lang-python]
+NOTE: Google Cloud Function 需要一个 Java 入口点类，Functions Framework 会在任何 Micronaut 应用上下文（以及随之存在的 Python 运行时）创建之前实例化它，因此 CloudEvents 函数无法用 Python 编写。

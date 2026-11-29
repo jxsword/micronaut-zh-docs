@@ -1,0 +1,37 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Pub/Sub Publishers](https://docs.micronaut.io/5.2.x/gcp/#gcp-producer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/producer.adoc  upstream_commit: 07c0680a1afd8231292fec8278b3b4fd0709ec24  upstream_hash: f9e91898898171e2e12e99e9949f4ca69c7d04ab  translated_at: 2026-11-30 -->
+
+Micronaut 中的 Pub/Sub 支持遵循与其他类型客户端（如 HTTP 客户端）相同的模式。
+以 ann:gcp.pubsub.annotation.PubSubClient[] 注解一个接口后，框架会创建一个实现 bean，替你处理与 Pub/Sub 的通信。
+
+[.lang-python]
+NOTE: 在 Python 中，客户端是一个抽象类（`ABC`），其 `@Topic` 方法是抽象的，主体为 `...`；由于 Python 没有方法重载，每种消息类型都有自己的方法名。
+
+== 主题
+
+要向 Pub/Sub 发布消息，你需要一个以 `@Topic` 注解的方法。
+对于每个注解方法，框架都会创建一个专属的 link:https://googleapis.dev/java/google-cloud-pubsub/latest/com/google/cloud/pubsub/v1/Publisher.html[Publisher]，它拥有自己的 `RetrySettings`、`BatchSettings` 配置与自己的 `Executor`。
+所有设置都可以通过配置属性覆盖，合适的配置可以通过 `@Topic` 注解的 `configuration` 属性传入。
+
+snippet::io.micronaut.gcp.pubsub.client.SimpleClient[tags="imports, clazz", source="main"]
+
+<1> `@PubSubClient` 使该接口可以被 Micronaut 用 bean 实现替换。
+<2> 发送 `PubsubMessage` 对象会跳过任何 SerDes 或 contentType 请求头
+<3> 发送字节数组时，SerDes 会被绕过，字节将被直接复制，但默认内容类型仍为 `application/json`
+<4> 只要配置了能够处理它的 SerDes，你可以发送任何领域对象。默认使用 `application/json`。
+
+IMPORTANT: 如果找不到正文参数，将抛出异常。
+
+== 资源命名
+
+在前面的示例中你可能注意到，我们为主题使用了简单的命名，例如 `animals`。但在 Google Cloud 内部，资源只能通过其全限定名（FQN）访问。
+就 Pub/Sub 而言，主题的命名为 `projects/$PROJECT_ID/topics/$TOPIC_NAME`。
+Micronaut 与 GCP 的集成会自动获取可用的默认项目 ID（请参阅 <<setup, Google 项目 ID>> 一节），并把资源的简单命名转换为 FQN。
+你也可以支持使用不同项目名的 FQN，这在你的项目必须向超出 Service Account 所配置默认项目之外的项目发布消息时很有用。
+
+NOTE: 向不同项目发布时，请确保你的服务账号对该资源拥有适当的访问权限。
+
+snippet::io.micronaut.gcp.pubsub.client.MultipleProjectClient[tags="imports, clazz", source="main"]
+
+<1> 这会使用为应用配置的默认项目。
+<2> 这会覆盖默认值，把消息发布到另一个项目。

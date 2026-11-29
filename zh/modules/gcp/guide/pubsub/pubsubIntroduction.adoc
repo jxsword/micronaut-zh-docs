@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Introduction](https://docs.micronaut.io/5.2.x/gcp/#gcp-pubsubIntroduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/pubsubIntroduction.adoc  upstream_commit: b1c4f986bbffea8630cc3e2ff96c9bab6de9b036  upstream_hash: 5fbf2f4e41afa4d4f9dec1f97f78ee5710ada5ca  translated_at: 2026-11-30 -->
+
+本项目提供了 Micronaut 与 link:https://cloud.google.com/pubsub/docs[Google Cloud PubSub] 之间的集成。
+它使用官方的 Google Cloud Pub/Sub link:https://cloud.google.com/pubsub/docs/quickstart-client-libraries[Java 客户端库] 来创建发布者（Publisher）与订阅者（Subscriber），同时保持与 link:https://micronaut-projects.github.io/micronaut-rabbitmq/latest/guide/[Micronaut RabbitMQ] 和 link:https://micronaut-projects.github.io/micronaut-kafka/latest/guide/[Micronaut Kafka] 中所定义的消息传递编程模型类似的模型。
+
+该支持覆盖 link:https://cloud.google.com/pubsub/docs/pull[Pull]（适合长时运行进程）与 link:https://cloud.google.com/pubsub/docs/push[Push]（适合 Cloud Run 等 serverless 环境）两种消息消费风格，并使用一致的编程模型。
+
+IMPORTANT: 本项目不尝试在 Google Cloud 中创建任何资源（例如 Topic 与 Subscription）。请确保你的项目拥有正确的资源，并且所使用的 https://cloud.google.com/iam/docs/understanding-service-accounts[Service Account] 具有适当的权限。

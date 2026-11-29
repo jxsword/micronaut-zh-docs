@@ -1,0 +1,139 @@
+You can use https://docs.micronaut.io/latest/guide/index.html#distributedConfiguration[Distributed Configuration] with Google Cloud Secret Manager by importing specific secrets through `micronaut.config.import`.
+
+This is the preferred approach for new applications because it avoids bootstrap-specific wiring and makes each imported secret explicit.
+
+IMPORTANT: Make sure you have configured credentials following the <<setup, Setting up GCP>> section, and that the configured identity can read the target secrets. If you need more information, see the official link:https://cloud.google.com/secret-manager/docs/access-control[Secret Manager access control] documentation.
+
+== Importing a configuration secret
+
+Store a configuration payload such as YAML, JSON, or properties in a Secret Manager secret. Secret Manager does not keep file extensions, so the importer either uses the configured `format` or defaults to YAML-style parsing for extensionless secrets.
+
+[source,yaml]
+----
+micronaut:
+  config:
+    import: gcp-secret-manager://application?project-id=my-gcp-project
+----
+
+The importer loads the secret at startup and publishes it as a Micronaut property source.
+
+When you use the scalar connection-string form, you can pass additional importer options as query parameters:
+
+[source]
+----
+micronaut.config.import=gcp-secret-manager://application?project-id=my-gcp-project&credentials-location=credentials-file-path
+----
+
+In that form, `credentials-location` maps directly to the importer option of the same name. If you need `encoded-key`, prefer the structured import form below so the Base64 value does not need URI escaping. If neither credential option is supplied, the importer falls back to Application Default Credentials.
+
+== Structured import declarations
+
+If you need to pass extra options such as credentials, project id, or regional location, use the structured import form:
+
+[source,yaml]
+----
+micronaut:
+  config:
+    import:
+      provider: gcp-secret-manager
+      path: application
+      project-id: my-gcp-project
+      format: yml
+----
+
+Supported importer options are:
+
+|===
+|Option |Description
+|`path` |The secret name to import
+|`project-id` |The Google Cloud project containing the secret
+|`format` |Explicit payload format such as `yml`, `yaml`, `json`, or `properties`
+|`location` |Regional Secret Manager location for regional secrets
+|`version` |Secret version to import; defaults to `latest`
+|`credentials-location` |Path to a service account credentials file used only for this import
+|`encoded-key` |Base64 encoded service account credentials used only for this import
+|`optional` |Marks the import as optional
+|===
+
+When `credentials-location` and `encoded-key` are both absent, the importer falls back to Google Application Default Credentials, using the same resolution order described in the <<setup, Setting up GCP>> section.
+
+== Retry options
+
+`gcp-secret-manager` imports also support the standard retry options provided by `RetryablePropertySourceImporter`. These options work with both scalar connection-string imports and structured import declarations.
+
+|===
+|Option |Description
+|`retry-attempts` |Maximum number of attempts
+|`retry-count` |Alias for `retry-attempts`
+|`retry-delay` |Delay between attempts
+|`retry-max-delay` |Maximum overall retry delay
+|`retry-multiplier` |Delay multiplier applied between attempts
+|`retry-jitter` |Jitter factor from `0.0` to `1.0`
+|===
+
+Example using scalar connection-string form:
+
+[source,yaml]
+----
+micronaut:
+  config:
+    import: gcp-secret-manager://application?project-id=my-gcp-project&retry-attempts=5&retry-delay=1s&retry-multiplier=1.5
+----
+
+Example using structured form:
+
+[source,yaml]
+----
+micronaut:
+  config:
+    import:
+      provider: gcp-secret-manager
+      path: application
+      project-id: my-gcp-project
+      retry-attempts: 5
+      retry-delay: 1s
+      retry-max-delay: 30s
+----
+
+== Regional imports
+
+To comply with data residency requirements, you can point the importer at a regional secret by setting `location` in the import declaration:
+
+[source,yaml]
+----
+micronaut:
+  config:
+    import:
+      provider: gcp-secret-manager
+      path: application
+      project-id: my-gcp-project
+      location: us-central1
+----
+
+== Legacy bootstrap integration
+
+The older bootstrap/config-client based integration remains available for existing applications. It still supports default config resolution such as `application`, `application_{env}`, `[APPLICATION_NAME]`, and `[APPLICATION_NAME]_{env}`, plus `custom-configs` and `keys`.
+
+For new development, prefer `micronaut.config.import`. Use the bootstrap configuration path only when you need the legacy default secret resolution behavior.
+
+== Legacy default config resolution
+
+When using the legacy bootstrap configuration client, the following secrets are fetched by default:
+
+|===
+|Name|Description
+|`application`
+|Configuration shared by all applications
+|`application_${env}`
+|Environment-specific configuration
+|`[APPLICATION_NAME]`
+|Application-specific configuration
+|`[APPLICATION_NAME]_${env}`
+|Application-specific configuration for an environment
+|===
+
+The legacy bootstrap path can also disable default config resolution with `gcp.secret-manager.default-config-enabled=false`, whitelist additional config secrets through `gcp.secret-manager.custom-configs`, and whitelist single-value secrets through `gcp.secret-manager.keys`.
+
+== Secret Versioning
+
+Google Cloud Secret Manager supports link:https://cloud.google.com/secret-manager/docs/managing-secret-versions[secret versioning]. For the current import support in this module, config imports load the `latest` version of the named secret by default, but you can explicitly override the version.

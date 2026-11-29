@@ -1,0 +1,97 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Google Cloud Logging Support](https://docs.micronaut.io/5.2.x/gcp/#gcp-logging)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/logging.adoc  upstream_commit: 96f6e3b08488afba19d0744a1747f8ab24bebcf6  upstream_hash: 964138fcd3efa491fd7da3f5768f481543011778  translated_at: 2026-11-30 -->
+
+https://cloud.google.com/logging[Google Cloud Logging] 集成通过 api:gcp.logging.StackdriverJsonLayout[] 提供，它使用 https://cloud.google.com/logging/docs/structured-logging[Stackdriver 结构化日志格式] 格式化日志输出。
+
+要启用它，请向项目添加以下依赖：
+
+dependency:io.micronaut.gcp:micronaut-gcp-logging[]
+
+默认情况下，如果应用使用 CONSOLE appender，Stackdriver 日志解析器会把消息的整个载荷视为一个文本条目，使基于属性的搜索和与追踪的关联变得不切实际。
+
+image::logs_plain.png[Console log output,1593,364]
+
+上图中的日志无法按 `thread` 等属性搜索，而 ANSI 着色让正则搜索更加困难。
+
+启用后，JSON appender 让日志可以被轻松过滤：
+
+NOTE: 如果你把该模块与 Stackdriver Trace 模块结合使用，所有日志还会带有 `traceId` 字段，从而可以把追踪与日志条目关联起来。
+
+image::logs_json.png[JSON log output,1591,534]
+
+<1> 日志级别的可视化展示
+<2> 启用云追踪后与追踪关联的 `traceId`
+<3> 无多余字段或 ANSI 着色码的简化输出
+
+## 通过 console 配置日志
+
+[source,xml]
+----
+<configuration>
+    <!-- Uncomment the next line to enable ANSI color code interpretation -->
+    <!-- <property name="STDOUT_WITH_JANSI" value="true" /> -->
+    <include resource="io/micronaut/gcp/logging/logback-json-appender.xml" /> <1>
+    <root level="INFO">
+        <appender-ref ref="CONSOLE_JSON" /> <2>
+    </root>
+</configuration>
+----
+
+<1> 导入定义 JsonLayout appender 的 logback 配置
+<2> 把你的根级别定义为 `CONSOLE_JSON`
+
+### 覆盖日志配置上的默认值
+
+如果你想覆盖 `JsonLayout` appender 中包含的字段，可以在你自己的 logback 配置中声明它，而不是包含 `logback-json-appender.xml` 中的默认配置：
+
+[source,xml]
+----
+<configuration>
+    <appender name="CONSOLE_JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="io.micronaut.gcp.logging.StackdriverJsonLayout">
+                <projectId>${projectId}</projectId> <1>
+                <includeTraceId>true</includeTraceId>
+                <includeSpanId>true</includeSpanId>
+                <includeLevel>true</includeLevel>
+                <includeThreadName>false</includeThreadName>
+                <includeMDC>true</includeMDC>
+                <includeLoggerName>true</includeLoggerName>
+                <includeFormattedMessage>true</includeFormattedMessage>
+                <includeExceptionInMessage>true</includeExceptionInMessage>
+                <includeContextName>true</includeContextName>
+                <includeMessage>false</includeMessage>
+                <includeException>false</includeException>
+            </layout>
+        </encoder>
+    </appender>
+    <root level="INFO">
+        <appender-ref ref="CONSOLE_JSON" >
+
+        </appender-ref>
+    </root>
+</configuration>
+----
+<1> 你可以通过属性覆盖 `projectId` 设置。若未定义，将使用默认的 `ServiceOptions.getDefaultProjectId()`。
+
+### 动态 appender 选择
+
+`JSONLayout` 在使用 Google Cloud Logging 时很方便，但在本地运行时它会让你的控制台日志变得难以阅读。默认的 `logback-json-appender` 配置同时包含一个 `STDOUT` 与一个 `CONSOLE_JSON` appender，以及一个名为 `google_cloud_logging` 的动态 logback 属性。
+
+你可以使用该变量动态切换日志 appender。
+
+你的日志配置会类似这样：
+
+[source,xml]
+----
+<configuration>
+    <include resource="io/micronaut/gcp/logging/logback-json-appender.xml" />
+    <root level="INFO">
+        <appender-ref ref="${google_cloud_logging}" /> <1>
+    </root>
+</configuration>
+----
+
+<1> 依据环境选择合适的 appender。
+
+NOTE: 环境检测会向 Google Cloud 元数据服务器发起一次 HTTP 请求。如果你宁愿跳过它以改善启动时间，只需按 https://docs.micronaut.io/latest/guide/index.html#environments[参考文档] 的说明设置 `MICRONAUT_ENVIRONMENTS` 环境变量或 `micronaut.environments` 系统属性即可。

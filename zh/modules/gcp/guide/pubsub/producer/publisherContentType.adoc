@@ -1,0 +1,21 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Content-Type and message serialization](https://docs.micronaut.io/5.2.x/gcp/#gcp-publisherContentType)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/producer/publisherContentType.adoc  upstream_commit: 852b9a7e6d1a301d1162afc34cfee2eec985198b  upstream_hash: 87036bbe97ebaa03433b0a4dcae59f9f551ef749  translated_at: 2026-11-30 -->
+
+link:https://developers.google.com/resources/api-libraries/documentation/pubsub/v1/java/latest/com/google/api/services/pubsub/model/PubsubMessage.html[PubSubMessage] 的内容始终是 base64 编码的 ByteString。
+如 <<serdes, 自定义序列化/反序列化>> 一节所述，本框架提供了一种创建自定义序列化/反序列化的方式。
+
+默认情况下，任何正文消息参数都会通过 api:gcp.pubsub.serdes.JsonPubSubMessageSerDes[] 序列化，除非通过 ann:annotation.Topic[] 注解的 `contentType` 属性另行指定。
+
+消息序列化的规则如下：
+
+1. 如果正文类型是 link:https://developers.google.com/resources/api-libraries/documentation/pubsub/v1/java/latest/com/google/api/services/pubsub/model/PubsubMessage.html[PubSubMessage]，则完全绕过 SerDes，且不会向消息添加任何请求头。
+2. 如果正文类型是 `byte[]`，SerDes 逻辑被绕过，但会添加一个值为 `application/json` 的 `Content-Type` 请求头，除非被 ann:annotation.Topic[] 注解覆盖。
+3. 对于其他任何类型，将使用 `contentType` 所定义的类型来定位正确的 api:gcp.pubsub.serdes.PubSubMessageSerDes[]；如果未传入，则使用 `application/json`。
+
+snippet::io.micronaut.gcp.pubsub.publisher.CustomSerDesClient[tags="imports, clazz", source="main"]
+
+<1> 使用 `PubsubMessage` 时不使用任何 SerDes，不向消息添加请求头，由用户负责创建消息。
+<2> 使用字节数组。不使用 SerDes 逻辑，但会添加一个 `Content-Type` 请求头，本例中其值为 `application/json`
+<3> 使用字节数组并指定 contentType。SerDes 被绕过，并添加值为 `image/gif` 的 `Content-Type` 请求头。
+<4> 未定义 `contentType` 时，将使用 `JsonPubSubMessageSerDes` 来序列化对象。
+<5> 使用指定的 `contentType` 时，框架会查找为类型 `application/xml` 注册的 `PubSubMessageSerDes`，用户必须提供该 bean，否则运行时抛出异常。

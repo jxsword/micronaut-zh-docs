@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Introduction](https://docs.micronaut.io/5.2.x/gcp/#gcp-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/introduction.adoc  upstream_commit: b0a9d8dc7137981ec073d4e37b56449402eea1bd  upstream_hash: fda6f9593f969fffebbcff08619e270807b85f07  translated_at: 2026-11-30 -->
+
+本项目为 Micronaut 提供了多种扩展，把 Micronaut 与 Google Cloud Platform（GCP）集成起来。

@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Google Cloud Run](https://docs.micronaut.io/5.2.x/gcp/#gcp-cloudRun)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/cloudRun.adoc  upstream_commit: c46e43b5bb8df9b00c9aac2669f59a2e6fc49f57  upstream_hash: cbdab10cb8d5f726aa6736dab22a76ec7bcd3fb9  translated_at: 2026-11-30 -->
+
+https://cloud.google.com/run[Google Cloud Run] 是一个面向容器化应用的全托管 serverless 平台。
+
+更多信息请参见 https://guides.micronaut.io/latest/tag-google_cloud_run.html[Google Cloud Run] 的 Micronaut 指南

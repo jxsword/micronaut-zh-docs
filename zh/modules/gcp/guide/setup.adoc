@@ -1,0 +1,58 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Setting up GCP Support](https://docs.micronaut.io/5.2.x/gcp/#gcp-setup)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/setup.adoc  upstream_commit: 9e757135a88870beb1a1ba7f0006b4092d825899  upstream_hash: 189dcc8e9860ecc608aeab0e8d5f91a88a92fe7a  translated_at: 2026-11-30 -->
+
+[[setup]]
+
+`micronaut-gcp-common` 模块包含在 Google Cloud 上运行应用的基础设置。
+
+dependency:io.micronaut.gcp:micronaut-gcp-common[]
+
+前置条件：
+
+. 你应当已经创建了一个 http://console.cloud.google.com[Google Cloud Platform] 项目
+. https://cloud.google.com/sdk/install[安装 gcloud CLI]
+. 配置默认项目 `gcloud config set project YOUR_PROJECT_ID`
+. 使用 `gcloud auth login` 进行认证
+. 使用 `gcloud auth application-default login` 认证应用默认凭证
+
+强烈建议你的应用使用 https://cloud.google.com/iam/docs/understanding-service-accounts[Service Account]（服务账号）。
+
+=== Google 项目 ID
+
+该模块提供一个基础 api:gcp.GoogleCloudConfiguration[]，你可以用它配置或检索 GCP 项目 ID：
+
+include::{includedir}configurationProperties/io.micronaut.gcp.GoogleCloudConfiguration.adoc[]
+
+你可以注入该 bean，并使用 `getProjectId()` 方法检索已配置或检测到的项目 ID。
+
+=== Google 凭证
+
+该模块会设置一个 bean，暴露 `com.google.auth.oauth2.GoogleCredentials` 实例，这些实例或者从本地环境检测得到，或者由 api:gcp.credentials.GoogleCredentialsConfiguration[] 配置得到：
+
+include::{includedir}configurationProperties/io.micronaut.gcp.credentials.GoogleCredentialsConfiguration.adoc[]
+
+=== 调试日志
+
+底层 GCP SDK 库使用标准的 `java.util.logging` 包（JUL）输出日志语句。这些库在默认情况下记录的内容相当保守。如果你需要调试 GCP 库的活动，尤其是它们基于 GRPC 与 GCP 云服务的通信，调高日志级别会很有用。为了结合框架基于 SLF4J 的日志做到这一点，需要进行一些额外设置来 https://www.slf4j.org/legacy.html#jul-to-slf4jBridge[为 SLF4J 启用 JUL 桥接库]。
+
+WARNING: 使用 `jul-to-slf4j` 桥接时，启用 JUL 日志语句会带来不可避免的性能影响，因此建议在启用该配置时保持克制，最好只用于调试目的。
+
+要启用 GCP 库的调试日志，首先向类路径添加 `jul-to-slf4j.jar` 依赖：
+dependency:org.slf4j:jul-to-slf4j:2.0.9[scope="runtimeOnly"]
+
+接下来，你既可以在应用初始化期间以编程方式启用 JUL 桥接类 `SLF4JBridgeHandler`——例如在你应用的 `main` 方法中——也可以向类路径上的 `logging.properties` 文件添加以下行（更多细节见 https://www.slf4j.org/api/org/slf4j/bridge/SLF4JBridgeHandler.html[SLF4JBridgeHandler javadocs]）：
+[source,properties]
+----
+ handlers = org.slf4j.bridge.SLF4JBridgeHandler
+----
+
+接下来为 https://logback.qos.ch/manual/configuration.html#LevelChangePropagator[`LevelChangePropagator`]（它消除了禁用的 JUL 日志语句的性能影响）向你的 SLF4J 配置添加以下配置：
+[source,xml]
+----
+<configuration>
+  <contextListener class="ch.qos.logback.classic.jul.LevelChangePropagator"/>
+   <!-- rest of the configuration file .... -->
+</configuration>
+----
+
+完成之后，你就可以按常规方式使用 SLF4J 配置为 GCP 库类设置日志级别。

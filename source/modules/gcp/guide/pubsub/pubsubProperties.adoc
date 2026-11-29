@@ -1,0 +1,13 @@
+You can customize certain aspects of the client.
+Pub/Sub client libraries leverage a link:{jdkapi}/java.base/java/util/concurrent/ScheduledExecutorService.html[ScheduledExecutorService] for both message publishing and consumption.
+
+If not specified the framework will configure the framework default `Scheduled` executor service to be used for both Publishers and Subscribers.
+See link:{apimicronaut}scheduling/executor/ExecutorConfiguration.html[ExecutorConfiguration] for the full list of options.
+
+You can override it at PubSubConfigurationProperties to make a default value for all clients, or you can setup per Topic Publisher, or Subscription listener as discussed further bellow.
+
+Creating a custom executor is presented on the section <<executors, Configuring Thread pools >>.
+
+When the application is shutting down, `stopAsync()` is invoked on all of the running GCP library link:https://cloud.google.com/java/docs/reference/google-cloud-pubsub/latest/com.google.cloud.pubsub.v1.Subscriber[Subscriber] instances. The subscribers will attempt to fully process all pending in-memory messages before releasing the configured executor threads. By default, the framework will in turn continue to invoke the bound subscription methods on all <<pullConsumer, @PubSubListener>> beans until all messages have been processed. To discontinue processing of messages and enable faster shutdown, the `gcp.pubsub.nack-on-shutdown` property can be set to `true`, which will cause all pending unprocessed messages that have not yet reached a subscriber method to be eagerly nacked, which will cause PubSub to redeliver them according to each subscription's configuration.
+
+include::{includedir}configurationProperties/io.micronaut.gcp.pubsub.configuration.PubSubConfigurationProperties.adoc[]

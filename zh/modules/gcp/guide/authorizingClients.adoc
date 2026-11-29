@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Authorizing HTTP Clients](https://docs.micronaut.io/5.2.x/gcp/#gcp-authorizingClients)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/authorizingClients.adoc  upstream_commit: ee48a0f16c7d98bed537c3247794e44ecfa1fe5b  upstream_hash: f3bd54f5ab61bed905ec77ec74fa7990ea28162c  translated_at: 2026-11-30 -->
+
+`micronaut-gcp-http-client` 模块可用于帮助授权服务间通信。开始使用时请添加以下模块：
+
+dependency:io.micronaut.gcp:micronaut-gcp-http-client[]
+
+然后，你应当按照 https://cloud.google.com/run/docs/authenticating/service-to-service[服务间通信文档] 配置服务账号，并为你希望包含 Google 签名 OAuth ID 令牌的出站 URI 路径启用过滤器：
+
+[configuration]
+----
+gcp:
+  http:
+    client:
+      auth:
+        patterns:
+          - /foo/**
+          - /bar/**
+----
