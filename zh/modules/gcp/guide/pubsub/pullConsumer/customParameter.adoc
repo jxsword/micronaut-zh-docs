@@ -1,0 +1,45 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Custom Parameter Binding](https://docs.micronaut.io/5.2.x/gcp/#gcp-customParameter)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/pullConsumer/customParameter.adoc  upstream_commit: 852b9a7e6d1a301d1162afc34cfee2eec985198b  upstream_hash: 06f4fbdf13dbd4195aea0a59db3b9e79a36c591c  translated_at: 2026-11-30 -->
+
+=== 默认绑定功能
+
+消费者参数绑定通过一个 link:{apimicronaut}core/bind/ArgumentBinderRegistry.html[ArgumentBinderRegistry] 实现，该注册表专门用于绑定来自 Pub/Sub 消息的消费者。
+负责此功能的类是 api:gcp.pubsub.bind.PubSubBinderRegistry[]。
+该注册表支持基于应用于参数的注解或参数类型来使用的参数绑定器。所有参数绑定器必须实现 api:gcp.pubsub.bind.PubSubAnnotatedArgumentBinder[] 或 api:bind.PubSubTypeArgumentBinder[]。
+该规则的例外是 api:gcp.pubsub.bind.PubSubDefaultArgumentBinder[]，当没有其他绑定器支持某个给定参数时使用它。
+
+当参数需要绑定时，api:gcp.pubsub.bind.PubSubConsumerState[] 被用作所有可用数据的来源。
+绑定器注册表遵循一小组步骤来尝试找到支持该参数的绑定器。
+
+. 在基于注解的绑定器中搜索与参数上以 link:{apimicronaut}core/bind/annotation/Bindable.html[@Bindable] 注解的任意注解匹配的绑定器。
+. 在基于类型的绑定器中搜索与参数类型匹配或为其子类的绑定器。
+. 返回默认绑定器。
+
+=== 自定义绑定
+
+要注入你自己的参数绑定行为，只需注册一个 bean。现有的绑定器注册表会注入它并将其纳入正常处理流程。
+
+==== 注解绑定
+
+可以创建一个自定义注解来绑定消费者参数。然后可以创建一个自定义绑定器，使用该注解和 api:gcp.pubsub.bind.PubSubConsumerState[] 为参数提供值。
+这个值实际上可以来自任何地方；不过为了本文档的目的，我们将展示如何创建一个注解来绑定消息的发布时间。
+
+snippet::io.micronaut.gcp.pubsub.bind.MessagePublishTime[tags="imports, clazz", source="main"]
+
+<1> 要让注解被纳入绑定考量，link:{apimicronaut}core/bind/annotation/Bindable.html[@Bindable] 注解是必需的。
+
+snippet::io.micronaut.gcp.pubsub.bind.MessagePublishTimeAnnotationBinder[tags="imports, clazz", source="main"]
+
+<1> 通过以 `@Singleton` 注解把该类声明为 bean。
+<2> 自定义注解被用作接口的泛型类型。
+<3> 转换服务被注入到实例中。
+<4> 消息发布时间从消息状态中检索。
+<5> 值被转换为参数类型。例如，这使得参数可以是 `String`，即使 epochMillis 是 `Long`。
+
+TIP: 如果你向转换服务注册了合适的类型转换器，你也可以返回 `com.google.protobuf.Timestamp`，但这样的示例超出了本文档的范围。
+
+该注解现在可以用于消费者方法的参数上。
+
+snippet::io.micronaut.gcp.pubsub.bind.CustomBindingSubscriber[tags="imports, clazz", source="main"]
+
+<1> 消息发布时间现在会传递给注解参数

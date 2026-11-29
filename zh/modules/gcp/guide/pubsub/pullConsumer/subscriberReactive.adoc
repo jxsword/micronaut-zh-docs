@@ -1,0 +1,26 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Receiving and Returning Reactive Types](https://docs.micronaut.io/5.2.x/gcp/#gcp-subscriberReactive)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/pullConsumer/subscriberReactive.adoc  upstream_commit: b1c4f986bbffea8630cc3e2ff96c9bab6de9b036  upstream_hash: 52ecc6135dde9223e3406d798325612dd03c768a  translated_at: 2026-11-30 -->
+
+除了 byte[]、PubsubMessage 与 POJO 之外，你还可以定义接收响应式类型的监听器方法，例如 Reactor 的 reactor:Mono[] 或 RxJava 的 rx:Single[]。相同的反序列化规则将使用响应式类型的类型参数来应用。
+
+要让响应式类型的转换正常工作，你必须向应用的依赖中添加 https://micronaut-projects.github.io/micronaut-reactor/latest/guide/[Micronaut Reactor] 或 https://micronaut-projects.github.io/micronaut-rxjava3/latest/guide/[Micronaut RxJava 3] 库之一。
+
+例如，使用 Reactor：
+
+.使用响应式类型
+snippet::io.micronaut.gcp.pubsub.subscriber.ReactiveSubscriber[tags="imports, clazz", source="main"]
+<1> 字节被复制并包装进 `Mono`，绕过 SerDes，注入消息 ID 供使用
+<2> 绕过 SerDes，复制 `PubSubMessage` 对象并包装进 `Mono`，无需使用 `@MessageId`
+<3> 框架会尝试把该载荷反序列化为 `Mono<Animal>`。如果找不到 `Content-Type` 请求头，将默认为 `application/json`
+<4> 使用自定义 SerDes，框架会找到一个能处理 `application/xml` 的 api:serdes.PubSubMessageSerDes[]，然后把反序列化的载荷作为 `Mono<Animal>` 传入。
+
+在 push 订阅中使用 Reactor 也类似：
+
+.在 Push 订阅中使用响应式类型
+snippet::io.micronaut.gcp.pubsub.subscriber.ReactivePushSubscriber[tags="imports, clazz", source="main"]
+<1> 字节被复制并包装进 `Mono`，绕过 SerDes，注入消息 ID 供使用
+<2> 绕过 SerDes，复制 `PubSubMessage` 对象并包装进 `Mono`，无需使用 `@MessageId`
+<3> 框架会尝试把该载荷反序列化为 `Mono<Animal>`。如果找不到 `Content-Type` 请求头，将默认为 `application/json`
+<4> 使用自定义 SerDes，框架会找到一个能处理 `application/xml` 的 api:serdes.PubSubMessageSerDes[]，然后把反序列化的载荷作为 `Mono<Animal>` 传入。
+
+注意，上述示例都返回一个 `Mono<Object>`，以实现完全非阻塞的响应式消息处理管线。当 `@Subscription` 方法返回一个 `Publisher` 时，框架会订阅它，并且在 `Publisher` 成功完成之前消息不会被自动确认。如果 `Publisher` 以错误结束，框架会对该消息 `nack()`，以便重新投递。

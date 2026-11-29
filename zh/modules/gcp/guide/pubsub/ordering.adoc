@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Restricting locations and message ordering](https://docs.micronaut.io/5.2.x/gcp/#gcp-ordering)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/ordering.adoc  upstream_commit: f6785215df50888ebc2733d9f1518911d62a1094  upstream_hash: 1ee68077ded7504c1bbfa49d3227aa06beb07226  translated_at: 2026-11-30 -->
+
+== 限制存储位置
+
+Google Cloud Pub/Sub 是一个全球分布式的事件平台。当客户端发布消息时，平台会把消息存储在离发布者最近的区域。
+有时法规（例如 GDPR）会对客户数据的存放位置施加限制。使用 Micronaut 集成时，你可以
+通过主题注解或属性指定主题的端点，让 Pub/Sub 把消息数据持久化到指定区域。
+要进一步了解该特性，请访问 link:https://cloud.google.com/pubsub/docs/resource-location-restriction[资源位置限制] 页面。
+
+snippet::io.micronaut.gcp.pubsub.ordering.LocationClient[tags="imports, clazz", source="main"]
+
+<1> `endpoint` 属性强制通过该方法发送的消息存储在 `europe-west1` 区域。
+
+== 消息顺序
+
+Google Cloud Pub/Sub 支持消息顺序，前提是消息发布到单一位置，并指定 link:https://cloud.google.com/pubsub/docs/publisher#using_ordering_keys[顺序键]。
+一个例子是为某个特定代码（symbol）下达的交易订单。如果你把该代码用作顺序键，那么无论有多少发布者，所有消息都保证按顺序投递。
+
+要为你的发布者启用消息顺序，请把 ann:gcp.pubsub.annotation.OrderingKey[] 用于方法的某个参数上，将其声明为顺序键。
+
+snippet::io.micronaut.gcp.pubsub.ordering.OrderClient[tags="imports, clazz", source="main"]
+
+<1> 顺序只在区域端点上有效，所以你*必须*先声明一个端点
+<2> 尽管 Pub/Sub API 要求键是 String，框架会使用转换服务把其他类型转换为 String。
+
+下面是在你的客户端中使用顺序的示例：
+
+snippet::io.micronaut.gcp.pubsub.ordering.OrderService[tags="imports, clazz", source="main"]

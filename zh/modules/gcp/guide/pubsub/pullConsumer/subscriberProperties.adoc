@@ -1,0 +1,35 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Pull Subscriber properties](https://docs.micronaut.io/5.2.x/gcp/#gcp-subscriberProperties)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/pullConsumer/subscriberProperties.adoc  upstream_commit: b1c4f986bbffea8630cc3e2ff96c9bab6de9b036  upstream_hash: 69a5eb694c98ff636256b4620ded7435a28ed4aa  translated_at: 2026-11-30 -->
+
+Pub/Sub 允许每个 Pull link:https://googleapis.dev/java/google-cloud-pubsub/latest/com/google/cloud/pubsub/v1/Subscriber.html[Subscriber] 拥有自己的配置，例如执行器或流控设置。
+
+框架允许你创建配置，然后使用 `configuration` 参数把这些配置绑定到各个 ann:gcp.pubsub.annotation.Subscription[] 上。
+
+[%header, format=csv]
+.api:gcp.pubsub.configuration.SubscriberConfigurationProperties[] 的配置属性
+|===
+Property,Type,Description
+gcp.pubsub.subscriber.*.executor,java.lang.String,要使用的执行器的名称。默认值：scheduled
+gcp.pubsub.subscriber.*.parallel-pull-count,java.lang.Integer,并发拉取的数量。默认值：1
+gcp.pubsub.subscriber.*.max-ack-extension-period,org.threeten.bp.Duration,设置消息确认截止时间可延长到的最大期限。默认值：一小时。
+gcp.pubsub.subscriber.*.max-duration-per-ack-extension,org.threeten.bp.Duration,设置单次 mod ack 延长期限的上限。默认值：一小时。
+gcp.pubsub.subscriber.*.flow-control.max-outstanding-element-count,java.lang.Long,在强制实施流控之前可保存在内存中的未完成元素的最大数量。默认值：1000
+gcp.pubsub.subscriber.*.flow-control.max-outstanding-request-bytes,java.lang.Long,在强制实施流控之前可保存在内存中的未完成字节的最大数量。默认值：100 * 1024 * 1024
+gcp.pubsub.subscriber.*.flow-control.limit-exceeded-behavior,com.google.api.gax.batching.FlowController$LimitExceededBehavior,默认值：LimitExceededBehavior.Block
+|===
+
+假设你有如下针对某个订阅者的配置：
+
+[configuration]
+----
+gcp:
+  pubsub:
+    subscriber:
+      custom:
+        executor: custom-executor
+        parallel-pull-count: 4
+----
+
+snippet::io.micronaut.gcp.pubsub.subscriber.CustomConfigurationSubscriber[tags="imports, clazz", source="main"]
+
+<1> link:https://googleapis.dev/java/google-cloud-pubsub/latest/com/google/cloud/pubsub/v1/Subscriber.html[Subscriber] 将使用名为 `custom` 的配置进行配置

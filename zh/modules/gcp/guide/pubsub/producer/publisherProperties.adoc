@@ -1,0 +1,55 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Publisher properties](https://docs.micronaut.io/5.2.x/gcp/#gcp-publisherProperties)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/producer/publisherProperties.adoc  upstream_commit: ee48a0f16c7d98bed537c3247794e44ecfa1fe5b  upstream_hash: c8adc87c3a339f06f353de1cb52895204f92e38c  translated_at: 2026-11-30 -->
+
+Pub/Sub 允许每个 link:https://googleapis.dev/java/google-cloud-pubsub/latest/com/google/cloud/pubsub/v1/Publisher.html[Publisher] 拥有自己的配置，例如执行器或批处理设置。
+当你需要向使用不同 SLA 的主题发布消息时，这会很有用。
+
+框架允许你创建配置，然后使用 `configuration` 参数把这些配置绑定到每个主题注解上。
+
+
+[%header, format=csv]
+.api:gcp.pubsub.configuration.PublisherConfigurationProperties[] 的配置属性
+|===
+Property,Type,Description
+gcp.pubsub.publisher.*.executor,java.lang.String,要使用的执行器的名称。默认值：scheduled
+gcp.pubsub.publisher.*.retry.total-timeout,org.threeten.bp.Duration,重试逻辑应当持续尝试远程调用的总时长。默认 600 秒
+gcp.pubsub.publisher.*.retry.initial-retry-delay,org.threeten.bp.Duration,第一次重试前的延迟。默认值：100ms
+gcp.pubsub.publisher.*.retry.retry-delay-multiplier,double,控制重试延迟的变化。上一次调用的重试延迟乘以 RetryDelayMultiplier，得到下一次调用的重试延迟。默认值：1.3
+gcp.pubsub.publisher.*.retry.max-retry-delay,org.threeten.bp.Duration,"对重试延迟的值施加限制，使 RetryDelayMultiplier 不能把重试延迟增加到超过此值。默认值：60 秒"
+gcp.pubsub.publisher.*.retry.max-attempts,int,定义要执行的最大尝试次数。默认值：0
+gcp.pubsub.publisher.*.retry.jittered,boolean,确定延迟时间是否应当随机化。默认值：true
+gcp.pubsub.publisher.*.retry.initial-rpc-timeout,org.threeten.bp.Duration,控制初始 RPC 的超时。默认值：5 秒
+gcp.pubsub.publisher.*.retry.rpc-timeout-multiplier,double,控制 RPC 超时的变化。上一次调用的超时乘以 RpcTimeoutMultiplier，得到下一次调用的超时。默认值：1.0
+gcp.pubsub.publisher.*.retry.max-rpc-timeout,org.threeten.bp.Duration,"对 RPC 超时的值施加限制，使 RpcTimeoutMultiplier 不能把 RPC 超时增加到超过此值。默认 0"
+gcp.pubsub.publisher.*.batching.element-count-threshold,java.lang.Long,"设置用于批处理的元素数阈值。累计到这么多元素后，它们会被打包成一个批次并发送。默认值：100"
+gcp.pubsub.publisher.*.batching.request-byte-threshold,java.lang.Long,"设置用于批处理的请求字节数阈值。累计这么多字节后，元素会被打包成一个批次并发送。默认 1000（1Kb）"
+gcp.pubsub.publisher.*.batching.delay-threshold,org.threeten.bp.Duration,"设置用于批处理的延迟阈值。经过这段时间后（从第一个元素加入开始计算），元素会被打包成一个批次并发送。默认 1ms"
+gcp.pubsub.publisher.*.batching.is-enabled,java.lang.Boolean,指示是否启用批处理。默认值：true
+gcp.pubsub.publisher.*.flow-control.max-outstanding-element-count,java.lang.Long,在强制实施流控之前可保存在内存中的未完成元素的最大数量。
+gcp.pubsub.publisher.*.flow-control.max-outstanding-request-bytes,java.lang.Long,在强制实施流控之前可保存在内存中的未完成字节的最大数量。
+gcp.pubsub.publisher.*.flow-control.limit-exceeded-behavior,com.google.api.gax.batching.FlowController$LimitExceededBehavior,超出指定限制时 FlowController 的行为。默认为 Ignore。
+|===
+
+例如，假设你有如下配置：
+
+[configuration]
+----
+gcp:
+  pubsub:
+    publisher:
+      batching:
+        executor: batch-executor
+      immediate:
+        executor: immediate-executor
+        batching:
+          enabled: false
+----
+
+然后你可以把它应用到各个方法上：
+
+snippet::io.micronaut.gcp.pubsub.publisher.CustomConfigurationClient[tags="imports, clazz", source="main"]
+
+<1> link:https://googleapis.dev/java/google-cloud-pubsub/latest/com/google/cloud/pubsub/v1/Publisher.html[Publisher] 将使用名为 `batching` 的配置进行配置
+<2> link:https://googleapis.dev/java/google-cloud-pubsub/latest/com/google/cloud/pubsub/v1/Publisher.html[Publisher] 将使用名为 `immediate` 的配置进行配置
+
+IMPORTANT: `FlowControlSettings` 实际是为 `BatchingSettings` 属性配置的，由于 Google 构建器的特性，配置在 `PubSubConfigurationProperties` 层级被扁平化，之后再注入 `RetrySettings`。

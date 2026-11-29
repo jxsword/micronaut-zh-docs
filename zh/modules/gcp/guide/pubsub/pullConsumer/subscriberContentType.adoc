@@ -1,0 +1,43 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Content-Type and message deserialization](https://docs.micronaut.io/5.2.x/gcp/#gcp-subscriberContentType)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/pullConsumer/subscriberContentType.adoc  upstream_commit: b1c4f986bbffea8630cc3e2ff96c9bab6de9b036  upstream_hash: 7ab91c559698c036c8f3f8d82d8556e071cdf4f8  translated_at: 2026-11-30 -->
+
+框架为消息生产者和消息监听器都提供了自定义序列化/反序列化（SerDes）机制。
+在接收端，反序列化 link:https://developers.google.com/resources/api-libraries/documentation/pubsub/v1/java/latest/com/google/api/services/pubsub/model/PubsubMessage.html[PubSubMessage] 的规则如下：
+
+. 如果方法的 `body` 参数是 link:https://developers.google.com/resources/api-libraries/documentation/pubsub/v1/java/latest/com/google/api/services/pubsub/model/PubsubMessage.html[PubSubMessage] 类型，则绕过 SerDes，把「原始」消息直接复制到该参数。
+. 如果方法的 `body` 参数是字节数组，则绕过 SerDes，把 `PubSubMessage` 的字节内容复制到该参数。
+. 如果 `body` 参数是 POJO，则适用以下规则：
+.. 默认 `Content-Type` 为 `application/json`，若未被覆盖，框架将使用它
+.. 如果消息包含 `Content-Type` 属性，则使用该值
+.. 最后，如果 ann:gcp.pubsub.annotation.Subscription[] 或 ann:gcp.pubsub.annotation.PushSubscription[] 带有 `contentType` 值，该值覆盖之前的所有值
+
+自动 SerDes 是框架提供的一个不错的特性，但有时你可能需要访问 `PubSubMessage` 的 ID。
+这可以通过 ann:gcp.pubsub.annotation.MessageId[] 注解获得。
+一旦你用该注解标注一个 `String` 类型的参数，消息 ID 就会被复制到该参数。
+
+IMPORTANT: PubSubMessage 的 ID 始终是 `String` 类型，因此你标注的参数也必须是 `String`。
+
+snippet::io.micronaut.gcp.pubsub.subscriber.ContentTypeSubscriber[tags="imports, clazz", source="main"]
+
+<1> 字节被复制，绕过 SerDes，注入消息 ID 供使用
+<2> 绕过 SerDes，复制 `PubSubMessage` 对象，无需使用 `@MessageId`
+<3> 框架会尝试反序列化该载荷。如果找不到 `Content-Type` 请求头，将默认为 `application/json`
+<4> 使用自定义 SerDes，框架会找到一个能处理 `application/xml` 的 api:serdes.PubSubMessageSerDes[]
+
+尽管反序列化对 ann:gcp.pubsub.annotation.PushSubscription[] 方法完全相同，但有一件事需要额外注意：由于 Push 消息通过 HTTP 投递，订阅者方法默认会在主 HTTP 事件循环线程上执行。必须小心不要阻塞事件循环线程。
+
+作为便利，对于在消息处理过程中已知会使用阻塞操作的 ann:gcp.pubsub.annotation.PushSubscription[] 方法，可以用 ann:io.micronaut.scheduling.annotation.ExecuteOn[] 注解。这会让该方法的调用发生在一个单独的线程上，使用注解中指定的 `ExecutorService`。
+
+如果某个 ann:gcp.pubsub.annotation.PubSubListener[] 类中的所有订阅者方法都是阻塞式的，那么 ann:io.micronaut.scheduling.annotation.ExecuteOn[] 注解可以改用在类级别，该类中所有 ann:gcp.pubsub.annotation.PushSubscription[] 方法都将由指定的 `ExecutorService` 执行。
+
+NOTE: 如果你使用 `TaskExecutors.BLOCKING` `ExecutorService`，在可用时将使用虚拟线程。
+
+下面的示例与前一个示例等价，只是在类级别使用 ann:io.micronaut.scheduling.annotation.ExecuteOn[] 并使用 ann:gcp.pubsub.annotation.PushSubscription[] 方法：
+
+snippet::io.micronaut.gcp.pubsub.subscriber.ContentTypePushSubscriber[tags="imports, clazz", source="main"]
+
+<1> 该类以 ann:io.micronaut.scheduling.annotation.ExecuteOn[] 注解，因此所有 ann:gcp.pubsub.annotation.PushSubscription[] 方法都会在单独的线程上执行
+<2> 字节被复制，绕过 SerDes，注入消息 ID 供使用
+<3> 绕过 SerDes，复制 `PubSubMessage` 对象，无需使用 `@MessageId`
+<4> 框架会尝试反序列化该载荷。如果找不到 `Content-Type` 请求头，将默认为 `application/json`
+<5> 使用自定义 SerDes，框架会找到一个能处理 `application/xml` 的 api:serdes.PubSubMessageSerDes[]

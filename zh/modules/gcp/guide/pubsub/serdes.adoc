@@ -1,0 +1,33 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Message Serialization/Deserialization (SerDes)](https://docs.micronaut.io/5.2.x/gcp/#gcp-serdes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/serdes.adoc  upstream_commit: 852b9a7e6d1a301d1162afc34cfee2eec985198b  upstream_hash: 04e889f351de947f55f61d0f0a52b955cd18cd9d  translated_at: 2026-11-30 -->
+
+[[serdes]]
+
+消息正文的序列化与反序列化通过 api:gcp.pubsub.serdes.PubSubMessageSerDes[] 的实例处理。
+ser-des（序列化器/反序列化器）负责把 Pub/Sub 消息正文与你的客户端和消费者方法中定义的消息正文类型相互转换。
+
+ser-des 由 api:gcp.pubsub.serdes.PubSubMessageSerDesRegistry[] 管理。
+所有 ser-des bean 按顺序注入注册表，然后在需要序列化或反序列化时进行查找。
+查找基于为消息定义的 `Content-Type`，框架默认值为 `application/json`。
+如果找不到 ser-des，会抛出异常。
+你可以通过注册一个 api:gcp.pubsub.serdes.PubSubMessageSerDes[] 类型的 bean 来提供自己的 ser-des。
+
+例如，假设你想实现一个使用 Java 原生对象序列化（而非提供的 Json 序列化）的 ser-des。首先你需要为此定义一个自定义 mimeType，我们将使用 `application/x.java`，遵循处理 MIME 类型的最佳原则。
+
+NOTE: 这是一个虚构的示例：Java 序列化并不理想，且不可移植。
+
+snippet::io.micronaut.gcp.pubsub.serdes.JavaMessageSerDes[tags="imports, clazz", source="main"]
+
+<1> 该类被声明为 singleton，因此会注册到上下文中
+<2> `contentType` 定义了该实现能够处理哪种消息
+
+要使用这个 ser-des 发布消息，请为 `@Topic` 设置 Content-Type
+```java
+@Topic(value = "animals", contentType = "application/x.java")
+```
+
+如果到达你订阅者的消息已经包含该类型的 `Content-Type` 请求头，框架会自动识别它；或者你也可以直接在 `@Suibscription` 注解上强制指定。
+
+```java
+@Subscription(value = "animals", contentType = "application/x.java")
+```

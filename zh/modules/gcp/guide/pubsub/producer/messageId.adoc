@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Retrieving message Ids (broker acknowledge)](https://docs.micronaut.io/5.2.x/gcp/#gcp-messageId)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/producer/messageId.adoc  upstream_commit: 852b9a7e6d1a301d1162afc34cfee2eec985198b  upstream_hash: 0d27a354731a53955df84bd3a765a8e296fefd45  translated_at: 2026-11-30 -->
+
+到目前为止的示例都在方法签名上使用了 `void`。然而，从代理（broker）获取消息确认通常是必需的。
+
+Pub/Sub 返回一个 `String` 对象，其中包含代理生成的消息 ID。你的方法也可以定义为返回 `String` 或 `Single<String>`——用于响应式支持——两者取一。
+
+定义客户端时，你实际上可以在几种不同的方法签名之间选择。
+根据你的选择，你可能拿到返回的消息确认，并控制方法是阻塞式还是响应式。
+
+1. 如果你的方法返回 `void`，则会以阻塞方式调用发布消息，且你拿不到 Pub/Sub 代理返回的消息 ID。
+2. 如果你的方法返回 `String`，则会以阻塞方式调用发布消息，且消息 ID 会被返回。
+3. 如果你的方法返回 `Single<String>`，则为响应式调用，你可以 `subscribe` 发布者以检索消息 ID。
+
+snippet::io.micronaut.gcp.pubsub.publisher.CustomReturnClient[tags="imports, clazz", source="main"]
+
+<1> 阻塞调用，不返回消息 ID
+<2> 阻塞调用，消息 ID 以 `String` 返回
+<3> 响应式调用

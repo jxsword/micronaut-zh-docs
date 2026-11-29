@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Handling message acknowledgement](https://docs.micronaut.io/5.2.x/gcp/#gcp-messageAcknowledge)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/pullConsumer/messageAcknowledge.adoc  upstream_commit: b1c4f986bbffea8630cc3e2ff96c9bab6de9b036  upstream_hash: 4c3cf25c50cbe6ffa5013f67389108a6cb79b35b  translated_at: 2026-11-30 -->
+
+当消息投递到 ann:gcp.pubsub.annotation.Subscription[] 与 ann:gcp.pubsub.annotation.PushSubscription[] 方法时，如果方法在无异常的情况下返回，它们默认会向 PubSub 服务自动确认。当处理过程中发生错误时，将改为向服务发送 `nack` 信号，这可能导致消息重新投递。
+
+NOTE: 错误处理的更多信息请参见 <<errorHandling, 消费者错误处理>> 一节。
+
+NOTE: Google Cloud Pub/Sub 在 Subscription 层级控制对 `nack` 信号的投递行为，更多信息请参阅 link:https://cloud.google.com/pubsub/docs/subscriber[Pub/Sub Subscriber 文档]
+
+可以通过添加一个 link:{apimicronaut}messaging/Acknowledgement.html[Acknowledgement] 类型的参数并手动调用 `ack()` 或 `nack()` 方法来实现手动确认控制。
+
+TIP: 如果你在方法中提供 `Acknowledgement` 类型却忘记调用 `ack()`/`nack()`，框架会记录一条警告消息，让你知道自己忘记手动登记确认。在没有发送 `ack` 或 `nack` 信号的情况下处理消息，可能导致不良行为，进而对性能产生负面影响。
+
+下面的示例展示了手动确认的用法：
+
+.Pull 消息的手动确认
+snippet::io.micronaut.gcp.pubsub.subscriber.AcknowledgementSubscriber[tags="imports, clazz", source="main"]
+
+下面的示例展示了 push 消息手动确认的用法：
+
+.Push 消息的手动确认
+snippet::io.micronaut.gcp.pubsub.subscriber.AcknowledgementPushSubscriber[tags="imports, clazz", source="main"]

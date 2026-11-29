@@ -1,6 +1,8 @@
 > 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Pub/Sub Publishers](https://docs.micronaut.io/5.2.x/gcp/#gcp-producer)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/gcp/guide/pubsub/producer.adoc  upstream_commit: 07c0680a1afd8231292fec8278b3b4fd0709ec24  upstream_hash: f9e91898898171e2e12e99e9949f4ca69c7d04ab  translated_at: 2026-11-30 -->
 
+[[producer]]
+
 Micronaut 中的 Pub/Sub 支持遵循与其他类型客户端（如 HTTP 客户端）相同的模式。
 以 ann:gcp.pubsub.annotation.PubSubClient[] 注解一个接口后，框架会创建一个实现 bean，替你处理与 Pub/Sub 的通信。
 

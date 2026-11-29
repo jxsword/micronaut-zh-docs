@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Message Headers](https://docs.micronaut.io/5.2.x/gcp/#gcp-subscriberHeaders)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/pullConsumer/subscriberHeaders.adoc  upstream_commit: 852b9a7e6d1a301d1162afc34cfee2eec985198b  upstream_hash: 85ed56dd02c5ebf7eeea5db9496cef180019831e  translated_at: 2026-11-30 -->
+
+Google Cloud Pub/Sub 消息以 `Map<String, String>` 的形式包含一个消息属性字典。
+
+框架把这些属性绑定到一个 link:{apimicronaut}messaging/annotation/Header.html[@Header] 注解上，该注解可以用于方法的参数上。
+
+框架使用 link:{apimicronaut}core/convert/ConversionService.html[ConversionService] 尝试把属性的 `String` 值转换为方法上的目标类型。
+
+snippet::io.micronaut.gcp.pubsub.subscriber.CustomHeaderSubscriber[tags="imports, clazz", source="main"]
+
+<1> 每个注解参数都会映射到对应的属性值。`ConversionService` 会尝试转换为目标类型

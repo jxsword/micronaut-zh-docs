@@ -1,0 +1,28 @@
+> 本文翻译自 Micronaut GCP 官方文档（6.2.x 分支基线，2026-11-30 锁定） [GCP – Consumer error handling](https://docs.micronaut.io/5.2.x/gcp/#gcp-errorHandling)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/gcp/guide/pubsub/pullConsumer/errorHandling.adoc  upstream_commit: 852b9a7e6d1a301d1162afc34cfee2eec985198b  upstream_hash: 572cfa2cf915030ebf933ecbd8e9ca7314b621c4  translated_at: 2026-11-30 -->
+
+[[errorHandling]]
+
+在监听器的消息处理过程中，框架层或你的方法层都可能出现错误，例如：
+
+* 方法参数绑定消息正文的问题
+* Content-Type 反序列化问题
+* 确认（Acknowledgement）
+* 注解方法上未捕获的异常
+
+框架提供了一个全局错误处理器 api:gcp.pubsub.exception.DefaultPubSubMessageReceiverExceptionHandler[]，该处理器会捕获任何错误并仅记录日志。这种行为远非理想，因为消息未被确认，会持续被重新投递。
+
+有两种提供错误处理的方式。
+
+* 局部（Locally）：你的 ann:gcp.pubsub.annotation.PubSubListener[] 类实现 api:gcp.pubsub.exception.PubSubMessageReceiverExceptionHandler[]，则与该类的 `Subscriptions` 相关的任何错误都会由你的类处理。
+* 全局（Globally）：你定义一个 api:gcp.pubsub.exception.PubSubMessageReceiverExceptionHandler[] 的新实现，link:https://docs.micronaut.io/latest/guide/#replaces[替换] api:gcp.pubsub.exception.DefaultPubSubMessageReceiverExceptionHandler[]。
+
+api:exception.PubSubMessageReceiverException[] 包含对抛出异常的原始 bean 的引用，以及对 api:bind.PubSubConsumerState[] 的引用，后者持有与消息处理有关的状态信息。
+
+snippet::io.micronaut.gcp.pubsub.subscriber.ErrorHandlingSubscriber[tags="imports, clazz", source="main"]
+
+<1> 实现 `PubSubMessageReceiverExceptionHandler` 把该 bean 标记为局部错误处理器
+<2> 在处理该 `PubSubListener` 类的过程中发生任何错误时都会调用的方法
+<3> 对引发异常的类的引用
+<4> 包含与订阅相关的信息
+<5> 根据你的用例，你可以对消息 `ack()` 或 `nack()`
