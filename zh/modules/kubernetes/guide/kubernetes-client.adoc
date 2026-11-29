@@ -1,0 +1,67 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Kubernetes Client](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-kubernetes-client)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/kubernetes-client.adoc  upstream_commit: 4a80dff3979ea61ff98acf33dac3e0ae588f55d4  upstream_hash: 9ee7e0f45103c4566fb8d11579c4974457a73333  translated_at: 2026-11-30 -->
+
+`micronaut-kubernetes-client` 模块让你能够把官方 https://github.com/kubernetes-client/java[Kubernetes Java SDK] 的 API 对象作为常规 Micronaut bean 使用。
+
+可用 bean 的完整列表在 link:{sourcedir}/kubernetes-client/src/main/java/io/micronaut/kubernetes/client/Apis.java[Apis#values] 注解值中声明。
+
+首先，你需要为 `micronaut-kubernetes-client` 模块添加依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-client[]
+
+然后你就可以简单地使用 Micronaut 注入，从 `io.kubernetes.client.openapi.apis` 包获取已配置的 API 对象：
+
+snippet::io.micronaut.docs.client.MyService[tags="class"]
+
+## 认证
+https://javadoc.io/static/io.kubernetes/client-java/13.0.1/io/kubernetes/client/util/ClientBuilder.html#standard--[ClientBuilder#standard()] 会自动检测 Kubernetes 客户端的认证选项来源，
+具体来说：
+
+它创建的构建器按以下方式预配置
+
+* 如果定义了 `$KUBECONFIG`，则使用该配置文件。
+* 如果能找到 `$HOME/.kube/config`，则使用它。
+* 如果能找到集群内服务账号，则假定使用集群内配置。
+* 作为最后手段，默认为 `localhost:8080`。
+
+此外，针对特定情况，你可以使用下面列出的 `kubernetes.client` 属性更新认证配置选项：
+
+|=======
+|*名称* |*描述*
+|basePath | Kubernetes API 基础路径。示例：`https://localhost:8081`
+|caPath | CA 文件路径。
+|tokenPath | Token 文件路径。
+|kubeConfigPath | Kube 配置文件路径。
+|verifySsl | API 是否应校验 SSL 的布尔值。默认值：`true`
+|=======
+
+## 响应式支持
+
+除官方 Kubernetes Java SDK `Async` 客户端外，本模块还为每个 API 提供使用 RxJava 或 Reactor 的客户端，以便在 Micronaut 中进行响应式编程。
+
+### RxJava 3 响应式支持
+
+要使用 RxJava 3，请添加以下依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-client-rxjava3[]
+
+该模块以 `<ApiClassName>RxClient` 格式包含所有官方 Kubernetes API bean，
+例如 `CoreV1Api` 类会作为 `CoreV1ApiRxClient` 注入。
+
+snippet::io.micronaut.docs.client.rxjava3.MyService[tags="class"]
+
+### Reactor 响应式支持
+
+要使用 Reactor，请添加以下依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-client-reactor[]
+
+该模块以 `<ApiClassName>ReactorClient` 格式包含所有官方 Kubernetes API bean，
+例如 `CoreV1Api` 类会作为 `CoreV1ApiReactorClient` 注入。
+
+snippet::io.micronaut.docs.client.reactor.MyService[tags="class"]
+
+## 高级配置
+对于 `ApiClient` 中不适合通过 `application.yml` 提供的高级配置选项，你可以声明一个 BeanCreatedEventListener bean 来监听 `ApiClient` bean 的创建，并在其中对 `OkHttpClient` 应用任何进一步的自定义：
+
+snippet::io.micronaut.docs.client.ApiClientListener[tags="listener"]

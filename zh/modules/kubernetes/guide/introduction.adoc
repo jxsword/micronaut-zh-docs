@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Introduction](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/introduction.adoc  upstream_commit: 88b90f7985d24d8f8cba916369d2f1cd789b236a  upstream_hash: e06147f7368a67505e0f80a3f957644af3d9a2f3  translated_at: 2026-11-30 -->
+
+本项目通过提供以下两种不同的 Kubernetes 客户端实现，简化了 https://kubernetes.io[Kubernetes] 与 Micronaut 的集成：
+
+* `micronaut-kubernetes-client` 模块提供一个与官方 https://github.com/kubernetes-client/java[Kubernetes Java SDK] 客户端集成的实现
+* `micronaut-kubernetes-client-openapi` 模块提供一个自研客户端实现，它使用 Micronaut Netty HTTP 客户端以及由 Kubernetes Java SDK https://github.com/kubernetes-client/java/blob/master/kubernetes/api/openapi.yaml[OpenApi 规范] 生成的 API 与模块
+
+本项目为以下特性提供支持：
+
+* 服务发现
+* 面向 ConfigMap 与 Secret 的配置客户端
+* Kubernetes 阻塞与非阻塞客户端
+
+要使用本库的 `BUILD-SNAPSHOT` 版本，请查阅
+https://docs.micronaut.io/latest/guide/index.html#usingsnapshots[使用快照的文档]。
+
+## 命名空间配置
+
+当带有本模块的 Micronaut 应用运行在 Kubernetes 集群中的 Pod 内时，它会通过从服务账号 secret（会被预置在
+`/var/run/secrets/kubernetes.io/serviceaccount/namespace`）中读取来自动推断自己运行的命名空间。
+
+不过，命名空间仍然可以通过 bootstrap 配置文件中的配置来覆盖：
+
+[configuration]
+----
+kubernetes:
+  client:
+    namespace: other-namespace
+----

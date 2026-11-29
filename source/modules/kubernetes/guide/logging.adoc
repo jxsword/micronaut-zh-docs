@@ -1,0 +1,20 @@
+If you need to debug the Micronaut Kubernetes module, you need to set the `io.micronaut.kubernetes` logger level
+to `DEBUG`:
+
+[source,xml]
+----
+<logger name="io.micronaut.kubernetes" level="DEBUG"/>
+----
+
+By configuring the logger level to `TRACE`, the module will produce detailed responses from the Kubernetes API.
+
+[source,xml]
+----
+<logger name="io.micronaut.kubernetes" level="TRACE"/>
+----
+
+Other package that might produce relevant logging is `io.micronaut.discovery`, which belongs to Micronaut Core.
+
+In addition to that, another source of information is
+https://docs.micronaut.io/latest/guide/index.html#environmentEndpoint[the Environment Endpoint], which outputs all
+the resolved ``PropertySource``s from ``ConfigMap``s, and their corresponding properties.

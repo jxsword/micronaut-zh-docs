@@ -1,0 +1,66 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Kubernetes Informer](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-kubernetes-informer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/kubernetes-client/kubernetes-informer.adoc  upstream_commit: 4a80dff3979ea61ff98acf33dac3e0ae588f55d4  upstream_hash: c60b59b9b7bfbed03a4abaa63a94ed436db8c357  translated_at: 2026-11-30 -->
+
+`micronaut-kubernetes-informer` 模块集成了官方 Kubernetes SDK 中的 https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/SharedIndexInformer.html[SharedIndexInformer] 并简化其创建。Informer 与 Watch 类似，但 Informer 会尝试重新列举（re-list）与重新监听（re-watch）以向调用方隐藏故障，并提供所有当前资源的存储。注意默认的官方实现 https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/SharedInformerFactory.html[SharedInformerFactory] 按 Kubernetes 资源类型创建共享 informer，而 `micronaut-kubernetes-informer` 模块创建的是命名空间作用域的 Kubernetes 资源类型 informer，即 informer 按指定的命名空间与种类（kind）共享。
+
+首先，你需要为 `micronaut-kubernetes-informer` 模块添加依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-informer[]
+
+然后创建一个以你选定的 Kubernetes 资源类型实现 https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/ResourceEventHandler.html[ResourceEventHandler] 的 bean，并添加 ann:kubernetes.client.informer.Informer[] 注解，通过它为 https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/SharedIndexInformer.html[SharedIndexInformer] 提供配置。
+
+下面的示例展示了为处理 Kubernetes `V1ConfigMap` 资源的变更，配合 https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/ResourceEventHandler.html[ResourceEventHandler] 声明 ann:kubernetes.client.informer.Informer[] 的方式。
+
+snippet::io.micronaut.docs.informer.ConfigMapInformer[tags="handler"]
+<1> ann:kubernetes.client.informer.Informer[] 注解定义 Kubernetes 资源类型与资源列表类型
+<2> https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/ResourceEventHandler.html[ResourceEventHandler] 接口声明用于处理资源新增、更新与删除的方法处理器
+
+要为 `V1ClusterRole` 这类非命名空间作用域资源创建 Informer，请按照命名空间作用域资源同样的方式配置 `@Informer`。
+
+api:kubernetes.client.informer.ResourceEventHandlerConstructorInterceptor[] 逻辑负责自动求值资源 `apiGroup` 与 `resourcePlural`，其方式是通过 https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/Discovery.html[Discovery] 从 Kubernetes API 获取 API 资源细节。可以通过 `kubernetes.client.api-discovery.enabled: false` 禁用 API 资源发现。在禁用发现的情况下，需要在 `@Informer` 注解中手动提供 `resourcePlural` 与 `apiGroup`。
+
+ann:kubernetes.client.informer.Informer[] 注解提供若干配置选项：
+
+.@Informer 属性
+|===
+|Element | Description
+|`apiType` | 必须继承 `KubernetesObject` 的资源 API 类型。Kubernetes 核心资源的类型可在 `io.kubernetes.client.openapi.models` 包中找到。例如 `io.kubernetes.client.openapi.models.V1ConfigMap`。
+|`apiListType` | 资源 API 列表类型。例如 `io.kubernetes.client.openapi.models.V1ConfigMapList`。
+|`apiGroup` | 资源 API 组。例如某些 Kubernetes 核心资源没有组，如 `V1ConfigMap`；相反，`V1ClusterRole` 具有 `rbac.authorization.k8s.io`。
+|`resourcePlural`| 标识该 API 的资源复数名。例如对于资源 `V1ConfigMap`，它是 `configmaps`。
+|`namespace` | 被监听资源的命名空间。若留空，命名空间由 api:kubernetes.client.NamespaceResolver[] 解析。要监听所有命名空间中的资源，请把该参数配置为 `Informer.ALL_NAMESPACES`。
+|`namespaces` | 被监听资源的命名空间列表。将为每个命名空间创建一个 https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/SharedIndexInformer.html[SharedIndexInformer]，所有事件都会投递到指定的 `ResourceEventHandler`。
+|`namespacesSupplier` | 提供要监听命名空间列表的 `Supplier` 类。注意该 supplier 类需要是应用上下文中的 bean，它用于动态求值要监听的命名空间。最后，`namespace`、`namespaces` 与 `namespacesSupplier` 可以组合使用。
+|`labelSelector` | Informer 标签选择器，更多信息见 https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors[Label selectors]。默认没有标签选择器。
+|`labelSelectorSupplier` | 用于标签选择器的 `Supplier` 类。注意该 supplier 类需要是应用上下文中的 bean。最后，`labelSelector` 与 `labelSelectorSupplier` 可以组合使用。
+|`resyncCheckPeriod` | 检查资源是否需要重新同步的频率。若留空，则使用默认的重新同步检查周期。
+
+|===
+
+IMPORTANT: 共享 informer 的概念意味着：对于相应的 Kubernetes 资源类型，https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/SharedIndexInformer.html[SharedIndexInformer] 在给定命名空间中只注册一次。在同一命名空间内再次注册同一 Kubernetes 资源类型的另一个 https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/SharedIndexInformer.html[informer] 的请求，会返回先前创建的 informer。实践中，如果你创建两个 `ResourceEventHandler<V1ConfigMap>`，但 `@Informer` 注解在 `labelSelector` 上有不同的可选配置，那么 `SharedInformerFactory` 只会创建一个 `SharedInformer`，意味着另一个 `@Informer` 配置将被忽略。如果 `labelSelector` 或 `labelSelectorSupplier` 不同，请创建一个同时匹配两种情况的 `labelSelector`。
+
+== SharedIndexInformer 的编程式创建
+
+使用 bean api:kubernetes.client.informer.SharedIndexInformerFactory[] 以编程方式创建 https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/SharedIndexInformer.html[SharedIndexInformer]：
+
+snippet::io.micronaut.docs.informer.SharedIndexInformerFactoryExample[tags="create"]
+<1> 必须继承 `KubernetesObject` 的资源 API 类型。Kubernetes 核心资源的类型可在 `io.kubernetes.client.openapi.models` 包中找到。例如 `io.kubernetes.client.openapi.models.V1ConfigMap`。
+<2> 必须继承 `KubernetesListObject` 的资源 API 列表类型。例如 `io.kubernetes.client.openapi.models.V1ConfigMapList`。
+<3> 标识该 API 的资源复数名。例如对于资源 `V1ConfigMap`，它是 `configmaps`。
+<4> 资源 API 组。
+<5> 要监听的命名空间。
+
+
+通过 api:kubernetes.client.informer.SharedIndexInformerFactory[] bean，你还可以获取已存在的 informer：
+
+snippet::io.micronaut.docs.informer.SharedIndexInformerFactoryExample[tags="get"]
+<1> informer 的命名空间。
+<2> informer 的资源类型。
+
+== SharedIndexInformer 本地缓存
+
+https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/SharedIndexInformer.html[SharedIndexInformer] 拥有与权威状态最终一致的内部缓存。本地缓存起初为空，随后被填充与更新。SharedIndexInformer 内部机制的详细说明请访问 Go 语言的参考实现 https://pkg.go.dev/k8s.io/client-go/tools/cache#SharedIndexInformer[pkg.go.dev/k8s.io/client-go#SharedIndexInformer]。
+
+缓存通过 https://javadoc.io/doc/io.kubernetes/client-java/latest/io/kubernetes/client/informer/SharedIndexInformer.html[SharedIndexInformer#getIndexer()] 方法暴露：
+
+snippet::io.micronaut.docs.informer.SharedInformerCache[tags="cache"]

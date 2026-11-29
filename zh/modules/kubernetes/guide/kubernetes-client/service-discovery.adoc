@@ -1,0 +1,278 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Service Discovery](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-service-discovery)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/kubernetes-client/service-discovery.adoc  upstream_commit: 88b90f7985d24d8f8cba916369d2f1cd789b236a  upstream_hash: 04701c2769b285c280eea371cc9dda5a82d7e452  translated_at: 2026-11-30 -->
+
+服务发现模块让 Micronaut HTTP 客户端能够发现 Kubernetes 服务。
+
+开始使用时，你需要声明以下依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-discovery-client[]
+
+默认情况下，在任何客户端中，你都可以把 Kubernetes `Endpoints` 名称（由 Kubernetes `Service` 为所配置命名空间生成）用作服务 ID。
+
+考虑如下 Kubernetes 服务定义：
+
+[source,yaml]
+.`my-service.yml`
+----
+kind: Service
+apiVersion: v1
+metadata:
+  name: my-service
+spec:
+  selector:
+    app: MyApp
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 9376
+----
+
+该规范会创建一个名为 `my-service` 的新 `Service` 对象，以及一个同样名为 `my-service` 的 `Endpoints` 对象。
+
+在你的 HTTP 客户端中，你可以把 `my-service` 用作服务 ID：`@Client("my-service")`。
+
+注意服务发现默认在 Micronaut 中是启用的。要禁用它，请把 `kubernetes.client.discovery.enabled`
+设置为 `false`。
+
+## 服务特定客户端配置
+https://kubernetes.io/docs/concepts/services-networking/service/[Kubernetes Service] 是一种复杂资源，可以通过提供特定配置来处理各种用例。
+为此，Micronaut Kubernetes 为每个 Service HTTP 客户端支持手动服务发现配置，允许你配置自定义：
+
+[%header, cols=2*]
+|===
+| 键
+| 描述
+
+| `name`
+| Kubernetes 中资源的名称（当它与 Service ID 不同时）
+
+| `namespace`
+| 资源的命名空间（当它与所配置的命名空间不同时）
+
+| `port`
+| 端口名（当目标资源是 https://kubernetes.io/docs/concepts/services-networking/service/#multi-port-services[Multi-Port Service] 时）
+
+| `mode`
+| 服务特定的 <<_service_discovery_modes, 服务发现模式>>（当它与全局配置的发现模式不同时）
+|===
+
+### 服务配置示例
+#### 多端口服务
+对于如下 https://kubernetes.io/docs/concepts/services-networking/service/#multi-port-services[Multi-Port Service]：
+[source, yaml]
+.`my-service.yml`
+----
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  selector:
+    app: MyApp
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 9376
+    - name: https
+      protocol: TCP
+      port: 443
+      targetPort: 9377
+----
+
+http 端口的手动服务配置将是：
+[configuration]
+----
+kubernetes:
+  client:
+    discovery:
+      services:
+        my-service:
+          port: http
+----
+
+#### 带 selector 的 Headless 服务
+对于如下带 selector 的 https://kubernetes.io/docs/concepts/services-networking/service/#headless-services[Headless service]：
+[source, yaml]
+.`my-service.yml`
+----
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  clusterIP: None
+  selector:
+    app: MyApp
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 9376
+----
+
+手动服务配置将是：
+[configuration]
+----
+kubernetes:
+  client:
+    discovery:
+      services:
+        my-service:
+          mode: endpoint
+----
+
+#### ExternalName 服务类型
+对于如下 https://kubernetes.io/docs/concepts/services-networking/service/#externalname[ExternalName service]：
+[source, yaml]
+.`my-service.yml`
+----
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+  namespace: prod
+spec:
+  type: ExternalName
+  externalName: launch.micronaut.io
+----
+
+手动服务配置将是：
+[configuration]
+----
+kubernetes:
+  client:
+    discovery:
+      services:
+        my-service:
+          mode: service
+----
+
+## 服务发现模式
+
+[[_service_discovery_modes]]
+服务发现模式是一种机制，通过实现 api:kubernetes.discovery.KubernetesServiceInstanceProvider[] 接口，支持在 Kubernetes 中进行实际服务发现的不同策略。
+
+目前 Micronaut Kubernetes 实现了两种发现模式：
+
+* `endpoint` 模式使用 Kubernetes `Endpoints` API 进行服务发现。注意服务负载均衡由 Micronaut 应用处理。
+* `service` 模式使用 Kubernetes `Service` API 进行服务发现。`service` 模式从 Service 状态中提取服务 `ClusterIP` 地址。
+
+两种发现模式都使用 `metadata.name` 作为服务 ID 标识符。
+
+发现模式可以为所有服务 ID 全局配置，也可以按服务配置。
+注意 `endpoint` 是默认的全局发现模式。可以通过 `bootstrap.yml` 中的配置覆盖它：
+[configuration]
+----
+kubernetes:
+  client:
+    discovery:
+      mode: service
+----
+
+
+### 监听变更
+
+两种发现模式都支持监听各自资源的变更。要启用它，对于 `endpoint` 模式，请把 `kubernetes.client.discovery.mode-configuration.endpoint.watch.enabled` 设置为 `true`；对于 `service` 模式，请把 `kubernetes.client.discovery.mode-configuration.service.watch.enabled` 设置为 `true`。
+
+## Kubernetes API 认证
+
+Micronaut 使用挂载在 `/var/run/secrets/kubernetes.io/serviceaccount/token` 的令牌向 Kubernetes API 认证。
+注意默认情况下，所使用的服务账号可能只对 `kube-system` 命名空间有权限。服务发现
+功能需要一些额外的读取权限。关于基于角色的访问控制（RBAC），请参阅 https://kubernetes.io/docs/reference/access-authn-authz/rbac/[Kubernetes 文档] 了解更多信息。
+
+其中一种做法是创建以下 `Role` 与 `RoleBinding`——请确保把它们应用到所用的服务账号上，如果不是 `default`：
+
+[source,yaml]
+.`auth.yml`
+----
+include::{sourcedir}/k8s-auth.yml[]
+----
+
+[NOTE]
+在 Google Cloud 的 Kubernetes Engine 中，为创建上述内容，你必须通过运行以下命令授予你的用户在 Kubernetes 中创建角色的能力：
+
+    kubectl create clusterrolebinding cluster-admin-binding --clusterrole cluster-admin --user yourGoogleAccount@gmail.com
+
+## 使用 HTTPS 连接服务
+
+本库有三种方式确定是否应使用 SSL 连接某个服务（以下
+示例假设存在一个名为 `secure-deployment` 的 `Deployment`）。
+
+### 使用 `https` 作为端口名
+
+[source,yaml]
+.`my-service.yml`
+----
+include::{sourcedir}/kubernetes.yml[tag=port-name]
+----
+
+### 使用以 443 结尾的端口
+
+像 443、8443 等端口号都会匹配。
+
+[source,yaml]
+.`my-service.yml`
+----
+include::{sourcedir}/kubernetes.yml[tag=port-number]
+----
+
+### 使用标签
+
+设置一个名为 `secure`、值为 `true` 的标签，让客户端使用 HTTPS。
+
+[source,yaml]
+.`my-service.yml`
+----
+include::{sourcedir}/kubernetes.yml[tag=labels]
+----
+
+## 服务过滤
+
+你可以使用 `kubernetes.client.discovery.includes` 或
+`kubernetes.client.discovery.excludes` 过滤发现的服务：
+
+[configuration]
+----
+kubernetes:
+  client:
+    discovery:
+      includes:
+        - my-service
+        - other-service
+----
+
+或者：
+
+[configuration]
+----
+kubernetes:
+  client:
+    discovery:
+      excludes: not-this-service
+----
+
+除此之外，Kubernetes 标签可用于更好地匹配应当参与服务
+发现的服务：
+
+[configuration]
+----
+kubernetes:
+  client:
+    discovery:
+      labels:
+        - app: my-app
+        - env: prod
+----
+
+
+注意，该过滤不应用于手动配置的服务配置。
+
+## 服务发现指南
+
+请查看以下指南，进一步了解使用 Micronaut Framework 的 Kubernetes 服务发现：
+
+- https://guides.micronaut.io/latest/micronaut-k8s.html[Kubernetes 服务发现与分布式配置]
+- https://guides.micronaut.io/latest/micronaut-k8s-aws.html[使用 Amazon Elastic Kubernetes Service（EKS）的服务发现与分布式配置]
+- https://guides.micronaut.io/latest/micronaut-k8s-gcp.html[使用 Google Kubernetes Engine（GKE）的服务发现与分布式配置]
+- https://guides.micronaut.io/latest/micronaut-k8s-oci.html[使用 Oracle Cloud Container Engine for Kubernetes（OKE）的服务发现与分布式配置]

@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – What's New?](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-whatsNew)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/whatsNew.adoc  upstream_commit: 22aba207600f42ed25f224124249f442c371f1c1  upstream_hash: 29fe2bb145ec9319816daa87f2d7307a7520069f  translated_at: 2026-11-30 -->
+
+=== Micronaut Kubernetes 8.0.0 版本
+- Kubernetes 配置客户端支持已弃用，并由 Configuration Import 取代
+- RxJava2 支持已被移除
+
+=== Micronaut Kubernetes 7.1.0 版本
+- 面向 Micronaut Kubernetes Client OpenApi 的 Kubernetes Operator 支持
+
+=== Micronaut Kubernetes 7.0.0 版本
+- 面向 Micronaut Kubernetes Client OpenApi 的 Kubernetes Watcher 支持
+- 面向 Micronaut Kubernetes Client OpenApi 的 Kubernetes Informer 支持
+- 面向 Micronaut Kubernetes Client OpenApi 的 Kubernetes 服务发现与配置客户端支持
+
+=== Micronaut Kubernetes 6.2.1 版本
+- 面向 Micronaut Kubernetes Client OpenApi 的响应式支持
+
+=== Micronaut Kubernetes 6.2.0 版本
+- 自研 Kubernetes 客户端的实现：Micronaut Kubernetes Client OpenApi
+
+=== Micronaut Kubernetes 3.0.0 版本
+- 带响应式支持的官方 K8s JAVA SDK 客户端
