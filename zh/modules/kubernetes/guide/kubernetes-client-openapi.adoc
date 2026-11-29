@@ -1,0 +1,88 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Kubernetes Client OpenAPI](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-kubernetes-client-openapi)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/kubernetes-client-openapi.adoc  upstream_commit: 0a95c3fbecfb4b38063b3963450ce62c3cbc32ba  upstream_hash: f9f1b0f4f51cf582157ceb841e74945ee7d89379  translated_at: 2026-11-30 -->
+
+Micronaut Kubernetes Client OpenApi 是一个 Kubernetes 客户端，它使用 Micronaut Netty HTTP 客户端以及由 Kubernetes 官方 Java 客户端库的 OpenApi https://github.com/kubernetes-client/java/blob/master/kubernetes/api/openapi.yaml[规范] 生成的 API 与模块。
+
+相比 Kubernetes 官方 Java 客户端库，该客户端的优势：
+
+* 无需额外依赖（OkHttp、Bouncy Castle、Kotlin 等）
+* 与 Micronaut HTTP 客户端统一配置
+* 支持插入过滤器
+* 原生镜像兼容
+
+该客户端有两种形态：
+
+* `micronaut-kubernetes-client-openapi` 模块实现阻塞客户端
+* `micronaut-kubernetes-client-openapi-reactor` 模块使用 https://projectreactor.io[Project Reactor] 实现响应式客户端
+
+`micronaut-kubernetes-client-openapi-common` 模块包含上述两个客户端共享的代码。
+
+### 阻塞客户端
+
+首先，你需要为 `micronaut-kubernetes-client-openapi` 模块添加依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-client-openapi[]
+
+然后你就可以简单地使用 Micronaut 注入，从 `io.micronaut.kubernetes.client.openapi.api` 包获取已配置的 API 对象：
+
+snippet::micronaut.client.PodController[project-base="examples/example-kubernetes-client-openapi", source="main"]
+
+### 响应式客户端
+
+首先，你需要为 `micronaut-kubernetes-client-openapi-reactor` 模块添加依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-client-openapi-reactor[]
+
+然后你就可以简单地使用 Micronaut 注入，从 `io.micronaut.kubernetes.client.openapi.api.reactor` 包获取已配置的 API 对象：
+
+snippet::micronaut.client.PodController[project-base="examples/example-kubernetes-client-openapi-reactor", source="main"]
+
+### 配置
+
+[configuration]
+----
+kubernetes:
+    client:
+        enabled: true
+        kube-config-path: file:/path/to/kubeconfig
+        namespace: test-namespace
+        service-account:
+            enabled: true
+            certificate-authority-path: file:/path/to/certificate/authority/file
+            token-path: file:/path/to/token/file
+            namespace-path: file:/path/to/namespace/file
+            token-reload-interval: 2m
+----
+
+|=======
+|*名称* |*描述*
+|enabled |是否启用该客户端。默认值：`true`
+|kube-config-path |kube 配置文件的绝对路径。默认值：`file:$HOME/.kube/config`
+|namespace |应用运行的命名空间。非必需。
+|service-account.enabled |是否启用服务账号认证。默认值：`true`
+|service-account.certificate-authority-path |证书颁发机构（CA）文件的绝对路径。默认值：`file:/var/run/secrets/kubernetes.io/serviceaccount/ca.crt`
+|service-account.token-path |token 文件的绝对路径。默认值：`file:/var/run/secrets/kubernetes.io/serviceaccount/token`
+|service-account.namespace-path |命名空间文件的绝对路径。默认值：`file:/var/run/secrets/kubernetes.io/serviceaccount/namespace`
+|service-account.token-reload-interval |token 重载间隔。默认值：`60s`
+|=======
+
+## 认证
+
+该客户端支持以下认证策略：
+
+* 客户端证书认证（证书与私钥在 kube 配置文件中提供）
+* 基本认证（用户名与密码在 kube 配置文件中提供）
+* 令牌认证（令牌在 kube 配置文件中提供，或通过执行 kube 配置文件中的命令获得）
+* 服务账号认证（仅当未提供 kube 配置文件且运行在 Kubernetes 集群内部时使用）
+
+## 自定义
+
+有多个接口可以实现以更改默认实现：
+
+* link:{api}/io/micronaut/kubernetes/client/openapi/config/KubeConfigLoader.html[KubeConfigLoader]——当需要从云服务加载 kube 配置文件时可以使用自定义实现。也可以选择扩展 link:{api}/io/micronaut/kubernetes/client/openapi/config/AbstractKubeConfigLoader.html[AbstractKubeConfigLoader]，它会缓存已加载的 kube 配置数据并提供若干辅助方法。
+* link:{api}/io/micronaut/kubernetes/client/openapi/credential/KubernetesTokenLoader.html[KubernetesTokenLoader]——加载持有者令牌（bearer token）时可以使用自定义阻塞实现。link:{api}/io/micronaut/kubernetes/client/openapi/KubernetesHttpClientFilter.html[KubernetesHttpClientFilter] 遍历阻塞与响应式实现列表，使用第一个返回令牌的实现创建 Authorization 请求头
+* link:{api}/io/micronaut/kubernetes/client/openapi/credential/ReactiveKubernetesTokenLoader.html[ReactiveKubernetesTokenLoader]——加载持有者令牌时可以使用自定义响应式实现。客户端默认使用以下实现：
+** link:{api}/io/micronaut/kubernetes/client/openapi/credential/ExecCommandCredentialLoader.html[ExecCommandCredentialLoader]——执行 kube 配置文件中的命令以获取令牌的实现。
+** link:{api}/io/micronaut/kubernetes/client/openapi/credential/KubeConfigTokenLoader.html[KubeConfigTokenLoader]——使用 kube 配置文件中令牌的实现。
+** link:{api}/io/micronaut/kubernetes/client/openapi/credential/ServiceAccountTokenLoader.html[ServiceAccountTokenLoader]——使用服务账号令牌的实现。
+* link:{api}/io/micronaut/kubernetes/client/openapi/ssl/KubernetesPrivateKeyLoader.html[KubernetesPrivateKeyLoader]——当使用客户端证书认证、且需要借助第三方库（例如 Bouncy Castle）加载私钥时，可以使用自定义实现。

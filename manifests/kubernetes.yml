@@ -31,7 +31,7 @@ files:
 - file: modules/kubernetes/guide/kubernetes-client-openapi.adoc
   blob_sha: f9f1b0f4f51cf582157ceb841e74945ee7d89379
   size: 5777
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/kubernetes-client-openapi.adoc
   paragraphs: 27
   updated_at: '2026-11-30'
@@ -39,7 +39,7 @@ files:
 - file: modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-config-client.adoc
   blob_sha: 2dde30a11e8b0e4a584b548e68ce07a334805707
   size: 12049
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-config-client.adoc
   paragraphs: 129
   updated_at: '2026-11-30'
@@ -47,7 +47,7 @@ files:
 - file: modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-health-checks.adoc
   blob_sha: cd48234edf9bf4d9beae333552ff1650031a40b4
   size: 2589
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-health-checks.adoc
   paragraphs: 15
   updated_at: '2026-11-30'
@@ -71,7 +71,7 @@ files:
 - file: modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-service-discovery.adoc
   blob_sha: 42a34b8f636bd1475907713bc3183e3f24ae96c0
   size: 7437
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-service-discovery.adoc
   paragraphs: 81
   updated_at: '2026-11-30'
@@ -119,7 +119,7 @@ files:
 - file: modules/kubernetes/guide/kubernetes-client/kubernetes-operator.adoc
   blob_sha: 233d2b1c1f2eeeb27c4278543ee5c0e7d6e47d73
   size: 8993
-  status: missing
+  status: current
   zh: zh/modules/kubernetes/guide/kubernetes-client/kubernetes-operator.adoc
   paragraphs: 48
   updated_at: '2026-11-30'

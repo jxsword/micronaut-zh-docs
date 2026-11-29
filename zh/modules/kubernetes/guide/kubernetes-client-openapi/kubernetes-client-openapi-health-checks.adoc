@@ -1,0 +1,97 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Health Checks](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-kubernetes-client-openapi-health-checks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-health-checks.adoc  upstream_commit: 88b90f7985d24d8f8cba916369d2f1cd789b236a  upstream_hash: cd48234edf9bf4d9beae333552ff1650031a40b4  translated_at: 2026-11-30 -->
+
+## 健康指示器
+
+该配置模块提供一个 api:kubernetes.client.openapi.health.KubernetesHealthIndicator[health check（健康检查）]，它会探测与 Kubernetes API 的通信，并提供一些关于应用所在 Pod 的信息。
+
+服务发现客户端还会显示从 Kubernetes 解析出的所有服务。
+
+一个 `/health` 请求的示例输出如下：
+
+[source, json]
+----
+{
+  "name": "micronaut-service",
+  "status": "UP",
+  "details": {
+    "kubernetes": {
+      "name": "micronaut-service",
+      "status": "UP",
+      "details": {
+        "namespace": "default",
+        "podName": "example-service-786cd45b78-bzfw5",
+        "podPhase": "Running",
+        "podIP": "10.1.3.124",
+        "hostIP": "192.168.65.3",
+        "containerStatuses": [
+          {
+            "name": "example-service",
+            "image": "registry.hub.docker.com/alvarosanchez/example-service:latest",
+            "ready": true
+          }
+        ]
+      }
+    },
+    "compositeDiscoveryClient(kubernetes)": {
+      "name": "micronaut-service",
+      "status": "UP",
+      "details": {
+        "services": {
+          "example-service": [
+            "http://10.1.3.124:8081",
+            "http://10.1.3.126:8081"
+          ],
+          "non-secure-service": [
+            "http://10.1.3.127:1234"
+          ],
+          "kubernetes": [
+            "https://kubernetes:443"
+          ],
+          "secure-service-port-name": [
+            "https://10.1.3.127:1234"
+          ],
+          "example-client": [
+            "http://10.1.3.125:8082"
+          ],
+          "secure-service-port-number": [
+            "https://10.1.3.127:443"
+          ],
+          "secure-service-labels": [
+            "https://10.1.3.127:1234"
+          ]
+        }
+      }
+    },
+    "diskSpace": {
+      "name": "micronaut-service",
+      "status": "UP",
+      "details": {
+        "total": 109702647808,
+        "free": 69758287872,
+        "threshold": 10485760
+      }
+    }
+  }
+}
+----
+
+[IMPORTANT]
+====
+健康检查需要以下依赖：
+
+dependency:micronaut-management[]
+
+另请注意，要查看健康检查的完整细节，你可能需要额外配置。如何配置请查阅
+https://docs.micronaut.io/latest/guide/index.html#healthEndpoint[Health Endpoint 的文档]。
+====
+
+默认情况下 KubernetesHealthIndicator 是启用的。要禁用它，请使用以下配置：
+
+[configuration]
+----
+endpoints:
+  health:
+    kubernetes:
+      enabled: false
+----

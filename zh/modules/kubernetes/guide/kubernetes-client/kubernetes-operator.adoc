@@ -1,0 +1,136 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Kubernetes Operator](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-kubernetes-operator)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/kubernetes-client/kubernetes-operator.adoc  upstream_commit: 4a80dff3979ea61ff98acf33dac3e0ae588f55d4  upstream_hash: 233d2b1c1f2eeeb27c4278543ee5c0e7d6e47d73  translated_at: 2026-11-30 -->
+
+`micronaut-kubernetes-operator` 模块集成了官方 Kubernetes Java SDK 中 https://github.com/kubernetes-client/java/tree/master/extended/src/main/java/io/kubernetes/client/extended[extended client] 模块自带的控制器支持。`micronaut-kubernetes-operator` 模块构建在 `micronaut-kubernetes-informer` 模块之上，让你能够轻松为原生资源与自定义资源创建 reconciler。
+
+首先，你需要为 `micronaut-kubernetes-operator` 模块添加依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-operator[]
+
+然后创建一个以你选定的 Kubernetes 资源类型实现 api:kubernetes.client.operator.ResourceReconciler[] 的 bean。接着添加 ann:kubernetes.client.operator.Operator[] 注解，通过它为 Micronaut 为你的 reconciler 创建的控制器提供配置。
+
+下面的示例展示了把 ann:kubernetes.client.operator.Operator[] 与 api:kubernetes.client.operator.ResourceReconciler[] 配合使用，以调协（reconcile）Kubernetes `V1ConfigMap` 资源。
+
+snippet::io.micronaut.docs.operator.ConfigMapResourceReconciler[tags="reconciler"]
+<1> ann:kubernetes.client.operator.Operator[] 注解定义作为调协对象的资源类型。该定义通过 ann:kubernetes.client.informer.Informer[] 注解完成。两个注解都提供其他对象特定的配置选项。
+<2> api:kubernetes.client.operator.ResourceReconciler[] 接口声明了 `reconcile` 方法，它是 Micronaut 与你的应用逻辑之间的主要交互点。
+<3> 调协输入由唯一标识调协资源的 https://javadoc.io/doc/io.kubernetes/client-java-extended/latest/io/kubernetes/client/extended/controller/reconciler/Request.html[Request] 以及 api:kubernetes.client.operator.OperatorResourceLister[] 组成，通过后者可以检索调协的实际对象。
+<4> 检索要调协的资源。
+<5> 幂等的调协逻辑应当放在这里。注意调协逻辑负责资源 status 节的更新。
+<6> 调协方法的返回值是 https://javadoc.io/doc/io.kubernetes/client-java-extended/latest/io/kubernetes/client/extended/controller/reconciler/Result.html[Result]。
+
+ann:kubernetes.client.operator.Operator[] 注解提供若干配置选项：
+
+.@Operator 属性
+|===
+|Element | Description
+|`name` | 操作器控制器线程的名称。默认为 `Operator<resource-type>`。
+|`informer` | 用于配置 Operator informer 的 ann:kubernetes.client.informer.Informer[] 注解。该值为必需。
+|`onAddFilter` | `java.util.function.Predicate` 决定哪些新建资源需要调协。
+|`onUpdateFilter`| `java.util.function.BiPredicate` 决定哪些被更新的资源需要调协
+|`onDeleteFilter`| `java.util.function.BiPredicate` 决定哪些被删除的资源需要调协
+|===
+
+== Leader election（领导者选举）
+
+https://javadoc.io/doc/io.kubernetes/client-java-extended/latest/io/kubernetes/client/extended/controller/LeaderElectingController.html[LeaderElectingController] 负责对将要调协资源的应用副本进行领导者选举。一般来说，如果锁在指定时间内未续期，其他副本可能尝试获取锁并成为领导者。
+
+你可以使用 Micronaut 配置属性 `kubernetes.client.operator.leader-election.lock` 调整领导者选举器配置：
+
+.领导者选举属性
+|===
+|Element | Description
+|`lease-duration` | 锁租约时长。默认为 `10s`。
+|`renew-deadline` | 锁续期截止时间。如果 https://javadoc.io/doc/io.kubernetes/client-java-extended/latest/io/kubernetes/client/extended/leaderelection/LeaderElector.html[LeaderElector] 未能在截止时间内续期锁，控制器就会失去锁。默认为 `8s`。
+|`retry-period` | 锁获取重试周期。默认为 `5s`。
+|===
+
+例如：
+
+.自定义锁获取属性示例。注意值是 Duration 类型：
+[configuration]
+----
+kubernetes:
+  client:
+    operator:
+      leader-election:
+        lock:
+          lease-duration: 60s
+          renew-deadline: 50s
+          retry-period: 20s
+----
+
+此外，当锁被获取时会发出 api:kubernetes.client.operator.event.LeaseAcquiredEvent[]。类似地，租约丢失时会发出 api:kubernetes.client.operator.event.LeaseLostEvent[] 事件。
+
+=== 锁标识
+
+锁标识用于唯一标识持有锁、因而负责调协资源的应用。默认情况下，应用运行所在的 POD 名称是锁标识的来源。这意味着应用必须运行在 Kubernetes 集群中。
+
+要创建自定义锁标识，请创建一个实现 api:kubernetes.client.operator.leaderelection.LockIdentityProvider[] 接口的 bean：
+
+snippet::io.micronaut.docs.operator.CustomLockIdentityProvider[tags="lockprovider"]
+
+=== 锁资源类型
+
+https://javadoc.io/doc/io.kubernetes/client-java-extended/latest/io/kubernetes/client/extended/controller/LeaderElectingController.html[LeaderElectingController] 使用原生 Kubernetes 资源来存储锁信息。当前支持的资源有 `V1ConfigMap`、`V1Endpoints` 与 `V1Lease`。
+
+默认情况下，`micronaut-kubernetes-operator` 模块使用 `V1Lease`。可以通过把属性 `kubernetes.client.operator.leader-election.lock.resource-kind` 配置为 `endpoints`——若请求的是 `V1ConfigMap` 资源则配置为 `configmaps`——将其改为 `V1Endpoints`。
+
+注意，锁资源会在应用命名空间中创建，然后应用名会被用作锁资源名。可以通过 Micronaut 配置属性改变这一点：
+
+.配置自定义锁资源名与命名空间的示例：
+[configuration]
+----
+kubernetes:
+  client:
+    operator:
+      leader-election:
+        lock:
+          resource-name: custom-name
+          resource-namespace: custom-namespace
+----
+
+注意，如果你的 Kubernetes 集群启用了 https://kubernetes.io/docs/reference/access-authn-authz/rbac/[RBAC 授权]，你的应用需要针对锁资源类型正确配置角色。
+
+.`V1Lease` 锁资源类型的角色示例：
+[source,yaml]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: operator-lease-role
+rules:
+- apiGroups:
+  - coordination.k8s.io
+  resources:
+  - leases
+  verbs:
+  - get
+  - create
+  - update
+---
+
+== 资源过滤
+
+ann:kubernetes.client.operator.Operator[] 注解允许你配置在资源加入 reconciler 工作队列之前执行的资源过滤器。你可以配置按资源生命周期区分的三类过滤器：`onAddFilter`、`onUpdateFilter` 与 `onDeleteFilter`。
+
+`onAddFilter` 谓词处理新建资源。请创建一个实现 `java.util.function.Predicate` 的 bean，其 Kubernetes 资源类型与操作器相同。下面的示例为 `V1ConfigMap` 资源展示了这样的过滤器：
+
+snippet::io.micronaut.docs.operator.OnAddFilter[tags="reconciler"]
+
+`onUpdateFilter` 双谓词处理被修改的资源。请创建一个实现 `java.util.function.BiPredicate` 的 bean，其 Kubernetes 资源类型与操作器相同。下面的示例为 `V1ConfigMap` 资源展示了这样的过滤器：
+
+snippet::io.micronaut.docs.operator.OnUpdateFilter[tags="reconciler"]
+
+`onDeleteFilter` 双谓词处理被删除的资源。请创建一个实现 `java.util.function.BiPredicate` 的 bean，其 Kubernetes 资源类型与操作器相同，且第二个类型为 `Boolean`。下面的示例为 `V1ConfigMap` 资源展示了这样的过滤器：
+
+snippet::io.micronaut.docs.operator.OnDeleteFilter[tags="reconciler"]
+
+IMPORTANT: 注意，对于 `onDeleteFilter`，谓词接收的是 `test` 方法的资源，但当 ResouceReconciler 的 `reconcile` 方法执行时，`lister` 会返回 `Optional.empty`，因为资源已被删除。要在资源移除时正确调协，请使用 https://kubernetes.io/docs/concepts/overview/working-with-objects/finalizers/[finalizers]。
+
+下面的示例展示了过滤器的配置：
+
+snippet::io.micronaut.docs.operator.ConfigMapResourceReconcilerWithFilters[tags="reconciler"]
+<1> `onAddFilter` 的配置。
+<2> `onUpdateFilter` 的配置。
+<3> `onAddFilter` 的配置。

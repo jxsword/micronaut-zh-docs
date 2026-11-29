@@ -1,0 +1,418 @@
+> 本文翻译自 Micronaut Kubernetes 官方文档（9.2.x 分支基线，2026-11-30 锁定） [Kubernetes – Configuration Client](https://docs.micronaut.io/5.2.x/kubernetes/#kubernetes-kubernetes-client-openapi-config-client)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kubernetes/guide/kubernetes-client-openapi/kubernetes-client-openapi-config-client.adoc  upstream_commit: 70b71a6370e618577e7119c1122bbc0c6d1dab3d  upstream_hash: 2dde30a11e8b0e4a584b548e68ce07a334805707  translated_at: 2026-11-30 -->
+
+[IMPORTANT]
+====
+Kubernetes 配置客户端支持已弃用，并已被 xref:config-import[Configuration Import] 取代。
+
+如果你要新增从 Kubernetes `ConfigMap` 或 `Secret` 资源加载配置的功能，请使用
+configuration import 方式。
+
+已弃用的配置客户端文档对既有应用仍然可用，但文档与实现都会在未来版本中移除，新应用应当使用
+configuration import。
+
+Configuration import 使用 `application.yml` 中的 `micronaut.config.import` 条目来加载 Kubernetes 资源，而已弃用的
+配置客户端依赖 bootstrap 配置与 `micronaut.config-client.enabled=true`。
+====
+
+Configuration client 会读取你应用中 Kubernetes 的 ``ConfigMap``s and ``Secret``s instances and make them available as ``PropertySource``s
+实例。
+
+开始使用时，你需要声明以下依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-client-openapi-discovery[]
+
+然后，在任何 bean 中，你都可以使用 `@Value` 或
+https://docs.micronaut.io/latest/guide/index.html#config[任何其他读取配置值的方式] 从 `ConfigMap` 或 `Secret` 读取配置值。
+
+配置解析发生在 bootstrap 阶段。因此，要启用分布式配置客户端，请在 `bootstrap.yml`——或 `.properties`、`.json` 等——中定义
+以下内容：
+
+[configuration]
+----
+micronaut:
+  config-client:
+    enabled: true
+----
+
+## ConfigMap
+
+``ConfigMap`` 支持的格式有：
+
+* Java `.properties`。
+* YAML。
+* JSON。
+* 字面量值。
+
+配置客户端默认会读取所配置命名空间中的所有 ``ConfigMap``。你可以通过定义 `kubernetes.client.config-maps.includes` 或
+`kubernetes.client.config-maps.excludes` 进一步过滤要处理哪些 config map 名称：
+
+[configuration]
+----
+kubernetes:
+  client:
+    config-maps:
+      includes:
+        - my-config-map
+        - other-config-map
+----
+
+或者：
+
+[configuration]
+----
+kubernetes:
+  client:
+    config-maps:
+      excludes: not-this-config-map
+----
+
+除此之外，Kubernetes 标签可用于更好地匹配应当作为属性源可用的 config map。这可以通过直接定义标签与值来完成：
+
+[configuration]
+----
+kubernetes:
+  client:
+    config-maps:
+      labels:
+        - app: my-app
+        - env: prod
+----
+
+或者通过包含每个与 Micronaut 应用所在 Pod 拥有相同 Kubernetes 标签的 config map。
+如果你使用 https://helm.sh[Helm] 这类包管理器，这会很方便。
+一个很好的例子是 `app.kubernetes.io/instance`，它是标识应用实例的唯一标签：
+
+[configuration]
+----
+kubernetes:
+  client:
+    config-maps:
+      pod-labels:
+        - "app.kubernetes.io/instance"
+----
+
+此外，如果你希望在 `pod-labels` 一节中指定的标签至少有一个未在应用 Pod 的标签中找到时抛出异常，你还可以启用 `exception-on-pod-labels-missing` 属性。当你想防止因拼写错误或配置失误而加载命名空间中所有可用的 config map 时，这会很有用：
+
+[configuration]
+----
+kubernetes:
+  client:
+    config-maps:
+      exception-on-pod-labels-missing: true
+      pod-labels:
+        - "app.kubernetes.io/instance"
+----
+
+注意，对由此得到的 config map，你仍然可以用 includes/excludes 属性进一步过滤它们。
+
+默认情况下，如果启动时读取 config map 发生异常，该异常会被记录且服务照常启动。
+通过在你的应用配置中把 `terminate-startup-on-exception` 属性设置为 `true`，可以改为在服务因任何
+异常而无法读取 config map 时终止服务启动：
+
+[configuration]
+----
+kubernetes:
+  client:
+    config-maps:
+      terminate-startup-on-exception: true
+----
+
+
+### 从挂载卷读取 ``ConfigMap``
+
+对于 ``ConfigMaps``，如上所述，从 Kubernetes API 读取它们需要额外权限。
+因此，你可能希望从 Pod 中挂载的卷读取它们。
+
+给定以下 ConfigMap：
+
+[source, yaml]
+----
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mounted-config
+data:
+  mounted.yml: |-
+    foo: bar
+----
+
+它可以作为卷挂载到 Pod 或 Deployment 定义中：
+
+[source, yaml]
+----
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mypod
+spec:
+  containers:
+  - name: mypod
+    image: micronautapp
+    volumeMounts:
+    - name: configuration
+      mountPath: /etc/configuration
+      readOnly: true
+  volumes:
+  - name: configuration
+    configMap:
+      name: mounted-config
+----
+
+这会让 Kubernetes 为每个数据条目创建一个文件：
+
+* `/etc/configuration/mounted.yml`
+
+虽然你可以潜在地使用 `java.io` 或 `java.nio` API 自己读取内容，但该配置模块
+可以把它们转换为 ``PropertySource``，让你能更轻松地消费这些值。为此，请定义
+以下配置：
+
+[configuration]
+----
+kubernetes:
+  client:
+    config-maps:
+      paths:
+        - /etc/configuration
+----
+
+目录中的每个文件都会成为一个属性源文件。文件格式会根据文件后缀自动推断。挂载的 ``ConfigMap`` 文件支持的格式有：
+
+* Java `.properties`
+* YAML
+* JSON
+
+[NOTE]
+====
+当定义了 `kubernetes.client.config-maps.paths` 时，Kubernetes API 不会被用于读取任何其他 config map。
+如果你仍然想从 API 读取其余的 config map，请设置以下配置：
+
+[configuration]
+----
+kubernetes:
+  client:
+    config-maps:
+      use-api: true
+      excludes: mounted-config  # Because it will be read as a mounted volume
+      paths:
+        - /etc/configuration
+----
+
+在这种场景下，如果两类 config map 中都定义了某个属性键，来自挂载卷的属性键将优先于来自 API 的属性键。
+====
+
+### 监听 ConfigMap 的变更
+
+默认情况下，该配置模块会监听 ``ConfigMap`` 的新增/修改/删除，且只要变更与上述过滤器匹配，它们就会传播到 `Environment` 并刷新它。
+
+这意味着这些变更无需重启即可立即在你的应用中生效。
+
+如果你想禁用对 ConfigMap 变更的监听，请把 `kubernetes.client.config-maps.watch` 设置为 `false`。
+这应当在 `bootstrap.yml` 配置文件中完成，因为配置客户端在 bootstrap 阶段初始化，该阶段发生在 `application.yml` 配置文件求值之前。
+
+[NOTE]
+====
+当 `kubernetes.client.config-maps.use-api` 设置为 `false` 时，不会开始监听变更。
+====
+
+### 示例
+
+你可以使用以下命令基于现有文件创建 Kubernetes `ConfigMap`：
+
+`kubectl create configmap my-config --from-file=my-config.properties`
+
+或者：
+
+`kubectl create configmap my-config --from-file=my-config.yml`
+
+或者：
+
+`kubectl create configmap my-config --from-file=my-config.json`
+
+你也可以从字面量值创建 `ConfigMap`：
+
+`kubectl create configmap my-config --from-literal=special.how=very --from-literal=special.type=charm`
+
+## Secret
+
+从 Kubernetes API 读取的 Secret 会被 base64 解码，并作为 `PropertySource` 提供，因此它们也可以用 `@Value`、`@ConfigurationProperties` 等方式读取。
+
+NOTE: 只有 `Opaque` 类型的 Secret 会被纳入考量。
+
+默认情况下，Secret 访问是禁用的。要启用它，请在 `bootstrap.yml` 中设置：
+
+[configuration]
+----
+kubernetes:
+  client:
+    secrets:
+      enabled: true
+----
+
+配置客户端默认会读取所配置命名空间中的所有 ``Secret``。你可以通过定义 `kubernetes.client.secrets.includes` 或 `kubernetes.client.secrets.excludes` 进一步过滤要处理哪些 secret 名称：
+
+[configuration]
+----
+kubernetes:
+  client:
+    secrets:
+      enabled: true
+      includes: this-secret
+----
+
+或者：
+
+[configuration]
+----
+kubernetes:
+  client:
+    secrets:
+      enabled: true
+      excludes: not-this-secret
+----
+
+与 ``ConfigMap`` 类似，标签也可用于匹配所需的 secret：
+
+[configuration]
+----
+kubernetes:
+  client:
+    secrets:
+      enabled: true
+      labels:
+        - app: my-app
+        - env: prod
+----
+
+这对 Pod 标签同样有效：
+
+[configuration]
+----
+kubernetes:
+  client:
+    secrets:
+      enabled: true
+      pod-labels:
+        - "app.kubernetes.io/instance"
+----
+
+以及 `exception-on-pod-labels-missing` 属性：
+
+[configuration]
+----
+kubernetes:
+  client:
+    secrets:
+      enabled: true
+      exception-on-pod-labels-missing: true
+      pod-labels:
+        - "app.kubernetes.io/instance"
+----
+
+与 ``ConfigMap`` 类似，如果你希望在服务因任何意外异常而无法读取 secret 时终止服务启动，可以在应用配置中把 `terminate-startup-on-exception` 属性设置为 `true`：
+
+[configuration]
+----
+kubernetes:
+  client:
+    secrets:
+      terminate-startup-on-exception: true
+----
+
+### 从挂载卷读取 ``Secret``
+
+对于 ``Secret``，如上所述，从 Kubernetes API 读取它们需要额外权限。
+因此，你可能希望从 Pod 中挂载的卷读取它们。
+
+给定以下 secret：
+
+[source, yaml]
+----
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mysecret
+type: Opaque
+data:
+  username: YWRtaW4=
+  password: MWYyZDFlMmU2N2Rm
+----
+
+它可以作为卷挂载到 Pod 或 Deployment 定义中：
+
+[source, yaml]
+----
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mypod
+spec:
+  containers:
+  - name: mypod
+    image: redis
+    volumeMounts:
+    - name: foo
+      mountPath: "/etc/foo"
+      readOnly: true
+  volumes:
+  - name: foo
+    secret:
+      secretName: mysecret
+----
+
+这会让 Kubernetes 创建 2 个文件：
+
+* `/etc/foo/username`。
+* `/etc/foo/password`。
+
+它们的内容将是从原始 base-64 编码值解码出的字符串。
+
+虽然你可以潜在地使用 `java.io` 或 `java.nio` API 自己读取内容，但该配置模块
+可以把它们转换为 ``PropertySource``，让你能更轻松地消费这些值。为此，请定义
+以下配置：
+
+[configuration]
+----
+kubernetes:
+  client:
+    secrets:
+      enabled: true
+      paths:
+        - /etc/foo
+----
+
+目录中的每个文件都会成为属性键，文件内容成为属性值。
+
+[NOTE]
+====
+当定义了 `kubernetes.client.secrets.paths` 时，Kubernetes API 不会被用于读取任何其他 secret。
+如果你仍然想从 API 读取其余的 secret，请设置以下配置：
+
+[configuration]
+----
+kubernetes:
+  client:
+    secrets:
+      enabled: true
+      use-api: true
+      excludes: mysecret  # Because it will be read as a mounted volume
+      paths:
+        - /etc/foo
+----
+
+在这种场景下，如果两类 secret 中都定义了某个属性键，来自挂载卷的属性键将优先于来自 API 的属性键。
+====
+
+### 监听 Secret 的变更
+
+如果监听已启用，该配置模块会监听 ``Secret`` 的新增/修改/删除，且只要变更与上述过滤器匹配，它们就会传播到 `Environment` 并刷新它。
+
+这意味着这些变更无需重启即可立即在你的应用中生效。
+
+如果你想启用对 Secret 变更的监听，请把 `kubernetes.client.secrets.watch` 设置为 `true`。
+这应当在 `bootstrap.yml` 配置文件中完成，因为配置客户端在 bootstrap 阶段初始化，该阶段发生在 `application.yml` 配置文件求值之前。
+
+[NOTE]
+====
+当 `kubernetes.client.secrets.use-api` 设置为 `false` 时，不会开始监听变更。
+====
