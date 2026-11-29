@@ -1,6 +1,7 @@
 > 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Query Projections](https://docs.micronaut.io/5.2.x/data/#data-projections)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/data/guide/shared/querying/projections.adoc  upstream_commit: f06fa2bf6b50b644e48e121398fd8977ca6e7864  upstream_hash: 39ef5defb7139f38f5ccbe247442573d0e7b7fff  translated_at: 2026-11-29 -->
 
+[[projections]]
 通常情况下，你可能不希望获取某个实体的全部数据，而只想获取实体的单个属性或关联，或者执行某种计算并只取得该结果。这正是查询投影的用武之地。
 
 最简单的投影形式是获取一个属性或关联。例如：

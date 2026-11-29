@@ -1,0 +1,129 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Oracle Transaction Recovery](https://docs.micronaut.io/5.2.x/data/#data-recoverableTransactions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/transactions/oracleTransactions/recoverableTransactions.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 82aff281d47563a6aa39c1a0710c38063c230961  translated_at: 2026-11-29 -->
+
+[[recoverableTransactions]]
+Micronaut Data 通过 `@OracleTransactional.Recoverable` 支持 Oracle 对含糊提交失败的恢复。
+
+此特性仅限 Oracle、需要显式启用（opt-in），目前仅适用于同步 JDBC 事务。
+它针对的场景是：数据库可能已提交，但客户端丢失了提交确认，需要在重试前获得确定性的提交结果。
+
+`@OracleTransactional.Recoverable` 是 ann:transaction.annotation.Transactional[] 与 ann:transaction.annotation.OracleTransactional[] 的伴随注解。
+在其拦截调用拥有事务提交边界的方法或类型上使用它：
+
+[source.multi-language-sample,java]
+----
+import io.micronaut.transaction.annotation.OracleTransactional;
+import io.micronaut.transaction.annotation.Transactional;
+
+@Transactional
+@OracleTransactional.Recoverable
+void updateInventory() {
+    // repository or JDBC work
+}
+----
+[source.multi-language-sample,kotlin]
+----
+import io.micronaut.transaction.annotation.OracleTransactional
+import io.micronaut.transaction.annotation.Transactional
+
+@Transactional
+@OracleTransactional.Recoverable
+open fun updateInventory() {
+    // repository or JDBC work
+}
+----
+[source.multi-language-sample,groovy]
+----
+import io.micronaut.transaction.annotation.OracleTransactional
+import io.micronaut.transaction.annotation.Transactional
+
+@Transactional
+@OracleTransactional.Recoverable
+void updateInventory() {
+    // repository or JDBC work
+}
+----
+
+恢复流程为：
+
+- 在正常的同步事务中执行该方法
+- 在提交前捕获 Oracle 逻辑事务标识符（LTXID）
+- 如果在提交处理或提交确认期间抛出已配置的可恢复异常，则打开新连接并通过 Oracle 事务恢复解析结果
+- 如果 Oracle 报告 `COMMITTED`，返回原始结果
+- 如果 Oracle 报告 `COMMITTED` 且 `USER_CALL_COMPLETED = FALSE`，将事务视为已提交，返回已产出的结果而不重放，并记录警告：Oracle 调用完成细节可能不完整
+- 如果 Oracle 报告 `NOT_COMMITTED`，在新连接上重试该事务，直至配置的上限
+- 如果 Oracle 报告 `UNKNOWN`，应用已配置的未知结果策略
+
+`@OracleTransactional.Recoverable` 的属性：
+
+- `on`：触发恢复处理的异常类型。默认：`java.sql.SQLRecoverableException`
+- `maxAttempts`：首次尝试之后的重试次数。默认：`1`
+- `backoff`：重试之间的延迟（毫秒）。默认：`100`
+- `unknownOutcomePolicy`：无法确定结果时的行为。默认：`FAIL`
+
+== 使用约束
+
+`@OracleTransactional.Recoverable` 必须与 ann:transaction.annotation.Transactional[] 或 ann:transaction.annotation.OracleTransactional[] 一起使用。
+它自身不创建事务。
+
+它不能与 ann:transaction.annotation.OracleTransactional[] 的无会话模式组合。被挂起的事务不在该边界提交，重放一个已恢复的事务可能尝试恢复一个完成状态已不确定的事务。Micronaut 会在事务工作开始前拒绝该组合。
+
+恢复只对启动并拥有最终提交边界的同步调用运行。
+如果被注解的方法加入了既有事务，Micronaut 不会为该方法运行恢复，因为外层事务边界拥有提交。
+
+实践中，这意味着：
+
+- 将 `@OracleTransactional.Recoverable` 与 `@Transactional` 或 `@OracleTransactional` 一起使用
+- 将它放在拥有提交的顶层同步事务入口点上
+- 不要期望在该方法于外层 `@Transactional` 方法内部被调用时恢复会运行
+- 不要期望在该方法被包装在诸如 `transactionOperations.execute(...)` 之类的编程式事务执行中时恢复会运行
+
+== 配置
+
+仅当使用 Oracle JDBC 且为数据源启用该特性时，Oracle 事务恢复才会激活：
+
+[configuration]
+----
+datasources:
+  default:
+    dialect: ORACLE
+    enable-oracle-transaction-recovery: true
+----
+
+== Oracle 要求
+
+数据库与服务必须为 Oracle 事务恢复正确配置：
+
+- 使用支持 Oracle Transaction Guard 的 Oracle 数据库版本
+- 将数据源 JDBC URL 配置为通过 DBA 为本应用设置并启用了 Oracle Transaction Guard 的 Oracle 服务连接，而不是数据库的默认服务名
+- 在该服务上启用 `COMMIT_OUTCOME=TRUE`
+- 设置合适的 `RETENTION_TIMEOUT`
+- 向应用用户授予 `DBMS_APP_CONT` 上的 `EXECUTE` 权限
+
+Micronaut Data 不会自动检测 Transparent Application Failover（TAF）或 Application Continuity 是否已在为该连接处理 Oracle Transaction Guard。
+如果启用了该 Oracle 故障转移路径，请勿在同一执行路径上使用 `@OracleTransactional.Recoverable`。
+
+如果数据库、服务或客户端在结果解析方面不同步，Micronaut Data 会快速失败，而不是把失败当作 `UNKNOWN` 结果处理。
+
+== 范围与限制
+
+- 恢复仅适用于同步 JDBC 事务
+- 恢复仅在被拦截的执行拥有事务提交边界时适用
+- 恢复不能与 Oracle 无会话事务模式组合
+- 如果方法加入既有事务，外层事务边界拥有提交，因此也拥有恢复
+- 该特性不支持 R2DBC
+- Micronaut 不会通过方法返回类型或其他公共 API 暴露 Oracle 的 `USER_CALL_COMPLETED` 标志
+
+Oracle Transaction Guard 还可以报告在事务提交后用户调用是否完成。
+Micronaut Data 内部使用 `USER_CALL_COMPLETED` 来避免重放已提交的工作。
+如果 Oracle 报告 `COMMITTED` 且 `USER_CALL_COMPLETED = FALSE`，Micronaut 会将事务视为已提交，记录警告，并返回已产出的结果，而不是重放调用或暴露单独的结构化恢复结果。
+
+== 运维说明
+
+- 当 Oracle 报告 `NOT_COMMITTED` 时，重放的工作必须可以安全地再次执行
+- 结果解析总是使用新连接
+- 重试尝试同样在新事务/连接上运行
+- 仅当提交处理或提交确认产生的异常类型与 `on` 配置的类型匹配时才尝试恢复（默认 `java.sql.SQLRecoverableException`；只要配置的异常类型出现在异常原因链的任何位置即视为匹配）。如果特定的网络与驱动配置可能让 JDBC 操作在异常浮现前无限期等待，用户可以配置合适的 Oracle JDBC 或基础设施读超时。
+  Micronaut Data 不设置此超时；它普遍作用于 JDBC 读取，必须按部署调优；立即连接重置的场景可能不需要它。该超时不决定 Oracle 提交结果。
+- 如果 Oracle 报告 `COMMITTED` 且 `USER_CALL_COMPLETED = FALSE`，Micronaut 会将事务视为已提交、记录警告，并返回已产出的结果而不重放
+- 如果你已经依赖 TAF 或 Application Continuity 来负责重放流程，请勿在该路径之上再叠加显式事务恢复

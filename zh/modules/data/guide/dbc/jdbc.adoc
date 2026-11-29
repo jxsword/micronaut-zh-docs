@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – JDBC](https://docs.micronaut.io/5.2.x/data/#data-jdbc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/jdbc.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: 87f8a51b35e6cd99cd0b9e0da660bb7cb7fee91b  translated_at: 2026-11-29 -->
+
+[[jdbc]]
+Micronaut Data JDBC 为偏好更底层体验、直接使用 SQL 的用户设计。
+
+以下各节包含 JDBC 特定的配置与文档。

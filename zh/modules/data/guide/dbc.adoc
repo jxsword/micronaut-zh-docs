@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Micronaut Data JDBC and R2DBC](https://docs.micronaut.io/5.2.x/data/#data-dbc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 15db9b5a787fa5f711e3ddee65a92d88564bd14e  translated_at: 2026-11-29 -->
+
+[[dbc]]
+Micronaut Data JDBC / R2DBC 是这样一种实现：它预先计算原生 SQL 查询（针对特定数据库方言），并提供一个仓库实现，作为原生结果集与实体之间的简单数据映射器。
+
+Micronaut Data JDBC / R2DBC 支持 Micronaut Data 的全部 <<shared, 共享特性>>，包括 <<criteria, 动态查找器>>、<<pagination, 分页>>、<<projections, 投影>>、<<dto, 数据传输对象（DTO）>>、<<dataUpdates, 批量更新>>、<<optimisticLocking, 乐观锁>> 等。
+
+然而，Micronaut Data JDBC / R2DBC 不是对象关系映射（ORM）实现，它不包含、将来也不会包含以下概念：
+
+* 关联的延迟加载或代理
+* 脏检查
+* 持久化上下文 / 会话
+* 一级缓存与实体代理
+
+Micronaut Data JDBC / R2DBC 为偏好更底层体验、直接使用 SQL 的用户设计。
+
+NOTE: Micronaut Data JDBC / R2DBC 适合实现典型应用中存在的大多数简单 SQL 查询，且不包含任何运行时查询构建 DSL。对于更复杂的查询，Micronaut Data JDBC / R2DBC 可以与现有的众多优秀 Java SQL DSL 之一搭配使用，例如 https://www.jooq.org[JOOQ]、http://www.querydsl.com[QueryDSL]、https://github.com/requery/requery[Requery]，甚至 JPA。

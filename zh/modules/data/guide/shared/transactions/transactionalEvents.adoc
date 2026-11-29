@@ -1,0 +1,47 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Transactional Events](https://docs.micronaut.io/5.2.x/data/#data-transactionalEvents)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/transactions/transactionalEvents.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 0229d4aa874c839b3b0038acee3d93c18477d2e6  translated_at: 2026-11-29 -->
+
+应用事件监听器通常在事件发布后立即被调用。如果事件是在事务内部发布的，监听器会在事务提交之前运行，因此它可能对稍后被回滚的变更做出反应，且无法看到事务的结果。
+
+标注了 ann:transaction.annotation.TransactionalEventListener[] 的监听器则绑定到发布事件的事务：发布事件只是把监听器注册到该事务，监听器方法会在稍后——事务到达监听器所声明的阶段时——被调用。默认是成功提交之后，这使此类监听器非常适合那些必须在数据提交后才执行一次的副作用，例如发送通知。
+
+以下示例演示：
+
+snippet::example.BookManager[project-base="doc-examples/hibernate-example", source="main", indent="0"]
+
+<1> `BookManager` 类接收一个 `ApplicationEventPublisher` 实例。
+<2> 事件在 `saveBook` 方法的事务内部发布。`publishEvent` 返回时不会调用监听器。
+<3> 标注 ann:transaction.annotation.TransactionalEventListener[] 的监听器在事务提交后被调用。若事务回滚，则不会被调用。
+
+阶段通过注解的 `value` 成员设置：
+
+.事务阶段
+[cols="1,3"]
+|===
+|*阶段*
+|*监听器何时被调用*
+
+|`AFTER_COMMIT`——默认
+|事务已成功提交之后。
+
+|`AFTER_ROLLBACK`
+|事务已回滚之后。
+
+|`AFTER_COMPLETION`
+|事务完成之后，无论它是提交还是回滚。
+
+|`BEFORE_COMMIT`
+|事务提交之前、仍处于打开状态时。若事务改为回滚，则不会调用监听器。
+|===
+
+适用以下规则：
+
+* *无活动事务*：如果在没有活动事务时发布事件，事务性事件监听器完全不会被调用；该事件对此监听器而言被忽略，并由 `io.micronaut.transaction.annotation.TransactionalEventListener` 日志器记录一条 debug 消息。
+* *加入的事务*：如果发布方法加入了既有事务（例如使用默认的 `REQUIRED` 传播行为），监听器会绑定到该既有事务，并在最外层事务完成时运行。如果发布方法在自己的事务中运行（`REQUIRES_NEW`），监听器会在该事务完成时运行。
+* *线程模型*：监听器在提交或回滚事务的线程上同步调用，该线程通常是发布事件的线程。事务性方法要等到其 after-commit 监听器运行完毕后才返回调用方。
+* *异常*：`BEFORE_COMMIT` 监听器抛出的异常会回滚事务并传播给调用方。其他阶段在事务完成后运行，它们的异常已无法再改变事务结果，但仍会传播给事务性方法的调用方。
+* *数据库访问*：`BEFORE_COMMIT` 监听器仍可使用当前事务。其他阶段在其完成后运行，因此在其中写入数据库的监听器应启动新事务，例如用 `@Transactional(Transactional.TxType.REQUIRES_NEW)` 注解监听器方法。
+
+TIP: 如果配置了多个事务管理器，请使用注解的 `transactionManager` 成员选择监听器要绑定到哪个事务的事务管理器。
+
+NOTE: 响应式事务不支持使用 ann:transaction.annotation.TransactionalEventListener[] 注解处理事务事件。

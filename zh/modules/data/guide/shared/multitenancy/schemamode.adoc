@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Schema Mode](https://docs.micronaut.io/5.2.x/data/#data-schemamode)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/multitenancy/schemamode.adoc  upstream_commit: af26d5f08746ea29b21e92e5a0f8e16c07afbb22  upstream_hash: db6ea06398843dfa6ee3269eac6ae9f0f1937f1d  translated_at: 2026-11-29 -->
+
+SCHEMA 模式使用单个数据源，并根据解析出的租户设置活动的 schema。
+
+.基于租户切换 schema 的单数据源配置示例
+[configuration]
+----
+include::doc-examples/jdbc-multitenancy-schema-example-java/src/main/resources/application.yml[]
+----
+
+NOTE: 可以使用属性 `schema-generate-names` 指定为测试创建并初始化多个 schema。
+
+`schema-generate-names` 属性是可选的。省略时，schema 生成使用数据源的默认 schema。当需要 schema 生成在每个命名的租户 schema 中创建并初始化映射表时（例如在测试或演示中）进行配置。生产应用请使用数据库迁移工具创建租户 schema 及其表。
+
+在 `SCHEMA` 模式下解析出的租户值是逻辑 schema 名。传入名称时不要带数据库特定的引号，例如 `tenant-a` 这种形式；也不要传入已被 `"..."`、反引号或方括号包裹的值。Micronaut Data 在切换或创建 schema 时会按配置的方言应用适当的标识符引号。租户解析器只负责选择 schema 名：应用仍必须确保它只返回当前调用方有权访问的 schema。

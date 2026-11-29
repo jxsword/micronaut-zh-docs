@@ -13,11 +13,10 @@
 
 ## 锚注入与引用债
 
-- **首行注入 2 处**（批外目标引用预注入，防回溯债）：
-  - `[[upserts]]`——whatsNew.adoc（DATA-12）`<<upserts, Upsert>>` 将引用
-  - `[[entityEvents]]`——r2entityEvents.adoc（DATA-06）`<<entityEvents, entity events>>` 将引用
+- **首行注入 1 处**（批外目标引用预注入，防回溯债）：`[[upserts]]`——whatsNew.adoc（DATA-12）`<<upserts, Upsert>>` 将引用
+- ~~原报告误记「预注入 2 处」~~：**`[[entityEvents]]` 实际漏注入**（r2entityEvents.adoc DATA-06 将引用），会话 6 阶段 1 渲染冒烟核对发现（id 缺失实测），已补注入译文首行并 restore→assemble→validate 全绿、渲染 id 闭环（修正记录，见 handoff 实测结论 25）
 - 本批 4 文件自身无裸 xref、无显式锚定义；anchor-registry 无指向本批标题的条目
-- data.html 悬空 href：19 → 维持 19（本批目标页未被 DATA-01 译文引用；预注入的 2 锚将在 DATA-06/12 引用页译出时闭环）
+- data.html 悬空 href：19 → 维持 19（本批目标页未被 DATA-01 译文引用；预注入锚将在 DATA-06/12 引用页译出时闭环）
 
 ## 术语
 

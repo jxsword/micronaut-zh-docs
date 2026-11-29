@@ -1,6 +1,7 @@
 > 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – DTO Projections](https://docs.micronaut.io/5.2.x/data/#data-dto)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/data/guide/shared/querying/dto.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: e487d44e8251318cea96722c1be2bd2aee69bb32  translated_at: 2026-11-29 -->
 
+[[dto]]
 如果返回类型标注了 `@Introspected`，Micronaut Data 支持免反射的数据传输对象（DTO）投影。
 
 例如，如果你想在一个名为 `Book` 的实体上进行投影，可以按如下方式定义一个 DTO：

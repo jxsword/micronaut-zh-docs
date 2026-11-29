@@ -1,0 +1,52 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Oracle Sessionless Transactions](https://docs.micronaut.io/5.2.x/data/#data-sessionlessTransactions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/transactions/oracleTransactions/sessionlessTransactions.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: d8736c269e5104eb12bc78d9f958053b7cad8e45  translated_at: 2026-11-29 -->
+
+[[sessionlessTransactions]]
+Oracle 无会话事务允许 JDBC 事务被挂起并在稍后恢复，且可能由不同的请求恢复。Micronaut Data 通过 ann:transaction.annotation.OracleTransactional[] 的 `sessionless` 属性为 Oracle JDBC 支持此特性：
+
+* api:transaction.annotation.OracleTransactional.Sessionless#SUSPEND[]
+* api:transaction.annotation.OracleTransactional.Sessionless#REQUIRES_SUSPENDED[]
+
+该特性面向顶层工作流边界。不要在另一个活动事务内部使用 `SUSPEND` 或 `REQUIRES_SUSPENDED`。如果父事务已处于活动状态，Micronaut 会拒绝该无会话事务定义，而不是允许它参与既有事务。
+无会话模式要求默认的 `REQUIRED` 传播行为，不能与其他传播值组合。
+它们也不能与 `@OracleTransactional.Recoverable` 组合。`SUSPEND` 是分离事务而不是提交它，因此没有需要解析的含糊提交结果。重放 `REQUIRES_SUSPENDED` 可能尝试恢复一个完成状态已不确定的事务。Micronaut 在事务工作开始前拒绝这两种组合。
+
+仅当 Oracle JDBC 类存在时，Oracle 无会话事务支持才可用。
+对于 `SUSPEND` 与 `REQUIRES_SUSPENDED`，底层 JDBC 连接必须能够 unwrap 为 `oracle.jdbc.OracleConnection`。
+
+以下服务启动一个无会话事务、挂起它，并在稍后恢复它：
+
+snippet::example.BookingService[project-base="doc-examples/jdbc-sessionless-transaction-booking", source="main", indent="0"]
+
+对于标注 `@OracleTransactional(sessionless = SUSPEND)` 的方法，标准 JDBC 事务管理器与 Oracle 无会话事务处理器：
+
+* 要求处于活动的 Oracle 无会话传播状态
+* 正常开始 JDBC 事务
+* 使用 `OracleConnection.startTransaction(...)` 启动 Oracle 无会话事务
+* 将返回的 Oracle 全局事务标识符（GTRID）存入传播状态
+* 在资源提交边界注册工作
+* 在挂起 Oracle 事务并跳过 JDBC 提交之前，运行全部事务同步回调
+
+如果方法声明了 `@OracleTransactional(timeout = ...)`，该超时会在启动无会话事务时传给 Oracle。
+未声明超时时，应用 Oracle 驱动与数据库的默认值。
+
+对于标注 `@OracleTransactional(sessionless = REQUIRES_SUSPENDED)` 的方法，Oracle 无会话事务处理器：
+
+* 从活动传播状态读取 GTRID
+* 正常开始 JDBC 事务
+* 使用 `OracleConnection.resumeTransaction(...)` 恢复 Oracle 无会话事务
+* 正常提交或回滚 JDBC 事务
+* 完成后从传播状态清除 GTRID
+
+由于 `SUSPEND` 让工作保持未提交状态，被挂起事务中写入的数据在该事务之外不可见，直到稍后的 `REQUIRES_SUSPENDED` 事务完成它。
+
+== 编程式传播
+
+注入 api:transaction.jdbc.oracle.OracleSessionlessTransactionPropagationOperations[] 来创建显式传播作用域。这适用于测试、消息、调度任务，或任何需要自行导出与导入编码事务 id 的传输方式。
+
+snippet::example.BookingServiceTest[project-base="doc-examples/jdbc-sessionless-transaction-booking", source="test", tags="propagation", indent="0"]
+
+第一次 `withPropagation` 调用会创建空的传播状态。`SUSPEND` 方法返回后，`currentTransactionId()` 从该状态暴露编码的事务 id。第二次 `withPropagation(transactionId, ...)` 调用创建的状态已包含该 id，因此 `REQUIRES_SUSPENDED` 方法可以恢复并完成事务。
+
+编程式传播作用域是词法作用域。在同一作用域内调用的代码看到相同的事务 id。
+嵌套的 `withPropagation(...)` 调用会创建作用域覆盖，并在 supplier 返回后恢复先前的状态。

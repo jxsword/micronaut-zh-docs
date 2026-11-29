@@ -1,0 +1,82 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Oracle Transaction Priority](https://docs.micronaut.io/5.2.x/data/#data-transactionPriority)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/transactions/oracleTransactions/transactionPriority.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 0b6b8051d06d7f40089c890c6b7f6032f8281eab  translated_at: 2026-11-29 -->
+
+[[transactionPriority]]
+对于 Oracle JDBC 与 R2DBC 事务，Micronaut Data 通过 ann:transaction.annotation.OracleTransactional[] 支持 Oracle 事务优先级。
+设置 `priority` 属性以请求所需的 Oracle 事务优先级：
+
+[source.multi-language-sample,java]
+----
+import io.micronaut.transaction.annotation.OracleTransactional;
+
+@OracleTransactional(priority = OracleTransactional.Priority.MEDIUM)
+void updateInventory() {
+    // ...
+}
+----
+[source.multi-language-sample,kotlin]
+----
+import io.micronaut.transaction.annotation.OracleTransactional
+
+@OracleTransactional(priority = OracleTransactional.Priority.MEDIUM)
+open fun updateInventory() {
+    // ...
+}
+----
+[source.multi-language-sample,groovy]
+----
+import io.micronaut.transaction.annotation.OracleTransactional
+
+@OracleTransactional(priority = OracleTransactional.Priority.MEDIUM)
+void updateInventory() {
+    // ...
+}
+----
+
+当事务使用 Oracle 连接时，Micronaut Data 会在事务期间设置会话 `txn_priority`，并在事务结束后将其重置。
+非 Oracle 数据库忽略此属性。
+
+NOTE: Oracle 事务优先级需要数据库支持以及相应的 Oracle 优先级事务配置。
+拒绝 `txn_priority` 的较旧 Oracle 版本会继续执行而不应用优先级。
+关于数据库侧的等待目标与回滚模式，参见 https://docs.oracle.com/en/database/oracle/oracle-database/26/admin/managing-transactions.html[Oracle 事务管理文档]与 https://docs.oracle.com/en/database/oracle/oracle-database/26/refrn/PRIORITY_TXNS_MODE.html[`PRIORITY_TXNS_MODE` 参考]。
+
+如果 Oracle 自动回滚一个正在阻塞更高优先级事务的低优先级事务，它会在阻塞语句执行期间报告 ORA-63300。在会话确认回滚之前，后续语句可能报告 ORA-63302。
+
+Micronaut Data JDBC 与 R2DBC 事务操作会确认该回滚，并将失败暴露为 api:transaction.exceptions.OracleTransactionPriorityException[]，因此应用代码无需检查 Oracle 错误码。Hibernate/JPA 与 Hibernate Reactive 事务管理器继续暴露底层提供者异常。仅在重新读取当前状态之后重试，并在重试合适时保证操作幂等。
+
+事务管理器仍执行正常的回滚与清理。特定异常只是让失败原因在事务边界处可见。
+
+例如，应用可以将这种竞争与其他事务失败分开处理：
+
+[source.multi-language-sample,java]
+----
+import io.micronaut.transaction.exceptions.OracleTransactionPriorityException;
+
+try {
+    checkoutService.checkout(accountId);
+} catch (OracleTransactionPriorityException e) {
+    // The transaction is already rolled back. Re-read the account before retrying.
+}
+----
+[source.multi-language-sample,kotlin]
+----
+import io.micronaut.transaction.exceptions.OracleTransactionPriorityException
+
+try {
+    checkoutService.checkout(accountId)
+} catch (e: OracleTransactionPriorityException) {
+    // The transaction is already rolled back. Re-read the account before retrying.
+}
+----
+[source.multi-language-sample,groovy]
+----
+import io.micronaut.transaction.exceptions.OracleTransactionPriorityException
+
+try {
+    checkoutService.checkout(accountId)
+} catch (OracleTransactionPriorityException e) {
+    // The transaction is already rolled back. Re-read the account before retrying.
+}
+----
+
+该异常是 `TransactionException` 的子类，因此既有的事务异常处理器继续适用。只有专门捕获 `DataAccessException` 的代码才需要为此事务边界失败添加处理器。

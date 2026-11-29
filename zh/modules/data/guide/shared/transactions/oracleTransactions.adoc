@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Oracle Transactions](https://docs.micronaut.io/5.2.x/data/#data-oracleTransactions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/transactions/oracleTransactions.adoc  upstream_commit: d352215fea45e08ea5b7e49025ae96ba4616db22  upstream_hash: 96f63513e15c0de54d1be9b68e4d0ebf0487e2a3  translated_at: 2026-11-29 -->
+
+Micronaut Data 通过 ann:transaction.annotation.OracleTransactional[] 提供 Oracle 特定的事务选项。
+该注解是一个事务性构造型注解（stereotype），当需要应用 Oracle 事务特性时，可用来替代 ann:transaction.annotation.Transactional[]。
+
+Oracle 事务优先级可用于 Oracle JDBC 与 R2DBC 事务。
+Oracle 无会话事务可用于 Oracle JDBC 事务。

@@ -87,7 +87,7 @@ files:
 - file: modules/data/guide/dbc.adoc
   blob_sha: 15db9b5a787fa5f711e3ddee65a92d88564bd14e
   size: 1406
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc.adoc
   paragraphs: 6
   updated_at: '2026-11-29'
@@ -191,7 +191,7 @@ files:
 - file: modules/data/guide/dbc/jdbc.adoc
   blob_sha: 87f8a51b35e6cd99cd0b9e0da660bb7cb7fee91b
   size: 187
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/jdbc.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
@@ -823,7 +823,7 @@ files:
 - file: modules/data/guide/shared/kotlinCriteria.adoc
   blob_sha: a2b0e825be8cb9de728842cc8e5d45da360f9d99
   size: 2868
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/kotlinCriteria.adoc
   paragraphs: 27
   updated_at: '2026-11-29'
@@ -831,7 +831,7 @@ files:
 - file: modules/data/guide/shared/multitenancy/datasourcemode.adoc
   blob_sha: 4dffc5b4bee2380ed6e2c10ff6da1a7eb4114232
   size: 747
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/multitenancy/datasourcemode.adoc
   paragraphs: 6
   updated_at: '2026-11-29'
@@ -839,7 +839,7 @@ files:
 - file: modules/data/guide/shared/multitenancy/discriminatormode.adoc
   blob_sha: 7b8e757d2eaca2af172bb1aca7d36f193265d035
   size: 958
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/multitenancy/discriminatormode.adoc
   paragraphs: 10
   updated_at: '2026-11-29'
@@ -847,7 +847,7 @@ files:
 - file: modules/data/guide/shared/multitenancy/schemamode.adoc
   blob_sha: db6ea06398843dfa6ee3269eac6ae9f0f1937f1d
   size: 1309
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/multitenancy/schemamode.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
@@ -967,7 +967,7 @@ files:
 - file: modules/data/guide/shared/transactions/oracleTransactions.adoc
   blob_sha: 96f63513e15c0de54d1be9b68e4d0ebf0487e2a3
   size: 446
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/transactions/oracleTransactions.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
@@ -975,7 +975,7 @@ files:
 - file: modules/data/guide/shared/transactions/oracleTransactions/recoverableTransactions.adoc
   blob_sha: 82aff281d47563a6aa39c1a0710c38063c230961
   size: 7432
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/transactions/oracleTransactions/recoverableTransactions.adoc
   paragraphs: 33
   updated_at: '2026-11-29'
@@ -983,7 +983,7 @@ files:
 - file: modules/data/guide/shared/transactions/oracleTransactions/sessionlessTransactions.adoc
   blob_sha: d8736c269e5104eb12bc78d9f958053b7cad8e45
   size: 4119
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/transactions/oracleTransactions/sessionlessTransactions.adoc
   paragraphs: 17
   updated_at: '2026-11-29'
@@ -991,7 +991,7 @@ files:
 - file: modules/data/guide/shared/transactions/oracleTransactions/transactionPriority.adoc
   blob_sha: 0b6b8051d06d7f40089c890c6b7f6032f8281eab
   size: 3759
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/transactions/oracleTransactions/transactionPriority.adoc
   paragraphs: 20
   updated_at: '2026-11-29'
@@ -1007,7 +1007,7 @@ files:
 - file: modules/data/guide/shared/transactions/transactionalEvents.adoc
   blob_sha: 0229d4aa874c839b3b0038acee3d93c18477d2e6
   size: 3811
-  status: missing
+  status: current
   zh: zh/modules/data/guide/shared/transactions/transactionalEvents.adoc
   paragraphs: 13
   updated_at: '2026-11-29'

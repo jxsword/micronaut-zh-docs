@@ -1,0 +1,80 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Kotlin Criteria API extensions](https://docs.micronaut.io/5.2.x/data/#data-kotlinCriteria)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/kotlinCriteria.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: a2b0e825be8cb9de728842cc8e5d45da360f9d99  translated_at: 2026-11-29 -->
+
+Micronaut Data 包含面向 Jakarta Criteria API 的实验性扩展与查询构建器，可简化用 Kotlin 编写查询的过程。
+
+扩展与构建器位于 `io.micronaut.data.runtime.criteria.KCriteriaBuilderExt` 文件中。
+
+有一些简单的扩展方法可以简化 criteria API 的使用：
+
+- `KProperty.asPath(jakarta.persistence.criteria.Root): jakarta.persistence.criteria.Path` - `KProperty` 上的扩展，允许获取类型安全的属性路径：`Person::name.asPath(root)`
+
+- `operator Path.get(KProperty1): Path` 链式属性访问：`root[Person::parent][Parent::name]`
+
+- `From.joinMany(KProperty1, JoinType): Join` 连接 `*-to-many` 关联
+
+- `From.joinOne(KProperty1, JoinType): Join` 连接 `*-to-one` 关联
+
+== 谓词构建器
+要实现一个简单的谓词查询，可以使用函数 `where`：
+
+[source,kotlin]
+----
+fun nameEquals(name: String?) = where<Person> { root[Person::name] eq name }
+
+fun ageIsLessThan(age: Int) = where<Person> { root[Person::age] lt age }
+----
+
+`jakarta.persistence.criteria.Expression` 上添加了上下文扩展函数，允许在表达式实例上直接使用 `jakarta.persistence.criteria.CriteriaBuilder` 的谓词方法。其中大多数是中缀函数，可以使用形如 `root[Person::name] eq "Xyz"` 的语法。
+
+可以使用 `and`、`or` 做合取/析取，用 `not` 做取反：
+
+[source,kotlin]
+----
+fun nameOrAgeMatches(age: Int, name: String?) = where<Person> {
+    or {
+        root[Person::name] eq name
+        root[Person::age] lt age
+    }
+}
+----
+
+可以在 api:data.repository.jpa.JpaSpecificationExecutor[] 仓库接口中配合以下方法使用 `where` 谓词构建器：
+
+- `findOne(io.micronaut.data.repository.jpa.criteria.PredicateSpecification)`
+- `findAll(io.micronaut.data.repository.jpa.criteria.PredicateSpecification)`
+- `findAll(io.micronaut.data.repository.jpa.criteria.PredicateSpecification, io.micronaut.data.model.Sort)`
+- `findAll(io.micronaut.data.repository.jpa.criteria.PredicateSpecification, io.micronaut.data.model.Pageable)`
+- `count(io.micronaut.data.repository.jpa.criteria.PredicateSpecification)`
+- `deleteAll(io.micronaut.data.repository.jpa.criteria.PredicateSpecification)`
+
+.使用 join 的示例
+[source,kotlin]
+----
+personRepository.findOne(where {
+    val manufacturer = root.joinOne(Product::manufacturer)
+    manufacturer[Manufacturer::name] eq name
+})
+----
+
+.删除示例
+[source,kotlin]
+----
+val recordsDeleted = personRepository.deleteAll(where {
+    root[Person::name] eq "Denis"
+})
+----
+
+== 更新构建器
+要实现一个更新查询，可以使用函数 `update`：
+
+[source,kotlin]
+----
+val updateQuery = update<Person> {
+    set(Person::name, "Frank")
+    where {
+        root[Person::name] eq "Denis"
+    }
+}
+personRepository.updateAll(updateQuery)
+----

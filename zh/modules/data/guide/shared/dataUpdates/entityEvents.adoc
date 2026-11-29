@@ -1,6 +1,7 @@
 > 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Entity Events](https://docs.micronaut.io/5.2.x/data/#data-entityEvents)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/data/guide/shared/dataUpdates/entityEvents.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 3378e32050bed039c29e698d20ec1d319491780e  translated_at: 2026-11-29 -->
 
+[[entityEvents]]
 Micronaut Data 通过注解或实现 api:data.event.EntityEventListener[] 接口的方式，为 JPA、JDBC、R2DBC、MongoDB 与 Azure Cosmos 支持定义实体事件监听器。
 
 下表列出了可用的事件注解：

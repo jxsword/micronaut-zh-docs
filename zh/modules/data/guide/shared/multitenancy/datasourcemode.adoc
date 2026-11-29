@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – DataSource Mode](https://docs.micronaut.io/5.2.x/data/#data-datasourcemode)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/multitenancy/datasourcemode.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 4dffc5b4bee2380ed6e2c10ff6da1a7eb4114232  translated_at: 2026-11-29 -->
+
+DATASOURCE 模式与 micronaut-multitenancy 库结合使用以解析租户名。
+在下面的示例中，租户解析器被设置为使用 HTTP 头。更多信息参见 https://micronaut-projects.github.io/micronaut-multitenancy/latest/guide/[Micronaut Multitenancy]。
+
+.基于租户从两个数据源中选择的配置示例
+[configuration]
+----
+include::doc-examples/jdbc-multitenancy-datasource-example-java/src/main/resources/application.yml[]
+----
+
+以下 HTTP 客户端将访问不同的租户数据源：
+
+snippet::example.BookJdbcDatasourceMultiTenancySpec[project-base="doc-examples/jdbc-multitenancy-datasource-example", tags="clients", indent="0"]

@@ -1,0 +1,31 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Discriminator Mode](https://docs.micronaut.io/5.2.x/data/#data-discriminatormode)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/multitenancy/discriminatormode.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 7b8e757d2eaca2af172bb1aca7d36f193265d035  translated_at: 2026-11-29 -->
+
+DISCRIMINATOR 模式使用单个实体的属性来存储租户 id。
+
+.单数据源的配置示例
+[configuration]
+----
+include::doc-examples/jdbc-multitenancy-discriminator-example-java/src/main/resources/application.yml[]
+----
+
+启用多租户的实体要求其租户属性标注 api:data.annotation.TenantId[]：
+
+snippet::example.Book[project-base="doc-examples/jdbc-multitenancy-discriminator-example", source="main", tags="book"]
+
+有一些专用注解可以改变带有 api:data.annotation.TenantId[] 属性的仓库及其方法的行为：
+
+[cols=2*]
+|===
+|*注解*
+|*描述*
+
+|api:data.annotation.WithoutTenantId[]
+|该方法的查询不会包含将租户 id 纳入其中的隐式谓词
+
+|api:data.annotation.WithTenantId[]
+|修改查询的租户 id
+
+|===
+
+NOTE: 多租户注解仅支持判别器多租户
