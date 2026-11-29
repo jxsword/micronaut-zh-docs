@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Data](https://docs.micronaut.io/5.2.x/data/#data-multitenancy)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/multitenancy.adoc  upstream_commit: a8d0d97043b01816bb6efad3996a35714590ba64  upstream_hash: 27f11ed1a6bdc66053224643878935699a29e60c  translated_at: 2026-11-29 -->
+
+Micronaut Data 支持多租户，允许单个 Micronaut 应用使用多个数据库或 schema。
+
+.受支持的多租户模式
+
+|===
+|多租户模式 | 描述
+
+|DATASOURCE
+|使用独立数据库与独立连接池存储每个租户的数据。内部为每个租户使用不同的仓库操作/事务管理器实例。
+
+|SCHEMA
+|同一数据库，但用不同的 schema 存储每个租户的数据。仅 JDBC/R2DBC/MongoDB（集合）支持
+
+|DISCRIMINATOR
+|单一数据库/schema 存储所有租户的数据，由判别器列区分数据。
+|===

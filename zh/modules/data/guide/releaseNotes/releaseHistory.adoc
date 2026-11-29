@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Release History](https://docs.micronaut.io/5.2.x/data/#data-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/releaseNotes/releaseHistory.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: f5c7f786e6ee63fca702773f23492b991c588fb0  translated_at: 2026-11-29 -->
+
+本项目的发布列表（含发布说明）见：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]

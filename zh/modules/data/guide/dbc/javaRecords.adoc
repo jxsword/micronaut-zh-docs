@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Data](https://docs.micronaut.io/5.2.x/data/#data-javaRecords)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/javaRecords.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: cb9b9ff460ca290ea08bb9afe5f421f4b5f67ac2  translated_at: 2026-11-29 -->
+
+Micronaut Data JDBC / R2DBC 支持使用 Java records 来建模实体。
+
+NOTE: 本节适用于 Java records。Kotlin 用户参见 <<kotlinData, 对 Kotlin 不可变数据类的支持>>，了解使用 Kotlin data 类的等效方式。
+
+下面的 record 类演示了这一能力：
+
+snippet::example.Book[project-base="doc-examples/jdbc-example-records", source="main", languages="java,python"]
+
+<1> ann:data.annotation.MappedEntity[] 注解用于该 record
+<2> 数据库标识以 ann:data.annotation.Id[] 与 ann:data.annotation.GeneratedValue[] 注解，并标记为 `@Nullable`
+
+由于 record 是不可变的，作为生成值的构造函数参数需要标记为 `@Nullable`，并且应为这些参数传入 `null`。以下是一个示例：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/jdbc-example-records", tags="save", indent="0", languages="java,python"]
+
+需要注意，返回的实例与传给 `save` 方法的实例不是同一个。执行写操作时，Micronaut Data 会用拷贝构造函数的方式填充数据库标识，并从 `save` 方法返回一个新实例。

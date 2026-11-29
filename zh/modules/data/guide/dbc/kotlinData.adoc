@@ -1,0 +1,32 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Data](https://docs.micronaut.io/5.2.x/data/#data-kotlinData)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/kotlinData.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 5e186e0a7db4e2fbbb5c1936fdd95125336e4582  translated_at: 2026-11-29 -->
+
+[[kotlinData]]
+Micronaut Data JDBC / R2DBC 支持使用不可变的 Kotlin 数据类（data class）作为模型实体。
+实现方式与 Java records 相同：修改实体将使用拷贝构造函数，每次修改都意味着一个新的实体实例。
+
+[source, kotlin]
+.src/main/kotlin/example/Student.kt
+----
+package example
+
+import io.micronaut.data.annotation.GeneratedValue
+import io.micronaut.data.annotation.Id
+import io.micronaut.data.annotation.MappedEntity
+import io.micronaut.data.annotation.Relation
+
+@MappedEntity
+data class Student(
+        @field:Id @GeneratedValue
+        val id: Long?,
+        val name: String,
+        @Relation(value = Relation.Kind.MANY_TO_MANY, cascade = [Relation.Cascade.PERSIST])
+        val courses: List<Course>,
+        @Relation(value = Relation.Kind.ONE_TO_MANY, mappedBy = "student")
+        val ratings: List<CourseRating>
+) {
+    constructor(name: String, items: List<Course>) : this(null, name, items, emptyList())
+}
+----
+
+NOTE: 在实体初始化期间无法创建的生成值与关系应声明为可空（nullable）。

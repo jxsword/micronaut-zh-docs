@@ -183,7 +183,7 @@ files:
 - file: modules/data/guide/dbc/javaRecords.adoc
   blob_sha: cb9b9ff460ca290ea08bb9afe5f421f4b5f67ac2
   size: 1262
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/javaRecords.adoc
   paragraphs: 8
   updated_at: '2026-11-29'
@@ -215,7 +215,7 @@ files:
 - file: modules/data/guide/dbc/kotlinData.adoc
   blob_sha: 5e186e0a7db4e2fbbb5c1936fdd95125336e4582
   size: 1095
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/kotlinData.adoc
   paragraphs: 5
   updated_at: '2026-11-29'
@@ -647,7 +647,7 @@ files:
 - file: modules/data/guide/multitenancy.adoc
   blob_sha: 27f11ed1a6bdc66053224643878935699a29e60c
   size: 659
-  status: missing
+  status: current
   zh: zh/modules/data/guide/multitenancy.adoc
   paragraphs: 3
   updated_at: '2026-11-29'
@@ -663,7 +663,7 @@ files:
 - file: modules/data/guide/releaseNotes/breaks.adoc
   blob_sha: f8217fe0251a6de907c90e603be99eb951cb77f2
   size: 11242
-  status: missing
+  status: current
   zh: zh/modules/data/guide/releaseNotes/breaks.adoc
   paragraphs: 82
   updated_at: '2026-11-29'
@@ -671,7 +671,7 @@ files:
 - file: modules/data/guide/releaseNotes/releaseHistory.adoc
   blob_sha: f5c7f786e6ee63fca702773f23492b991c588fb0
   size: 160
-  status: missing
+  status: current
   zh: zh/modules/data/guide/releaseNotes/releaseHistory.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
@@ -687,7 +687,7 @@ files:
 - file: modules/data/guide/repository.adoc
   blob_sha: f10e226dd6738bf53249fb9cae8bb07bf715b274
   size: 131
-  status: missing
+  status: current
   zh: zh/modules/data/guide/repository.adoc
   paragraphs: 2
   updated_at: '2026-11-29'

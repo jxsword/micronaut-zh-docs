@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Repository](https://docs.micronaut.io/5.2.x/data/#data-repository)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/repository.adoc  upstream_commit: 090168ccdd999fe268b5ead1a947cfa3818f7f39  upstream_hash: f10e226dd6738bf53249fb9cae8bb07bf715b274  translated_at: 2026-11-29 -->
+
+本项目的源码见此仓库：
+
+https://github.com/{githubSlug}[https://github.com/{githubSlug}]

@@ -1,0 +1,307 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Breaking Changes](https://docs.micronaut.io/5.2.x/data/#data-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/releaseNotes/breaks.adoc  upstream_commit: fdc7c71babf613e273ce905231244034a8800181  upstream_hash: f8217fe0251a6de907c90e603be99eb951cb77f2  translated_at: 2026-11-29 -->
+
+[[breaks]]
+本节记录 Micronaut 各版本之间的破坏性变更
+
+== 5.2
+
+=== MySQL WKT 地理轴顺序（5.2.3）
+
+MySQL 8.0.1 及更高版本现在对带地理型
+SRID（如 4326）的 WKT 映射列使用显式的经度/纬度轴顺序。自 Micronaut Data 5.0.0 起按旧行为写入的既有值
+其轴已被互换，尽管此前的读取看起来是正确的。升级后，这些行读回时
+经度与纬度是颠倒的，并可能被排除在 `Near` 查询结果之外。
+
+受影响的数据需要在升级时一次性修复。对只包含受影响行的表：
+
+[source,sql]
+----
+UPDATE delivery_driver_wkt SET location = ST_SwapXY(location);
+----
+
+按你的表与列名调整，且只更新按旧行为写入的值；不要更新新写入
+或已迁移的值。Micronaut Data 无法自动区分旧行与已修正行。
+MySQL 迁移细节参见 <<sqlGeospatial, 地理空间支持>>。
+
+=== Kotlin 2.4 泛型仓库上界
+
+使用 Kotlin 2.4 时，扩展 `CoroutineCrudRepository`、
+`CoroutinePageableCrudRepository` 或 `CoroutineJpaSpecificationExecutor` 的泛型基础仓库必须为其类型参数声明非空
+上界。
+
+例如：
+
+[source,kotlin]
+----
+interface Base<E : Any, ID : Any> : CoroutineCrudRepository<E, ID>
+----
+
+这是 Kotlin 2.4 对 JSpecify 可空性注解的处理所要求的，也可能影响扩展对应 Java 仓库接口的泛型
+仓库。
+
+== 5.0
+
+=== 仓库 save 方法现在执行 save-or-update
+
+Micronaut Data 仓库的 `save` 与 `saveAll` 方法现在执行条件保存操作，而不再总是要求插入查询。
+对没有标识值的实体，Micronaut Data 执行插入。
+对带有生成式或总是自动填充标识值且已存在的实体，Micronaut Data 尝试更新。
+具有非生成式手动指定标识的实体默认会被插入。
+
+依赖 `save` 或 `saveAll` 总是发出插入的代码，应改用内置 CRUD 仓库接口现在提供的显式 `insert` 与 `insertAll` 方法。
+自定义仓库方法也可以要求插入行为：以 `insert`、`persist` 或 `store` 开头，或使用 ann:data.annotation.Insert[]。
+这适用于同步、异步、响应式、Reactor、RxJava 与 Kotlin 协程的 CRUD 仓库变体。
+
+要临时恢复 Micronaut Data 4 的仓库 `save` 与 `saveAll` 方法行为，把 `micronaut.data.save-as-insert` 设为 `true`。
+启用后，`save` 与 `saveAll` 总是发出插入操作，并在实体已存在时失败。
+对具有非生成式手动指定标识值的实体，可以启用 `micronaut.data.save-assigned-id-fallback-to-update`：优先尝试插入，当插入因该行已存在而失败时回退为更新。
+此回退不适用于为乐观锁定义了 version 属性的实体；重复插入的失败会向外传播。
+Hibernate JPA 的 `jpa.default.properties.persistOrMergeOnSave` 设置不再控制仓库的 `save` 方法。
+
+[configuration]
+----
+micronaut:
+  data:
+    save-as-insert: true
+----
+
+=== Java time 类型与 Oracle 数据库 INTERVAL 类型之间的映射
+
+使用 Oracle 数据库时，以下 Java time 类型现在映射到 INTERVAL 数据库类型而不是字符串数据库类型：
+
+- `java.time.Duration` 映射到 `INTERVAL DAY TO SECOND (INTERVALDS)`
+- `java.time.Period` 映射到 `INTERVAL YEAR TO MONTH (INTERVALYM)`
+
+=== 与同步事务及连接管理器的交互
+
+用 `io.micronaut.transaction.SynchronousTransactionManager` 创建新事务，或用 `io.micronaut.data.connection.SynchronousConnectionManager` 创建连接时，不再自动把产生的状态放入当前的 `PropagatedContext`。
+随后查找活动事务或连接的代码（例如通过 `TransactionOperations#findTransactionStatus` 或 `ConnectionOperations#findConnectionStatus`），在使用手动事务或连接分界时，现在必须显式传播该状态。
+使用 `TransactionStatus#propagate` 或 `ConnectionStatus#propagate` 包裹应观察新创建上下文元素的代码段。
+
+[source,java]
+----
+TransactionStatus<Object> status = transactionManager.getTransaction(TransactionDefinition.DEFAULT);
+
+// No propagation: downstream code cannot observe the transaction
+Optional<TransactionStatus<Object>> missing = transactionOperations.findTransactionStatus(); // empty
+
+// Use TransactionStatus#propagate so that downstream lookups succeed
+status.propagate(() -> {
+    TransactionStatus<Object> present = transactionOperations.getTransactionStatus();
+    bookRepository.saveWithMandatoryTransaction(newBook);
+});
+
+ConnectionStatus<Connection> connection = connectionManager.getConnection(ConnectionDefinition.DEFAULT);
+
+// Without propagate the connection is invisible to ConnectionOperations
+Optional<ConnectionStatus<Connection>> absent = connectionOperations.findConnectionStatus(); // empty
+
+// Use ConnectionStatus#propagate to make the connection available to participating components
+connection.propagate(() -> {
+    ConnectionStatus<Connection> current = connectionOperations.getConnectionStatus();
+    Connection jdbc = current.getConnection();
+    // perform work with the managed connection
+});
+----
+
+NOTE: 这些变更是 Micronaut 5 支持以 scoped values 传播上下文所必需的。
+
+=== 嵌入字段命名策略
+
+在 Micronaut Data 5.0.0 版本之前，对使用 `@EmbeddedId` 注解复合键的类，
+Micronaut Data 会用标注了 `@EmbeddedId` 注解的字段名生成列名。
+
+对这样的实体类：
+
+snippet::example.Project[project-base="doc-examples/jdbc-example", source="main"]
+
+以及复合 id 类：
+
+snippet::example.ProjectId[project-base="doc-examples/jdbc-example", source="main"]
+
+Micronaut Data 5.0.0 之前的 create table SQL 脚本形如：
+
+[source,sql]
+----
+CREATE TABLE `project` (
+    `project_id_department_id` INT NOT NULL,
+    `project_id_project_id` INT NOT NULL,
+    `name` VARCHAR(255) NOT NULL,
+    PRIMARY KEY(`project_id_department_id`,`project_id_project_id`)
+);
+----
+
+这是不正确的，因为 `project_id_` 前缀并非真正需要。5.0.0 之后，create table SQL 脚本形如：
+
+[source,sql]
+----
+CREATE TABLE `project` (
+    `department_id` INT NOT NULL,
+    `project_id` INT NOT NULL,
+    `name` VARCHAR(255) NOT NULL,
+    PRIMARY KEY(`department_id`,`project_id`)
+);
+----
+
+如果你的系统中有这样的表，5.0.0 之后你可能需要像这样注解你的复合 id：
+
+[source,java]
+----
+@EmbeddedId
+@MappedProperty("project_id")
+private ProjectId projectId;
+----
+
+这会生成向后兼容的列名。
+
+另外，项目可以在编译期通过设置注解处理器选项 `micronaut.data.embedded.naming.strategy=LEGACY` 选择回退到先前的嵌入命名行为。同一值也可以作为 JVM 系统属性提供，例如 `-Dmicronaut.data.embedded.naming.strategy=LEGACY`。两者同时存在时，注解处理器选项优先。默认值为 `STANDARD`。
+
+对于 Gradle Java 项目：
+
+[source,groovy]
+----
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.add("-Amicronaut.data.embedded.naming.strategy=LEGACY")
+}
+----
+
+对于 Maven 项目：
+
+[source,xml]
+----
+<compilerArgs>
+    <arg>-Amicronaut.data.embedded.naming.strategy=LEGACY</arg>
+</compilerArgs>
+----
+
+类似地，对给定的带嵌入字段的映射实体：
+
+[source,java]
+----
+@MappedEntity
+public record Restaurant(
+    @GeneratedValue
+    @Id
+    Long id,
+    String name,
+    @Relation(Relation.Kind.EMBEDDED)
+    Address address,
+    @Relation(Relation.Kind.EMBEDDED)
+    @Nullable
+    Address hqAddress
+) {
+}
+@Embeddable
+public record Address(
+    String street,
+    String zipCode
+) {
+}
+----
+
+Micronaut Data 5.0.0 之前的 create table SQL 脚本形如：
+
+[source,sql]
+----
+CREATE TABLE `restaurant` (
+    `id` BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    `name` VARCHAR(255) NOT NULL,
+    `address_street` VARCHAR(255) NOT NULL,
+    `address_zip_code` VARCHAR(255) NOT NULL,
+    `hq_address_street` VARCHAR(255),
+    `hq_address_zip_code` VARCHAR(255)
+);
+----
+
+要保持行为向后兼容，你需要像这样映射 `Restaurant` 实体：
+
+[source,java]
+----
+@MappedEntity
+public record Restaurant(
+    @GeneratedValue
+    @Id
+    Long id,
+    String name,
+    @Relation(Relation.Kind.EMBEDDED)
+    @MappedProperty("address")
+    Address address,
+    @Relation(Relation.Kind.EMBEDDED)
+    @MappedProperty("hq_address")
+    @Nullable
+    Address hqAddress
+) {
+}
+----
+
+Micronaut Data 5.0.0 之后建议的实体形如：
+
+[source,java]
+----
+@MappedEntity
+public record Restaurant(
+    @GeneratedValue
+    @Id
+    Long id,
+    String name,
+    @Relation(Relation.Kind.EMBEDDED)
+    Address address,
+    @Relation(Relation.Kind.EMBEDDED)
+    @MappedProperty("hq_address")
+    @Nullable
+    Address hqAddress
+) {
+}
+----
+
+以便区分同类型的两个嵌入字段。该实体会生成如下 create table SQL 脚本：
+
+[source,sql]
+----
+CREATE TABLE `restaurant` (
+    `id` BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    `name` VARCHAR(255) NOT NULL,
+    `street` VARCHAR(255) NOT NULL,
+    `zip_code` VARCHAR(255) NOT NULL,
+    `hq_address_street` VARCHAR(255),
+    `hq_address_zip_code` VARCHAR(255)
+);
+----
+
+== 4.0
+
+=== 仓库校验
+
+默认仓库接口不再带 Jakarta Validation 注解来校验实体与 ID。
+要添加校验，用 Jakarta Validation 注解标注仓库的泛型类型参数：
+
+[source,java]
+----
+@Repository
+public interface BookRepository implements CrudRepository<@jakarta.validation.Valid Book, @jakarta.validation.constraints.NotNull Long> {
+}
+----
+
+=== 仓库现在返回 `List`
+
+findAll 的返回类型改为 `List` 而不是 `Iterable`。
+
+=== Hibernate 事务管理器
+
+Hibernate 事务管理器的签名已改为接受 `org.hibernate.Session` 而不是数据源连接：
+
+[source,java]
+----
+@Inject
+public TransactionOperations<org.hibernate.Session> hibernateTransactionOperations;
+----
+
+=== 事务管理器
+
+Micronaut 4 带来了重写的事务传播与管理。它替换了此前从 Spring Framework fork 的实现。
+新实现新增了连接管理，允许在没有打开事务的情况下在多个仓库与服务之间共享连接。新增了支持提取当前事务状态的 `TransactionOperations#findTransactionStatus` 方法。`TransactionStatus` 现在包含连接与事务定义的信息。
+
+=== 异步与响应式仓库
+
+异步与响应式仓库在实体未找到时不再抛出 `EmptyResultException`。
