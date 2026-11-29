@@ -1,0 +1,93 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – What's New?](https://docs.micronaut.io/5.2.x/data/#data-whatsNew)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/releaseNotes/whatsNew.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: cd94702a768d38607d28f165aa9046cb45845076  translated_at: 2026-11-29 -->
+
+[[whatsNew]]
+=== Micronaut Data 5.2 版本
+- 用于 JDBC 与 R2DBC 的 <<upserts, Upsert>> 仓库方法
+- Oracle：<<sqlOracleBoolean, 原生 `BOOLEAN`>> 支持、<<sqlReservable, 无锁预留列>>、<<recoverableTransactions, 事务恢复>> 与 <<sessionlessTransactions, 无会话事务>>
+- 面向地理坐标参考系的 <<sqlGeospatial, Geography>> 映射
+- Criteria API 对关联导航、复合与无标识关联路径的支持，以及 `Expression.in`
+- 面向 Java、Kotlin、Groovy 与 Python 的文档示例
+- TCK 模块已发布至 Maven Central
+
+=== Micronaut Data 5.1 版本
+- SQLite 方言
+- <<optimisticLocking, 乐观锁>> 的基于值的 ETag
+- 为 Micronaut Data 实体生成 Jakarta Persistence 元模型
+
+=== Micronaut Data 5.0 版本
+- Micronaut Framework 5、Hibernate 7 与 Jakarta Persistence 3.2
+- 仓库 `save` 方法基于实体标识 <<breaks, 执行 save-or-update>>；新增显式 `insert` 方法
+- <<jakartaData, Jakarta Data>> 1.1 里程碑支持
+- <<sqlVectorType, 向量类型>> 支持
+- <<sqlGeospatial, 地理空间>> CRUD 与查询谓词
+- Oracle：<<transactionPriority, 事务优先级>>、插入/更新/删除的 `RETURNING INTO`、以 Jackson 注解定义的 JSON Duality Views，以及 Java time 类型到 `INTERVAL` 类型的映射
+- 带 `RETURNING` 的 R2DBC `INSERT`、`UPDATE` 与 `DELETE`
+- MongoDB `findOneAndUpdate`
+- `@Fetch` 用于为流式仓库方法设置 fetch size
+- `KotlinCrudRepository`，一个不使用 `Optional` 的非挂起 Kotlin 仓库
+- API 全面的 JSpecify 可空性注解（nullability annotations）
+- 同步事务与连接默认不再传播（<<breaks, 变更详情>>）
+
+=== Micronaut Data 4.3 - 4.14 版本
+参见 https://github.com/{githubSlug}/releases[GitHub 上的发布说明]。
+
+=== Micronaut Data 4.2 版本
+- <<hibernateProcedures, Data JPA>> 与 <<dbcProcedures, Data JDBC/R2DBC>> 仓库中的存储过程调用
+- 支持在 DTO 中拥有关联（JOIN）
+- 支持仓库中带 `RETURNING` 子句的插入、更新与删除
+- MongoDB：支持 link:https://www.mongodb.com/docs/manual/reference/operator/update/positional-filtered/[`arrayFilters`]
+- Kotlin：连接/事务操作的新协程变体：
+    * `io.micronaut.data.connection.kotlin.CoroutineConnectionOperations`
+    * `io.micronaut.transaction.kotlin.CoroutineTransactionOperations`
+- R2DBC：新增 link:{api}/io/micronaut/data/connection/reactive/ReactiveConnectionSynchronization.html[连接状态回调]。修正了取消行为。
+
+=== Micronaut Data 4.1 版本
+- 支持 NESTED 事务传播
+- 缺陷修复
+
+=== Micronaut Data 4.0 版本
+- https://hibernate.org/orm/documentation/6.0/[Hibernate 6]
+- https://hibernate.org/reactive/releases/2.0/[Hibernate Reactive 2]（与 Hibernate 6 兼容）
+- 全新的事务与连接管理实现
+- JPA 仓库 `merge` 方法
+- Oracle JSON-Relational Duality Views 支持
+
+=== Micronaut Data 3.5 版本
+- Hibernate Reactive
+- 类型安全的 Java Criteria
+- 类型安全的 Kotlin Criteria 与构建器
+- 改进的事务处理
+
+=== Micronaut Data 3.4 版本
+- 支持分页的全新 async、响应式与协程仓库
+- 在 Kotlin 协程中传播同步事务状态
+- R2DBC 升级到 `1.0.0.RELEASE`
+
+=== Micronaut Data 3.3 版本
+- 支持 <<mongo, MongoDB 仓库>>
+- R2DBC 升级到 Arabba-SR12 与 OracleDB R2DBC 0.4.0
+- 在 Kotlin 协程中传播 JDBC 事务上下文
+
+=== Micronaut Data 3.2 版本
+- 面向 Micronaut JDBC/R2DBC 的 JPA Criteria API specification 仓库
+
+=== Micronaut Data 3.1 版本
+- Kotlin 协程支持。新仓库接口 `CoroutineCrudRepository`
+- 支持 <<dbcAttributeConverter, `AttributeConverter`>>
+- R2DBC 升级到 `Arabba-SR11`
+- JPA Criteria specifications
+
+=== Micronaut Data 3.0 版本
+- Micronaut 3.0
+- Hibernate 优化
+
+=== Micronaut Data 2.5.0 版本
+- 仓库现在即使带自定义查询也支持批量插入/更新/删除
+- 重写的实体映射器为 JDBC/R2DBC 实体允许更复杂的映射
+- 支持 `@JoinTable` 与 `@JoinColumn` 注解
+
+=== Micronaut Data 2.4.0 版本
+- 完全支持不可变实体。你可以使用 Java 16 records 或 Kotlin 不可变数据类
+- 集成 R2DBC 支持，`data-r2dbc` 模块现在是 data 项目的一部分并与 JDBC 共享同一代码
+- JDBC/R2DBC 乐观锁

@@ -1,0 +1,53 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Azure Cosmos Specifics](https://docs.micronaut.io/5.2.x/data/#data-azureCosmosSpecifics)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/azureCosmos/azureCosmosSpecifics.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 0696d1ffe2f3d0559ace96d59dab99275cdcfb0d  translated_at: 2026-11-29 -->
+
+[[azureCosmosSpecifics]]
+由于 Azure Cosmos 数据库不像 Micronaut Data 支持的大多数数据库那样是关系型数据库，它在某些具体方面有不同的实现。
+
+== 关系映射 ===
+
+由于该数据库不是关系型的，且不支持跨容器与跨文档连接，实体/容器之间的关系不可映射。唯一受支持的关系类型是 `@Relation(value = Relation.Kind.EMBEDDED)` 与 `@Relation(value = Relation.Kind.ONE_TO_MANY)`——它们实际上是文档与其内嵌对象或数组之间的关系。以下是此类映射的示例：
+
+snippet::example.Family[project-base="doc-examples/azure-cosmos-example", source="main", tags="relations", indent="0"]
+
+其中 `Relation` 映射在此情况下是必需的：我们的查询构建器需要它来按内嵌对象或数组中的字段生成投影、排序与过滤，可见于 `FamilyRepository` 中声明的方法。
+
+snippet::example.FamilyRepository[project-base="doc-examples/azure-cosmos-example", source="main", tags="relations"]
+
+由于该数据库的性质与关系的实现方式，级联也没有太大意义。文档中的内嵌对象与数组会在文档保存时自动保存。
+
+== 标识 ===
+
+在 Azure Cosmos Db 中，每个文档都有 String 类型的内部 id 属性。Micronaut Data Cosmos 期望 @Id 为以下类型：Short、Integer、Long、String 或 UUID。保存与读取时，该类型会序列化为 String 并从存储在 id 属性中的 String 反序列化。声明标注 @Id 的属性使用不受支持的类型会导致异常。
+id 的生成只对 String 与 UUID 有效，其中 UUID 可以用 @GeneratedValue 或 @AutoPopulated 注解生成。String id 只能用 @GeneratedValue 注解生成。数字型 id 不能自动生成，需要用户在保存前自行设置 id 值。
+不支持复合标识。
+
+== 分区键 ===
+
+在 Azure Cosmos Db 中，分区键是把数据高效分布到不同逻辑与物理集合的核心要素，从而使针对数据库执行的查询尽快完成。每个映射实体都应定义分区键。如上文所述，可以在相应的实体字段上使用 ann:data.cosmos.annotation.PartitionKey[] 注解定义，或按 <<azureCosmosConfiguration, 配置>> 一节所述通过配置定义。高效地使用定义良好的分区键会提升操作性能并降低请求单位（request unit）成本。
+Micronaut Data Cosmos 会尽可能使用分区键。以下是一些在读取、更新或删除操作中利用分区键的仓库方法示例：
+
+snippet::example.FamilyRepository[project-base="doc-examples/azure-cosmos-example", source="main", tags="partitionkey"]
+
+== 诊断 ===
+
+Azure Cosmos Db 提供操作诊断信息，用户可以获取这些信息并可能将其集成到自己的日志或指标系统。在 Micronaut Data Azure 中，我们暴露接口 api:data.cosmos.operations.CosmosDiagnosticsProcessor[]。用户需要实现该接口并将其加入上下文，使其可供我们的操作类使用。它只有一个方法
+[source,java]
+----
+void processDiagnostics(String operationName, @Nullable CosmosDiagnostics cosmosDiagnostics, @Nullable String activityId, double requestCharge);
+----
+每次对 Azure Cosmos Db 的操作之后都会调用它。参数 `operationName` 是 Micronaut Data Azure 中的内部操作名，它有以下已知取值：
+[source,java]
+----
+String CREATE_DATABASE_IF_NOT_EXISTS = "CreateDatabaseIfNotExists";
+String REPLACE_DATABASE_THROUGHPUT = "ReplaceDatabaseThroughput";
+String CREATE_CONTAINER_IF_NOT_EXISTS = "CreateContainerIfNotExists";
+String REPLACE_CONTAINER_THROUGHPUT = "ReplaceContainerThroughput";
+String REPLACE_CONTAINER = "ReplaceContainer";
+String QUERY_ITEMS = "QueryItems";
+String EXECUTE_BULK = "ExecuteBulk";
+String CREATE_ITEM = "CreateItem";
+String REPLACE_ITEM = "ReplaceItem";
+String DELETE_ITEM = "DeleteItem";
+----
+从而用户知道诊断信息针对的是哪个操作。

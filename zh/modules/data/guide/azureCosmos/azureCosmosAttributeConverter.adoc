@@ -1,0 +1,25 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Using Attribute Converter](https://docs.micronaut.io/5.2.x/data/#data-azureCosmosAttributeConverter)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/azureCosmos/azureCosmosAttributeConverter.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: b52419533995bae8ffb0b0c7c2aa96ce2404f331  translated_at: 2026-11-29 -->
+
+[[azureCosmosAttributeConverter]]
+某些情况下，你希望属性在数据库中的表示与实体中的不同。
+
+考虑以下示例实体：
+
+snippet::example.Book[project-base="doc-examples/azure-cosmos-example", source="main", tags="book", indent="0"]
+
+`Book` 类引用了 `ItemPrice` 类型。`ItemPrice` 类型定义如下：
+
+snippet::example.ItemPrice[project-base="doc-examples/azure-cosmos-example", source="main"]
+
+如你所见，`@MappedProperty(converter = ItemPriceAttributeConverter.class)` 用于定义 `ItemPrce` 转换器。
+
+最后一步是添加自定义属性转换，让 Micronaut Data 知道如何从 `Double` 读取和写入该类型：
+
+snippet::example.ItemPriceAttributeConverter[project-base="doc-examples/azure-cosmos-example", source="main"]
+
+<1> 属性转换器实现 ann:data.model.runtime.convert.AttributeConverter[]，并且必须是一个 bean
+<2> 从 `ItemPrice` 到 `Double` 的转换器
+<3> 从 `Double` 到 `ItemPrice` 的转换器
+
+NOTE: 也可以用 ann:data.annotation.MappedProperty[] 定义转换器结果类型：`@MappedProperty(converterPersistedType = Double.class)`，此时数据类型会被自动检测。

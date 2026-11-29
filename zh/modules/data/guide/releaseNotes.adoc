@@ -1,0 +1,5 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Release Notes](https://docs.micronaut.io/5.2.x/data/#data-releaseNotes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/releaseNotes.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 111639db9b4092bc5d0eda045ba612005caf8a9e  translated_at: 2026-11-29 -->
+
+[[releaseNotes]]
+本节列出 Micronaut Data 各个版本中的重要变更。升级到新的 major 或 minor 版本之前，请先阅读 <<breaks, 破坏性变更>>。每个版本的完整变更列表见 https://github.com/{githubSlug}/releases[GitHub]。

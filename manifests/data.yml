@@ -15,7 +15,7 @@ files:
 - file: modules/data/guide/azureCosmos/azureCosmosAttributeConverter.adoc
   blob_sha: b52419533995bae8ffb0b0c7c2aa96ce2404f331
   size: 1240
-  status: missing
+  status: current
   zh: zh/modules/data/guide/azureCosmos/azureCosmosAttributeConverter.adoc
   paragraphs: 10
   updated_at: '2026-11-29'
@@ -23,7 +23,7 @@ files:
 - file: modules/data/guide/azureCosmos/azureCosmosConfiguration.adoc
   blob_sha: 3e8e11ae769ff93a0a398f605462bdc2c4fb9845
   size: 1703
-  status: missing
+  status: current
   zh: zh/modules/data/guide/azureCosmos/azureCosmosConfiguration.adoc
   paragraphs: 8
   updated_at: '2026-11-29'
@@ -31,7 +31,7 @@ files:
 - file: modules/data/guide/azureCosmos/azureCosmosCriteriaSpecifications.adoc
   blob_sha: 244d23ba7332b1be294f5fa7b4d064b345f93b3a
   size: 3059
-  status: missing
+  status: current
   zh: zh/modules/data/guide/azureCosmos/azureCosmosCriteriaSpecifications.adoc
   paragraphs: 17
   updated_at: '2026-11-29'
@@ -39,7 +39,7 @@ files:
 - file: modules/data/guide/azureCosmos/azureCosmosOptimisticLocking.adoc
   blob_sha: c5f56ccef33699bec15a6349137822850d8537d7
   size: 847
-  status: missing
+  status: current
   zh: zh/modules/data/guide/azureCosmos/azureCosmosOptimisticLocking.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -47,7 +47,7 @@ files:
 - file: modules/data/guide/azureCosmos/azureCosmosQuickStart.adoc
   blob_sha: db10d96cb136862d6977833f72efef268ee0da4a
   size: 3845
-  status: missing
+  status: current
   zh: zh/modules/data/guide/azureCosmos/azureCosmosQuickStart.adoc
   paragraphs: 33
   updated_at: '2026-11-29'
@@ -55,7 +55,7 @@ files:
 - file: modules/data/guide/azureCosmos/azureCosmosRepositories.adoc
   blob_sha: 1fe02b0725695057c595cfdb7cfcdcf7cb1d47b7
   size: 1158
-  status: missing
+  status: current
   zh: zh/modules/data/guide/azureCosmos/azureCosmosRepositories.adoc
   paragraphs: 9
   updated_at: '2026-11-29'
@@ -63,7 +63,7 @@ files:
 - file: modules/data/guide/azureCosmos/azureCosmosSpecifics.adoc
   blob_sha: 0696d1ffe2f3d0559ace96d59dab99275cdcfb0d
   size: 4294
-  status: missing
+  status: current
   zh: zh/modules/data/guide/azureCosmos/azureCosmosSpecifics.adoc
   paragraphs: 20
   updated_at: '2026-11-29'
@@ -79,7 +79,7 @@ files:
 - file: modules/data/guide/dataGuides.adoc
   blob_sha: 1fe3f75fa2be837c1de54d1e00cf03e0219acc59
   size: 200
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dataGuides.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
@@ -407,7 +407,7 @@ files:
 - file: modules/data/guide/graal.adoc
   blob_sha: fab3e93956ab77fd52faf4a523385abcf1b05f79
   size: 310
-  status: missing
+  status: current
   zh: zh/modules/data/guide/graal.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -495,7 +495,7 @@ files:
 - file: modules/data/guide/howItWorks.adoc
   blob_sha: efc1b7dd5d59d57b59a1d417cefb27e01e9bfb56
   size: 2731
-  status: missing
+  status: current
   zh: zh/modules/data/guide/howItWorks.adoc
   paragraphs: 11
   updated_at: '2026-11-29'
@@ -655,7 +655,7 @@ files:
 - file: modules/data/guide/releaseNotes.adoc
   blob_sha: 111639db9b4092bc5d0eda045ba612005caf8a9e
   size: 258
-  status: missing
+  status: current
   zh: zh/modules/data/guide/releaseNotes.adoc
   paragraphs: 1
   updated_at: '2026-11-29'
@@ -679,7 +679,7 @@ files:
 - file: modules/data/guide/releaseNotes/whatsNew.adoc
   blob_sha: cd94702a768d38607d28f165aa9046cb45845076
   size: 4471
-  status: missing
+  status: current
   zh: zh/modules/data/guide/releaseNotes/whatsNew.adoc
   paragraphs: 30
   updated_at: '2026-11-29'
@@ -1023,7 +1023,7 @@ files:
 - file: modules/data/guide/spring.adoc
   blob_sha: 6441b8a41f023f5c4c95af1e594f7eadbf9e23f3
   size: 2444
-  status: missing
+  status: current
   zh: zh/modules/data/guide/spring.adoc
   paragraphs: 17
   updated_at: '2026-11-29'

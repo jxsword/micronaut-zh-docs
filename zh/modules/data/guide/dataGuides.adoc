@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Guides](https://docs.micronaut.io/5.2.x/data/#data-dataGuides)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dataGuides.adoc  upstream_commit: 512bf9bafaa1ef241e131aa48e3ef9226eb77b54  upstream_hash: 1fe3f75fa2be837c1de54d1e00cf03e0219acc59  translated_at: 2026-11-29 -->
+
+阅读以下指南列表，了解在 Micronaut Framework 中使用 Micronaut Data 的更多信息：
+
+- https://guides.micronaut.io/latest/tag-micronaut_data.html[Micronaut Data 指南]

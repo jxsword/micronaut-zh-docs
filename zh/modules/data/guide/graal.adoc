@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Going Native with GraalVM](https://docs.micronaut.io/5.2.x/data/#data-graal)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/graal.adoc  upstream_commit: e0846692d87413bdda0d9a819711433b0a14024d  upstream_hash: fab3e93956ab77fd52faf4a523385abcf1b05f79  translated_at: 2026-11-29 -->
+
+Micronaut Data 为 JPA 与 JDBC 实现都提供 GraalVM 原生镜像（native image）支持。
+
+当前受支持的数据库：
+
+* H2
+* Postgres
+* Oracle
+* MariaDB
+* MySQL
+* MS SQLServer
+
+Micronaut Data 会自动检测驱动，并按需为每个数据库正确配置驱动。

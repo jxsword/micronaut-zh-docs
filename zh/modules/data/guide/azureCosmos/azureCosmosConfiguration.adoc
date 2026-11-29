@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Configuration](https://docs.micronaut.io/5.2.x/data/#data-azureCosmosConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/azureCosmos/azureCosmosConfiguration.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 3e8e11ae769ff93a0a398f605462bdc2c4fb9845  translated_at: 2026-11-29 -->
+
+[[azureCosmosConfiguration]]
+使用既有 Azure Cosmos 数据库及其既有容器时，除 endpoint、key 与数据库名外不需要特殊配置。但出于测试目的，或需要在应用启动期间创建数据库容器时，还有一些用于配置容器的额外选项。
+
+如 <<azureCosmosQuickStart, 快速开始>> 所述，每个标注 @MappedEntity 的类都对应 Azure Cosmos Db 中的一个容器。如果属性 azure.cosmos.database.update-policy 设为 NONE，则不会尝试创建容器。如果设为 CREATE_IF_NOT_EXISTS，应用会在容器不存在时尝试创建容器。而如果设为 UPDATE，应用会尝试替换任何既有容器及其属性。
+
+目前只能为数据库与容器配置一小部分属性。数据库可以配置吞吐量（throughput）属性，容器则可配置吞吐量属性与分区键路径（partition key path）。
+
+NOTE: 配置分区键值的另一种方式是添加 ann:data.cosmos.annotation.PartitionKey[] 注解
+
+以下是应用配置示例，展示在容器尚不存在时创建新容器所用的容器与数据库属性：
+
+[configuration]
+----
+include::doc-examples/azure-cosmos-example-java/src/main/resources/application-example.yml[]
+----
+NOTE: 如果查询所针对的区域或仿真器尚未更新为新的 NonStreamingOrderBy 查询特性，`azure.cosmos.database.disable-non-streaming-order-by` 需要设为 true。

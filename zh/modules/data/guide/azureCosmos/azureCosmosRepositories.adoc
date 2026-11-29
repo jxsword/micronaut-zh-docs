@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Repositories](https://docs.micronaut.io/5.2.x/data/#data-azureCosmosRepositories)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/azureCosmos/azureCosmosRepositories.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 1fe02b0725695057c595cfdb7cfcdcf7cb1d47b7  translated_at: 2026-11-29 -->
+
+[[azureCosmosRepositories]]
+如 <<azureCosmosQuickStart, 快速开始>> 所见，Micronaut Data 中的 Azure Cosmos Data 仓库定义为标注 ann:data.cosmos.annotation.CosmosRepository[] 的接口。
+
+例如：
+
+snippet::example.BookRepository[project-base="doc-examples/azure-cosmos-example", source="main", tags="repository"]
+
+<1> ann:data.cosmos.annotation.CosmosRepository[] 把该接口标记为访问 Azure Cosmos Db 的入口
+<2> `CrudRepository` 接口接受 2 个泛型参数：实体类型（本例中为 `Book`）与 ID 类型（本例中为 `String`）
+
+作为查询之根实体的实体，由方法签名或传给 api:data.repository.GenericRepository[] 接口的泛型类型参数确定。
+
+如果无法确定根实体，则会发生编译错误。
+
+JPA 实现支持的同一批接口，Azure Cosmos Data 也予以支持。
+
+注意，除接口外，你还可以把仓库定义为抽象类：
+
+snippet::example.AbstractBookRepository[project-base="doc-examples/azure-cosmos-example", source="main"]

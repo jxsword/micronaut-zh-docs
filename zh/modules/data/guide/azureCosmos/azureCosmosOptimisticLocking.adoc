@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Optimistic locking](https://docs.micronaut.io/5.2.x/data/#data-azureCosmosOptimisticLocking)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/azureCosmos/azureCosmosOptimisticLocking.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: c5f56ccef33699bec15a6349137822850d8537d7  translated_at: 2026-11-29 -->
+
+[[azureCosmosOptimisticLocking]]
+乐观锁是一种策略：记录数据实际状态的版本，并只在版本相同时才修改该记录。
+
+与 Micronaut 中其他一些数据库实现不同，对 Azure Cosmos Db 我们依赖每个文档中 _etag 字段的存在。我们不使用 ann:data.annotation.Version[]，因为 _etag 字段的类型是 `String`——为此我们引入了 ann:data.cosmos.annotation.ETag[] 注解。
+
+每次文档在 Azure Cosmos Db 中被更新时，该字段都会被更新；下一次更新之前，会检查被更新文档中的当前值是否与数据库中的当前值匹配。若值不匹配，Micronaut 将抛出 api:data.exceptions.OptimisticLockException[]。
+
+snippet::example.Family[project-base="doc-examples/azure-cosmos-example", source="main", tags="locking", indent="0"]

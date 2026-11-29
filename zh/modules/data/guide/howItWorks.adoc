@@ -1,0 +1,27 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – How Micronaut Data Works](https://docs.micronaut.io/5.2.x/data/#data-howItWorks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/howItWorks.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: efc1b7dd5d59d57b59a1d417cefb27e01e9bfb56  translated_at: 2026-11-29 -->
+
+[[howItWorks]]
+Micronaut Data 使用了 https://micronaut.io[Micronaut] 的两个关键特性：https://docs.micronaut.io/latest/api/io/micronaut/inject/visitor/TypeElementVisitor.html[TypeElementVisitor] API 与 https://docs.micronaut.io/latest/guide/index.html#introductionAdvice[Introduction Advice]。
+
+Micronaut Data 定义了一个 api:data.processor.visitors.RepositoryTypeElementVisitor[]，它在编译期访问源码树中所有标注了 ann:data.annotation.Repository[] 注解的接口。
+
+`RepositoryTypeElementVisitor` 使用 service loader 加载全部可用的 api:data.processor.visitors.finders.MethodCandidate[] 实现，并逐一迭代。
+
+TIP: 你可以通过创建一个依赖 `micronaut-data-processor` 的库，并为方法候选定义 `META-INF/services` 定义来添加更多方法候选。新库应添加到你的注解处理器路径中。
+
+`MethodCandidate` 接口提供一个 `isMethodMatch` 方法，用于匹配 https://docs.micronaut.io/latest/api/io/micronaut/inject/ast/MethodElement.html[MethodElement]。一旦匹配到 `MethodElement`，就会调用 `MethodCandidate` 的 `buildMatchInfo` 方法，它返回一个 api:data.processor.visitors.finders.MethodMatchInfo[] 实例。
+
+`MethodMatchInfo` 指定要执行的运行时 api:data.intercept.DataInterceptor[]（通常因返回类型与所需行为而异），以及要执行的查询。为构建查询，方法匹配器把方法名与参数翻译为一个 Jakarta Persistence Criteria 查询（api:data.model.jpa.criteria.PersistentEntityCriteriaQuery[]）——这是所有 Micronaut Data 实现共享的查询模型。
+
+随后 criteria 查询被转换为等效的基于字符串的查询（JDBC 与 R2DBC 的原生 SQL、Hibernate 的 JPA-QL，或 MongoDB 与 Azure Cosmos 的查询文档），使用由仓库注解配置的 api:data.model.query.builder.QueryBuilder[]，例如带其 SQL 方言的 ann:data.jdbc.annotation.JdbcRepository[]。
+
+同时还会创建运行时方法参数与命名查询参数之间的绑定。
+
+被访问的 `MethodElement` 随后被动态注入以下信息：
+
+* 构造出的基于字符串的查询（例如 SQL 或 JPA-QL）
+* 参数绑定（一个映射：查询中的命名参数为键，方法参数名为值）
+* 要执行的运行时 api:data.intercept.DataInterceptor[]。
+
+在运行时，api:data.intercept.DataInterceptor[] 需要做的只是取回查询、用参数绑定读取方法参数值并执行查询。

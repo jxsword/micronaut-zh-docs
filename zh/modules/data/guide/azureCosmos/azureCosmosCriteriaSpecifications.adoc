@@ -1,0 +1,43 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Repositories with Criteria API](https://docs.micronaut.io/5.2.x/data/#data-azureCosmosCriteriaSpecifications)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/azureCosmos/azureCosmosCriteriaSpecifications.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 244d23ba7332b1be294f5fa7b4d064b345f93b3a  translated_at: 2026-11-29 -->
+
+Micronaut Data Azure Cosmos 支持在运行时以编程方式构建查询，使用的是 Jakarta Persistence Criteria API。仓库接口、specification 类型，以及如何将它们用于查询、更新与删除，对所有 Micronaut Data 模块都相同，描述见 <<criteriaSpecifications, 使用 Jakarta Criteria API 的仓库>> 一节，包括异步、响应式与协程的 <<otherRepositoryVariations, 仓库变体>>。
+
+Micronaut Data 实现了 Jakarta Persistence Criteria API 3.0 的一个子集，可用于 Micronaut Data Azure Cosmos 特性。要使用该特性，添加以下依赖：
+
+dependency:jakarta.persistence:jakarta.persistence-api[]
+
+然后在 ann:data.cosmos.annotation.CosmosRepository[] 仓库中扩展 api:data.repository.jpa.JpaSpecificationExecutor[]（或其变体之一）：
+
+snippet::example.PersonRepository[project-base="doc-examples/azure-cosmos-example",source="main" tags="repository",indent="0"]
+
+Micronaut 的 Criteria API 目前只实现了该 API 的一个子集。它大部分在内部用于创建带谓词与投影的查询。
+
+目前尚不受支持的 JPA Criteria API 特性：
+
+- 带自定义 `ON` 表达式的连接，以及诸如 `joinSet` 之类的类型化连接方法
+- 子查询
+- 集合操作：`isMember` 等
+- 自定义或元组结果类型
+- 转换表达式，如 concat、substring 等
+- CASE 表达式与函数
+
+Micronaut Azure Cosmos Data 支持的特定 criteria 是 `ArrayContains` 与 `CollectionContains`；对拥有名为 `tags` 的字符串数组/列表字段的类，既可以像这样通过自定义仓库方法使用：
+
+snippet::example.FamilyRepository[project-base="doc-examples/azure-cosmos-example",source="main" tags="method_array_contains",indent="0"]
+
+也可以通过谓词 specification：
+
+snippet::example.FamilyRepository[project-base="doc-examples/azure-cosmos-example",source="main" tags="predicate_array_contains",indent="0"]
+
+请注意，Microsoft Data Azure Cosmos Db 仅支持对单个元素进行列表/数组包含性搜索。
+使用 `ArrayContains` 无法做部分搜索的泛型仓库方法，但可以使用带原生查询的自定义方法，如下：
+
+snippet::example.FamilyRepository[project-base="doc-examples/azure-cosmos-example",source="main" tags="array_contains_partial",indent="0"]
+然后传入以 "gender" 为键、性别为值的映射条目——基本上是任何会序列化为 `{"gender": "<gender_value>"}` 的对象即可。
+这会对 `Family` 类中的 `children` 数组用 `gender` 字段执行搜索。
+也可以通过谓词 specification 实现：
+
+snippet::example.FamilyRepository[project-base="doc-examples/azure-cosmos-example",source="main" tags="predicate_array_contains_partial",indent="0"]
+
+更多关于 Jakarta Persistence Criteria API 3.0 的信息可在 https://jakarta.ee/specifications/persistence/3.0/jakarta-persistence-spec-3.0.html#a6925[官方 API 规范]中找到。

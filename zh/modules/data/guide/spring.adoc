@@ -1,0 +1,42 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Spring Data Support](https://docs.micronaut.io/5.2.x/data/#data-spring)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/spring.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 6441b8a41f023f5c4c95af1e594f7eadbf9e23f3  translated_at: 2026-11-29 -->
+
+[[spring]]
+Micronaut Data 通过 `micronaut-data-spring` 依赖提供通用的 Spring 支持：
+
+dependency:io.micronaut.data:micronaut-data-spring[]
+
+除了此依赖，你还需要在类路径上有 `spring-orm`——Hibernate 用，或 `spring-jdbc`——JDBC 用，以启用基于 Spring 的事务管理支持：
+
+dependency:org.springframework:spring-orm[version="5.2.0.RELEASE"]
+
+然后你可以编译既有的 Spring Data 仓库接口，并在应用中使用诸如 `org.springframework.transaction.annotation.Transactional` 的 Spring 注解。
+
+你可以扩展既有的 Spring Data 接口，例如 `CrudRepository`、`PagingAndSortingRepository` 等。
+
+以下 Spring Data 类型也受支持：
+
+* https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/domain/Pageable.html[Pageable]
+* https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/domain/Sort.html[Sort]
+* https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/domain/Slice.html[Page]
+* https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/domain/PageRequest.html[PageRequest]
+* https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/repository/CrudRepository.html[CrudRepository]
+* https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/repository/PagingAndSortingRepository.html[PagingAndSortingRepository]
+
+== Spring Data JPA Specification 支持
+
+在 Hibernate 与 JPA 下要获得对 https://docs.spring.io/spring-data/jpa/docs/current/reference/html/#specifications[Spring Data JPA Specifications] 的额外支持，你应该把以下依赖加入类路径：
+
+dependency:io.micronaut.data:micronaut-data-spring[]
+
+然后你可以按照 https://docs.spring.io/spring-data/jpa/docs/current/reference/html/#specifications[Spring Data JPA 文档]实现 `JpaSpecificationExecutor` 接口（该接口的泛型参数应为领域类）。
+
+== Spring TX 管理器
+
+要把内部数据源 TX 管理器替换为 Spring JDBC 替代实现，引入：
+
+dependency:io.micronaut.data:micronaut-data-spring-jdbc[]
+
+要把内部 Hibernate TX 管理器替换为 Spring Hibernate 替代实现，引入：
+
+dependency:io.micronaut.data:micronaut-data-spring-jpa[]

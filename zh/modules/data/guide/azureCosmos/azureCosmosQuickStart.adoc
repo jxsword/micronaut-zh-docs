@@ -1,0 +1,72 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Quick Start](https://docs.micronaut.io/5.2.x/data/#data-azureCosmosQuickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/azureCosmos/azureCosmosQuickStart.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: db10d96cb136862d6977833f72efef268ee0da4a  translated_at: 2026-11-29 -->
+
+[[azureCosmosQuickStart]]
+目前尚无法通过 Micronaut Launch 创建带 Azure Cosmos Db 支持的 Micronaut 项目。我们的团队将在近期着手此事。
+
+要开始使用 Micronaut Data Azure Cosmos，把以下依赖添加到注解处理器路径：
+
+dependency:io.micronaut.data:micronaut-data-document-processor[scope="annotationProcessor"]
+
+NOTE: 对于 Kotlin，请在 https://docs.micronaut.io/latest/guide/#kaptOrKsp[kapt 或 ksp 作用域]中添加 `micronaut-data-document-processor` 依赖；对于 Groovy，请在 compileOnly 作用域中添加 `micronaut-data-document-processor`。
+
+然后你应为 `micronaut-data-azure-cosmos` 模块配置一个 compile 作用域的依赖：
+
+dependency:io.micronaut.data:micronaut-data-azure-cosmos[]
+
+接下来你需要配置至少一个数据源。以下应用配置文件片段是配置默认 Azure Cosmos Db 数据源的示例：
+
+[configuration]
+----
+include::doc-examples/azure-cosmos-example-java/src/main/resources/application.yml[]
+----
+
+关于配置的更多细节参见 <<azureCosmosConfiguration, 此处>>。
+
+要从数据库取回对象，你需要定义一个标注 ann:data.annotation.MappedEntity[] 的类：
+
+snippet::example.Book[project-base="doc-examples/azure-cosmos-example", source="main", tags="book"]
+
+随后定义一个扩展自 api:data.repository.CrudRepository[] 的仓库接口：
+
+snippet::example.BookRepository[project-base="doc-examples/azure-cosmos-example", source="main", tags="repository"]
+
+<1> 该接口标注 ann:data.cosmos.annotation.CosmosRepository[]
+<2> `CrudRepository` 接口接受 2 个泛型参数：实体类型（本例中为 `Book`）与 ID 类型（本例中为 `String`）
+
+现在你可以对该实体执行 CRUD（创建、读取、更新、删除）操作。`example.BookRepository` 的实现是在编译期创建的。要获得它的引用，只需注入该 bean：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/azure-cosmos-example", tags="inject", indent="0"]
+
+使用 Micronaut Data Azure Cosmos 时，每个 `MappedEntity` 都对应一个容器（container）。一个容器只能容纳一种实体或文档类型。
+默认情况下，标注 @MappedEntity 的类的简单名会被用作容器名。如果实体类是 `CosmosBook`，预期的容器名就是 `cosmos_book`——除非在 `MappedEntity` 注解值中另行覆盖。实体字段的默认命名策略是 `Raw` 策略，用户通常无需覆盖它。
+
+== 保存实例（创建）
+
+要保存实例，使用 `CrudRepository` 接口的 `save` 方法：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/azure-cosmos-example", tags="save", indent="0"]
+
+== 读取实例（读取）
+
+要把书读回来，使用 `findById`：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/azure-cosmos-example", tags="read", indent="0"]
+
+== 更新实例（更新）
+
+使用 Micronaut Data Azure Cosmos 时，你可以使用 `CrudRepository` 的 `save` 方法，或手动实现一个 `update` 方法。你可以在仓库中为更新定义显式的更新方法。例如：
+
+snippet::example.BookRepository[project-base="doc-examples/azure-cosmos-example", source="main" tags="update", indent="0"]
+
+随后可以这样调用它：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/azure-cosmos-example", tags="update", indent="0"]
+
+== 删除实例（删除）
+
+要删除实例，使用 `deleteById`：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/azure-cosmos-example", tags="delete", indent="0"]
+
+恭喜你实现了第一个 Micronaut Data Azure Cosmos 仓库！继续阅读以了解更多。
