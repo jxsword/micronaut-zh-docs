@@ -1,0 +1,23 @@
+# > 本文翻译自 Micronaut Pulsar 官方文档（3.2.x 分支基线，2026-11-29 锁定） [Pulsar – Pulsar](https://docs.micronaut.io/5.2.x/pulsar/#pulsar-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/pulsar/guide/toc.yml  upstream_commit: 6200ecef365360fb873ab59b717ebb0049dcdcd3  upstream_hash: 87be418d78ed122ad015ddfd464b7b3066473710  translated_at: 2026-11-29 -->
+
+introduction:
+  title: 介绍
+releaseHistory: 发布历史
+quickStart:
+  title: 快速开始
+consumer:
+  title: Pulsar 消费者
+reader:
+  title: Pulsar reader
+producer:
+  title: Pulsar 生产者
+authentication:
+  title: 认证
+tls:
+  title: 传输加密
+protobuf:
+  title: Protocol Buffers
+multitenancy:
+  title: 多租户
+repository: 仓库

@@ -1,0 +1,24 @@
+> 本文翻译自 Micronaut Pulsar 官方文档（3.2.x 分支基线，2026-11-29 锁定） [Pulsar – Pulsar readers](https://docs.micronaut.io/5.2.x/pulsar/#pulsar-reader)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/pulsar/guide/reader.adoc  upstream_commit: 6200ecef365360fb873ab59b717ebb0049dcdcd3  upstream_hash: 08386f7f44a5965785c282c5c69a20b1aced44e4  translated_at: 2026-11-29 -->
+
+== Reader
+
+Pulsar 同时支持「Consumer」与「Reader」。更多信息见其
+https://pulsar.apache.org/docs/en/concepts-clients/#reader-interface[文档]。
+
+== 创建 reader
+
+要初始化 reader，在任意 bean 中声明一个标注了 `@PulsarReader` 的注入字段（`@Inject`），或用 `@PulsarReader` 标注构造器参数。
+
+snippet::example.ReaderExample[project-base="doc-examples/example", source="main", indent="0"]
+<1> Reader 注解，带 topic 与 reader 名称
+<2> Reader 必须为 api:org.apache.pulsar.client.api.Reader 类型
+<3> 使用 readAsync 需要 `CompletableFeature`；Kotlin 中则可以 await
+<4> 调用 read 会把游标移到下一条消息；没有更多消息时返回 null
+
+Reader 的 `name` 可以自动生成，但必须设置 `topic` 参数。Reader 注入会导致阻塞行为——Reader 实例会开始创建并等待 Pulsar 回复成功状态。注入点的 Reader `name` 默认取字段或参数名，方法标注的 reader 则默认取方法名。
+
+=== KeyValue reader
+
+要在 reader 中使用 KeyValue，reader 参数类型必须是 `org.apache.pulsar.common.schema.KeyValue`。
+此时可以在 `@PulsarReader` 中设置属性，例如定义用哪种数据序列化器提取键的 `keyType`，以及定义键如何提取的 `keyEncoding`：`INLINE`——键是消息载荷的一部分；`SEPARATED`——键存储为消息键。

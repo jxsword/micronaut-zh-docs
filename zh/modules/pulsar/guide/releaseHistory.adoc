@@ -1,0 +1,40 @@
+> 本文翻译自 Micronaut Pulsar 官方文档（3.2.x 分支基线，2026-11-29 锁定） [Pulsar – Release History](https://docs.micronaut.io/5.2.x/pulsar/#pulsar-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/pulsar/guide/releaseHistory.adoc  upstream_commit: 6200ecef365360fb873ab59b717ebb0049dcdcd3  upstream_hash: 7e3b5d98b6377966593ce07f97e466db0d04974e  translated_at: 2026-11-29 -->
+
+本项目的版本发布列表（含发行说明）见：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]
+
+==== 2.0.0 版本
+* Java 17 基线
+* Micronaut 4.0.0 最低版本
+* 移除订阅出错时的关机行为
+* 缺陷修复
+* Apache Pulsar Java Client 依赖 3.0.0
+
+==== 1.3.0 版本
+
+* 依赖更新
+* Micronaut 3.8.0
+
+==== 1.2.0 版本
+
+* 新增多租户支持模块
+
+==== 1.1.0 版本
+
+* Micronaut 3.2.3 最低版本
+* 使用新的 JSON mapper
+* 键值消息支持
+* 消息头支持
+* 经 micronaut protobuf 依赖支持 Protobuf 原生消息
+* Apache Pulsar Java Client 依赖 2.9.1
+
+==== 1.0.0 版本
+
+* Micronaut 2.1.3 最低版本
+* 经 JWT 授权
+* 服务 URL Provider 解析器
+* 消费者基础支持
+* 生产者基础支持
+* reader 基础支持

@@ -1,0 +1,47 @@
+> 本文翻译自 Micronaut Pulsar 官方文档（3.2.x 分支基线，2026-11-29 锁定） [Pulsar – Authentication](https://docs.micronaut.io/5.2.x/pulsar/#pulsar-authentication)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/pulsar/guide/authentication.adoc  upstream_commit: 6200ecef365360fb873ab59b717ebb0049dcdcd3  upstream_hash: 02b869a2a2c899329f29a99ba9f40fc64d1114bc  translated_at: 2026-11-29 -->
+
+=== JWT
+
+要配置 JWT 认证，只需在 `application.yml` 的 `pulsar.authentication-jwt` 之下指定一个 JWT，例如：
+
+[configuration]
+----
+pulsar:
+  authentication-jwt: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpX...
+----
+
+`io.micronaut.configuration.pulsar.config.AbstractPulsarConfiguration` 保留为公开，方便你自行实现更多选项。
+
+计划支持指定 JWT 路径——HTTP 端点或用于获取新鲜 JWT 的 URL。
+
+=== OAuth2
+
+要使用 OAuth2 认证，按下例配置三个参数以连接使用 OAuth2 的 Pulsar 服务：
+
+[configuration]
+----
+pulsar:
+    oauth-issuer-url: https://some-sso.io/...
+    oauth-credentials-url: file:///path/to/file.json
+    audience: localhost:6650
+----
+
+issuer URL 是生成令牌等的 OAuth2 服务器的 URL。
+
+参数 `oauth-credentials-url` 用于读取一个文件，其中包含作为客户端应用向 OAuth2 提供者认证所需的配置。该文件应包含 Pulsar 文档中定义的全部内容，且 type 限定为 `client_credentials`。下面是该文件应大致样子的示例。
+
+[source,json]
+----
+{
+    "type": "client_credentials",
+    "client_id": "pulsar",
+    "client_secret": "1234-abcd-5678-9011-ab56ac4564sa56",
+    "issuer_url": "https://my-oauth2-server.com/auth/realms/pulsar-realm"
+}
+----
+
+示例展示了使用 KeyCloak 或类似 SSO 时可能设置的内容。Audience 必须设置，但 Pulsar 服务可配置为忽略该值——此时你可以放任意带一个或多个字符的文本。更多细节见 https://pulsar.apache.org/docs/en/security-oauth2/[Apache Pulsar 文档]。有关 `client_credentials` 的限制，请查阅 Java 客户端以了解更多。
+
+Pulsar 库会处理 OAuth2 JWT 的刷新等事宜。Pulsar 服务器必须配置为使用 OAuth2，
+且其配置文件中的 _role_ 属性必须指定，Pulsar 才能检测请求数据的 _"用户"_ 是哪一类。

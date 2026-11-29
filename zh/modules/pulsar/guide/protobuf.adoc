@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut Pulsar 官方文档（3.2.x 分支基线，2026-11-29 锁定） [Pulsar – Protocol Buffers](https://docs.micronaut.io/5.2.x/pulsar/#pulsar-protobuf)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/pulsar/guide/protobuf.adoc  upstream_commit: 6200ecef365360fb873ab59b717ebb0049dcdcd3  upstream_hash: 9fe58c730ffac61364f23b4ae8d891348097ec4f  translated_at: 2026-11-29 -->
+
+== Protocol buffers 支持
+要启用 protocol buffer *原生* 消息支持，你需要从 micronaut 依赖中加入 protocol buffers google 支持
+
+dependency::micronaut-protobuff-support[groupId="io.micronaut.grpc"]
+

@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Pulsar 官方文档（3.2.x 分支基线，2026-11-29 锁定） [Pulsar – Introduction](https://docs.micronaut.io/5.2.x/pulsar/#pulsar-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/pulsar/guide/introduction.adoc  upstream_commit: 6200ecef365360fb873ab59b717ebb0049dcdcd3  upstream_hash: 29d0541f5f039966241639cdef12387d9e2fb5e6  translated_at: 2026-11-29 -->
+
+本项目包含 Micronaut 框架与 Apache Pulsar 之间的集成。它力求简化配置，并以基于注解的方式取代手动构建消费者、生产者与 reader。

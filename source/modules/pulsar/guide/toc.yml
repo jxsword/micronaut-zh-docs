@@ -1,0 +1,20 @@
+introduction:
+  title: Introduction
+releaseHistory: Release History
+quickStart:
+  title: Quick Start
+consumer:
+  title: Pulsar consumers
+reader:
+  title: Pulsar readers
+producer:
+  title: Pulsar producers
+authentication:
+  title: Authentication
+tls:
+  title: Transport encryption
+protobuf:
+  title: Protocol Buffers
+multitenancy:
+  title: Multitenancy
+repository: Repository

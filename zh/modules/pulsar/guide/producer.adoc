@@ -1,0 +1,44 @@
+> 本文翻译自 Micronaut Pulsar 官方文档（3.2.x 分支基线，2026-11-29 锁定） [Pulsar – Pulsar producers](https://docs.micronaut.io/5.2.x/pulsar/#pulsar-producer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/pulsar/guide/producer.adoc  upstream_commit: 6200ecef365360fb873ab59b717ebb0049dcdcd3  upstream_hash: 912eb384a52aef3be8252efc3fd8354a64ab1486  translated_at: 2026-11-29 -->
+
+== 创建生产者
+
+要初始化生产者，只需给接口标注 `@PulsarProducerClient`，并给方法标注 `@PulsarProducer`。
+
+snippet::example.Producer[project-base="doc-examples/example", source="main", indent="0"]
+<1> 用 @PulsarProducerClient 标注接口，通知 Micronaut 处理它而无需实现
+<2> 方法才是实际的生产者，因此用 @PulsarProducer 标注它们
+<3> 返回类型决定以阻塞还是非阻塞方式发送消息。
+<4> 阻塞式发送会等到消息成功发送，失败时抛出异常。
+
+[.lang-python]
+****
+Python 中生产者客户端是一个抽象类（`ABC`），其 `@PulsarProducer` 方法是带 `...` 方法体的 `@abstractmethod`。
+****
+
+生产者也可以在其他类型的 bean（Singleton 等）中使用。
+
+=== 生产者方法
+
+需要注意的是，如果方法包含多于 1 个参数，必须在用于消息体的参数上指定 `@MessageBody`，并按所需映射指定 `@MessageKey`、`@MessageProperties`、`@MessageHeader`。
+
+WARNING: 与消费者一样，要区分 `@MessageProperties`——头值集合——与 `@MessageHeader`，后者是方法参数上的单头映射。更多细节见消费者节的警告。
+
+=== 生产者返回值
+
+不算异步行为的包装类型（CompletableFuture、RxJava、reactor），抽象方法只能有 2 种返回类型：void 或 MessageId——因为除发送外不会做任何事。
+
+非抽象方法可以有除 `MessageId` 之外的任何返回类型——就 Pulsar 不会用其产生的值填充它而言。这是因为返回值必须在方法体内定义，没有可靠的办法知道预期的返回值是 Pulsar 的 MessageID 还是方法体内生成的其他 MessageID 值。
+
+通过把属性 `sendBefore` 设为 `true` 或 `false`，方法可以在发送消息之前或之后调用。
+默认为 false，会在调用发送消息部分之前执行方法内的消息体调用。
+在异步方式下行为不可预测——调用方法与发送消息都没有阻塞，消息可能仍在方法执行完成之前（甚至正确开始之前）被发送，因为它们可以在不同线程上运行。这主要用于阻塞方式：可以在发送消息之前执行方法体，若执行抛出异常则跳过发送。*方法的第一个参数仍用作消息体*。
+
+snippet::example.ConsumerProducer[project-base="doc-examples/example", source="main", indent="0"]
+<1> 对 Kotlin，非接口（抽象）类中 open 是必需的，因为 AOT
+<2> -
+<3> -
+<4> -
+<5> 把方法标注为生产者
+<6> 非抽象的异步方法。Kotlin 情况下需要 open 以允许 Micronaut AOT 拦截。
+<7> `CompletableFuture` 返回类型会立即执行，而 reactor 或 RxJava 需要订阅，依赖调用者或上层提供订阅。

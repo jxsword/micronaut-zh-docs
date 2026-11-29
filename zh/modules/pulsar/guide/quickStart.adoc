@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut Pulsar 官方文档（3.2.x 分支基线，2026-11-29 锁定） [Pulsar – Quick Start](https://docs.micronaut.io/5.2.x/pulsar/#pulsar-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/pulsar/guide/quickStart.adoc  upstream_commit: 6200ecef365360fb873ab59b717ebb0049dcdcd3  upstream_hash: 56a14ef26863bc6668cd10a5eff4681af4f15de2  translated_at: 2026-11-29 -->
+
+要配置 Apache Pulsar 客户端，首先添加 `micronaut-pulsar` 模块依赖：
+
+dependency:micronaut-pulsar[groupId="io.micronaut.pulsar"]
+NOTE: 默认的序列化器与反序列化器是 JSON，将使用 mn-serde 模块——如果你不手动切换到 BYTES 或其他解析器，别忘了把以下依赖也加上：
+dependency:micronaut-serde-jackson[groupId="io.micronaut.serde"]
+
+然后配置要通信的 Pulsar 集群或独立服务器的 URI：
+
+[configuration]
+.配置 `pulsar.service-url`
+----
+pulsar:
+  service-url: pulsar://localhost:6650
+----
+NOTE: 本模块基于 Apache Pulsar 官方 Java 客户端，服务 URL 格式的详细信息见 link:https://pulsar.apache.org/docs/en/client-libraries-java/#connection-urls[官方文档]。
+
+或者，可以通过 `@kotlinexample.PulsarServiceUrlProvider` 或设置提供者名称来设置 `pulsar.service-url-provider`：
+
+[configuration]
+----
+pulsar:
+  service-url-provider: BeanName
+----
+
+此时实现类必须标注 `@Named`，其值与 YAML 中的一致。两种情况下，bean 都必须实现 `org.apache.pulsar.client.api.ServiceUrlProvider` 接口。
+
+配置好 Pulsar 集群 URL 后，Micronaut Pulsar 模块将能够生成一个 `org.apache.pulsar.client.api.PulsarClient` 类型的 bean。该 bean 会是一个 `Singleton`，所有生产者与消费者都可以从它创建。由于 `PulsarClient` 支持按需把 URL 切换到集群的 URL provider，无需多个客户端。

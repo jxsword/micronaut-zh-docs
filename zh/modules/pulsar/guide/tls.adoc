@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut Pulsar 官方文档（3.2.x 分支基线，2026-11-29 锁定） [Pulsar – Transport encryption](https://docs.micronaut.io/5.2.x/pulsar/#pulsar-tls)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/pulsar/guide/tls.adoc  upstream_commit: 6200ecef365360fb873ab59b717ebb0049dcdcd3  upstream_hash: 6a646807bbad9cde98d7e85cfe4934818b52b3e9  translated_at: 2026-11-29 -->
+
+== 传输加密
+要使用传输加密，你必须配置正确的连接字符串，并按下方示例提供关于证书路径、密码套件与协议的必要信息。
+
+[configuration]
+----
+pulsar:
+    service-url: 'pulsar+ssl://localhost:6651'
+    tls-cert-file-path: 'path/to/cert.pem'
+    tls-ciphers:
+        - TLS_RSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+    tls-protocols:
+        - TLSv1.3
+        - TLSv1.2
+----
+
+必须确保服务器与客户端证书都匹配受支持的密码套件与协议。默认不校验主机名，可通过 `tls-verify-hostname: true` 启用。
+
+TLS 作为认证方式尚不支持。

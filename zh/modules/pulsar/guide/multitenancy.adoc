@@ -1,0 +1,39 @@
+> 本文翻译自 Micronaut Pulsar 官方文档（3.2.x 分支基线，2026-11-29 锁定） [Pulsar – Multitenancy](https://docs.micronaut.io/5.2.x/pulsar/#pulsar-multitenancy)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/pulsar/guide/multitenancy.adoc  upstream_commit: 6200ecef365360fb873ab59b717ebb0049dcdcd3  upstream_hash: 868eb36e749287071a638095be505fa9534dc2de  translated_at: 2026-11-29 -->
+
+== 多租户
+Micronaut 支持多租户，Apache Pulsar 亦然。现在两者之间有一座桥，允许你在给定上下文中根据 micronaut 租户切换 pulsar 租户。它会利用 micronaut 租户解析器为多租户方式实例化新的消费者、生产者或 reader。
+
+要使用它，必须添加两个依赖：
+Micronaut Multitenancy
+dependency::micronaut-multitenancy[groupId="io.micronaut.multitenancy"]
+以及 Micronaut Pulsar Multitenant 模块
+dependency::pulsar-multitenant[groupId="io.micronaut.pulsar"]
+
+=== 多租户监听器/生产者的配置
+要让 reader、消费者或生产者支持多租户，只需在 topic 值中使用 `${tenant}`。
+例如 `"persistent://${tenant}/public/default"`。这会向 Pulsar 模块表明客户端需要在实例化之前解析租户名。
+
+=== 动态与固定租户名
+
+本模块的一个好用例是编排使用同一工作流——从而相同命名空间与主题——但租户不同的消息客户端。这种情况下，最好在 Micronaut 应用中设置 `SystemPropertyTenantResolver` 或 `FixedTenantResolver`，让每个应用实例始终只用一个租户。这样只需在部署应用前指定 tenant-id，就能让同一份代码服务于不同租户；还可以按租户单独扩展消息客户端，或在系统中创建租户的同时自动化消息客户端的部署。
+
+租户名由 Micronaut Multitenancy 模块解析。该模块自带几个开箱即用的租户名解析器，可分为两类：固定/静态与动态。
+
+==== 静态/固定租户名解析
+固定的是 `FixedTenantResolver` 与 `SystemPropertyTenantResolver`。后者通常用于测试（只从名为 `tenantId` 的系统属性解析租户名），前者从属性文件读取属性值。属性文件可用于注入 ENV 变量等，因此兼顾两种用途。鉴于应用的每个实例只读取发送到 1 个 Apache Pulsar 租户的数据——这提供了进一步的数据隔离与基于租户的独立扩展能力——这种方式是最合理的选择。
+
+==== 动态租户名解析
+动态一类会通过 cookie、HTTP 头或任何类似方式解析租户名。这意味着使用 Pulsar 模块的 Micronaut 消息应用没有合理的办法确定该监听或生产到哪些租户。对生产者而言容易得多——假设每次产生消息的请求 *_很可能_* 与某种包含租户描述的请求相关联。reader 也类似，因为我们有时想读取数据来丰富请求信息，或只是简单地从流中读取值。只要有某种上下文，这两种情况都容易实现。
+
+然而对消费者，我们通常希望提前启动它们——在任何请求到来之前、应用启动时。此外，我们有时也希望生产者与 reader 独立于外部请求或任何会带来 *_稍后_* 才需要的名称的上下文工作。因此动态方式较少见，但并非不常见。
+
+但有时我们想以 _"响应式"_ 风格提供租户名——例如在整个系统中创建新租户后发送一条消息；或者通过 HTTP 按需上报租户，如用户在 Web UI 添加租户并期望消费者立即激活。此类情况下，本模块提供 `PulsarTenantDiscoveredEvent`，可随时触发。它会强制创建指定为 bean 的消费者、生产者或 reader，并为该事件中检测到的每个新租户立即激活。实现尽力确保单个应用实例内不会创建「重复」的租户监听器——即并发触发 2 个此类事件时，每个指定 bean 也只会创建 1 个消费者/生产者/reader。
+
+
+也可以创建一个 bean 从数据库读取租户名，并为每个租户名触发上述事件。这相当于一种「经由动态的静态」方式：数据库查询就绪后立即触发事件，而这些就是应用生命周期内会创建的全部租户。
+
+
+==== 组合方式？
+
+某些情况下，把 reader、消费者与生产者分开并允许各自单独解析租户名可能有价值——例如消费者的租户在启动时经数据库或属性文件解析，而生产者与 reader 经某个其他 HTTP 头生成。目前尚不支持这种做法，你需要覆盖多个基础设施类才能实现。之后或许会通过保留关键字和/或应用属性配置来支持，让每种类型或事件特定的实例依赖特定的租户名解析方式。

@@ -1,0 +1,151 @@
+> 本文翻译自 Micronaut Pulsar 官方文档（3.2.x 分支基线，2026-11-29 锁定） [Pulsar – Pulsar consumers](https://docs.micronaut.io/5.2.x/pulsar/#pulsar-consumer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/pulsar/guide/consumer.adoc  upstream_commit: 6200ecef365360fb873ab59b717ebb0049dcdcd3  upstream_hash: 87bd2e252cd98b084ea21961a4c687c54b1f39af  translated_at: 2026-11-29 -->
+
+== 创建消费者
+给任意 bean 方法标注 `@PulsarConsumer` 并定义一个 topic 即可创建消费者。属于标注了 `@PulsarSubscription` 的 bean 的方法会尝试从中获取订阅名。否则，请确保在 `@PulsarConsumer` 注解中设置 `subscriptionName` 属性值。订阅 bean 是 singleton。
+
+snippet::example.ConsumerProducer[project-base="doc-examples/example", source="main", indent="0"]
+
+<1> 持有消费者的类可以标注 api:pulsar.annotation.PulsarSubscription。也允许从 `@PulsarConsumer` 设置订阅。这样，消费者可以位于其他 bean（如 `@Singleton`）中。
+<2> -
+<3> 将处理消息的方法（即消费者）必须标注 `@PulsarConsumer`，且必须指定 _topic_ 选项之一。
+<4> 使用 `CompletableFuture`、reactor-core 或 RxJava 返回类型可让方法体异步执行。方法调用始终是异步的，因为底层 Pulsar 库使用 CompletableFuture。异步返回类型主要供开发者控制方法体或外部调用者的执行流程。
+<5> -
+<6> -
+<7> -
+
+=== 消费者方法
+
+简单做法是在方法参数列表中只提供 1 个参数，它默认会被识别为消息体，即载荷。这也可以解析 Pulsar 的 `Message<>` 类型，从而决定注入解析后的消息体还是整个 Pulsar 消息。多个参数时，务必在用于传递消息载荷的参数上标注 `@MessageBody`，其他参数则用代表消息键的 `MessageKey`，或用 `@MessageProperties`——类型为 `Map<String,String>`，代表要注入的全部消息属性与头。对作为方法参数列出的头，在代表消息头的每个参数上使用 `@MessageHeader(*headerName)`。由于 Pulsar 底层库的限制，头必须是字符串，其对应的键亦然。
+
+WARNING: 不要把 `@MessageHeader*s*` 与 `@MessageProperties` 混淆。前者由 Micronaut messaging 使用，不适用于方法参数，因此创建了后者以支持在单个方法参数上映射全部头/属性。不过，来自同一包（messaging）的 `@MessageHeader()` 被用于方法参数——它映射单个头值——以尽量复用既有注解。
+
+类型为 `org.apache.pulsar.client.api.Consumer` 的额外参数不需要任何注解。它是底层 Pulsar 库默认传入的消费者。若标注 `@PulsarConsumer` 的方法上没有它，则会被省略。
+
+这对应为 KeyValue 类型的消息尤其重要。
+
+
+=== 使用 @PulsarSubscription 注解
+
+该注解把一个类标记为 singleton bean，其中包含一个或多个充当同一订阅下 Pulsar 消费者的方法。
+
+非必需属性：
+
+- `name`，把 Pulsar 订阅名设为自定义字符串；建议始终手动设置
+- `type`，Pulsar 订阅类型之一。订阅类型可阅读 Apache Pulsar
+http://pulsar.apache.org/docs/en/concepts-messaging/#subscriptions[官方文档]。
+- `ackGroupTimeout`，共享订阅的确认组超时
+
+未设置时，类型与确认组超时默认取 Pulsar Java 客户端库的值。名称由本模块以「计数方式」生成（pulsar-subscription-1,2,3,4...）。
+
+|===
+|属性 |类型 |默认值 |必需 |描述
+
+|name
+|`java.lang.String`
+|
+|否
+|用户指定的名称；留空则由 Pulsar 模块生成名称
+
+|type
+|`org.apache.pulsar.client.api.SubscriptionType`
+|`Exclusive`
+|否
+|默认与 Pulsar 官方 Java 库一致
+
+|ackGroupTimeout
+|`java.lang.String`
+|
+|否
+|必须是 `Duration` 可解析的字符串。
+|===
+
+=== 使用 @PulsarConsumer 注解
+
+这是方法注解。使用时必须指定 `value`、`topic`、`topics`、`topicsPattern` 之一。属性按顺序处理：先是 `topic`，其别名为 `value`；然后是 `topics` 与 `topicsPattern`，设置多个时按顺序忽略其余。其他属性可以省略，但建议始终手动指定消费者名称——它之后可用于调试或注入为每个方法生成的 Pulsar `Consumer<T>`。
+
+|===
+|属性 |类型 |默认值 |必需 |描述
+
+|topics
+|`java.lang.String[]`
+|
+|是*
+|除非指定 `topicsPattern`，否则必需。优先于 `topicsPattern`。
+
+|topicsPattern
+|`java.lang.String`
+|
+|是*
+|除非指定 `topics`，否则必需。监听多个主题的正则。
+
+|schema
+|`MessageSchema`
+|`MessageSchema.BYTES` 或 `MessageSchema.JSON`*
+|否
+|若消息体不是 `byte[]` 但 `MessageSchema` 为 `Byte`，将默认为 JSON。
+
+|keySchema
+|`MessageSchema`
+|`MessageSchema.BYTES` 或 `MessageSchema.JSON`*
+|否
+|若消息为键值类型则必须设置，否则将使用默认值，解析方式与 schema 相同。
+
+|keyEncoding
+|`KeyValueEncodingType`
+|`KeyValueEncodingType.INLINE`
+|否
+|消息为键值类型时，键经常与载荷分开发送，此时该值应设为 `KeyValueEncodingType.SEPARATED`；否则 Pulsar 会尝试从消息载荷（消息体）中提取键。
+
+|consumerName
+|`java.lang.String`
+|
+|否
+|消费者名称，非必需；缺失时自动生成。
+
+|subscriptionTopicsMode
+|`org.apache.pulsar.client.api.RegexSubscriptionMode`
+|
+|否
+|设置 `topicsPattern` 时，可取 `PersistentOnly`、`NonPersistentOnly` 或 `AllTopics` 之一。非必需，未定义时由 Pulsar 库设置。
+
+|subscribeAsync
+|`boolean`
+|true
+|否
+|读取 Pulsar 消息时是否使用异步。
+
+|patternAutoDiscoveryPeriod
+|`int`
+|
+|否
+|正则订阅寻找新主题的时间延迟（秒）。
+
+|maxRetriesBeforeDlq
+|`int`
+|16 - Pulsar 库默认值
+|否
+|把失败消息送入 DLQ 前的最大尝试次数。
+
+|deadLetterTopic
+|`String`
+|topic name + '-DLQ'，Pulsar 库默认值
+|否
+|DLQ 主题名；未设置时由 Pulsar 决定。
+
+|===
+
+TIP: 使用 `topicsPattern` 时，请务必在消费者启动之前创建主题，因为 Pulsar 对新主题的刷新默认往往耗时较长。
+
+WARNING: 使用带 `byte[]` 之外特定 schema 的 PulsarConsumer 时，确保主题已创建且 schema 与消费者期望的一致——使用监听多主题的 pattern 消费者时尤其如此。否则消费者可能无法连接并可能抛出 `org.apache.pulsar.client.api.PulsarClientException$IncompatibleSchemaException`。
+
+==== 消费者名称
+
+消费者名称很重要，但可以省略。省略会触发按 `pulsar-cosumer-###` 模式的顺序命名。默认名称分配从 10 开始并随消费者编号递增。
+
+WARNING: Apache Pulsar 要求订阅内每个消费者名称唯一。为避免在共享订阅模型（部署同一 micronaut 消息应用的多个实例）中出问题，请在消费者注解中使用表达式。例如 `${pulsarapp.myTestSubscription.consumerXyz.name}`，然后在 application.yml（或其他方式）中提供该属性。这意味着消费者的自动命名与注解中硬编码的名称迟早会出问题——请改用表达式并通过属性动态分配名称，以便通过 CI/CD 或 ENV 变量注入值。
+
+
+=== 死信队列
+
+Pulsar 库对 Shared 与 Key_Shared 订阅使用 DLQ。它还会配置 DLQ 主题名以及消息进入 DLQ 前的最大重投次数。要覆盖默认行为，请使用配置属性 `use-dead-letter-queue` 与 `default-max-retry-dlq`。这些属性表示 DLQ 设置默认将用于所有 Pulsar 消费者的创建——除非注解中显式设置。
