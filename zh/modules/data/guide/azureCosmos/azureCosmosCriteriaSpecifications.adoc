@@ -1,6 +1,7 @@
 > 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Repositories with Criteria API](https://docs.micronaut.io/5.2.x/data/#data-azureCosmosCriteriaSpecifications)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/data/guide/azureCosmos/azureCosmosCriteriaSpecifications.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 244d23ba7332b1be294f5fa7b4d064b345f93b3a  translated_at: 2026-11-29 -->
 
+[[azureCosmosCriteriaSpecifications]]
 Micronaut Data Azure Cosmos 支持在运行时以编程方式构建查询，使用的是 Jakarta Persistence Criteria API。仓库接口、specification 类型，以及如何将它们用于查询、更新与删除，对所有 Micronaut Data 模块都相同，描述见 <<criteriaSpecifications, 使用 Jakarta Criteria API 的仓库>> 一节，包括异步、响应式与协程的 <<otherRepositoryVariations, 仓库变体>>。
 
 Micronaut Data 实现了 Jakarta Persistence Criteria API 3.0 的一个子集，可用于 Micronaut Data Azure Cosmos 特性。要使用该特性，添加以下依赖：

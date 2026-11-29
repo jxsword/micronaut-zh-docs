@@ -1,6 +1,7 @@
 > 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Cursored Pagination](https://docs.micronaut.io/5.2.x/data/#data-cursored-pagination)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/data/guide/shared/querying/cursored-pagination.adoc  upstream_commit: 696cc25a2df563ec7036cb5a3595ca4ebe6de46e  upstream_hash: fa370ac7ba9ff2838292434c288e4524890e227b  translated_at: 2026-11-29 -->
 
+[[cursored-pagination]]
 Micronaut Data 支持用 api:data.model.CursoredPageable[] 类型指定游标分页。
 游标分页方法返回 api:data.model.CursoredPage[] 类型（其灵感来自 Jakarta Data 的 https://jakarta.ee/specifications/data/1.0/apidocs/jakarta.data/jakarta/data/page/cursoredpage[CursoredPage]）。
 

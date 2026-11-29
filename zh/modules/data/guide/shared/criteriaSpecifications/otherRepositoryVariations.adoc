@@ -1,6 +1,7 @@
 > 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Different repository variations](https://docs.micronaut.io/5.2.x/data/#data-otherRepositoryVariations)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/data/guide/shared/criteriaSpecifications/otherRepositoryVariations.adoc  upstream_commit: ad578b16a91f0161625c46f1cd500867773ab28d  upstream_hash: 993502bb2dfd04a0faa952896337fe8efa3f5d58  translated_at: 2026-11-29 -->
 
+[[otherRepositoryVariations]]
 Micronaut Data 包含 specification executor 接口的多种变体，供异步或响应式仓库使用。
 
 .`JpaSpecificationExecutor` 仓库接口的内置变体
