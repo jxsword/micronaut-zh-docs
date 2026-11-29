@@ -1,0 +1,29 @@
+# > 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – Azure](https://docs.micronaut.io/5.2.x/azure/#azure-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/azure/guide/toc.yml  upstream_commit: 69e6108385c305f914b139f35f8b9e7cf3a9434d  upstream_hash: f62c7379ea4ed39e77417e6c7ea29de7d77614a0  translated_at: 2026-11-30 -->
+
+introduction: 引言
+releaseHistory: 发布历史
+whatsNew: 新特性
+breaks: 破坏性变更
+azureSdk:
+  title: Azure SDK
+  credentials:
+    title: 认证
+  client:
+    title: 客户端
+azureBlobStorage: Azure Blob 存储
+azureCosmosClient:
+  title: Azure Cosmos DB
+  azureCosmosClientConfiguration: Cosmos 客户端配置
+azureKeyVault:
+  title: Azure Key Vault
+  distributedConfiguration: 分布式配置
+azureFunction:
+  title: Azure Function 支持
+  simpleAzureFunctions: 简单 Azure 函数
+  azureHttpFunctions:
+    title: Azure HTTP 函数
+    routePrefix: 路由前缀
+    controllerMethodParameters: 控制器方法参数
+azureGuides: 指南
+repository: 仓库

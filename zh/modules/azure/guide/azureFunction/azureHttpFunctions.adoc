@@ -1,0 +1,24 @@
+> 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – Azure HTTP Functions](https://docs.micronaut.io/5.2.x/azure/#azure-azureHttpFunctions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/azure/guide/azureFunction/azureHttpFunctions.adoc  upstream_commit: 69e6108385c305f914b139f35f8b9e7cf3a9434d  upstream_hash: 29920ede7d29a77b8d3bd58c058c325a7ebe2fea  translated_at: 2026-11-30 -->
+
+还存在一个名为 `micronaut-azure-function-http` 的额外模块，它允许你编写常规的 Micronaut 控制器并让它们使用 Azure Function 执行。开始使用时请添加 `micronaut-azure-function-http` 模块。
+
+dependency:io.microaut.azure:micronaut-azure-function-http[]
+
+然后你需要定义一个继承 api:azure.function.http.AzureHttpFunction[] 并重写 `invoke` 方法的函数：
+
+snippet::example.MyHttpFunction[project-base="doc-examples/example", indent="0"]
+
+<1> 函数类继承自 api:azure.function.http.AzureHttpFunction[]，并包含一个无参构造器。
+<2> 函数名可以是任何你喜欢的名称
+<3> 你可以选择只处理特定的 HTTP 方法
+<4> 一般来说你想要像示例中那样的全捕获路由，但你也可以自定义它。
+<5> auth 级别指定谁可以访问该函数。使用 `ANONYMOUS` 允许所有人访问。
+<6> 收到的请求可以选择性地包含原始字节
+<7> 方法体应当只调用父实现中的 `route` 方法。
+
+就位之后，你就可以按照 https://docs.micronaut.io/latest/guide/index.html#httpServer[用户指南] 中 HTTP 服务器的文档编写常规的 Micronaut 控制器，传入的函数请求会被路由到控制器并执行。
+
+这种方式让你能够开发一个常规的 Micronaut 应用，并按需把应用的片段部署为 Serverless 函数。
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-azure-http-functions.html[Micronaut Azure HTTP Functions] 指南。

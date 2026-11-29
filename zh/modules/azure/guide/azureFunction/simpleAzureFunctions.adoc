@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – Simple Azure Functions](https://docs.micronaut.io/5.2.x/azure/#azure-simpleAzureFunctions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/azure/guide/azureFunction/simpleAzureFunctions.adoc  upstream_commit: 81e9e18d2a804be5a56faa7a688a09f4d30cdcf6  upstream_hash: 31f0f0563d1927003a71cd350108e2e1258aaf6a  translated_at: 2026-11-30 -->
+
+有两个模块，第一个（`micronaut-azure-function`）更底层，允许你定义可以由 Micronaut 依赖注入的函数。
+
+开始使用时，请按照说明使用 https://docs.microsoft.com/en-us/azure/azure-functions/functions-create-first-java-gradle[Gradle] 或 https://docs.microsoft.com/en-us/azure/azure-functions/functions-create-first-azure-function-azure-cli?pivots=programming-language-java&tabs=bash%2Cbrowser[Maven] 创建 Azure Function 项目。
+
+然后向项目添加以下依赖：
+
+dependency:io.micronaut.azure:micronaut-azure-function[]
+
+并确保 Micronaut 注解处理器已配置：
+
+dependency:io.micronaut.azure:micronaut-inject-java[scope="annotationProcessor"]
+
+然后你就可以编写一个继承 api:azure.function.AzureFunction[] 的函数，它在执行时会被依赖注入。例如：
+
+snippet::example.BlobFunction[project-base="doc-examples/example", indent="0"]
+
+<1> 该类继承自 api:azure.function.AzureFunction[]。注意需要一个无参公共构造器
+<2> 你可以使用 `@Inject` 依赖注入字段。在本例中我们发布一个事件。
+<3> 你可以按照 Azure Function API 指定函数绑定
+<4> 注入的对象可以在你的函数代码中使用

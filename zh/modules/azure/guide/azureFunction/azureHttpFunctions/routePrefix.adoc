@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – Function Route Prefix](https://docs.micronaut.io/5.2.x/azure/#azure-routePrefix)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/azure/guide/azureFunction/azureHttpFunctions/routePrefix.adoc  upstream_commit: 81e9e18d2a804be5a56faa7a688a09f4d30cdcf6  upstream_hash: 39d2050b3d2d2140bd71262dde85fffcdf108cdd  translated_at: 2026-11-30 -->
+
+[[routePrefix]]
+IMPORTANT: 使用 Micronaut Azure HTTP Functions 时，你需要移除 api 路由前缀。你可以设置属性 `micronaut.server.context-path` 来实现一个路由前缀。
+
+https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-http-webhook-trigger[Azure Functions HTTP Trigger]
+
+> 默认情况下，所有函数路由都带有 _api_ 前缀。你还可以使用 host.json 文件中的 extensions.http.routePrefix 属性自定义或移除该前缀。下面的示例通过在 _host.json_ 文件中把前缀设为空字符串来移除 api 路由前缀。
+
+例如，定义一个 `hosts.json` 文件如下：
+
+[source,json]
+----
+{
+    "version": "2.0",
+    "extensionBundle": {
+        "id": "Microsoft.Azure.Functions.ExtensionBundle",
+        "version": "[2.*, 3.0.0)"
+    },
+    "extensions": {
+        "http": {
+           "routePrefix": ""
+        }
+    }
+}
+----
+
+如果你选择 `azure-function` 特性，Micronaut CLI 与 https://micronaut.io/launch?type=DEFAULT&features=azure-function[[Micronaut Launch] 会生成一个带有必要配置的 `hosts.json`。

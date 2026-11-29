@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – Azure Function Support](https://docs.micronaut.io/5.2.x/azure/#azure-azureFunction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/azure/guide/azureFunction.adoc  upstream_commit: 595c4730d996108eafa149d1d18f5ff351aea117  upstream_hash: 83cf9ea1ec9b3f31d97067f088ed7d09d939f68f  translated_at: 2026-11-30 -->
+
+Azure function 模块提供了使用 Micronaut 编写面向 Azure Function 环境的 Serverless 函数的支持。

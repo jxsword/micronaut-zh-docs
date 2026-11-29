@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – Azure Key Vault Support](https://docs.micronaut.io/5.2.x/azure/#azure-azureKeyVault)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/azure/guide/azureKeyVault.adoc  upstream_commit: 69e6108385c305f914b139f35f8b9e7cf3a9434d  upstream_hash: dfea59c12001b774125ae739a76b062dff22192c  translated_at: 2026-11-30 -->
+
+https://docs.microsoft.com/en-us/azure/key-vault/general/[Azure Key Vault] 是一个安全且便捷的存储系统，用于存放 API 密钥、密码和其他敏感数据。
+要向现有项目添加 Azure Key Vault 支持，请向构建添加以下依赖。
+
+dependency:micronaut-azure-secret-manager[groupId="io.micronaut.azure"]
+
+NOTE: Azure 不允许在 secret 名称中使用 _ 与 .，因此名为 SECRET-ONE 的 secret 也可以用 SECRET_ONE 与 SECRET.ONE 解析
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-cloud-secrets-azure.html[把 Micronaut 应用 secret 安全地存储在 Azure Key Vault 中] 指南。

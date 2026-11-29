@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – Azure Cosmos Client](https://docs.micronaut.io/5.2.x/azure/#azure-azureCosmosClient)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/azure/guide/azureCosmosClient.adoc  upstream_commit: d8fe547189fe45b110a96a7ecef2297cefea04f0  upstream_hash: e76ce375fc5890134594c0773bab08f0778ec803  translated_at: 2026-11-30 -->
+
+https://docs.microsoft.com/en-us/azure/cosmos-db/introduction/[Azure Cosmos DB] 是一个面向现代应用开发的全托管 NoSQL 数据库。个位数毫秒的响应时间以及自动即时的伸缩性，保证了任意规模下的速度。
+
+要向现有项目添加 Azure Cosmos DB 支持，请向构建添加以下依赖。
+dependency:micronaut-azure-cosmos[groupId="io.micronaut.azure"]

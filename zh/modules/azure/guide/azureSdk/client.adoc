@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – Client](https://docs.micronaut.io/5.2.x/azure/#azure-client)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/azure/guide/azureSdk/client.adoc  upstream_commit: 87a3d746b50d5d62ead457335e32712c13c2b305  upstream_hash: 4e6de1f25ce6f927461a1806a9f5dc4c5e912507  translated_at: 2026-11-30 -->
+
+Azure SDK 提供了大量管理与客户端库。下面的示例说明如何创建 https://docs.microsoft.com/en-us/java/api/com.azure.storage.blob.blobserviceclient?view=azure-java-stable[BlobServiceClient]。其他 Azure 客户端可以用类似的方式创建：
+
+snippet::io.micronaut.azure.BlobServiceFactory[project="azure-sdk", indent="0", source="test" tags="class"]
+
+<1> 该类是一个工厂 bean。
+<2> 该方法返回 `BlobServiceClient` 类的单例。注意注入的凭证 bean 是 https://docs.microsoft.com/en-us/java/api/com.azure.core.credential.tokencredential?view=azure-java-stable[TokenCredential] 类型。它是一个提供基于令牌的凭证认证的接口。
+<3> 客户端构建器通过提供凭证 bean 与 blob 服务端点来创建客户端。注意每个客户端构建器类（如 https://docs.microsoft.com/en-us/java/api/com.azure.storage.blob.blobserviceclientbuilder?view=azure-java-stable[BlobServiceClientBuilder]）都提供额外的配置选项。

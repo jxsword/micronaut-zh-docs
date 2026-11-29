@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – What's new?](https://docs.micronaut.io/5.2.x/azure/#azure-whatsNew)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/azure/guide/whatsNew.adoc  upstream_commit: 81e9e18d2a804be5a56faa7a688a09f4d30cdcf6  upstream_hash: c108d17f1032558737fc75c4425a6738e9841cc8  translated_at: 2026-11-30 -->
+
+- Micronaut Azure HTTP Functions 通过了 Micronaut HTTP Server TCK（测试兼容性套件）。你可以像面向 Netty 运行时那样编写代码，但把它部署为 https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-http-webhook-trigger[带 HTTP 触发器的 Azure Function]。

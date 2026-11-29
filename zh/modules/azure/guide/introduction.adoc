@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – Introduction](https://docs.micronaut.io/5.2.x/azure/#azure-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/azure/guide/introduction.adoc  upstream_commit: b6d609b705e628edecef1384aab6e0639e75d6a0  upstream_hash: 4f4a33d5db9fa7901415d5747585ccae1d2e7ebb  translated_at: 2026-11-30 -->
+
+本项目提供了 Micronaut 与 Microsoft Azure 之间的集成。

@@ -1,0 +1,26 @@
+introduction: Introduction
+releaseHistory: Release History
+whatsNew: What's new?
+breaks: Breaking Changes
+azureSdk:
+  title: Azure SDK
+  credentials:
+    title: Authentication
+  client:
+    title: Client
+azureFunction:
+  title: Azure Function Support
+  simpleAzureFunctions: Simple Azure Functions
+  azureHttpFunctions:
+    title: Azure HTTP Functions
+    routePrefix: Function Route Prefix
+    controllerMethodParameters: Access the ExecutionContext
+azureKeyVault:
+  title: Azure Key Vault Support
+  distributedConfiguration: Distributed Configuration
+azureBlobStorage: Azure Blob Storage Support
+azureCosmosClient:
+  title: Azure Cosmos Client
+  azureCosmosClientConfiguration: Configuration
+azureGuides: Guides
+repository: Repository

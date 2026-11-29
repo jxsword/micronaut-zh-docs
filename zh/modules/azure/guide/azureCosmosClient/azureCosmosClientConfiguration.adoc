@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – Configuration](https://docs.micronaut.io/5.2.x/azure/#azure-azureCosmosClientConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/azure/guide/azureCosmosClient/azureCosmosClientConfiguration.adoc  upstream_commit: 3654bbeed814f384083d14b296b96cc34a4e3ab9  upstream_hash: 71ea624c0e70f77059c43690ad4d3ed613a97b6d  translated_at: 2026-11-30 -->
+
+这是创建 https://docs.microsoft.com/en-us/java/api/com.azure.cosmos.cosmosclient?view=azure-java-stable[CosmosClient] 或 https://docs.microsoft.com/en-us/java/api/com.azure.cosmos.cosmosasyncclient?view=azure-java-stable[CosmosAsyncClient] 时可以使用的示例配置：
+
+[configuration]
+----
+micronaut:
+    application:
+        name: azure-cosmos-demo
+azure:
+  cosmos:
+    consistency-level: SESSION
+    endpoint: <endpoint-from-connectionstring>
+    key: <key-from-connectionstring>
+    default-gateway-mode: true
+    endpoint-discovery-enabled: false
+
+----
+当向项目添加依赖与配置后，https://docs.microsoft.com/en-us/java/api/com.azure.cosmos.cosmosclientbuilder?view=azure-java-stable[CosmosClientBuilder] 也将可用。

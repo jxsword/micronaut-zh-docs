@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut Azure 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Azure – Azure SDK](https://docs.micronaut.io/5.2.x/azure/#azure-azureSdk)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/azure/guide/azureSdk.adoc  upstream_commit: 81e9e18d2a804be5a56faa7a688a09f4d30cdcf6  upstream_hash: 60a7a793703205812aa159d46aa60c1a99d34a22  translated_at: 2026-11-30 -->
+
+[[azureSdk]]
+Azure SDK 模块提供了 Micronaut 与 https://docs.microsoft.com/en-us/azure/developer/java/sdk/overview[Microsoft Azure SDK for Java] 之间的集成。
+
+首先，你需要为 azure-sdk 模块添加依赖：
+
+dependency:io.micronaut.azure:micronaut-azure-sdk[]

@@ -1,0 +1,1 @@
+The Azure function module provides support for writing Serverless functions with Micronaut that target the Azure Function environment.
