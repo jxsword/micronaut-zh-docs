@@ -1,0 +1,24 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Using the Micronaut CLI](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-cli)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/cli.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 436385c4f8606ef00988482cc399c81e6d7f7221  translated_at: 2026-11-29 -->
+
+要使用 Micronaut CLI 创建带 RabbitMQ 支持的项目，请向 `features` 标志提供 `rabbitmq` 特性。
+
+----
+$ mn create-messaging-app my-rabbitmq-app --features rabbitmq
+----
+
+这会创建一个带有 RabbitMQ 最小必要配置的项目。
+
+如你所料，Gradle 下可以用 `./gradlew run` 启动应用，Maven 下则用 `./mvnw compile exec:exec`。应用将（按默认配置）尝试连接 `http://localhost:5672` 处的 RabbitMQ，并在不启动 HTTP 服务器的情况下持续运行。与该服务的全部通信都经由 RabbitMQ 生产者和/或消费者进行。
+
+在新项目中，现在可以运行 RabbitMQ 专属的代码生成命令：
+
+----
+$ mn create-rabbitmq-producer MessageProducer
+| Rendered template Producer.java to destination src/main/java/my/rabbitmq/app/MessageProducer.java
+
+$ mn create-rabbitmq-listener MessageListener
+| Rendered template Listener.java to destination src/main/java/my/rabbitmq/app/MessageListener.java
+----
+
+TIP: 更多信息参见指南 https://guides.micronaut.io/latest/micronaut-rabbitmq.html[RabbitMQ and the Micronaut Framework - Event-driven Applications]。

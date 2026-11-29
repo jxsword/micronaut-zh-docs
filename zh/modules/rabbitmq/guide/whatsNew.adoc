@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Release History](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-whatsNew)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/whatsNew.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: a30ed8d258fafe98d7e8459a6879e86e36a425f3  translated_at: 2026-11-29 -->
+
+本项目的版本发布列表（含发行说明）见：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]
+
+=== 升级到 Micronaut RabbitMQ 4.0
+
+Micronaut RabbitMQ 4.0 是一个重要的主版本，包含升级时需要考虑的多项变更。
+
+=== Micronaut 4、AMQP Java Client 5 与 Java 17 基线
+
+Micronaut RabbitMQ 4.0 要求以下最低依赖集合：
+
+* Java 17 或更高
+* AMQP Java Client 5 或更高
+* Micronaut 4 或更高
+
+=== `@Queue` 注解的 `numberOfConsumers` 成员现在是 `String`
+
+旧版 Micronaut RabbitMQ 对 `@Queue` 注解的 `numberOfConsumers` 设置使用 `int`。为了允许通过外部配置（例如 `@Queue(numberOfConsumers = "$\{configured-number-of-consumers}")` 表达式）更改该值，`numberOfConsumers` 的类型已改为 `String`。

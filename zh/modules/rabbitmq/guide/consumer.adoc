@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – RabbitMQ Consumers](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-consumer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/consumer.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 3d04568745a7413d9d6e27e6ed8d9f06b3eb0948  translated_at: 2026-11-29 -->
+
+快速开始中的示例展示了用 ann:configuration.rabbitmq.annotation.RabbitListener[] 注解监听消息的类的简单定义。
+
+不过，驱动 `@RabbitListener` 的实现（由 api:configuration.rabbitmq.intercept.RabbitMQConsumerAdvice[] 类定义）非常灵活，为定义 RabbitMQ 消费者提供了一系列选项。

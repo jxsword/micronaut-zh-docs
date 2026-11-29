@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Headers](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-producerHeaders)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/producer/producerMethods/producerParameters/producerHeaders.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 0afaa15acac6750325d0ad61d1e2e97e98989c52  translated_at: 2026-11-29 -->
+
+可以使用应用于方法或方法参数的 link:{apimicronaut}messaging/annotation/MessageHeader.html[@MessageHeader] 注解在消息上设置头。若每次执行的值都相同，把注解应用于方法本身；若值应按每次执行设置，则应用于方法的参数。
+
+snippet::io.micronaut.rabbitmq.docs.headers.ProductClient[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 头可以在类级别定义并应用于所有方法。如果方法上定义了与类上同名的头，将使用方法上的值。
+<2> 可以使用多个注解在方法或类级别设置多个头。
+<3> 头可以按每次执行设置。未设置注解值时，名称从参数推断。传给方法的值始终会被使用，即使为 null。
+<4> 标注了 ann:rabbitmq.annotation.RabbitHeaders[] 的 `Map<String, Object>` 参数可用于传递头映射。

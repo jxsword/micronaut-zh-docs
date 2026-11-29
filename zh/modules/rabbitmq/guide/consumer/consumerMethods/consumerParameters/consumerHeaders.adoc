@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Headers](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-consumerHeaders)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/consumer/consumerMethods/consumerParameters/consumerHeaders.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 4d41191700da487edfbd9793c24411c5432caea4  translated_at: 2026-11-29 -->
+
+可以使用应用于方法参数的 link:{apimicronaut}messaging/annotation/MessageHeader.html[@MessageHeader] 注解获取头。
+
+snippet::io.micronaut.rabbitmq.docs.headers.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 头名来自注解，值被取出并转换为 Boolean。
+<2> 头名来自注解，值被取出并转换为 Long。
+<3> 头名来自参数名。该参数允许 null 值。
+<4> 所有头都可以通过 ann:rabbitmq.annotation.RabbitHeaders[] 绑定到单个 `Map` 参数。

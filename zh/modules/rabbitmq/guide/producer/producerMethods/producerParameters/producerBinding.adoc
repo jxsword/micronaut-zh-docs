@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Binding (Routing Key)](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-producerBinding)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/producer/producerMethods/producerParameters/producerBinding.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: fab661cc3e8da30e91a2a8db19b02a0895649ea2  translated_at: 2026-11-29 -->
+
+如果需要指定消息的路由键，请把 ann:configuration.rabbitmq.annotation.Binding[] 注解应用于方法或方法的参数。若每次执行的值都相同，把注解应用于方法本身；若值应按每次执行设置，则应用于方法的参数。
+
+snippet::io.micronaut.rabbitmq.docs.parameters.ProductClient[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 绑定是静态的
+<2> 绑定必须按每次执行设置
+
+=== 生产者连接
+
+如果配置了多个 RabbitMQ 服务器，可以在 ann:configuration.rabbitmq.annotation.Binding[] 注解中设置服务器名称，指定用哪个连接发布消息。
+
+snippet::io.micronaut.rabbitmq.docs.consumer.connection.ProductClient[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 连接设置在绑定注解上。
+
+NOTE: `connection` 选项也可以设置在 ann:configuration.rabbitmq.annotation.RabbitClient[] 注解上。

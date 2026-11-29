@@ -1,0 +1,44 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Queue](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-consumerQueue)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/consumer/consumerMethods/consumerParameters/consumerQueue.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 1f121c9f606c7c1b8480ee2984f1df1d69e8773b  translated_at: 2026-11-29 -->
+
+方法必须带 ann:configuration.rabbitmq.annotation.Queue[] 注解才能成为 RabbitMQ 消息的消费者。只需把注解应用于方法并提供你想监听的队列名称即可。
+
+IMPORTANT: 队列必须已存在，你才能从中监听消息。
+
+snippet::io.micronaut.rabbitmq.docs.parameters.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 队列注解按方法设置。同一个类中可以定义使用不同队列的多个方法。
+
+=== 其他选项
+
+如果配置了多个 RabbitMQ 服务器，可以在 ann:configuration.rabbitmq.annotation.Queue[] 注解中设置服务器名称，指定用哪个连接监听消息。
+
+snippet::io.micronaut.rabbitmq.docs.consumer.connection.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 连接设置在队列注解上。
+
+NOTE: `connection` 选项也可以设置在 ann:configuration.rabbitmq.annotation.RabbitListener[] 注解上。
+
+默认情况下，所有消费者都在同一个 "consumer" 线程池上执行。如果出于某种原因一个或多个消费者应在不同的线程池上执行，可以在 ann:configuration.rabbitmq.annotation.Queue[] 注解上指定。
+
+snippet::io.micronaut.rabbitmq.docs.consumer.executor.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 执行器设置在队列注解上。
+
+Micronaut 会查找具有与注解中设置名称匹配的具名限定符的 link:{jdkapi}/java.base/java/util/concurrent/ExecutorService.html[ExecutorService] bean。该 bean 可以手动提供，也可以通过配置 link:{apimicronaut}scheduling/executor/ExecutorConfiguration.html[ExecutorConfiguration] 自动创建。
+
+例如：
+
+.配置 `product-listener` 线程池
+[configuration]
+----
+micronaut:
+    executors:
+        product-listener:
+            type: fixed
+            nThreads: 25
+----
+
+NOTE: 由于 RabbitMQ Java 客户端的工作方式，所有消费者的初始回调仍然是连接中配置的线程池（默认 "consumer"），但工作会立即转移到请求的线程池。`executor` 选项也可以设置在 ann:configuration.rabbitmq.annotation.RabbitListener[] 注解上。
+
+TIP: ann:configuration.rabbitmq.annotation.Queue[] 注解支持消费消息的更多选项，包括把消费者声明为独占、是否把被拒绝的消息重新入队，或设置未确认消息上限。

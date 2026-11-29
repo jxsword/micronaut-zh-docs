@@ -1,0 +1,39 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – RabbitMQ Quick Start](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/quickStart.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: b0b535906b54f1208a12302062a160c063c34e8b  translated_at: 2026-11-29 -->
+
+要为现有项目添加 RabbitMQ 支持，首先应将 Micronaut RabbitMQ 配置加入构建配置。例如：
+
+dependency:micronaut-rabbitmq[groupId="io.micronaut.rabbitmq"]
+
+== 用 @RabbitClient 创建 RabbitMQ 生产者
+
+要创建产生消息的 RabbitMQ 客户端，只需定义一个标注了 ann:configuration.rabbitmq.annotation.RabbitClient[] 的接口。
+
+例如，下面是一个简单的 `@RabbitClient` 接口：
+
+snippet::io.micronaut.rabbitmq.docs.quickstart.ProductClient[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> ann:configuration.rabbitmq.annotation.RabbitClient[] 注解用于把该接口指定为客户端
+<2> ann:configuration.rabbitmq.annotation.Binding[] 注解指示消息应路由到哪个绑定或路由键。
+<3> `send` 方法接受单个参数，即消息体。
+
+
+编译期 Micronaut 会生成上述接口的实现。你既可以 link:{apimicronaut}context/ApplicationContext.html[ApplicationContext] 中查找 bean，也可以用 `@Inject` 注入 bean 来获取 `ProductClient` 实例：
+
+snippet::io.micronaut.rabbitmq.docs.quickstart.QuickstartSpec[tags="producer", project-base="docs-examples/example"]
+
+NOTE: 由于 `send` 方法返回 `void`，该方法会发布消息并立即返回，不会等待 broker 的任何确认。
+
+
+== 用 @RabbitListener 创建 RabbitMQ 消费者
+
+要监听 RabbitMQ 消息，可以使用 ann:configuration.rabbitmq.annotation.RabbitListener[] 注解定义消息监听器。
+
+下面的示例将监听上一节 `ProductClient` 发布的消息：
+
+snippet::io.micronaut.rabbitmq.docs.quickstart.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+
+<1> ann:configuration.rabbitmq.annotation.RabbitListener[] 用于把该 bean 指定为消息监听器。
+<2> ann:configuration.rabbitmq.annotation.Queue[] 注解用于指示订阅哪个队列。
+<3> `receive` 方法接受单个参数，即消息体。

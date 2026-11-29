@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Properties](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-consumerProperties)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/consumer/consumerMethods/consumerParameters/consumerProperties.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: ac69ed3969dc55b83b35dd7769f8106d313ebcc4  translated_at: 2026-11-29 -->
+
+传给 link:{apirabbit}client/Channel.html#basicConsume(java.lang.String,boolean,java.lang.String,boolean,boolean,java.util.Map,com.rabbitmq.client.Consumer)[basicConsume] 的参数可以通过 ann:configuration.rabbitmq.annotation.RabbitProperty[] 注解配置。
+
+此外，任何方法参数都可以标注，以绑定消息附带的 link:{apirabbit}client/BasicProperties.html[BasicProperties] 中的属性。
+
+snippet::io.micronaut.rabbitmq.docs.properties.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 该属性作为参数传给 Java 客户端的消费方法。属性也可以定义在类级别，应用于类中所有消费者。注意当 RabbitMQ 期望的类型不是 `String` 时，此处需要指定类型。
+<2> 该参数从 `userId` 属性绑定。
+<3> 绑定的属性名从参数名推断。该参数允许 null 值。
+<4> 如果参数名与某个已定义的属性名匹配，将从该属性绑定。
+
+IMPORTANT: 如果注解或参数名无法匹配到属性名，将抛出异常。如果提供的类型无法从 link:{apirabbit}client/BasicProperties.html[BasicProperties] 中定义的类型转换，将抛出异常。

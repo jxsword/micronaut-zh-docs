@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Publishing Parameters](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-producerParameters)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/producer/producerMethods/producerParameters.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 2f4c6875b06f06bee6c007cfe0441ecb9fe7fbe7  translated_at: 2026-11-29 -->
+
+发布消息时所有选项都可设置。api:configuration.rabbitmq.intercept.RabbitMQIntroductionAdvice[] 使用 link:{apirabbit}client/Channel.html#basicPublish(java.lang.String,java.lang.String,com.rabbitmq.client.AMQP.BasicProperties,byte%5B%5D)[basicPublish] 方法发布消息，全部参数都可以通过注解或方法参数设置。

@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Broker Acknowledgement](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-producerAcknowledge)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/producer/producerMethods/producerAcknowledge.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 1cfced1b45b5f8c9f77182a7892a049f7b07e6cc  translated_at: 2026-11-29 -->
+
+客户端方法支持两种返回类型：`void` 与响应式类型。方法返回 `void` 时，消息会被发布且方法立即返回，无确认。返回类型为响应式类型时，将返回一个可被订阅的「冷」publisher。
+
+由于 publisher 是冷的，在流被订阅之前消息并不会真正发布。
+
+例如：
+
+snippet::io.micronaut.rabbitmq.docs.publisher.acknowledge.ProductClient[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 可以返回 `Publisher`。只要相关依赖就位，任何其他 reactive streams 实现类型也可以返回
+<2> 也可以返回 Java future
+
+NOTE: 不支持 RxJava 1。Publisher 确认将在 IO 线程池上执行。

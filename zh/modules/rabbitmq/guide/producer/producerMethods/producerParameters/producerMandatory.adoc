@@ -1,0 +1,27 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Mandatory Flag](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-producerMandatory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/producer/producerMethods/producerParameters/producerMandatory.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 306366915bda7a813f535ce10ea768a78d06b2ce  translated_at: 2026-11-29 -->
+
+可以通过把 ann:configuration.rabbitmq.annotation.Mandatory[] 注解应用于方法、方法参数或生产者本身，来设置 https://www.rabbitmq.com/amqp-0-9-1-reference.html#basic.publish.mandatory[`mandatory` 标志]。
+
+若每次执行的值都相同，把注解应用于生产者或生产者方法；若值应按每次执行设置，则应用于方法的参数。
+
+snippet::io.micronaut.rabbitmq.docs.parameters.MandatoryProductClient[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 绑定是静态的
+<2> 绑定必须按每次执行设置！
+
+`mandatory` 标志告诉服务器当消息无法路由到队列时如何反应。该标志为 `true` 时，服务器将通过 Return 方法返回不可路由的消息；为 `false` 时，服务器静默丢弃消息（这是默认行为）。
+
+不可路由的消息可以通过向通道添加 `ReturnListener` 来处理。
+
+snippet::io.micronaut.rabbitmq.docs.parameters.MyReturnListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 向通道添加返回监听器
+<2> 在此实现自定义逻辑
+
+[.lang-python]
+****
+Python 类无法继承 `ChannelInitializer` Java 类，因此 Python 示例改为实现 api:configuration.rabbitmq.connect.ChannelPoolInitializer[] 接口。
+****
+
+TIP: 关于该机制的更多细节见 https://www.rabbitmq.com/publishers.html#unroutable[这里]。

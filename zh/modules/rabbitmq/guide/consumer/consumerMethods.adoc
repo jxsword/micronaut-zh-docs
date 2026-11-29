@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Defining @RabbitListener Methods](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-consumerMethods)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/consumer/consumerMethods.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: ffcc5a7196bfdbf57860c30f49898d91a82fbcb0  translated_at: 2026-11-29 -->
+
+所有从 RabbitMQ 消费消息的方法必须满足以下条件：
+
+* 方法必须位于标注了 ann:configuration.rabbitmq.annotation.RabbitListener[] 的类中。
+* 方法必须标注 ann:configuration.rabbitmq.annotation.Queue[]。
+
+NOTE: 要让本指南中设计的全部功能正常工作，你的类编译时必须设置 parameters 标志为 `true`。如果你的应用是用 Micronaut CLI 创建的，那么已经为你配置好了。

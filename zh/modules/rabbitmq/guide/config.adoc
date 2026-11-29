@@ -1,0 +1,58 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Configuring The Connection](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-config)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/config.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 086a39a59da7367349fe4f69de1dfa8a5c99fa07  translated_at: 2026-11-29 -->
+
+link:{apirabbit}client/ConnectionFactory.html[ConnectionFactory] 上的所有属性都可以修改——通过配置或 link:{apimicronaut}context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 均可。
+
+可以从配置文件的字符串值转换的属性可以直接配置。
+
+
+include::{includedir}configurationProperties/io.micronaut.rabbitmq.connect.SingleRabbitConnectionFactoryConfig.adoc[]
+
+include::{includedir}configurationProperties/io.micronaut.rabbitmq.connect.ClusterRabbitConnectionFactoryConfig.adoc[]
+
+NOTE: 不做任何配置时，将使用 link:{apirabbit}client/ConnectionFactory.html[ConnectionFactory] 中的默认值。
+
+要配置 link:{apirabbit}client/impl/CredentialsProvider.html[CredentialsProvider] 之类的项，可以注册一个 bean 创建事件监听器来拦截连接工厂的创建。
+
+snippet::io.micronaut.rabbitmq.docs.config.ConnectionFactoryInterceptor[project-base="docs-examples/example"]
+
+TIP: 也可以通过 `rabbitmq.enabled: false` 完全禁用该集成
+
+== 连接
+
+可以配置到同一服务器的多个连接、到不同服务器的多个连接，或到服务器列表的单个连接。
+
+配置到同一服务器的多个连接，可能是为了让一组或多组消费者在不同的线程池上执行。此外，下面的配置也可以用于以相同的消费者执行器连接不同服务器——只需省略 `consumer-executor` 配置项或提供相同值。
+
+例如：
+[configuration]
+----
+rabbitmq:
+    servers:
+        server-a:
+            host: localhost
+            port: 5672
+            consumer-executor: "a-pool"
+        server-b:
+            host: localhost
+            port: 5672
+            consumer-executor: "b-pool"
+----
+
+当 ann:configuration.rabbitmq.annotation.Queue[] 注解中指定连接为 "server-b" 时，将使用 "b-pool" 执行器服务执行消费者。
+
+IMPORTANT: 使用 `rabbitmq.servers` 配置项时，不会读取 `rabbitmq` 之下的其他选项；例如 `rabbitmq.uri`。
+
+RabbitMQ 还支持故障转移连接策略：在服务器列表中使用第一个连接成功的服务器。要在 Micronaut 中使用该选项，只需提供 `host:port` 地址列表。
+
+[configuration]
+----
+rabbitmq:
+    addresses:
+      - localhost:12345
+      - localhost:12346
+    username: guest
+    password: guest
+----
+
+NOTE: `addresses` 选项也可以与多服务器配置一起使用。

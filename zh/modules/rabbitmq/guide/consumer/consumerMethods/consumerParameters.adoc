@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Consumer Parameters](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-consumerParameters)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/consumer/consumerMethods/consumerParameters.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: ab1a820c1f5dfc64338d2e93f77654daf3cd7efb  translated_at: 2026-11-29 -->
+
+api:configuration.rabbitmq.intercept.RabbitMQConsumerAdvice[] 使用 link:{apirabbit}client/Channel.html#basicConsume(java.lang.String,boolean,java.lang.String,boolean,boolean,java.util.Map,com.rabbitmq.client.Consumer)[basicConsume] 方法消费消息。部分选项可以直接通过注解配置。
+
+IMPORTANT: 要使消费者方法被调用，所有参数都必须可满足。要允许以 null 值执行该方法，参数*必须*声明为可空。若参数无法满足，消息将被拒绝。

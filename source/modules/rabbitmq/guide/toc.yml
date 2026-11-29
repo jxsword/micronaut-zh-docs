@@ -1,0 +1,47 @@
+introduction: Introduction
+whatsNew:  Release History
+cli: Using the Micronaut CLI
+quickStart: RabbitMQ Quick Start
+config: Configuring The Connection
+producer:
+  title: RabbitMQ Producers
+  producerMethods:
+    title: Defining @RabbitClient Methods
+    producerParameters:
+      title: Publishing Parameters
+      producerBinding: Binding (Routing Key)
+      producerMandatory: Mandatory Flag
+      producerProperties: RabbitMQ Properties
+      producerHeaders: Headers
+      producerBody: Message Body
+    producerAcknowledge: Broker Acknowledgement
+consumer:
+  title: RabbitMQ Consumers
+  consumerMethods:
+    title: Defining @RabbitListener Methods
+    consumerParameters:
+      title: Consumer Parameters
+      consumerQueue: Queue
+      consumerProperties: Properties
+      consumerHeaders: Headers
+      consumerTypes: RabbitMQ Types
+      consumerBody: Message Body
+      consumerCustom: Custom Parameter Binding
+    consumerAcknowledge: Acknowledging Messages
+  consumerExceptions: Handling Consumer Exceptions
+  consumerExecutor: Consumer Execution
+  consumerEvents: Consumer Events
+rpc:
+  title: Directly Reply-To (RPC)
+  rpcClientSide: Client Side
+  rpcServerSide: Server Side
+  rpcConfiguration: Configuration
+initialization: Creating Queues/Exchanges
+serdes:
+  title: Message Serialization/Deserialization (SerDes)
+  custom: Custom SerDes
+health: RabbitMQ Health Indicator
+metrics: RabbitMQ Metrics
+rabbitmqGuides: Guides
+breaks: Breaking Changes
+repository: Repository

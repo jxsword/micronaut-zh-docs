@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Defining @RabbitClient Methods](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-producerMethods)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/producer/producerMethods.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 7cd61a7cd015b646e1c2d414d1135c3351dcf02d  translated_at: 2026-11-29 -->
+
+所有向 RabbitMQ 发布消息的方法必须满足以下条件：
+
+* 方法必须位于标注了 ann:configuration.rabbitmq.annotation.RabbitClient[] 的类中。
+* 方法必须包含一个代表消息体的参数。
+
+IMPORTANT: 如果找不到消息体参数，将抛出异常。
+
+NOTE: 要让本指南中设计的全部功能正常工作，你的类编译时必须设置 parameters 标志为 `true`。如果你的应用是用 Micronaut CLI 创建的，那么已经为你配置好了。
+
+IMPORTANT: 若发布方法未返回响应式类型，该操作是阻塞的。

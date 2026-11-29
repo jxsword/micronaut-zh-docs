@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – RabbitMQ Producers](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-producer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/producer.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: fb9cd17c6d785f2efde76be86887eb6d06f994b5  translated_at: 2026-11-29 -->
+
+快速开始中的示例展示了用 ann:configuration.rabbitmq.annotation.RabbitClient[] 注解自动实现接口的简单定义。
+
+不过，驱动 `@RabbitClient` 的实现（由 api:configuration.rabbitmq.intercept.RabbitMQIntroductionAdvice[] 类定义）非常灵活，为定义 RabbitMQ 生产者提供了一系列选项。
+
+== 交换机
+
+发布消息的目标交换机可以通过 ann:configuration.rabbitmq.annotation.RabbitClient[] 注解提供。本例中，客户端向名为 `animals` 的自定义头交换机发布消息。
+
+snippet::io.micronaut.rabbitmq.docs.exchange.AnimalClient[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 交换机名称通过 `@RabbitClient` 注解提供。
+<2> 头值用于把消息路由到队列。
+<3> 创建了一个辅助方法来自动提供头值。
+
+[.lang-python]
+****
+Python 没有方法重载，因此 Python 示例的辅助方法名为 `send_animal`。带方法体的方法不会由 `@RabbitClient` 实现，而是按声明直接调用。
+****
+
+IMPORTANT: 交换机必须已存在，你才能向它发布消息。

@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Introduction](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/introduction.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 15d12c91ccb2f069690a22b037347979849f7359  translated_at: 2026-11-29 -->
+
+本项目包含 Micronaut 与 RabbitMQ 之间的集成。实际的发布与消费使用标准 link:https://www.rabbitmq.com/java-client.html[Java Client] 完成。

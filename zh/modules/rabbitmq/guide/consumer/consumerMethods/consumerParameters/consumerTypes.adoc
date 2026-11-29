@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – RabbitMQ Types](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-consumerTypes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/consumer/consumerMethods/consumerParameters/consumerTypes.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 31a20c792c8b4637877a7456ed515633a2f24d43  translated_at: 2026-11-29 -->
+
+参数也可以按类型绑定。默认支持几种类型，每种类型都有一个对应的 api:configuration.rabbitmq.bind.RabbitTypeArgumentBinder[]。参数绑定器在 <<consumerCustom, 自定义参数绑定>> 一节中详细介绍。
+
+只有两种类型支持获取消息相关信息：link:{apirabbit}client/Envelope.html[Envelope] 与 link:{apirabbit}client/BasicProperties.html[BasicProperties]。
+
+snippet::io.micronaut.rabbitmq.docs.consumer.types.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 该参数从 link:{apirabbit}client/Envelope.html[Envelope] 绑定
+<2> 该参数从 link:{apirabbit}client/BasicProperties.html[BasicProperties] 绑定
