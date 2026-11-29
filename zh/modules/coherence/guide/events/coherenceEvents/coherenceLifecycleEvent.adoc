@@ -1,0 +1,62 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Coherence Lifecycle Events](https://docs.micronaut.io/5.2.x/coherence/#coherence-coherenceLifecycleEvent)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/coherenceEvents/coherenceLifecycleEvent.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: bb3304176a3bbac961e3505357e7a5380cb0302d  translated_at: 2026-11-29 -->
+
+link:{coherenceApi}com/tangosol/net/events/CoherenceLifecycleEvent.html[CoherenceLifecycleEvents] 用于指示 link:{coherenceApi}com/tangosol/net/Coherence.html[Coherence] 实例的生命周期。
+
+要订阅 `CoherenceLifecycleEvent`，只需创建一个带有标注 link:{api}/io/micronaut/coherence/annotation/CoherenceEventListener.html[@CoherenceEventListener] 监听器方法的 Micronaut bean。
+该方法应只有一个类型为 `CoherenceLifecycleEvent` 的参数。
+
+`CoherenceLifecycleEvent` 由 `Coherence` 实例发出，只会在同一 JVM 内被接收——该 JVM 可以是集群成员或客户端。
+
+例如，下面的 `onEvent` 方法将接收当前应用中所有 `Coherence` 实例的生命周期事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(CoherenceLifecycleEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收特定 CoherenceLifecycleEvent 类型
+
+`CoherenceLifecycleEvent` 有四种不同类型。
+通过把对应注解加到方法参数上，方法将只接收指定的事件。
+
+* Starting - `Coherence` 实例即将启动，使用 link:{api}/io/micronaut/coherence/annotation/Starting.html[@Starting] 注解
+* Started - `Coherence` 实例已启动，使用 link:{api}/io/micronaut/coherence/annotation/Started.html[@Started] 注解
+* Stopping - `Coherence` 实例即将停止，使用 link:{api}/io/micronaut/coherence/annotation/Stopping.html[@Stopping] 注解
+* Stopped - `Coherence` 实例已停止，使用 link:{api}/io/micronaut/coherence/annotation/Stopped.html[@Stopped] 注解
+
+例如，下面的方法将只接收 `Started` 与 `Stopped` 事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@Started @Stopped CoherenceLifecycleEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收特定 Coherence 实例的 CoherenceLifecycleEvents
+
+应用中的每个 `Coherence` 实例都有唯一名称。通过使用 link:{api}/io/micronaut/coherence/annotation/Name.html[@Name] 注解，可以标注观察者方法只接收与特定 `Coherence` 实例关联的事件。
+
+例如，下面的方法将只接收名为 `customers` 的 `Coherence` 实例的事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@Name("customers") CoherenceLifecycleEvent event) {
+    // ToDo: process the event
+}
+----
+
+本例中的方法将接收默认 `Coherence` 实例的事件：
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@Name(Coherence.DEFAULT_NAME) CoherenceLifecycleEvent event) {
+    // ToDo: process the event
+}
+----

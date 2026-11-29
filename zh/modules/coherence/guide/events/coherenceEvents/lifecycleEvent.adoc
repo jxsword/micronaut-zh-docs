@@ -1,0 +1,38 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – ConfigurableCacheFactory Lifecycle Events](https://docs.micronaut.io/5.2.x/coherence/#coherence-lifecycleEvent)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/coherenceEvents/lifecycleEvent.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: f96e38ed4ef7fcd93a07235d2366159ff007b0ae  translated_at: 2026-11-29 -->
+
+link:{coherenceApi}com/tangosol/net/events/application/LifecycleEvent.html[LifecycleEvent] 用于指示 link:{coherenceApi}com/tangosol/net/ConfigurableCacheFactory.html[ConfigurableCacheFactory] 实例的生命周期。
+
+要订阅 `LifecycleEvent`，只需创建一个带有标注 link:{api}/io/micronaut/coherence/annotation/CoherenceEventListener.html[@CoherenceEventListener] 监听器方法的 Micronaut bean。
+该方法应只有一个类型为 `LifecycleEvent` 的参数。
+
+`LifecycleEvent` 由 `ConfigurableCacheFactory` 实例发出，只会在同一 JVM 内被接收——该 JVM 可以是集群成员或客户端。
+
+例如，下面的 `onEvent` 方法将接收当前应用中所有 `ConfigurableCacheFactory` 实例的生命周期事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(LifecycleEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收特定 LifecycleEvent 类型
+
+`LifecycleEvent` 有四种不同类型。
+通过把对应注解加到方法参数上，方法将只接收指定的事件。
+
+* Activating - `ConfigurableCacheFactory` 实例即将激活，使用 link:{api}/io/micronaut/coherence/annotation/Activating.html[@Activating] 注解
+* Activated - `ConfigurableCacheFactory` 实例已激活，使用 link:{api}/io/micronaut/coherence/annotation/Activated.html[@Activated] 注解
+* Disposing - `ConfigurableCacheFactory` 实例即将销毁，使用 link:{api}/io/micronaut/coherence/annotation/Disposing.html[@Disposing] 注解
+
+例如，下面的方法将只接收 `Activated` 与 `Disposing` 事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@Activated @Disposing LifecycleEvent event) {
+    // ToDo: process the event
+}
+----

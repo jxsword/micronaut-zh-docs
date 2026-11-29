@@ -1,0 +1,28 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Filtering Events](https://docs.micronaut.io/5.2.x/coherence/#coherence-filteringEvents)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/mapEvents/filteringEvents.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: f9375b76538806fc717f070a732192b35cac71ef  translated_at: 2026-11-29 -->
+
+观察者方法收到的 `MapEvents` 还可以通过应用过滤器进一步限定。
+过滤器通过在方法上标注 <<filterBinding,过滤器绑定>> 注解来应用，该注解是指向工厂的链接，工厂会创建特定的 link:{coherenceApi}com/tangosol/util/Filter.html[Filter] 实例。
+以这种方式应用的事件过滤器在服务端执行，事件根本不会从服务端发出，这让客户端接收事件更高效。
+
+Micronaut Coherence 框架自带一些内置实现，例如
+link:{api}/io/micronaut/coherence/annotation/AlwaysFilter.html[@AlwaysFilter]
+与 link:{api}/io/micronaut/coherence/annotation/WhereFilter.html[@WhereFilter]，
+并且按应用需要实现其他绑定注解也很简单
+（更多细节参见 <<filterBinding,过滤器绑定注解>> 一节）。
+
+例如，假设存在一个名为 `people` 的 map，键类型为 `String`、值类型为 `People`，而某个观察者方法需要接收 `age` 属性大于等于 `18` 的所有值的事件。
+可以编写自定义过滤器绑定注解来创建所需的 `Filter`，但由于条件非常简单，本例使用内置的 `@WhereFilter` 过滤器绑定注解，where 子句为 `age >= 18`。
+
+[source,java]
+----
+@WhereFilter("age >= 18")     // <1>
+@CoherenceEventListener
+@MapName("people")
+public void onAdult(MapEvent<String, Person> people) {
+    // ToDo: process event...
+}
+----
+<1> `@WhereFilter` 注解应用于方法。
+
+上面的 `onAdult` 方法将接收 `people` map 发出的所有事件，但只针对条目值的 `age` 属性大于 `>= 18` 的条目。

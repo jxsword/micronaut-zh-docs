@@ -1,0 +1,47 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Transforming Events](https://docs.micronaut.io/5.2.x/coherence/#coherence-transformingEvents)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/mapEvents/transformingEvents.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: c2f4bdc5558c0462cc138800c770e3f4b9e45fa8  translated_at: 2026-11-29 -->
+
+在某些用例中，`MapEvent` 观察者方法不需要完整的 map 或缓存值即可处理——它可能只需要值的一个或少数几个属性，也可能需要某个计算值。这可以用事件转换器来转换观察者方法将接收的值。转换在事件发到方法之前在服务端完成。当缓存值很大而客户端只需要其中一小部分时，由于只有所需值会经网络发给客户端，这可以提高客户端效率。
+
+在 Coherence Micronaut 框架中，事件值使用 link:{coherenceApi}com/tangosol/util/ValueExtractor.html[ValueExtractor] 转换。`ValueExtractor` 是一个简单接口，接收一个值并将其转换为另一个值。`ValueExtractor` 应用于事件值；事件同时包含新旧值，提取器会按情况应用于两者。`Insert` 事件只有新值，`Update` 事件同时有新旧值，`Delete` 事件只有旧值。提取器不应用于事件键。
+
+`MapEvent` 观察者方法使用的 `ValueExtractor` 通过在方法上标注 <<valueExtractorBinding,提取器绑定注解>> 来指定。提取器绑定是一个自身标注了元注解 link:{api}/io/micronaut/coherence/annotation/ExtractorBinding.html[@ExtractorBinding] 的注解。
+提取器绑定注解是指向对应 link:{api}/io/micronaut/coherence/ExtractorFactory.html[ExtractorFactory] 的链接，工厂会构建 `ValueExtractor` 实例。
+
+例如，假设存在一个名为 `orders` 的 `NamedMap`，键类型为 `String`、值类型为 `Order`；`Order` 类有一个类型为 `String` 的 `customerId` 属性。某个 `MapEvent` 观察者方法只关心订单的 `customerId`，因此可以使用内置提取器绑定注解 link:{api}/io/micronaut/coherence/annotation/PropertyExtractor.html[@PropertyExtractor] 只从事件中提取 `customerId`：
+
+[source,java]
+----
+@CoherenceEventListener
+@PropertyExtractor("customerId")                        // <1>
+public void onOrder(@MapName("orders")                  // <2>
+                    MapEvent<String, String> event) {   // <3>
+    // ToDo: process event...
+}
+----
+<1> 方法标注了 `@PropertyExtractor`，表示应使用只提取 `customerId` 属性的 `ValueExtractor` 来转换事件。
+<2> 接收事件的 map 名称设为 `orders`。
+<3> 注意 `MapEvent` 参数的泛型现在是 `MapEvent<String, String>` 而非 `MapEvent<String, Order>`，因为事件值已从 `Order` 转换为 `String` 类型的 `customerId`。
+
+可以为一个方法应用多个过滤器绑定注解。此时各提取器会组合成一个 Coherence {coherenceApi}com/tangosol/util/extractor/ChainedExtractor.html[ChainedExtractor]，它以 `java.util.List` 的形式返回提取出的值。
+
+扩展开头的示例：如果 `Order` 类还有一个类型为 `Long` 的 `orderId` 属性，而一个只关心 `Insert` 事件的观察者方法同时需要 `customerId` 与 `orderId`，则该方法可以标注两个 `@PropertyExtractor` 注解：
+
+[source,java]
+----
+@CoherenceEventListener
+@PropertyExtractor("customerId")                     // <1>
+@PropertyExtractor("orderId")
+public void onOrder(@Inserted                        // <2>
+                    @MapName("orders")
+                    MapEvent<String, List<Object>> event) {  // <3>
+    List list = event.getNewValue();
+    String customerId = (String) list.get(0);        // <4>
+    Long orderId = (Long) list.get(1);
+    // ...
+}
+----
+<1> 方法标注了两个 `@PropertyExtractor` 注解：一个提取 `customerId`，一个提取 `orderId`。
+<2> 方法参数标注了 `@Inserted`，使方法只接收 `Insert` 事件。
+<3> `MapEvent` 参数的键类型为 `String`、值类型为 `List<Object>`，因为多个提取器的值会以 `List` 返回。列表的泛型值不能用比 `Object` 更窄的类型，因为它同时包含 `String` 与 `Long`。
+<4> 提取出的值可以从列表中获得，其顺序与注解应用于方法的顺序一致。

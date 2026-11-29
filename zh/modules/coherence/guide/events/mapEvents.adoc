@@ -1,0 +1,173 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – MapEvent Listeners](https://docs.micronaut.io/5.2.x/coherence/#coherence-mapEvents)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/mapEvents.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 34a262d579f2f4f356ed73bf247d4663cdd20662  translated_at: 2026-11-29 -->
+
+监听 Coherence 中的数据变化是应用中的常见用例。
+通常这需要实现 link:{coherenceApi}com/tangosol/util/MapListener.html[MapListener]
+并把监听器加到 `NamedMap` 或 `NamedCache` 上。使用 Coherence Micronaut 简单得多：只需提供带有适当标注观察者方法的 Micronaut bean 来接收事件即可。
+
+=== MapEvent 观察者方法
+
+link:{coherenceApi}com/tangosol/util/MapEvent.html[MapEvent] 观察者方法是 Micronaut bean 上标注了 link:{api}/io/micronaut/coherence/annotation/CoherenceEventListener.html[@CoherenceEventListener] 的方法。该方法返回类型为 `void`，接受一个类型为 `MapEvent` 的方法参数，其泛型通常为底层 map/缓存 的键与值类型。
+
+例如，假设存在一个名为 `people` 的 map/缓存，键类型为 `String`、值类型为 `Person`，而应用希望在每次有新 `Person` 插入该 map 时执行某些逻辑：
+
+[source,java]
+----
+import com.tangosol.util.MapEvent;
+import io.micronaut.coherence.annotation.*;
+
+@Controller                                                    // <1>
+public class PersonController {
+
+    @CoherenceEventListener                                    // <2>
+    public void onNewPerson(@MapName("people")                 // <3>
+                            @Inserted                          // <4>
+                            MapEvent<String, Person> event) {
+        // ToDo: process the event
+    }
+}
+----
+<1> `PersonController` 是一个普通的 Micronaut bean，本例中是一个 `Controller`。
+<2> `onNewPerson` 方法标注了 `@CoherenceEventListener`，使其成为 Coherence 事件监听器。
+<3> `@MapName("people")` 注解指定接收事件的 map 名称，本例中为 `people`。
+<4> `@Inserted` 注解规定只把 `Inserted` 事件发给该方法。
+
+上面的示例非常简单，还有许多其他注解可以控制从哪里接收什么事件。
+
+=== 指定 Map/Cache 名称
+
+默认情况下，`MapEvent` 观察者方法会接收所有 map/缓存的事件。
+但实际上这并非常见用例，观察者方法通常针对特定缓存。
+
+Coherence Micronaut API 提供两个指定 map 名称的注解 link:{api}/io/micronaut/coherence/annotation/MapName.html[@MapName] 与指定缓存名称的注解 link:{api}/io/micronaut/coherence/annotation/CacheName.html[@CacheName]。
+两个注解都接受一个 `String` 值，即应从中接收事件的 map 或缓存名称。
+
+例如，
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(MapEvent<String, String> event) {
+    // ToDo: process the event
+}
+----
+上述方法接收 _所有_ 缓存的事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@MapName("foo")  // <1>
+                    MapEvent<String, String> event) {
+    // ToDo: process the event
+}
+----
+<1> 上述方法接收名为 `foo` 的 map 的事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@CacheName("foo")  // <1>
+                    MapEvent<String, String> event) {
+    // ToDo: process the event
+}
+----
+<1> 上述方法接收名为 `bar` 的缓存的事件。
+
+
+=== 指定缓存服务名称
+
+除了把接收到的事件限定到特定 map 或缓存名之外，事件还可以限定为只来自特定缓存服务。在 Coherence 中，所有缓存都由一个缓存服务持有，缓存服务有唯一的名称。
+默认情况下，`MapEvent` 观察者方法会接收所有服务上匹配缓存名的事件。
+如果应用的 Coherence 配置有多个服务，可以使用 link:{api}/io/micronaut/coherence/annotation/ServiceName.html[@ServiceName] 注解把事件限定到特定服务。
+
+例如，
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@MapName("foo")  // <1>
+                    MapEvent<String, String> event) {
+    // ToDo: process the event
+}
+----
+<1> 上述方法接收 _所有_ 缓存服务上名为 `foo` 的 map 的事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@MapName("foo")
+                    @ServiceName("Storage")  // <1>
+                    MapEvent<String, String> event) {
+    // ToDo: process the event
+}
+----
+<1> 上述方法接收名为 `foo`、由名为 `Storage` 的缓存服务持有的缓存的事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@ServiceName("Storage")  // <1>
+                    MapEvent<String, String> event) {
+    // ToDo: process the event
+}
+----
+<1> 上述方法接收名为 `Storage` 的缓存服务持有的 _所有_ 缓存的事件，因为没有 `@MapName` 或 `@CacheName` 注解。
+
+
+=== 指定所属 Session 名称
+
+在使用多个 `Sessions` 的应用中，可能出现多个会话拥有同名 map 的情况，此时观察者方法需要把接收到的事件限定到特定会话。
+可以使用 link:{api}/io/micronaut/coherence/annotation/SessionName.html[@SessionName] 注解把事件限定到特定会话中的 `maps` 和/或 `caches`。
+
+例如，
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@MapName("orders")  // <1>
+                    MapEvent<String, String> event) {
+    // ToDo: process the event
+}
+----
+<1> 上述方法接收 _所有_ 会话中名为 `orders` 的 map 的事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@MapName("orders")
+                    @SessionName("Customer")  // <1>
+                    MapEvent<String, Order> event) {
+    // ToDo: process the event
+}
+----
+<1> 上述方法接收名为 `orders`、由名为 `Customer` 的 `Session` 持有的 map 的事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@SessionName("Customer")  // <1>
+                    MapEvent<String, Order> event) {
+    // ToDo: process the event
+}
+----
+<1> 上述方法接收名为 `Customer` 的 `Session` 持有的 _所有_ 缓存的事件，因为没有 `@MapName` 或 `@CacheName` 注解。
+
+在多会话应用中，事件可以按会话路由，例如：
+[source,java]
+----
+@CoherenceEventListener
+public void onCustomerOrders(@SessionName("Customer")  // <1>
+                             @MapName("orders")
+                             MapEvent<String, Order> event) {
+    // ToDo: process the event
+}
+
+@CoherenceEventListener
+public void onCatalogOrders(@SessionName("Catalog")   // <2>
+                            @MapName("orders")
+                            MapEvent<String, Order> event) {
+    // ToDo: process the event
+}
+----
+<1> `onCustomerOrders` 将接收名为 `orders`、由名为 `Customer` 的 `Session` 持有的 map 的事件。
+<2> `onCatalogOrders` 将接收名为 `orders`、由名为 `Catalog` 的 `Session` 持有的 map 的事件。

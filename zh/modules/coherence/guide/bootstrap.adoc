@@ -1,6 +1,7 @@
 > 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Bootstrapping Coherence](https://docs.micronaut.io/5.2.x/coherence/#coherence-bootstrap)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/coherence/guide/bootstrap.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 9cd6333db3073191ee5f85111a3ae0ab1cba1c15  translated_at: 2026-11-29 -->
 
+[[bootstrap]]
 Coherence Micronaut 框架的默认行为是使用 Coherence CE `20.12` 引入的 Coherence 引导 API 来配置与创建 Coherence 实例。
 这意味着 Micronaut 应用中的 Coherence 资源通常由一个 Coherence `Session` 持有。
 

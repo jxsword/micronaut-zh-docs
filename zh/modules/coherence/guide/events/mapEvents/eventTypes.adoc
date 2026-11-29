@@ -1,0 +1,45 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Receive Specific Event Types](https://docs.micronaut.io/5.2.x/coherence/#coherence-eventTypes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/mapEvents/eventTypes.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 4e129075e2cdcaf91789ef42eaa11341932db7ad  translated_at: 2026-11-29 -->
+
+`MapEvent` 观察者方法可以接收三种类型的事件：`Insert`、`Update` 与 `Delete`。
+默认情况下，观察者方法会接收其适用的 map（或多个 map）的所有事件。
+这可以通过以下注解控制：
+
+* link:{api}/io/micronaut/coherence/annotation/Inserted.html[@Inserted] - 接收 `Insert` 事件。
+* link:{api}/io/micronaut/coherence/annotation/Updated.html[@Updated] - 接收 `Update` 事件。
+* link:{api}/io/micronaut/coherence/annotation/Deleted.html[@Deleted] - 接收 `Delete` 事件。
+
+上述注解可以使用零个或多个，用于标注观察者方法的 `MapEvent` 参数。
+
+例如，
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@MapName("test")
+                    @Inserted        // <1>
+                    MapEvent<String, String> event) {
+    // ToDo: process the event
+}
+----
+<1> 只接收 map `test` 的 `Insert` 事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@MapName("test")
+                    @Inserted @Deleted       // <1>
+                    MapEvent<String, String> event) {
+    // ToDo: process the event
+}
+----
+<1> 只接收 map `test` 的 `Insert` 与 `Delete` 事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@MapName("test") MapEvent<String, String> event) {
+    // ToDo: process the event
+}
+----
+接收 map `test` 的所有事件。

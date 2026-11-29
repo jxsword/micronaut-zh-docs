@@ -1,0 +1,62 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Session Lifecycle Events](https://docs.micronaut.io/5.2.x/coherence/#coherence-sessionLifecycleEvent)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/coherenceEvents/sessionLifecycleEvent.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 92d779d94a150524fc71269ea426fcce4ce8c7c2  translated_at: 2026-11-29 -->
+
+link:{coherenceApi}com/tangosol/net/events/SessionLifecycleEvent.html[SessionLifecycleEvents] 用于指示 link:{coherenceApi}com/tangosol/net/Session.html[Session] 实例的生命周期事件。
+
+要订阅 `SessionLifecycleEvent`，只需创建一个带有标注 link:{api}/io/micronaut/coherence/annotation/CoherenceEventListener.html[@CoherenceEventListener] 监听器方法的 Micronaut bean。
+该方法应只有一个类型为 `SessionLifecycleEvent` 的参数。
+
+`SessionLifecycleEvent` 由 `Session` 实例发出，只会在同一 JVM 内被接收——该 JVM 可以是集群成员或客户端。
+
+例如，下面的 `onEvent` 方法将接收当前应用中所有 `Session` 实例的生命周期事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(SessionLifecycleEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收特定 SessionLifecycleEvent 类型
+
+`SessionLifecycleEvent` 有四种不同类型。
+通过把对应注解加到方法参数上，方法将只接收指定的事件。
+
+* Starting - `Coherence` 实例即将启动，使用 link:{api}/io/micronaut/coherence/annotation/Starting.html[@Starting] 注解
+* Started - `Coherence` 实例已启动，使用 link:{api}/io/micronaut/coherence/annotation/Started.html[@Started] 注解
+* Stopping - `Coherence` 实例即将停止，使用 link:{api}/io/micronaut/coherence/annotation/Stopping.html[@Stopping] 注解
+* Stopped - `Coherence` 实例已停止，使用 link:{api}/io/micronaut/coherence/annotation/Stopped.html[@Stopped] 注解
+
+例如，下面的方法将只接收 `Started` 与 `Stopped` 事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@Started @Stopped SessionLifecycleEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收特定 Session 实例的 SessionLifecycleEvents
+
+应用中的每个 `Session` 实例都有名称。通过使用 link:{api}/io/micronaut/coherence/annotation/Name.html[@Name] 注解，可以标注观察者方法只接收与特定 `Session` 实例关联的事件。
+
+例如，下面的方法将只接收名为 `customers` 的 `Session` 实例的事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@Name("customers") SessionLifecycleEvent event) {
+    // ToDo: process the event
+}
+----
+
+本例中的方法将接收默认 `Coherence` 实例的事件：
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@Name(Coherence.DEFAULT_NAME) SessionLifecycleEvent event) {
+    // ToDo: process the event
+}
+----

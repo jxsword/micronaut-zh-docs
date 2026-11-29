@@ -1,0 +1,60 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Injecting a Session](https://docs.micronaut.io/5.2.x/coherence/#coherence-injectSession)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/injection/injectSession.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: bfb6ba53a23b177c7c1affccaf853b4998205a8a  translated_at: 2026-11-29 -->
+
+有时可能无法直接注入 Coherence 资源（例如 `NamedMap` 或 `NamedCache`），因为
+待注入资源的名称直到运行期才可知。此时合理的做法是注入
+{coherenceApi}com/tangosol/net/Session.html[Session] 实例，再用它获取其他资源。
+
+注入 `Session` 的最简方式是直接标注字段、方法参数或其他注入点。
+
+[source,java]
+----
+@Controller
+public class MyBean {
+    @Inject
+    private Session session;
+----
+
+或注入构造器：
+[source,java]
+----
+@Controller
+public class MyBean {
+    @Inject
+    public MyBean(Session session) {
+        // ToDo...
+    }
+}
+----
+
+上面两个示例都会把默认 `Session` 实例注入注入点。
+
+== 指定 Session 名称
+
+对只使用单个 `Session` 的多数应用而言，上面的简单示例已满足需求。
+不过有些应用会使用多个具名 `Session` 实例，此时需要指定 `Session` 名称。
+做法是在注入点上添加 link:{api}/io/micronaut/coherence/annotation/Name.html[@Name] 注解。
+
+[source,java]
+----
+@Controller
+public class MyBean {
+    @Inject
+    @Name("Catalog")
+    private Session session;
+----
+
+或注入构造器：
+[source,java]
+----
+@Controller
+public class MyBean {
+    @Inject
+    public MyBean(@Name("Catalog") Session session) {
+        // ToDo...
+    }
+}
+----
+
+上面两个示例注入的 `Session` 将是 `Catalog` 会话。
+该具名 `Session` 必须在 <<bootstrap,引导启动 Coherence>> 时已经配置过。

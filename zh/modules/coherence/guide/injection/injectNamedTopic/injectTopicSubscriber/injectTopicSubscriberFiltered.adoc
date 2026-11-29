@@ -1,0 +1,38 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Filtering Topic Messages](https://docs.micronaut.io/5.2.x/coherence/#coherence-injectTopicSubscriberFiltered)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/injection/injectNamedTopic/injectTopicSubscriber/injectTopicSubscriberFiltered.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 48a07ff26a4d35945c2ad52ff10169981c141695  translated_at: 2026-11-29 -->
+
+`Subscriber` 可以使用 link:{coherenceApi}/com/tangosol/util/Filter.html[Filter] 过滤从 `NamedTopic` 接收的消息。
+消息过滤在服务端进行，因此对应用只关心消息子集的场景，这比把全部消息都拉回客户端处理更高效。
+
+`Subscriber` 的过滤器通过特殊的过滤器绑定注解指定。
+这类注解自身标注了元注解
+link:{api}/io/micronaut/coherence/annotation/FilterBinding.html[@FilterBinding]。
+Micronaut Coherence 框架自带一些内置实现，例如
+link:{api}/io/micronaut/coherence/annotation/AlwaysFilter.html[@AlwaysFilter]
+与 link:{api}/io/micronaut/coherence/annotation/WhereFilter.html[@WhereFilter]，
+并且按应用需要实现其他绑定注解也很简单
+（更多细节参见 <<filterBinding,过滤器绑定注解>> 一节）。
+
+例如，下面两个代码片段都注入订阅 `orders` 主题的 `Subscriber`，
+但只接收 `productId` 属性为 `AB1234` 的 `Order` 消息。
+这里使用 `@WhereFilter` 过滤器绑定注解来指定 `Filter`，因为 `@WhereFilter` 接收 Coherence
+CohQL where 子句并将其转换为 `Filter`。
+
+[source,java]
+----
+@Inject
+@Name("orders")
+@WhereFilter("productId = 'AB1234'")
+private Subscriber<Order> orders;
+----
+
+[source,java]
+----
+@Controller
+public class OrderController {
+    @Inject
+    public OrderController(@Name("orders") @WhereFilter("productId = 'AB1234'") Subscriber<Order> topic) {
+        // ToDo:
+    }
+}
+----

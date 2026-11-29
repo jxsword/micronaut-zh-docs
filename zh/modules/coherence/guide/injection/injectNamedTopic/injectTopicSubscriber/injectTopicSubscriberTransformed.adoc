@@ -1,0 +1,40 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Transforming Topic Messages](https://docs.micronaut.io/5.2.x/coherence/#coherence-injectTopicSubscriberTransformed)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/injection/injectNamedTopic/injectTopicSubscriber/injectTopicSubscriberTransformed.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 17014e2220d882e5d958aea5e68e4d4e3bc4a876  translated_at: 2026-11-29 -->
+
+`Subscriber` 可以配置为使用 link:{coherenceApi}/com/tangosol/util/ValueExtractor.html[ValueExtractor] 只接收 `NamedTopic` 消息的一部分。
+消息转换发生在服务端，因此在 `Subscriber` 只需要消息一部分的场景下，在服务端提取所需部分远比把完整载荷拉回客户端高效。
+
+`Subscriber` 的 ValueExtractor 通过特殊的提取器绑定注解指定。
+这类注解自身标注了元注解
+link:{api}/io/micronaut/coherence/annotation/ExtractorBinding.html[@ExtractorBinding]。
+Micronaut Coherence 框架自带一些内置实现，例如
+link:{api}/io/micronaut/coherence/annotation/PropertyExtractor.html[@PropertyExtractor]
+与 link:{api}/io/micronaut/coherence/annotation/PofExtractor.html[@PofExtractor]，
+并且按应用需要实现其他绑定注解也很简单
+（更多细节参见 <<valueExtractorBinding,提取器绑定注解>> 一节）。
+
+例如，假设存在一个名为 `orders` 的主题，其载荷为 `Order` 实例。
+如果某个 `Subscriber` 需要订阅 `orders` 主题，但只需接收 `productId` 值，
+则可以使用 `@PropertyExtractor` 注解。`@PropertyExtractor` 指定要提取的属性名。
+
+下面两个代码片段都注入只接收来自 `orders` 主题的 `Orders` 对象 `productId` 属性的 `Subscriber`。
+
+[source,java]
+----
+@Inject
+@Name("orders")
+@PropertyExtractor("productId")
+private Subscriber<Order> orders;
+----
+
+[source,java]
+----
+@Controller
+public class OrderController {
+    @Inject
+    public OrderController(@Name("orders") @PropertyExtractor("productId")
+                           Subscriber<Order> topic) {
+        // ToDo:
+    }
+}
+----

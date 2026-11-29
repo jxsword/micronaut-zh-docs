@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Events](https://docs.micronaut.io/5.2.x/coherence/#coherence-events)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 32dc7debd3f79b213a6594298e301816be2f61af  translated_at: 2026-11-29 -->
+
+事件驱动模式是构建可扩展应用与微服务的常见方式。
+Coherence 会产生大量事件，应用可以用它们响应 Coherence 中的数据变化与其他动作。
+
+Coherence 有两类事件：link:{coherenceApi}com/tangosol/util/MapEvent.html[MapEvents]——传统 Coherence 应用通过 link:{coherenceApi}com/tangosol/util/MapListener.html[MapListener] 订阅；以及多种不同类型的 link:{coherenceApi}com/tangosol/net/events/Event.html[Event]——传统 Coherence 应用通过 link:{coherenceApi}com/tangosol/net/events/EventInterceptor.html[EventInterceptor] 订阅。
+
+Micronaut 使用标注了
+link:{api}/io/micronaut/coherence/annotation/CoherenceEventListener.html[@CoherenceEventListener] 的观察者方法，让订阅这两类事件变得简单得多。
+
+例如，
+[source,java]
+----
+@CoherenceEventListener
+void onEvent(CoherenceLifecycleEvent event) {
+    // ToDo: process event...
+}
+----
+
+上述方法接收应用生命周期内发出的所有 `CoherenceLifecycleEvent` 类型事件。
+
+实际接收到的事件可以通过标注方法或参数进一步控制。

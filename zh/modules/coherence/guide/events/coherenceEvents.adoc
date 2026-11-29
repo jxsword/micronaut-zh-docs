@@ -1,0 +1,27 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Coherence Event Interceptors](https://docs.micronaut.io/5.2.x/coherence/#coherence-coherenceEvents)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/coherenceEvents.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: ffca3cff99e3d23f3f941a91e6180727c6b2ab9f  translated_at: 2026-11-29 -->
+
+Coherence 会响应各种服务端与客户端动作产生大量事件。例如 Coherence 自身、map 与缓存的生命周期事件，map 与缓存中数据变化时的条目（Entry）事件，分区生命周期与分布的分区事件，在 map 或缓存上调用 EntryProcessor 时的 EntryProcessor 事件等。
+在独立 Coherence 应用中，这些事件通过注册了 link:{coherenceApi}com/tangosol/net/events/EventInterceptor.html[EventInterceptor] 实现来监听特定事件类型来订阅。
+
+Coherence Micronaut API 用与 Micronaut 事件相同的方式——标注事件观察者方法——让订阅这些事件简单得多。
+Coherence 事件观察者方法是标注了 link:{api}/io/micronaut/coherence/annotation/CoherenceEventListener.html[@CoherenceEventListener]、返回类型为 `void` 且只有一个待接收事件类型参数的方法。
+实际接收到的事件可以通过在方法或事件参数上应用其他注解进一步控制。
+应用的注解取决于事件类型。
+
+=== 事件类型
+
+可观察的事件类型如下：
+
+* link:{coherenceApi}com/tangosol/net/events/CoherenceLifecycleEvent.html[CoherenceLifecycleEvent] - link:{coherenceApi}com/tangosol/net/Coherence.html[Coherence] 实例的生命周期事件
+* link:{coherenceApi}com/tangosol/net/events/SessionLifecycleEvent.html[SessionLifecycleEvent] - link:{coherenceApi}com/tangosol/net/Session.html[Session] 实例的生命周期事件
+* link:{coherenceApi}com/tangosol/net/events/application/LifecycleEvent.html[LifecycleEvent] - link:{coherenceApi}com/tangosol/net/ConfigurableCacheFactory.html[ConfigurableCacheFactory] 实例的生命周期事件
+* link:{coherenceApi}com/tangosol/net/events/partition/cache/CacheLifecycleEvent.html[CacheLifecycleEvent] - link:{coherenceApi}com/tangosol/net/NamedMap.html[NamedMap] 与 link:{coherenceApi}com/tangosol/net/NamedCache.html[NamedCache] 实例的生命周期事件
+* link:{coherenceApi}com/tangosol/net/events/partition/cache/EntryEvent.html[EntryEvent] - link:{coherenceApi}com/tangosol/net/NamedMap.html[NamedMap] 或 link:{coherenceApi}com/tangosol/net/NamedCache.html[NamedCache] 中条目变更产生的事件
+* link:{coherenceApi}com/tangosol/net/events/partition/cache/EntryProcessorEvent.html[EntryProcessorEvent] - 在 link:{coherenceApi}com/tangosol/net/NamedMap.html[NamedMap] 或 link:{coherenceApi}com/tangosol/net/NamedCache.html[NamedCache] 的条目上调用 link:{coherenceApi}com/tangosol/util/EntryProcessor.html[EntryProcessor] 产生的事件
+* link:{coherenceApi}com/tangosol/net/events/partition/TransactionEvent.html[TransactionEvent] - 与在 link:{coherenceApi}com/tangosol/net/NamedMap.html[NamedMap] 或 link:{coherenceApi}com/tangosol/net/NamedCache.html[NamedCache] 的分区中单个请求上下文内执行的全部变更相关的事件，也称为「分区级事务」。
+* link:{coherenceApi}com/tangosol/net/events/partition/TransferEvent.html[TransferEvent] - 捕获启用存储成员的分区迁移相关信息。
+* link:{coherenceApi}com/tangosol/net/events/partition/UnsolicitedCommitEvent.html[UnsolicitedCommitEvent] - 捕获与针对缓存的全部被观察变更相关的变更，这些变更并非由分区服务直接引发（主动请求）。这些事件可能源于底层 map 的内部变化（如逐出）或底层 map 的引用方导致的变更。
+* 如果使用 Coherence Micronaut 框架的 Coherence 商业版，还有与不同集群间数据联邦相关的事件。
+
+上面的大多数事件只适用于启用存储的集群成员。例如，只有拥有该条目的启用存储集群成员发生条目变更时才会发出 `EntryEvent`。而生命周期事件可能在所有成员上发出，例如 `CacheLifecycle` 事件可能在任何成员上发出——缓存被创建、截断或销毁时。

@@ -1,0 +1,54 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Injecting a NamedTopic Subscriber](https://docs.micronaut.io/5.2.x/coherence/#coherence-injectTopicSubscriber)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/injection/injectNamedTopic/injectTopicSubscriber.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: b86b169cea5b312605ecdd99d372a873bc26a78e  translated_at: 2026-11-29 -->
+
+如果应用代码只需要订阅来自 Coherence `NamedTopic` 的消息，那么可以不注入
+`NamedTopic` bean，而是注入 link:{coherenceApi}/com/tangosol/net/topic/Subscriber.html[Subscriber] bean。
+
+注入 `Subscriber` 的最简方式是用 `@Inject` 标注类型为 `Subscriber` 的注入点，
+例如：
+
+[source,java]
+----
+@Inject
+private Subscriber<Order> orders;
+----
+
+上面的示例将注入一个 `Subscriber` bean，底层 `NamedTopic` 的名称将取自
+注入点名称，本例中即 `orders`。
+
+== 指定主题名称
+
+如果注入点名称不能用作 `NamedTopic` 名——对方法或构造器参数注入点而言必然如此——可以用 link:{api}/io/micronaut/coherence/annotation/Name.html[@Name] 注解指定主题名。
+
+例如，下面两个代码片段都注入订阅 `orders` 主题的 `Subscriber`：
+
+[source,java]
+----
+@Inject
+@Name("orders")
+private Subscriber<Order> orders;
+----
+
+[source,java]
+----
+@Controller
+public class OrderController {
+    @Inject
+    public OrderController(@Name("orders") Subscriber<Order> topic) {
+        // ToDo:
+    }
+}
+----
+
+== 指定所属 Session
+
+与注入 `NamedTopics` 一样，在使用多个 `Session` 实例的应用中，注入 `Subscriber` 时可以通过添加
+link:{api}/io/micronaut/coherence/annotation/SessionName.html[@SessionName] 注解来指定拥有底层 `NamedTopic` 的 `Session` 名称。
+
+[source,java]
+----
+@Inject
+@Name("orders")
+@SessionName("Customers")
+private Subscriber<Order> orders;
+----
