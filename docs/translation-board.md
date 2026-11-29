@@ -55,6 +55,7 @@
 | hibernate-validator | HV-01 | 4+toc | 76 | 76 | 9 | current |
 | tracing | TRACING-01 | 24+toc | 2878 | 2929 | 219 | current |
 | session | SESSION-01 | 13+toc | 689 | 705 | 59 | current |
+| data | DATA-01 | 9+toc | 3422 | 3433 | — | current |
 
 - SEC-03（2026-11-23 完成）：29 文件七步全流程，validate 112 文件全绿（豁免 3 条均为既有跟踪：loginController 悬空 + wwwAuthenticate 上游不平衡 xref ×2）；**注入 4 锚**（[[oauth]]/[[openid-authorization-code]]/[[keys]] 消解 SEC-01/02 遗留豁免新消解 3 条 + [[openid-configuration]] 批内闭环）；批内裸 xref 3 处走 SEC-01 口径；validate 拦 ⑦ 邻接 ×1 与 ③ bean 口径 ×13 文件（新译大写 Bean 统一改小写，SEC-01 先例）；术语 +4（refresh token→刷新令牌、access token→访问令牌、Client Credentials Grant→客户端凭证许可、nonce 不译；state/issuer 试用撤回——词形通用致 ③ 误报）。详见 reports/batch-SEC-03.md。
 - **SEC-04（2026-11-23 完成，security 收口）**：28 文件七步全流程，validate 140 文件全绿；**security 145 条目全部处置完成（140 current + 5 skipped = 100%）**。注入 [[protectedResourceMetadata]] + **回溯补注入 5 锚**（runAs/jwks/ipPattern/interceptUrlMap/builtInEndpointsAccess——批内引用触发的既有页缺锚，B16/B30/SEC-02 先例第 3 次复用）；③ bean 口径修正 ×4。**全量渲染冒烟**：144/144 片段、10 锚闭环、failureCount 0；实测发现 render.mjs 两处内容缺口（无页分组键无标题页头致 5 导航死链 + 根层 securityRule/ldap 未入 toc 内容静默缺失）并修复（3ee6dde，回归对照四页逐字节一致）；「部分译文」横幅随 missingPage=0 消失。详见 reports/batch-SEC-04.md。
@@ -72,6 +73,12 @@
   - 预存在噪音备案：core languageSupport/python/overloads.adoc 未入 toc 且无同名分组键可挂载（WARN、内容未渲染）——备份页同样缺失该片段，3ee6dde 以来即存在，非本会话回归；届时随 core 批次或 render 治理单独处理（实测结论 18 备案）。
 - 模块导航 toc.yml 标题随首批一并译出核销（micrometer 30 / validation 12 / security 145 条目中 SEC-01 的 43 条 / HV 5 / tracing 25 / session 14）。
 - M4.1 已收官（2026-11-23，tag v1.1）：P0 安全与观测 7 模块——core 388、security 145、micrometer 30、validation 12、hibernate-validator 5、tracing 25、session 14 全部 100%。**下一里程碑 M4.2（P1 数据与消息，17 模块）**：按组推进 data★ / sql+liquibase+flyway / mongodb+redis+neo4j+cassandra / coherence+eclipsestore / messaging 6 模块。
+- **M4.2 开工（2026-11-29，会话 5）**：
+  - **开工前置**：P1 17 模块逐一 gh api 核实 repo/branch/docs 树并补填 modules.json——slug 规律 16/17 命中（mongodb 实仓=micronaut-mongodb）；4 个无 5.2.x 分支模块双重验证（kafka 6.3.x≡6.2.x blob 一致官方徽标 v6.2.0 / pulsar 3.2.x 徽标 v3.2.0 / mqtt 4.2.x≡4.3.x 徽标 v4.2.0 / **eclipsestore 默认 2.2.x 与官方徽标 v2.1.0 的 2.1.x docs 不一致→按官方页口径取 2.1.x**，坑位 28 反向判定首例）。
+  - **data 快照 + 切批**：5.2.x @ 45963d42，129 条目（128 adoc+toc，2 图镜像、0 壳、1 个 .eps 白名单外告警）、2122 段、inventory **13 批（38100 非代码词，P1 最大模块）**。
+  - **DATA-01（首批 9 文件+toc）**：3422 非代码词，restore 9/9 首轮全过，validate 10 文件全绿（glossary 写回后复验仍全绿），mark-current 10/10；锚注入 5 处（shared/buildConfig/querying/repositories/criteria，实测结论 13 路径）；22 悬空 href 全为未译页目标（DATA-02…13 注入债）；glossary modules.data +4（repository→仓库/dirty checking/persistence context/lazy loading）。详见 reports/batch-DATA-01.md。
+  - **基建修复**：assemble_zh.py build_header 回退路径引用未定义变量（collect-commits 延后踩中——实测结论 4「两级兜底」自 M4.0 起从未生效），修复 + 实跑冒烟。
+  - **渲染冒烟**：data 35/128 渲染（9 译页+26 分组键页头）failureCount 0；回归对照以 v1.1 tag worktree 重渲染为基线，七页+landing 差异穷举=纯 data 增链（7 页各 1 行 module-bar + landing 1 处 todo→链接）；HTTP 9 页全 200。data 全模块进度 10/129，下一批 DATA-02。
 
 ## 批次状态明细
 

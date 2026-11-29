@@ -1,6 +1,17 @@
 # 交接文档（handoff-latest）
 
-> 更新：2026-11-23 ｜ 会话：M4.1 会话 4——**M4.1 P0 层收官（hibernate-validator + tracing + session 三模块全 100%，tag v1.1）**｜ 下一会话任务：**M4.2 P1 数据与消息**（启动提示词见 `docs/新会话启动提示词.md`）
+> 更新：2026-11-29 ｜ 会话：M4.2 会话 1（总会话 5）——**M4.2 开工：P1 17 模块前置核实 + data 快照切批（13 批）+ DATA-01 收口**｜ 下一会话任务：**DATA-02…13（data 剩余 119 条目），随后 sql+liquibase+flyway 组**（启动提示词见 `docs/新会话启动提示词.md`）
+
+## 已完成清单（M4.2 会话 1，全部随收尾提交入库）
+
+| 工作单元 | 说明 |
+|---|---|
+| 周检 | check_all 7 模块全 0 变更（code=0；sha8 字段为上游 HEAD 非 locked 基线，docs 外提交亦前移，无动作） |
+| P1 前置核实 | 17 模块逐一 gh api：slug 规律 16/17 命中（mongodb=micronaut-mongodb，micronaut-mongo 不存在）；15 模块有 5.2.x 分支，4 个缺失（kafka/pulsar/mqtt/eclipsestore）按坑位 28 双重验证——kafka 6.3.x≡6.2.x blob 一致+官方徽标 v6.2.0、pulsar 3.2.x 徽标 v3.2.0、mqtt 4.2.x≡4.3.x 徽标 v4.2.0 均取默认分支；**eclipsestore 默认 2.2.x 与官方徽标 v2.1.0 的 2.1.x docs 不一致→反向取 2.1.x**（双重验证驱动，坑位 30）；17 组 repo/branch/batch_prefix 补填 modules.json（JSON 校验通过） |
+| data 快照 + 切批 | 5.2.x @ 45963d42：129 条目（128 adoc+toc）、2 图镜像、0 壳、1 个 .eps 白名单外告警；inventory **13 批 38100 非代码词（P1 最大模块，约 security 2.9 倍）** |
+| 基建修复 | assemble_zh.py build_header 回退路径引用 main 局部变量 `manifest`（应为本地 `m`）——本会话按 SOP 延后 collect-commits 踩中，129/129 补采后走正常路径；**实测结论 4「两级兜底」自 M4.0 起从未生效**；修复一行 + py_compile + 14 次 assemble 实跑冒烟 |
+| DATA-01 | 9 文件+toc 七步全流程（3422 非代码词）；restore 9/9 首轮全过；validate 10 文件全绿、glossary 写回后复验仍全绿；mark-current 10/10；**锚注入 5 处**（shared/buildConfig/querying/repositories/criteria，批内目标实测结论 13 路径）；glossary modules.data +4（repository→仓库/dirty checking→脏检查/persistence context→持久化上下文/lazy loading→延迟加载，现 modules 30 条）；toc.yml 156 键全量译出；批次报告 reports/batch-DATA-01.md |
+| 渲染冒烟 + 回归 | data 首上线 failureCount 0（35/128 渲染=9 译页+26 分组键页头，missingPage 93 预期中间态，img=2）；**回归基线改用 v1.1 tag worktree 重渲染**（本会话渲染误触发在先未及备份）：七页+landing 差异穷举=纯 data 增链（7 页各 1 行 module-bar、landing 1 处 todo→链接，无其他字节变化）；data.html 悬空 href 22 条全为未译页目标（DATA-02…13 注入债，批内 5 锚闭环实测）；HTTP 9 页全 200 |
 
 ## 已完成清单（M4.1 会话 4，全部随收尾提交入库）
 
@@ -37,16 +48,13 @@
 | 渲染上线 | security.html（SEC-01 片段，55/144 渲染）0 真实失败；id="login"/"authenticationProviders"/"secured" 与对应 href 闭环实测通过；core/micrometer/validation 页无回归；**render 门禁修复（ca0c0f8）**：部分翻译模块不再硬拦 CI（missingPage 警告+诚实导航+部分译文提示），deploy-pages 曾被 8 条「zh 镜像缺失」拦死 |
 | 图片体量复测 | security 单模块 resources 5.9MB（不含 .sketch）；71 模块外推 <300MB 结论维持，**git-lfs 不启用** |
 
-## 状态快照（2026-11-23，M4.1 收官/会话 4 收尾）
+## 状态快照（2026-11-29，M4.2 会话 1 收尾）
 
-- 分支 main，本会话 7 个提交（4f4642d 三模块快照 → 37e931b HV-01 → 24aae73 TRACING-01 → 20db6f4 SESSION-01 → docs 收口 + tag v1.1），已推送（SSH）；远程 https://github.com/jxsword/micronaut-zh-docs（push 走 SSH——坑位 14）
-- **P0 安全与观测层 7 模块全部 100%（tag v1.1 已打）：core 388（387 current + 1 skipped）、security 145（140 current + 5 skipped）、micrometer 30/30、validation 12/12、hibernate-validator 5/5、tracing 25/25、session 14/14；validate/pytest 全绿无回归**
-- 聚合站：index.html + **tracing.html / session.html / hibernate-validator.html（本会话新增）** + micrometer.html + validation.html + security.html + landing.html，全站 failureCount 0；五页旧页回归差异全部为 module-bar/landing 新增三模块链接（预期产物）
-- glossary：45 通用 + 6 banned + modules.terms **25 条**（micrometer 2、validation 1、security 15、tracing 6、session 1——**修正：handoff 原记载「20 条/security 17」系过时口径**，SEC 批次中条目有合并，以本会话 YAML 实核为准）
-- anchor-registry：148 锚未重扫（security wwwAuthenticate ×2 不平衡 xref 盲区维持实测结论 12 口径；tracing ucp→jdbc 的 ⑤ 警告同为 registry core 域盲区，[[jdbc]] 注入 + 冒烟闭环兜底）
-- security 模块终态豁免跟踪 3 条维持：endpoints→loginController（上游悬空）+ wwwAuthenticate ×2（上游不平衡 xref）
-- **预存在噪音备案（实测结论 18）**：core languageSupport/python/overloads.adoc 未入 toc 且无同名分组键（WARN、内容未渲染）——3ee6dde 起即存在，非本会话回归，随 core 批次/render 治理单独处理
-- 下一会话首要：**M4.2 P1 数据与消息**（17 模块按组推进，详见待办）
+- 分支 main，P0 层 7 模块 100%（tag v1.1 已推送）+ **M4.2 data 10/129（DATA-01 收口）**；glossary modules.terms **30 条**（micrometer 2、validation 1、security 15、tracing 6、session 1、data 4）
+- modules.json：P1 17 模块 repo/branch/batch_prefix 已全部补填（DATA/SQL/R2DBC/MONGODB/REDIS/NEO4J/CASSANDRA/COHERENCE/ECLIPSESTORE/LIQUIBASE/FLYWAY/KAFKA/RABBITMQ/NATS/JMS/PULSAR/MQTT）；**仅 data 有账本**（manifests/data.yml），其余 16 模块快照随各批次开工落地
+- data 剩余 12 批（DATA-02…13，119 条目）：DATA-02(11 文件 2334 词) 起步最轻；批内引用债 22 条悬空 href 随目标页批次消解
+- 聚合站 8 页 + landing 全渲染 failureCount 0；data.html 悬空 22 条为未译页预期态；core overloads 未入 toc 缺口维持备案（实测结论 18）
+- 下一会话首要：**DATA-02…13 逐批推进**（data 全模块预计 4–6 个批次会话）；随后 sql+liquibase+flyway 组（快照 @ 各自 5.2.x 开工）
 
 ## 实测结论（M4.0 结论 1–7 + M4.1 会话 1 结论 8–10 + 会话 2 结论 12–14 + 会话 3 结论 15–17 + 会话 4 结论 18–19，继承 M3 结论 1–8 与 B01–B32 全部结论）
 
@@ -69,15 +77,18 @@
 17. **③ 必译术语对通用英文词会系统性误报**（B22 滚动回流教训的通用化）：SEC-03 曾将 state/issuer 写入 glossary 又撤回——"state"/"issuer" 在既有 7 文件散文中各有语境（csrfMitigations「状态」、whatsNew 等），③ 按「en 词出现→zh 词必须命中」检查必然误报。收录判定口径：**词形独特（nonce/Claims 级）或限定词组（refresh token/Client Credentials Grant 级）才收；单词通用词（state/issuer/bean 除外——bean 有 glossary 显式口径）不收**，句内首现括注即可。另：新译文件中大写「Bean」是 ③ 高频误报源（SEC-03 ×13 文件 18 处、SEC-04 ×3 文件 4 处），译文遇 bean 概念一律小写「bean」（glossary 上游惯例口径）。
 18. **新模块入站会使五页回归对照出现预期差异**（TRACING-01 冒烟实测）：modules.json 补填/快照落地后，重渲染的旧页 module-bar 与 landing 导航会新增该模块链接/解除 todo 态——实测结论 15 的「逐字节一致」判定须升级为「**差异穷举核对**」：行级 diff 穷举全部差异行，确认每行均为预期的导航增链（4 模块页各 1 行 module-bar + landing 3 处 todo→链接），无其他字节变化即视为回归干净。另一实测口径：1.4MB 单行大 HTML 上 SequenceMatcher 穷举会超时，行级 diff（`tr '>' '>\n'` 切行后 diff/uniq）是分钟级以下的可行口径。同批 WARN 备案：core languageSupport/python/overloads.adoc 未入 toc 且无同名分组键可挂载（内容未渲染）——备份页同样缺失，3ee6dde 起即存在，属预存在缺口非回归，随 core 批次/render 治理单独处理。
 19. **dependency: 宏行是 ③ 术语检查的扫描盲区来源**：dependency 行不被 protect 占位符化（逐字节保留），其 groupId="io.opentelemetry.instrumentation" 属性文本会触发 ③ 的必译术语检查（logback ③ instrumentation 实测）——处置口径：按语义在该文件散文中合法落出对应中文术语（「MDC 集成」→「MDC 插桩集成」，mdc.adoc 原文即称 instrumentation），不为此改保护器/校验器。同类触发源预判：groupId=io.micronaut.tracing（tracing 术语 ③ 首现于批内已闭环）、io.opentelemetry.contrib 等非词组 id 不触发。
+20. **check_all 的 sha8 是上游 HEAD 而非账本 locked 基线**：code=0 仅表示 docs 树 blob 无变更；上游仓库 docs 外提交（构建脚本/CI 等）同样前移 HEAD sha，故 sha8 与快照日值不同属正常，无动作。周检判断只看 code 与变更清单。
+21. **官方站 xref 解析为模块前缀锚，我方口径为裸 href+裸锚**：官方 data 单页 `<<dbc,…>>` 渲染 href="#data-dbc"（xref 经 toc 键解析加模块前缀，id="data-dbc" 同款）；我方渲染 href="#dbc" 原样 + 目标页注入 [[dbc]]（id="dbc"）自闭环——口径与实测结论 8 一致（self-consistent，非 URL 级对齐官方），已备案不改渲染器。**data 模块 toc 的分组键（dbc/hibernate/mongo/azureCosmos 等）均存在同名页面文件**（与 security 纯分组键 flows/oauth-endpoints 不同），后续批次译到目标页注入 [[basename]] 即闭环；data 的引用债共 22 条悬空 href（DATA-02…13 消解）。
 
-## 待办（下一会话：M4.2 P1 数据与消息，17 模块）
+## 待办（下一会话：DATA-02…13，随后 sql+liquibase+flyway 组）
 
-1. **开工前置（P1 逐模块）**：data★ / sql / r2dbc / mongodb / redis / neo4j / cassandra / coherence / eclipsestore / liquibase / flyway / kafka / rabbitmq / nats / jms / pulsar / mqtt——逐一 gh api 核实 repo slug 与分支（modules.json 均 repo=null，分支优先 5.2.x，缺失用默认分支并实测 docs 树一致性），补填 modules.json → 快照 → inventory 切批；jackson-xml/sql/kotlin 类 slug 404 教训（M4.0 实测）提示部分模块文档可能不在预期仓库，开工先实测。
-2. **分组推进顺序**（按组穿插避免单仓库长驻）：data 单独 2–3 会话级（≥40 页头部模块按章节化批次）；sql+liquibase+flyway / mongodb+redis+neo4j+cassandra / coherence+eclipsestore / messaging 6 模块（kafka/rabbitmq/nats/jms/pulsar/mqtt）。每批七步流程 + squash commit + 批次报告。
-3. **渲染冒烟**：每模块收口跑 render + 回归对照（**实测结论 18 口径：差异穷举核对**——新模块入站必致旧页 module-bar/landing 增链，逐字节一致不再可期）；未入 toc 片段 WARN 需人工核对；图片模块（mongodb/redis/kafka 等可能有 resources/）留意快照体量与 imagesdir 渲染。
-4. **M4.2 收口**：17 模块 100% 后 progress 全绿 → 看板收口 → **tag v1.2**（层间收尾，主动产出交接并建议开新会话——纪律 9）。
-5. **周检例行**：`bash scripts/check_all.sh`（现 7 模块有账本）；检出变更开 issue `[upstream-sync][<site>] <sha>`；core 增量优先（DR-006 §6，同会话不混排）。
-6. 届时单独决策（DR-007 起）：5.3.x 基线切换、guides 二期、Maven/Platform 外链、configuration-reference、render 重复自动 id 噪音、**core overloads 未入 toc 缺口（实测结论 18 备案）**。
+1. **DATA-02…13 逐批推进**（data 账本 119 条目剩余）：每批七步流程；批内引用目标先行 grep 悬空清单（批次报告 22 条注入债为准）确定锚注入集；data 模块收口跑 render + 回归差异穷举核对（实测结论 18/21 口径）。data 全模块 13 批预计 4–6 个批次会话，建议每会话 2–3 批。
+2. **data 批次后续注意**：hibernate/jdbc/r2dbc/mongo/azureCosmos 组有大量 JPA/SQL 术语（已收 4 条 data 术语，滚动写回）；`api:data.*[]` / `ann:*[]` 宏路径与 dependency 行 groupId 会触发 ③（实测结论 19 口径：散文落术语兜底）；表格 `{{PROTECTED_CELLSEP}}` 结构密集（repositories/querying 两表为样板）。
+3. **sql+liquibase+flyway 组**（data 收口后）：快照 @ 各自 5.2.x（7b00646a / 4c9bfe13 / 5eec8522）→ inventory（SQL 29 adoc / LIQUIBASE 7 / FLYWAY 10）→ 逐批翻译。
+4. **其余组顺序**：mongodb+redis+neo4j+cassandra（快照各单批量小）→ coherence+eclipsestore（eclipsestore **ref=2.1.x**，账本/快照命令勿用默认分支）→ messaging 6 模块（kafka ref=6.3.x / pulsar 3.2.x / mqtt 4.2.x 默认分支口径见批次报告前置表）。
+5. **M4.2 收口**：17 模块 100% 后 progress 全绿 → 看板收口 → **tag v1.2**（层间收尾主动产出交接并建议开新会话——纪律 9）。
+6. **周检例行**：`bash scripts/check_all.sh`（data 有账本后 8 模块）；检出变更开 issue `[upstream-sync][<site>] <sha>`；core 增量复译优先于模块新批次（DR-006 §6），同会话不混排。
+7. 届时单独决策（DR-007 起）：5.3.x 基线切换、guides 二期、Maven/Platform 外链、configuration-reference、render 重复自动 id 噪音、core overloads 未入 toc 缺口（实测结论 18 备案）。
 
 ## 调试经验与坑位（M4.1 会话 1 增补 24–25，继承 1–23）
 
@@ -86,6 +97,8 @@
 26. **CLI 契约须先 --help 核对再调用**：protect --restore 的 FILE 参数是「译文文件路径」而非源路径——传源路径时 map 路径回退成源文件自身（名称无 -translated.txt 后缀不替换）→ 把 .adoc 当 JSON 解析报 JSONDecodeError，报错形态与真实原因相距甚远。
 27. **toc.yml 注释头的溯源字段必须从账本取值，禁止凭记忆手写**（SESSION-01 实测险情）：upstream_commit 与 upstream_hash 双字段手写时 hash 写错（账本真值 57baa510…，手写值不符）——mark-current 会按 hash+commit 双字段校验拒绝核销，属门禁可拦缺陷，但正确做法是先 grep 账本再落笔；--mark-current 是最后一道闸，不应作为取数途径。
 28. **P0 三模块开工实测补充**：repo slug 命名规律 micronaut-projects/micronaut-<site>（三模块全命中，与 security/micrometer/validation 一致）；tracing 类自有版本线仓库（6.x/7.x/8.x，无框架对齐分支）判定口径=「SOP §4 默认分支回退 + docs 树与官方 5.2.x 页一致性实测（blob sha 比对/官方页徽标）」，双重验证后即可安全使用非框架线 ref。
+29. **assemble_zh.py build_header 潜伏缺陷（DATA-01 实测修复）**：回退路径引用 `main()` 局部变量 `manifest`（NameError），此前所有模块会话先跑 --collect-commits 再 assemble 故从未触发；M4.2 起按 SOP §4 把 collect-commits 延后到批次首日必然踩中。教训：**「实测结论 4」的两级兜底是设计意图而非实测事实**——引用某机制作保障前先确认其真被 exercised；修复=一行（manifest→m）+ 实跑冒烟（纪律 10）。
+30. **官方徽标≠默认分支（eclipsestore 反向判定首例）**：官方 /5.2.x/eclipsestore/ 徽标 v2.1.0，默认分支 2.2.x 的 docs 树与 2.1.x **不一致**（相邻线 blob 比对发现）——坑位 28 的「默认分支+双重验证」在验证不通过时应**反向取官方徽标对应版本分支**（2.1.x），而非机械使用默认分支；kafka（6.2.x≡6.3.x）为正常同向例。另：mongodb 实仓=micronaut-mongodb（micronaut-mongo 不存在），slug 规律 17 仓 16 命中——404 时先 org 仓库列表搜索再下结论（M4.0 jackson-xml/sql 教训的正确解法）。官方徽标核实通道：docs.micronaut.io 直连超时走代理（2026-11-29 实测）。
 |---|---|
 | 基建套件（4de82c6） | sync_upstream.py `--doc-root/--manifest` 参数化（manifests/<site>.yml ↔ modules/<site>/ 前缀一一对应，账本顶层 ref+locked_at，克隆缓存按仓库 slug 分目录）；validate `--manifest` + ⑤ 模块文档树前缀 + ③ 扫描集=通用+当前模块术语；assemble_zh 模块账本/toc/官方 URL（core 引用块格式 385 文件逐字节不变实测）；inventory `--manifest`+批次前缀（modules.json batch_prefix）；progress 多账本聚合按模块分组；render.mjs 聚合（modules.json 驱动逐模块单页 + landing.html 官方 18 组导航复刻 + 各页顶部模块切换条）；新增 check_all.sh；CI validate/sync workflows 模块化；pytest 100→123 绿 |
 | 试点快照（6e33c11） | micrometer（30 文件，基线 c4d064ee3af4）+ validation（12 文件，基线 079f75dc6ba8），ref 5.2.x + locked_at 2026-11-23；无 0 字节壳、无图片；inventory 切批 MICRO-01(27 文件 3239 词)/MICRO-02(2 文件 327 词)/VALID-01(11 文件 1463 词) |
