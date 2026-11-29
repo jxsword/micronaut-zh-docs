@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Consumer Execution](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-consumerExecutor)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/consumer/consumerExecutor.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 41a55676cc72bcdc127c8264f298d9ca1e15a2b7  translated_at: 2026-11-29 -->
+
+RabbitMQ 允许为新连接提供 link:{jdkapi}/java.base/java/util/concurrent/ExecutorService.html[ExecutorService]。该服务用于执行消费者。整个应用使用单个连接，并配置为使用名为 `consumer` 的执行器服务。执行器可以通过应用配置。完整选项列表见 link:{apimicronaut}scheduling/executor/ExecutorConfiguration.html[ExecutorConfiguration]。
+
+例如：
+
+.配置 `consumer` 线程池
+[configuration]
+----
+micronaut:
+    executors:
+        consumer:
+            type: fixed
+            nThreads: 25
+----
+
+如果未提供配置，将使用大小为可用处理器数 2 倍的固定线程池。
+
+=== 并发消费者
+
+默认情况下，单个消费者不能同时处理多条消息。RabbitMQ 会等到前一条消息被确认后才向消费者提供下一条消息。从 3.0.0 版起，ann:configuration.rabbitmq.annotation.Queue[] 注解新增了一个选项，可为单个消费者方法设置要注册到 RabbitMQ 的消费者数量，从而允许消费者并发执行。
+
+snippet::io.micronaut.rabbitmq.docs.consumer.concurrent.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> `numberOfConsumers` 设置在注解上
+<2> 短时间窗口内收到多条消息时，`threads` 集合中会出现类似 `[pool-2-thread-9, pool-2-thread-7, pool-2-thread-10, pool-2-thread-8, pool-2-thread-6]` 的内容
+
+IMPORTANT: 与任何其他并发执行场景一样，对消费者实例中数据的操作必须是线程安全的。

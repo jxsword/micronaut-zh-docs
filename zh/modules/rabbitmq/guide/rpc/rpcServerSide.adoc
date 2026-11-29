@@ -1,0 +1,14 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Server Side](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-rpcServerSide)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/rpc/rpcServerSide.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 5020947822d951272d99b7d71afdd4504ddbd561  translated_at: 2026-11-29 -->
+
+此处的「服务端侧」从消费一条消息开始，然后向 reply to 队列发布一条新消息。
+
+snippet::io.micronaut.rabbitmq.docs.rpc.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 注入了 reply to 属性。如果该消费者并非总参与 RPC，可以用 `@Nullable` 标注以兼容两种用例。
+<2> 注入了通道以便使用。也可以改为调用另一个 `@RabbitClient` 的方法。
+<3> 转换后的消息发布到 `replyTo` 绑定。
+
+NOTE: 如果回复发布因任何原因失败，原始消息将被拒绝。
+
+IMPORTANT: RPC 消费者方法绝不能返回响应式类型。由于结果的发布必须发生在同一线程上且只能发出单个条目，这样做没有任何好处。

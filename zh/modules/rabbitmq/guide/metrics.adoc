@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – RabbitMQ Metrics](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-metrics)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/metrics.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 3310eed91331f657ea07c5a3616c621614ca5915  translated_at: 2026-11-29 -->
+
+Java RabbitMQ 客户端内置了对 Micrometer 的支持。如果你的应用启用了 Micrometer，默认会收集 RabbitMQ 的指标。关于如何将 Micronaut 与 Micrometer 集成，参见 link:https://micronaut-projects.github.io/micronaut-micrometer/latest/guide[文档]。
+
+RabbitMQ 指标绑定器是可配置的。例如：
+
+[configuration]
+----
+micronaut:
+    metrics:
+        binders:
+            rabbitmq:
+                enabled: Boolean
+                tags: String[]
+                prefix: String
+----

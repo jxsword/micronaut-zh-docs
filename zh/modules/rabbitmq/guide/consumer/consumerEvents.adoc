@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Consumer Events](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-consumerEvents)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/consumer/consumerEvents.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 1a3a087514b45ffe7984b74adbf9496752561b57  translated_at: 2026-11-29 -->
+
+
+每当 RabbitMQ 消费者订阅队列时，Micronaut 都会发送应用事件。
+
+- api:io.micronaut.rabbitmq.event.RabbitConsumerStarting[]：在消费者订阅队列之前触发。
+- api:io.micronaut.rabbitmq.event.RabbitConsumerStarted[]：在消费者订阅队列之后触发。
+
+[NOTE]
+====
+这些事件包含以下信息：
+
+- `source`：标注为 ann:configuration.rabbitmq.annotation.RabbitListener[] 的 bean。
+- `method`：消费者方法。
+- `queue`：消费者订阅的队列名称。
+====
+
+.处理 `RabbitConsumerStarting` 事件
+
+要在消费者尝试订阅队列之前执行操作，监听应用事件 api:io.micronaut.rabbitmq.event.RabbitConsumerStarting[]：
+
+snippet::io.micronaut.rabbitmq.docs.event.MyStartingEventListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+.处理 `RabbitConsumerStarted` 事件
+
+要在消费者订阅队列之后执行操作，监听应用事件 api:io.micronaut.rabbitmq.event.RabbitConsumerStarted[]：
+
+snippet::io.micronaut.rabbitmq.docs.event.MyStartedEventListener[tags="imports,clazz", project-base="docs-examples/example"]

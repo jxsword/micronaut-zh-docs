@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Creating Queues/Exchanges](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-initialization)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/initialization.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 8afcdcfa0363cb6d70748961d31ac2c5ac40726a  translated_at: 2026-11-29 -->
+
+本库的用途是与 RabbitMQ 消费和发布消息。队列、交换机或它们之间绑定的任何设置都*不会*自动完成。如果你的需求要求应用应创建这些实体，可以注册一个 link:{apimicronaut}context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 来拦截 api:configuration.rabbitmq.connect.ChannelPool[]，直接用 Java API 执行操作。本库提供了一个类，你只需继承它即可获得一个通道来完成这项工作。
+
+为便于测试本文档中的所有示例，注册了一个事件监听器来创建代码所需的队列、交换机与绑定。
+
+snippet::io.micronaut.rabbitmq.docs.ChannelPoolListener[tags="clazz", project-base="docs-examples/example"]
+
+<1> 该类声明为 singleton，因此会注册到上下文
+<2> 该类继承本库提供的抽象类
+<3> 实现了接收通道与连接名称以执行初始化的方法
+<4> 声明队列或执行所需的任何操作
+
+[.lang-python]
+****
+Python 类无法继承 `ChannelInitializer` Java 类，因此 Python 示例改为实现 api:configuration.rabbitmq.connect.ChannelPoolInitializer[] 接口——本库会以同样的方式把它应用到每个 api:configuration.rabbitmq.connect.ChannelPool[]。
+****

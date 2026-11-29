@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Breaking Changes](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/breaks.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: ec01c7cf4926c786eb2828f123becb444a4f1a4b  translated_at: 2026-11-29 -->
+
+本节记录 Micronaut RabbitMQ 各版本之间的破坏性变更：
+
+=== Micronaut RabbitMQ 5.0.0
+
+==== 弃用项
+
+- 此前弃用的方法 `io.micronaut.rabbitmq.bind.RabbitMessageCloseable.withAcknowledge(Boolean)` 已被移除。
+改用 `withAcknowledgmentAction(AcknowledgmentAction)`。
+
+- 此前弃用的工厂方法 `io.micronaut.rabbitmq.connect.RabbitConnectionFactory.connection(RabbitConnectionFactoryConfig, BeanContext)` 已被移除。
+改用 `connection(RabbitConnectionFactoryConfig, TemporarilyDownConnectionManager, BeanContext)`。
+
+- 此前弃用的 Singleton 构造器 `io.micronaut.rabbitmq.intercept.RabbitMQConsumerAdvice(BeanContext, RabbitBinderRegistry, RabbitListenerExceptionHandler, RabbitMessageSerDesRegistry, ConversionService, List<ChannelPool>` 已被移除。
+改用 `RabbitMQConsumerAdvice(BeanContext, ApplicationEventPublisher, ApplicationEventPublisher, RabbitBinderRegistry, RabbitListenerExceptionHandler, RabbitMessageSerDesRegistry, ConversionService, List)`。
+
+- 此前弃用的构造器 `io.micronaut.rabbitmq.reactive.RabbitPublishState(String, String, AMQP.BasicProperties, byte[])` 已被移除。
+改用 `RabbitPublishState(String, String, boolean, AMQP.BasicProperties, byte[])`。

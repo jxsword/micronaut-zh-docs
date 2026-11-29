@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Directly Reply-To (RPC)](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-rpc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/rpc.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 79289472847fa331413ccadfd5d60a9d8cf5a2eb  translated_at: 2026-11-29 -->
+
+本库通过 link:https://www.rabbitmq.com/direct-reply-to.html[direct reply-to] 支持 RPC。阻塞与非阻塞两种变体均支持。要开始使用该特性，发布方法必须把 `replyTo` 属性设为 "amq.rabbitmq.reply-to"。"amq.rabbitmq.reply-to" 队列始终存在，无需创建。
+
+以下是一个 direct reply-to 示例：消费者把消息体转为大写并用转换后的字符串回复。
+

@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Custom SerDes](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-custom)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/serdes/custom.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 298849e9ee9b7a496683f90e58cc242c73790702  translated_at: 2026-11-29 -->
+
+要支持自定义数据格式，需要自定义的序列化器/反序列化器。在 <<consumerCustom, 自定义消费者绑定>> 一节中演示过一个从头中绑定 `ProductInfo` 类型的示例。如果该对象应改为以自定义数据格式表示消息体，你可以注册自己的序列化器/反序列化器来实现。
+
+本例用一个简单的数据格式：把各字段的字符串表示用竖线字符拼接在一起。
+
+snippet::io.micronaut.rabbitmq.docs.serdes.ProductInfoSerDes[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 该类声明为 singleton，因此会注册到上下文
+<2> 泛型指明了我们要接受与返回的类型
+<3> 注入转换服务，把消息的各部分转换为所需类型
+<4> deserialize 方法从消息中取出字节并构造 `ProductInfo`
+<5> serialize 方法接收 `ProductInfo` 并返回要发布的字节。同时提供 properties 的可变版本，以便发布前设置 content type 等属性。
+<6> supports 方法确保只有正确的消息体类型由该 ser-des 处理
+
+TIP: 由于未重写 `getOrder` 方法，使用默认顺序 0。所有默认 ser-des 的优先级都低于默认顺序，这意味着该 ser-des 会先于其他 ser-des 被检查。

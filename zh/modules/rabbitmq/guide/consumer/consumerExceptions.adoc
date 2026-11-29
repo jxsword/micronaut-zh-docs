@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Handling Consumer Exceptions](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-consumerExceptions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/consumer/consumerExceptions.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 273c13f343dabef8e3d05668d450fc92e3ce5fed  translated_at: 2026-11-29 -->
+
+异常可能以多种不同方式出现。可能的问题区域包括：
+
+* 把消息绑定到方法参数
+* 消费者方法抛出的异常
+* 消息确认导致的异常
+* 尝试把消费者加入通道时抛出的异常
+
+如果消费者 bean 实现了 api:configuration.rabbitmq.exception.RabbitListenerExceptionHandler[]，异常会被发送到该方法实现。
+
+如果消费者 bean 未实现 api:configuration.rabbitmq.exception.RabbitListenerExceptionHandler[]，异常会路由到主异常处理器 bean。要覆盖默认异常处理器，把 api:configuration.rabbitmq.exception.DefaultRabbitListenerExceptionHandler[] 替换为你自己的、标注为 `@Primary` 的实现。

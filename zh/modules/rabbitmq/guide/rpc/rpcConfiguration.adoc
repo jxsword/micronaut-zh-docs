@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Configuration](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-rpcConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/rpc/rpcConfiguration.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 97fe33221832c02e14fa1f67828a02b266409234  translated_at: 2026-11-29 -->
+
+默认情况下，如果 RPC 调用在 https://micronaut-projects.github.io/micronaut-rabbitmq/latest/guide/configurationreference.html[给定时间范围内] 没有收到响应，将抛出或发出 `TimeoutException`。
+
+TIP: 更多信息参见指南 https://guides.micronaut.io/latest/micronaut-rabbitmq-rpc.html[RabbitMQ RPC and the Micronaut Framework]。

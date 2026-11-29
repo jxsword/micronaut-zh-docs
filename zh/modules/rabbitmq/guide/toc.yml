@@ -1,0 +1,50 @@
+# > 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – RabbitMQ](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/rabbitmq/guide/toc.yml  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: f6be2e3629bf53a5f8d42effe64de95a297de9a0  translated_at: 2026-11-29 -->
+
+introduction: 介绍
+whatsNew: 发布历史
+cli: 使用 Micronaut CLI
+quickStart: RabbitMQ 快速开始
+config: 配置连接
+producer:
+  title: RabbitMQ 生产者
+  producerMethods:
+    title: 定义 @RabbitClient 方法
+    producerParameters:
+      title: 发布参数
+      producerBinding: 绑定（路由键）
+      producerMandatory: Mandatory 标志
+      producerProperties: RabbitMQ 属性
+      producerHeaders: 头
+      producerBody: 消息体
+    producerAcknowledge: Broker 确认
+consumer:
+  title: RabbitMQ 消费者
+  consumerMethods:
+    title: 定义 @RabbitListener 方法
+    consumerParameters:
+      title: 消费者参数
+      consumerQueue: 队列
+      consumerProperties: 属性
+      consumerHeaders: 头
+      consumerTypes: RabbitMQ 类型
+      consumerBody: 消息体
+      consumerCustom: 自定义参数绑定
+    consumerAcknowledge: 确认消息
+  consumerExceptions: 处理消费者异常
+  consumerExecutor: 消费者执行
+  consumerEvents: 消费者事件
+rpc:
+  title: Directly Reply-To（RPC）
+  rpcClientSide: 客户端侧
+  rpcServerSide: 服务端侧
+  rpcConfiguration: 配置
+initialization: 创建队列/交换机
+serdes:
+  title: 消息序列化/反序列化（SerDes）
+  custom: 自定义 SerDes
+health: RabbitMQ 健康指示器
+metrics: RabbitMQ 指标
+rabbitmqGuides: 指南
+breaks: 破坏性变更
+repository: 仓库

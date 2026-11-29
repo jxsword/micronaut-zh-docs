@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Acknowledging Messages](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-consumerAcknowledge)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/consumer/consumerMethods/consumerAcknowledge.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: e9d2b31bd0a2c981a8cbce1e3e89002807fe2ad7  translated_at: 2026-11-29 -->
+
+消息的确认、拒绝与不确认有三种方式。
+
+. 对接受类型为 api:configuration.rabbitmq.bind.RabbitAcknowledgement[] 参数的方法，只有执行该类上的相应方法时消息才会被确认。
+. 对返回其他任何类型（包括 `void`）的方法，只要方法不抛出异常消息就会被确认。若抛出异常，消息将被拒绝。
+. 此外，对启用了 @Queue 的 autoAcknowledgment 选项的方法，消息一经投递即被确认。
+
+=== 确认类型
+
+snippet::io.micronaut.rabbitmq.docs.consumer.acknowledge.type.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 当方法带有 api:configuration.rabbitmq.bind.RabbitAcknowledgement[] 参数时，不再考虑 `reQueue` 与 `autoAcknowledgment` 选项。
+<2> 确认参数被注入方法。这意味着本库对该消费者的确认不再有任何控制权。
+<3> 第一条消息被拒绝并重新入队。
+<4> 第二、三条消息不被确认。收到的第四条消息与第二、三条一起被确认，因为 `multiple` 参数为 `true`。

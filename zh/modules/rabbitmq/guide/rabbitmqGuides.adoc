@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut RabbitMQ 官方文档（5.2.x 分支基线，2026-11-29 锁定） [RabbitMQ – Guides](https://docs.micronaut.io/5.2.x/rabbitmq/#rabbitmq-rabbitmqGuides)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/rabbitmq/guide/rabbitmqGuides.adoc  upstream_commit: 327f89b93db3e54d4f88e7d289abdb2111c24ac5  upstream_hash: 1809099008a83115585def245ba4430e0250f9a1  translated_at: 2026-11-29 -->
+
+参阅以下指南列表，进一步了解在 Micronaut Framework 中使用 RabbitMQ：
+
+https://guides.micronaut.io/latest/tag-rabbitmq.html
