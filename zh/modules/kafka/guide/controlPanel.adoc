@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Control Panel](https://docs.micronaut.io/5.2.x/kafka/#kafka-controlPanel)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/controlPanel.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: 68abcfac59de44b19274cef76119d8ac1ce03f56  translated_at: 2026-11-29 -->
+
+Micronaut Control Panel 模块通过添加以下依赖提供 Kafka 支持：
+
+dependency:io.micronaut.controlpanel:micronaut-control-panel-kafka[scope=developmentOnly]
+
+更多信息请参阅 https://micronaut-projects.github.io/micronaut-control-panel/latest/guide/#kafka[该文档]。

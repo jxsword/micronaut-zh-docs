@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Kafka 官方文档（6.3.x 分支基线，2026-11-29 锁定） [Kafka – Guides](https://docs.micronaut.io/5.2.x/kafka/#kafka-kafkaGuides)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/kafka/guide/kafkaGuides.adoc  upstream_commit: 07f5515f1045ba5d466e1962487ef3191462827c  upstream_hash: e16d210510b956ab2f10ddeb95eb62d979e851f3  translated_at: 2026-11-29 -->
+
+参阅以下指南列表，进一步了解在 Micronaut Framework 中使用 Kafka：
+
+https://guides.micronaut.io/latest/tag-kafka.html
