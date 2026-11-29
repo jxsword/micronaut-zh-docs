@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Expandable queries](https://docs.micronaut.io/5.2.x/data/#data-sqlExpandableQueries)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlExpandableQueries.adoc  upstream_commit: f06fa2bf6b50b644e48e121398fd8977ca6e7864  upstream_hash: 902f8932072da0126143f3bc15027ab1a7e06c8f  translated_at: 2026-11-29 -->
+
+某些情况下，查询需要被展开以容纳参数的全部值。带集合或数组参数的查询 `WHERE value IN (?)` 会被展开为 `WHERE value IN (?, ?, ?, ?)`。
+
+如果某个参数是可展开的，Micronaut Data 会在构建期存储关于该查询的附加信息，从而消除在运行时解析查询的需要。
+
+默认情况下，扩展 `java.lang.Iterable` 的类型的全部参数都会自动可展开。你可以把一个参数标注 ann:data.annotation.Expandable[] 来将其标记为可展开，例如当参数是数组时你可能想这样做。
+
+NOTE: 如果目标数据库支持，最好使用数组类型。例如在 Postgres 中，当 `myValues` 的类型为 `@TypeDef(type = DataType.STRING_ARRAY)` 时，你可以使用 `WHERE value = ANY (:myValues)`。

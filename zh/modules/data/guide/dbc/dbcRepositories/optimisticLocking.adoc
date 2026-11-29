@@ -1,0 +1,33 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Optimistic locking](https://docs.micronaut.io/5.2.x/data/#data-optimisticLocking)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/dbcRepositories/optimisticLocking.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 830755daad58b73c6117235594681b83c65db99e  translated_at: 2026-11-29 -->
+
+[[optimisticLocking]]
+乐观锁是一种策略：记录数据实际状态的版本，并只在版本相同时才修改该记录。
+
+要为实体启用乐观锁，添加一个 ann:data.annotation.Version[] 注解字段，类型为以下之一：
+
+- `java.lang.Integer`
+- `java.lang.Long`
+- `java.lang.Short`
+- 扩展 `java.time.Temporal` 的日期时间类型
+
+该字段会在更新操作时递增（数字类型）或替换（日期类型）。
+
+Micronaut Data 会生成带版本匹配条件的 `UPDATE`/`DELETE` SQL 查询：`... WHERE rec.version = :currentVersion ...`，如果 update/delete 没有产生任何结果，将抛出 api:data.exceptions.OptimisticLockException[]。
+
+snippet::example.Student[project-base="doc-examples/hibernate-example", source="main", tags="student", indent="0"]
+
+可以在部分更新或删除方法中使用 ann:data.annotation.Version[]，此时版本需要与已存储记录的版本匹配。
+
+snippet::example.StudentRepository[project-base="doc-examples/hibernate-example", source="main", tags="studentRepository", indent="0"]
+
+对于 SQL 方言，你还可以使用 ann:data.annotation.sql.GeneratedETag[]、ann:data.annotation.sql.ETagValue[] 与 ann:data.annotation.sql.ETaggable[] 来计算乐观锁值。
+为 `String` 版本属性标注 `@GeneratedETag`，用 `@ETagValue` 标记单个输入字段，或在实体上标注 `@ETaggable` 以默认纳入全部符合条件的持久化标量字段。
+使用 `@ETagValue(exclude = true)` 将字段从类级 `@ETaggable` 输入选择中排除。
+拥有方（owning side）外键列仅在设置了 `@ETaggable(includeForeignKeys = true)` 或关系属性被显式标注 `@ETagValue` 时才会纳入。
+
+snippet::example.ETagBook[project-base="doc-examples/jdbc-example", source="main", tags="generated-etag", indent="0"]
+
+当 `@GeneratedETag` 上省略 `function` 时，Micronaut Data 会在查询构建期从 SQL 方言解析它。Oracle 默认为 `SYS_ROW_ETAG`；其他方言你必须提供显式的函数值。
+`function` 的值应当只是函数名或带 schema 限定的函数名；不要包含括号、参数占位符或列引用，因为 Micronaut Data 会提供解析出的 ETag 输入列。
+Micronaut Data 以确定性的实体遍历顺序提供这些列。ETag 函数不应依赖参数顺序。Oracle 的 `SYS_ROW_ETAG` 将其列参数视为无序集合，因此在所选列不变时，重排映射属性不会改变 ETag。改变所选列或其映射则会改变 ETag 的输入。

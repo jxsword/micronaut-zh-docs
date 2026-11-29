@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Constructor Arguments](https://docs.micronaut.io/5.2.x/data/#data-sqlConstructorArguments)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlConstructorArguments.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: 1e869419ce81c5af65cf8e18c21fc072a1132207  translated_at: 2026-11-29 -->
+
+Micronaut Data JDBC / R2DBC 还允许使用构造函数参数而非 getter/setter 来定义不可变对象。如果你定义了多个构造函数，那么用于从数据库创建对象的那一个应标注 `io.micronaut.core.annotation.Creator`。
+
+例如：
+
+snippet::example.Manufacturer[project-base="doc-examples/jdbc-example", source="main"]
+
+从上面的示例可以看出，对象的 `ID` 仍应包含一个 setter，因为它必须由数据库生成值来赋值。

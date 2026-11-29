@@ -1,0 +1,37 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – ID Generation](https://docs.micronaut.io/5.2.x/data/#data-sqlIdGenerator)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlIdGenerator.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 03745067c158c3b9f34e378bc607875c17162488  translated_at: 2026-11-29 -->
+
+默认的 ID 生成方式期望数据库为 ID 填充一个值，例如 `IDENTITY` 列。
+
+你可以移除 `@GeneratedValue` 注解，此时期望你在调用 `save()` 之前自行赋值 ID。
+
+如果你希望对 ID 使用序列（sequence），你应当执行生成序列值的 SQL，并在调用 `save()` 之前赋值。
+
+自动赋值的 UUID 也受支持：添加一个标注 `@Id` 与 `@AutoPopulated` 的属性。
+
+如果你希望有时自己为 UUID 标识提供 ID、其他情况让 Micronaut Data 生成，可使用：
+
+[source.multi-language-sample,java]
+----
+@Id
+@AutoPopulated(skipIfPresent = true)
+UUID id;
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Id
+@AutoPopulated(skipIfPresent = true)
+var id: UUID? = null
+----
+
+[source.multi-language-sample,groovy]
+----
+@Id
+@AutoPopulated(skipIfPresent = true)
+UUID id
+----
+
+使用 `skipIfPresent = true` 时，如果 `id` 在 `save()` 时已具有非空值，UUID 生成器不会覆盖它。若为 null，则会在 PrePersist 时生成一个 UUID。
+
+NOTE: `@GeneratedValue` 隐含 ID 由数据库生成，且该列会从 INSERT 语句中省略。如果你需要手动赋值 ID，请移除 `@GeneratedValue`，并按上文使用手动赋值或 `@AutoPopulated`。

@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Composite Primary Keys](https://docs.micronaut.io/5.2.x/data/#data-sqlCompositeId)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlCompositeId.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: 49c09f5cc781045fe6f35ba4eb7aa79a9a121be9  translated_at: 2026-11-29 -->
+
+复合主键可以使用 JPA 或 Micronaut Data 注解定义。复合 ID 需要一个额外的类来表示该键。该类应定义与组成复合键的列相对应的字段。例如：
+
+snippet::example.ProjectId[project-base="doc-examples/jdbc-example", source="main"]
+
+TIP: 建议 ID 类是不可变的，并实现 `equals`/`hashCode`。
+TIP: 使用 Java 时，务必为组成复合键的字段定义 getter。
+
+然后你可以使用 JPA 的 `@EmbeddedId` 或 ann:data.annotation.EmbeddedId[] 声明实体的 `id` 属性：
+
+snippet::example.Project[project-base="doc-examples/jdbc-example", source="main"]
+
+TIP: 要修改 ID 的列映射，可以在 `ProjectId` 类内的字段上使用 `@Column` 注解

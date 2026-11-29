@@ -1,0 +1,25 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Repositories with Criteria API](https://docs.micronaut.io/5.2.x/data/#data-dbcCriteriaSpecifications)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/dbcCriteriaSpecifications.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 3842fdf746f2c06d84bc0fd965e3ddb45dff85bd  translated_at: 2026-11-29 -->
+
+[[dbcCriteriaSpecifications]]
+Micronaut Data JDBC / R2DBC 支持在运行时以编程方式构建查询，使用的是 Jakarta Persistence Criteria API。仓库接口、specification 类型，以及如何将它们用于查询、更新与删除，对所有 Micronaut Data 模块都相同，描述见 <<criteriaSpecifications, 使用 Jakarta Criteria API 的仓库>> 一节。
+
+Micronaut 面向 JDBC / R2DBC 的 Criteria API 目前只实现了该 API 的一个子集。
+
+要使用 Jakarta Criteria API，你需要添加一个可选依赖：
+
+dependency:jakarta.persistence:jakarta.persistence-api[]
+
+然后在 ann:data.jdbc.annotation.JdbcRepository[] 或 ann:data.r2dbc.annotation.R2dbcRepository[] 仓库中扩展 api:data.repository.jpa.JpaSpecificationExecutor[]（或其 <<otherRepositoryVariations, 变体>> 之一）：
+
+snippet::example.PersonRepository[project-base="doc-examples/jdbc-example",source="main" tags="repository",indent="0"]
+
+目前尚不受支持的 JPA Criteria API 特性：
+
+- 带自定义 `ON` 表达式的连接
+- 处理实体类型与类型转换的操作符
+- 集合操作：`isMember` 等
+- 转换表达式，如 toString、substring 等
+- CASE 表达式
+
+更多关于 Jakarta Persistence Criteria API 3.0 的信息可在 https://jakarta.ee/specifications/persistence/3.0/jakarta-persistence-spec-3.0.html#a6925[官方 API 规范]中找到。

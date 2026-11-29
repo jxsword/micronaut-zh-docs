@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Using @MappedProperty alias](https://docs.micronaut.io/5.2.x/data/#data-mappedPropertyAlias)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/mappedPropertyAlias.adoc  upstream_commit: a1b1759470cc603330ce8fb79a285118aba2ee1e  upstream_hash: 674a77de425bc033957061cdeffa82b533ffb937  translated_at: 2026-11-29 -->
+
+如果需要在结果集中以自定义名称返回列名，ann:data.annotation.MappedProperty[] 注解中提供了 `alias` 属性。
+
+它可能很有用，例如对于可能因过长而不适合查询结果的旧列（与表别名组合时可能超过最大列长度）。
+
+snippet::example.Person[project-base="doc-examples/jdbc-example", source="main"]
+
+在此示例中，原始列名 `long_name_column_legacy_system` 会以 `long_name` 的形式从数据库返回。
+设置 `alias` 属性后，编写自定义或原生查询时要小心，按 `alias` 值所指出的名称返回字段。
+
+在关联（association）上的 MappedProperty 中设置 `alias` 没有效果，因为它只对字段/列映射有意义。

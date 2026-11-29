@@ -1,0 +1,37 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – SQL Naming Strategies](https://docs.micronaut.io/5.2.x/data/#data-sqlNaming)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlNaming.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 34dc847c1822e3fb757a2341c899d99c2e1b12e7  translated_at: 2026-11-29 -->
+
+把驼峰式（camel case）类名与属性名转换为数据库表与列时的默认命名策略是使用下划线分隔的小写形式。换句话说，`FooBar` 会变为 `foo_bar`。
+
+如果这不合你的意，可以通过在实体上设置 ann:data.annotation.MappedEntity[] 注解的 `namingStrategy` 成员来自定义：
+
+.Micronaut Data 命名策略
+snippet::example.CountryRegion[project-base="doc-examples/jdbc-example", source="main", tags="namingStrategy"]
+
+有几点需要留意。由于 Micronaut Data 在编译期预先计算表与列名映射，指定的 api:data.model.naming.NamingStrategy[] 实现必须在注解处理器类路径上（Java 为 `annotationProcessor` 作用域，Kotlin 为 `kapt` 或 `ksp`，Groovy 为 `compileOnly`）。
+
+如果项目以原生镜像（native image）运行，自定义命名策略需要定义成工厂类——加 `io.micronaut.core.annotation.TypeHint(CustomNamingStrategy.class)` 注解，其中自定义命名策略类为 `CustomNamingStrategy`。
+
+此外，如果不想在每个实体上重复上述注解定义，定义一个元注解会很方便——把上述注解定义应用到另一个注解上，再把后者添加到你的类上。
+
+== 转义表/列名标识符
+
+某些情况下，如果名称中使用了不加转义就非法的字符，可能需要转义表名和/或列名。
+
+此时应把 ann:data.annotation.MappedEntity[] 注解的 `escape` 成员设为 `true`：
+
+[source,java]
+----
+@MappedEntity(escape=true)
+----
+
+Micronaut Data 生成的 SQL 语句会使用适合所配置 SQL 方言的转义字符来转义查询中的表名与列名。
+
+== 覆盖默认查询别名
+
+默认查询别名是表名后跟一个下划线。如果想更改它，请在 ann:data.annotation.MappedEntity[] 注解中指定：
+
+[source,java]
+----
+@MappedEntity(alias="my_table_")
+----

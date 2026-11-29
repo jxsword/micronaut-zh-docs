@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Mapping Entities](https://docs.micronaut.io/5.2.x/data/#data-sqlMapping)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping.adoc  upstream_commit: ee0c2043aae6cb7e2922deef9b79c716ed0ba165  upstream_hash: 5acbaeefa97dd359cdffc6baa0a68540d6840fc8  translated_at: 2026-11-29 -->
+
+如 <<jdbcQuickStart, 快速开始>> 一节所述，如果你需要自定义实体到数据库表名与列名的映射，可以使用 JPA 注解，或使用 `io.micronaut.data.annotation` 包中 Micronaut Data 自己的注解。
+
+Micronaut Data JDBC / R2DBC 的一个重要方面是：无论你使用 JPA 注解还是 Micronaut Data 注解，实体类都必须与 Micronaut Data 一起编译。
+
+这是因为 Micronaut Data 在编译期预先计算持久化模型（实体间的关系、类/属性名到表/列名的映射），这也是 Micronaut Data JDBC 启动如此迅速的原因之一。
+
+下面是使用 Micronaut Data 注解映射的一个示例：
+
+.Micronaut Data 注解映射示例
+snippet::example.Country[project-base="doc-examples/jdbc-example", source="main", tags="country"]

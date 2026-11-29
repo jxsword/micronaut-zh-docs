@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Pessimistic Locking](https://docs.micronaut.io/5.2.x/data/#data-pessimisticLocking)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/dbcRepositories/pessimisticLocking.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: d8ad8de58ad290220a259a2026392ded6053bf84  translated_at: 2026-11-29 -->
+
+悲观锁通过使用 `find*ForUpdate` 方法获得支持。
+
+snippet::example.AccountBalanceRepository[project-base="doc-examples/jdbc-example", source="main", tags="forUpdate", indent="0"]
+
+<1> `ForUpdate` 后缀表示选定的记录应当被锁定。
+<2> 读与写操作都被包裹在同一个事务中。
+<3> 执行加锁读取，阻止其他查询访问该记录。
+<4> 记录被安全地更新。
+
+所有 `find` 方法都可以声明为 `ForUpdate`：
+
+snippet::example.ProductLockingRepository[project-base="doc-examples/jdbc-example", source="main", tags="forUpdate", indent="0"]
+
+为这些方法生成的查询会使用 `FOR UPDATE` SQL 子句；在 SQL Server 上则使用 `UPDLOCK` 与 `ROWLOCK` 查询提示。
+
+WARNING: `FOR UPDATE` 子句的语义可能因数据库而异。务必查阅你的数据库引擎的相关文档。

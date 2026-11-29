@@ -1,0 +1,70 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – SQL Annotations](https://docs.micronaut.io/5.2.x/data/#data-sqlAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlAnnotations.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: c975c7d8ec887849769eb6dac0ad4917ced64227  translated_at: 2026-11-29 -->
+
+下表总结了不同的注解及其用途。如果你熟悉并偏好 JPA 注解，可以直接跳到下一节：
+
+.Micronaut Data 注解
+[cols=2*]
+|===
+|*注解*
+|*描述*
+
+|ann:data.annotation.AutoPopulated[]
+|针对应由 Micronaut Data 自动填充的值（如时间戳与 UUID）的元注解。使用 `skipIfPresent = true` 可在自动填充时保留既有的非空值而不是覆盖它（例如你自己赋值的 UUID 标识）。
+
+|ann:data.annotation.DateCreated[]
+|允许在插入之前赋一个创建时间值（例如 `java.time.Instant`）
+
+|ann:data.annotation.DateUpdated[]
+|允许在插入或更新之前赋一个最后更新时间值（例如 `java.time.Instant`）
+
+|ann:data.annotation.Embeddable[]
+|指定该 bean 可嵌入
+
+|ann:data.annotation.EmbeddedId[]
+|指定实体的嵌入式 ID
+
+|ann:data.annotation.GeneratedValue[]
+|指定属性值由数据库生成，不包含在插入中
+
+|ann:data.annotation.sql.JoinTable[]
+|指定连接表关联
+
+|ann:data.annotation.sql.JoinColumn[]
+|指定连接列映射
+
+|ann:data.annotation.Id[]
+|指定实体的 ID
+
+|ann:data.annotation.MappedEntity[]
+|指定实体映射到数据库。如果你的表名与实体名不同，把名称作为 `value` 传入。例如：`@MappedEntity( value = "TABLE_NAME" )`。
+
+|ann:data.annotation.MappedProperty[]
+|用于自定义列名、定义与数据类型
+
+|ann:data.annotation.Relation[]
+|用于指定关系（一对一、一对多等）
+
+|ann:data.annotation.Transient[]
+|用于指定属性是瞬态的
+
+|ann:data.annotation.TypeDef[]
+|用于指定属性的数据类型与自定义转换器
+
+|ann:data.annotation.Version[]
+|指定实体的版本字段，启用乐观锁
+|===
+
+NOTE: 嵌入属性的自动填充是尽力而为。如果实体写入时嵌入属性为 `null`，嵌入类型必须支持无参构造，Micronaut Data 才能创建它并填充其 `@AutoPopulated`、`@DateCreated` 或 `@DateUpdated` 属性。当 bean 内省支持 `BeanProperty.withValue` 时，既有的不可变嵌入实例可以被更新；仅有构造函数、没有无参构造函数的不可变嵌入类型在无实例可用时保持不变。
+
+在使用 JPA 的情况下，仅支持注解的一个子集，包括：
+
+* Basic：`@Table` `@Id` `@Version` `@Column` `@Transient` `@Enumerated`
+* 嵌入定义：`@Embedded` `@EmbeddedId` `@Embeddable`
+* 关系映射：`@OneToMany` `@OneToOne` `@ManyToOne` `@ManyToMany`
+* 连接说明：`@JoinTable` `@JoinColumn`
+* 类型转换器：`@Convert` `@Converter` 与 `AttributeConverter` 接口
+
+NOTE: 请使用 `jakarta.persistence` 包。旧式的 `javax.persistence` 注解仍被 Micronaut Data JDBC / R2DBC 识别，但将在未来版本中移除支持。
+
+再说一次，Micronaut Data JDBC / R2DBC 不是 ORM，而是一个简单的数据映射器，因此 JPA 中的许多概念根本不适用；不过对熟悉这些注解的用户来说，能够使用它们还是很方便的。

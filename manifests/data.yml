@@ -103,7 +103,7 @@ files:
 - file: modules/data/guide/dbc/dbcCriteriaSpecifications.adoc
   blob_sha: 3842fdf746f2c06d84bc0fd965e3ddb45dff85bd
   size: 1390
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/dbcCriteriaSpecifications.adoc
   paragraphs: 9
   updated_at: '2026-11-29'
@@ -159,7 +159,7 @@ files:
 - file: modules/data/guide/dbc/dbcRepositories/optimisticLocking.adoc
   blob_sha: 830755daad58b73c6117235594681b83c65db99e
   size: 2758
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/dbcRepositories/optimisticLocking.adoc
   paragraphs: 11
   updated_at: '2026-11-29'
@@ -167,7 +167,7 @@ files:
 - file: modules/data/guide/dbc/dbcRepositories/pessimisticLocking.adoc
   blob_sha: d8ad8de58ad290220a259a2026392ded6053bf84
   size: 963
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/dbcRepositories/pessimisticLocking.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
@@ -271,7 +271,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping.adoc
   blob_sha: 5acbaeefa97dd359cdffc6baa0a68540d6840fc8
   size: 929
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping.adoc
   paragraphs: 6
   updated_at: '2026-11-29'
@@ -279,7 +279,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/columnTransformer.adoc
   blob_sha: 58c4f59108bf9c4611b3581d7437d73987ce0515
   size: 1589
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/columnTransformer.adoc
   paragraphs: 23
   updated_at: '2026-11-29'
@@ -287,7 +287,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/mappedPropertyAlias.adoc
   blob_sha: 674a77de425bc033957061cdeffa82b533ffb937
   size: 788
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/mappedPropertyAlias.adoc
   paragraphs: 5
   updated_at: '2026-11-29'
@@ -295,7 +295,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlAnnotations.adoc
   blob_sha: c975c7d8ec887849769eb6dac0ad4917ced64227
   size: 3389
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlAnnotations.adoc
   paragraphs: 9
   updated_at: '2026-11-29'
@@ -303,7 +303,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlAssociationFetching.adoc
   blob_sha: 2ada7840f51d074d396823cdfb5f1748e5dd1001
   size: 1496
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlAssociationFetching.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
@@ -311,7 +311,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlAssociationMapping.adoc
   blob_sha: 755d5f632103ef2c815e0d8d9c516cc97a2e273e
   size: 4563
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlAssociationMapping.adoc
   paragraphs: 15
   updated_at: '2026-11-29'
@@ -319,7 +319,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlCompositeId.adoc
   blob_sha: 49c09f5cc781045fe6f35ba4eb7aa79a9a121be9
   size: 858
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlCompositeId.adoc
   paragraphs: 6
   updated_at: '2026-11-29'
@@ -327,7 +327,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlConstructorArguments.adoc
   blob_sha: 1e869419ce81c5af65cf8e18c21fc072a1132207
   size: 551
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlConstructorArguments.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -335,7 +335,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlExpandableQueries.adoc
   blob_sha: 902f8932072da0126143f3bc15027ab1a7e06c8f
   size: 887
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlExpandableQueries.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -351,7 +351,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlIdGenerator.adoc
   blob_sha: 03745067c158c3b9f34e378bc607875c17162488
   size: 1367
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlIdGenerator.adoc
   paragraphs: 13
   updated_at: '2026-11-29'
@@ -375,7 +375,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlNaming.adoc
   blob_sha: 34dc847c1822e3fb757a2341c899d99c2e1b12e7
   size: 2080
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlNaming.adoc
   paragraphs: 17
   updated_at: '2026-11-29'
