@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Programmatic Transactions](https://docs.micronaut.io/5.2.x/data/#data-programmaticTransactions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/transactions/programmaticTransactions.adoc  upstream_commit: 28b4804d714b7ddace2ad8010638abb3a131d236  upstream_hash: a89606db5ace83da5061d0296671d935ece3f1f6  translated_at: 2026-11-29 -->
+
+你可以使用 api:transaction.TransactionOperations[] API 来执行编程式事务。
+
+以下示例演示：
+
+snippet::example.ProductManager[project-base="doc-examples/hibernate-example", source="main", indent="0"]
+
+<1> 构造函数注入了 api:transaction.TransactionOperations[] 与一个感知会话的 `EntityManager`
+<2> `save` 方法使用 `executeWrite` 方法在传入的 lambda 上下文中执行写事务。
+<3> `find` 方法使用 `executeRead` 方法在传入的 lambda 上下文中执行只读事务。此示例使用事务管理器提供的状态访问会话。
+
+注意，如果你使用的是 Micronaut Data JDBC，则应注入感知上下文连接的 JDBC `Connection` 对象，而不是 `EntityManager`。
+
+以下给出一个示例：
+
+snippet::example.ProductManager[project-base="doc-examples/jdbc-example", source="main", indent="0"]
+
+<1> 构造函数注入了 api:transaction.TransactionOperations[] 与一个感知上下文连接的 `Connection`。另一个参数 productRepository 用于演示 Micronaut Data JDBC 仓库也可以与编程式事务协同工作。
+<2> `save` 方法使用 `executeWrite` 方法在传入的 lambda 上下文中执行写事务。
+<3> `find` 方法使用 `executeRead` 方法在传入的 lambda 上下文中执行只读事务。此示例使用事务管理器提供的状态访问连接。
+<4> `saveUsingRepo` 方法使用 `executeWrite` 方法在传入的 lambda 上下文中执行写事务，并使用 Micronaut Data JDBC 仓库保存数据。请注意，Micronaut Data JPA 仓库也可以以相同方式使用。
+<5> `findUsingRepo` 使用 `executeRead` 方法在传入的 lambda 上下文中执行只读事务，并使用 Micronaut Data JDBC 仓库查找数据。
+
+注意，务必始终使用注入的连接，因为 Micronaut Data 提供了事务感知的实现，它使用与底层事务关联的连接。
+
+如果使用此连接时事务未激活，则会抛出 api:transaction.exceptions.NoTransactionException[]，提示你应提供编程式事务，或使用 `@Transactional`。
+
+NOTE: 对于 Kotlin 挂起方法，请使用 api:transaction.kotlin.CoroutineTransactionOperations[]

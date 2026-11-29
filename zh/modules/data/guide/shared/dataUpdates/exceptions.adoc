@@ -1,0 +1,59 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Exception Handling](https://docs.micronaut.io/5.2.x/data/#data-exceptions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/dataUpdates/exceptions.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: c90a24e745d6bdf0788703c48adbd900e9313493  translated_at: 2026-11-29 -->
+
+仓库方法不声明受检异常。错误以非受检异常报告，其中大多数是 `io.micronaut.data.exceptions` 包中 api:data.exceptions.DataAccessException[] 的子类。
+
+.Micronaut Data 异常
+[cols="2,5"]
+|===
+|*异常*
+|*抛出时机*
+
+|api:data.exceptions.DataAccessException[]
+|下表所列异常的基类。对于没有更具体类型的存储错误也会直接抛出。对于 JDBC，每个 `SQLException` 都会被包装为 `DataAccessException` 或其子类，原始的 `SQLException` 可通过 `getCause()` 获取。
+
+|api:data.exceptions.EntityExistsException[]
+|插入违反了主键或唯一约束，例如对 ID 已存在的实体调用了 `insert`，适用 JDBC 与 R2DBC。
+
+|api:data.exceptions.DataIntegrityViolationException[]
+|一次写入违反了其他完整性约束，例如 `NOT NULL` 列收到 `null`，或者外键指向不存在的行，适用 JDBC 与 R2DBC。
+
+|api:data.exceptions.OptimisticLockException[]
+|对带有 ann:data.annotation.Version[] 属性的实体执行更新或删除时未匹配到任何行，原因是该行自实体被读取后已被修改或删除。参见 <<optimisticLocking, 乐观锁>>。
+
+|api:data.exceptions.EmptyResultException[]
+|返回类型既不是 `Optional` 也不是可空类型的查询方法未找到任何结果。
+
+|api:data.exceptions.NonUniqueResultException[]
+|必须返回单个结果的查询找到了多个结果。
+|===
+
+== CRUD 操作的行为
+
+以下内容适用于从 api:data.repository.CrudRepository[] 继承的方法以及等效的查询方法：
+
+* *插入*——对新建实体执行 `insert`、`insertAll` 或 `save`：重复的 ID 或唯一值会以 `EntityExistsException` 失败，其他任何约束违反会以 `DataIntegrityViolationException` 失败。
+* *更新与删除*——对既有实体执行 `update`、`updateAll`、`delete`、`deleteAll` 以及 `save`：对于带有 `@Version` 属性的实体，语句只匹配 ID 与版本都相同的行，若不存在则以 `OptimisticLockException` 失败。对于没有版本属性的实体，更新或删除一个不存在的实体不是错误：什么都不会改变。对未知 ID 执行 `deleteById` 时也是如此。在 MongoDB 中，对无版本实体执行解析为更新的 `save` 时，如果没有文档匹配，则会以 `OptimisticLockException` 失败。
+* *查找*：如果实体不存在，`findById` 会返回空的 `Optional`。声明非空单个结果的查询方法（例如 `Book getByTitle(String title)`）会改为抛出 `EmptyResultException`；将返回类型声明为 `Optional<Book>` 或用 `@Nullable` 注解它即可改为得到空结果。如果单结果查询匹配到多行，SQL 仓库默认返回第一行。将 `datasources.<name>.unique-result-on-find-one` 设置为 `true` 可改为以 `NonUniqueResultException` 失败，此设置适用于 JDBC。
+* *空参数*：除非用 `@Nullable` 注解，否则参数不可为空。`null` 的 ID、实体或实体集合会在执行任何语句之前以 `IllegalArgumentException` 拒绝。异步与响应式仓库会通过其返回类型报告该情况，如下所述。
+* *校验*：如果类路径上有 Micronaut Validation，且仓库的类型参数带有约束，例如 `CrudRepository<@Valid Book, @NotNull Long>`，无效参数会在执行任何语句之前以 `jakarta.validation.ConstraintViolationException` 拒绝。参见 <<validation, 校验>>。
+
+== 数据存储之间的差异
+
+* *JDBC*：所有错误都是 `DataAccessException` 或其子类，它们由执行该语句的仓库调用抛出。
+* *R2DBC*：重复键与约束违反会映射为 `EntityExistsException` 和 `DataIntegrityViolationException`；其他 `R2dbcException` 错误原样传播。
+* *MongoDB*：Micronaut Data 针对缺失、非唯一与过期（带版本）结果的异常适用，但由 MongoDB 驱动报告的错误——例如重复键的 `com.mongodb.MongoWriteException`——会原样传播。
+* *Hibernate JPA 与 Hibernate Reactive*：查询相关异常（`EmptyResultException`）由 Micronaut Data 抛出，但写入错误是 JPA 提供者的异常，例如 `jakarta.persistence.OptimisticLockException`、`jakarta.persistence.EntityExistsException` 或 `org.hibernate.exception.ConstraintViolationException`，它们都是 `jakarta.persistence.PersistenceException` 的子类。由于 Hibernate 在持久化上下文刷新时写入变更，约束违反往往要到事务提交时才报告，并且由结束事务的方法抛出，而不是由仓库调用抛出。
+* 实现 Jakarta Data 接口的仓库会将这些异常转换为该规范要求的 `jakarta.data.exceptions` 类型。参见 <<jakartaData, Jakarta Data>>。
+
+== 异步与响应式仓库
+
+异步与响应式仓库报告相同的异常，但通过其返回类型而非抛出方式：
+
+* `CompletableFuture` / `CompletionStage` 会异常完成。`CompletableFuture.get()` 会将异常包装为 `ExecutionException`，而 `join()` 会包装为 `CompletionException`；调用 `getCause()` 可获取 Micronaut Data 异常。注意，当实体不存在时，api:data.repository.async.AsyncCrudRepository[] 的 `findById` 会以 `EmptyResultException` 完成。
+* `Publisher`、`Mono` 或 `Flux` 会通过 `onError` 发出异常信号。未找到任何结果的查找会正常完成而不发出元素。
+* Kotlin `suspend` 函数会从挂起调用中抛出异常。
+
+== 异常与事务
+
+如果异常从标注了 `@Transactional` 的方法中逃逸，事务默认会回滚，无论该异常是受检的还是非受检的。可以使用该注解的 `rollbackOn` 与 `dontRollbackOn` 成员来改变此行为。在事务内捕获 Micronaut Data 异常并不会撤销 rollback-only 标记：如果加入该事务的某个嵌套事务调用失败了，事务会被标记为 rollback-only，外层事务结束时的提交会以 `io.micronaut.transaction.exceptions.UnexpectedRollbackException` 失败。此外，许多数据库不允许在一条失败的语句之后继续执行事务中的其他语句。要从诸如重复键之类的预期错误中恢复，请将高风险操作放到它自己的事务（`REQUIRES_NEW`）或嵌套事务（`NESTED`）中执行。

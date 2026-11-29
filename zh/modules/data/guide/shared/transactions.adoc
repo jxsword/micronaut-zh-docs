@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Transactions](https://docs.micronaut.io/5.2.x/data/#data-transactions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/transactions.adoc  upstream_commit: d352215fea45e08ea5b7e49025ae96ba4616db22  upstream_hash: e1caea526af7db6fbef873baae1e566be5e06c49  translated_at: 2026-11-29 -->
+
+[[transactions]]
+Micronaut Data 会自动为你管理事务。你只需用 `jakarta.transaction.Transactional` 注解将方法声明为事务性的即可。
+
+Micronaut Data 会在编译期将声明的事务注解映射到正确的底层语义。
+
+NOTE: 从 Micronaut Data 4 开始，仓库不再使用新事务执行，并且在没有连接时会创建新连接。
+
+TIP: 如果你更希望 Hibernate 或 JDBC 使用 Spring 管理的事务，可以添加 `micronaut-data-spring` 依赖，届时将改用 Spring 管理的事务。更多信息参见 <<spring, Spring 支持>> 一节。

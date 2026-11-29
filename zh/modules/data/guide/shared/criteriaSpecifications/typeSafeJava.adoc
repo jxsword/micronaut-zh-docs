@@ -1,0 +1,117 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Type-Safe Java queries](https://docs.micronaut.io/5.2.x/data/#data-typeSafeJava)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/criteriaSpecifications/typeSafeJava.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: f0f15c6b8e29a7a9844de5dac285a95168b704a1  translated_at: 2026-11-29 -->
+
+[[typeSafeJava]]
+Jakarta Persistence Criteria API 通过使用在编译期生成的静态元模型（static metamodel）类来支持类型安全查询。
+元模型生成器会生成一个带下划线后缀的对应元模型类，例如实体 `MyEntity` 会在同一包中生成元模型 `MyEntity_`。
+每个生成的元模型字段对应一个持久化属性，并可在 Criteria 查询中用作类型安全的引用。
+
+https://jakarta.ee/specifications/persistence/3.0/jakarta-persistence-spec-3.0.html#a10643[官方 API 规范]中的示例：
+[source,java]
+----
+CriteriaBuilder cb = ...
+CriteriaQuery<String> q = cb.createQuery(String.class);
+Root<Customer> customer = q.from(Customer.class);
+Join<Customer, Order> order = customer.join(Customer_.orders);
+Join<Order, Item> item = order.join(Order_.lineItems);
+q.select(customer.get(Customer_.name))
+.where(cb.equal(item.get(Item_.product).get(Product_.productType), "printer"));
+----
+
+== 配置元模型生成
+
+Micronaut 支持使用以下注解处理器之一生成 Jakarta Persistence 静态元模型类：
+
+* *Micronaut 静态元模型生成器（推荐）*：Micronaut 原生注解处理器，使用 Micronaut SourceGen 项目生成 `class_` 元模型源码。
+* *Hibernate 静态元模型生成器*：Hibernate 的 `hibernate-jpamodelgen` 注解处理器。
+
+[NOTE]
+====
+每次只启用*一个*元模型生成器，以避免重复/冲突的生成源码。
+====
+
+=== 选项 1：Micronaut 静态元模型生成器（推荐）
+
+要配置 Micronaut 元模型生成器，请将以下依赖添加到注解处理器类路径：
+
+dependency:micronaut-data-jpa-metamodel-processor[groupId="io.micronaut.data",scope="annotationProcessor"]
+
+=== 选项 2：Hibernate 静态元模型生成器
+
+要配置 Hibernate 的元模型生成器，请将以下依赖添加到注解处理器类路径：
+
+dependency:hibernate-jpamodelgen[groupId="org.hibernate.orm", scope="annotationProcessor"]
+
+NOTE: 请使用 Hibernate 6 或更高版本的生成器（组 `org.hibernate.orm`），它为 `jakarta.persistence` 生成元模型类。
+
+[NOTE]
+====
+对于 Kotlin，请在 https://docs.micronaut.io/latest/guide/#kaptOrKsp[kapt 或 ksp 作用域]中添加依赖。
+对于 Groovy，请在 `compileOnly` 作用域中添加。
+====
+
+== 受支持的注解
+
+Micronaut 静态元模型生成器支持：
+
+* `jakarta.persistence` 包中的 Jakarta Persistence 注解（例如 `@Entity`、`@Embeddable`、`@MappedSuperclass` 以及关联/嵌入式映射），以及
+* `io.micronaut.data.annotation` 包中的 Micronaut Data 映射注解（例如 `@MappedEntity`、`@Relation`、`@EmbeddedId` 以及相关映射注解）。
+
+NOTE: 为使静态元模型生成得以运行，Jakarta Persistence（`jakarta.persistence`）必须存在于*编译类路径*上。
+如果编译期 Jakarta Persistence API 不可用，则跳过元模型生成。
+== 使用生成的源码
+
+使用它的模块的编译类路径上必须存在生成的元模型类。
+取决于构建工具与配置，你可能需要将生成的源码目录添加为额外的源码集。
+
+Gradle 构建的示例：
+[source,groovy]
+----
+sourceSets {
+    generated {
+        java {
+            srcDirs = [layout.buildDirectory.dir("generated/java")]
+        }
+    }
+}
+----
+
+如果一切设置正确，你应该能在 IDE 代码补全中看到生成的元模型类，并能够使用它们：
+
+snippet::example.PersonRepository[project-base="doc-examples/jdbc-example", source="main", tags="typesafe", indent="0", languages="java"]
+
+NOTE: 有关静态元模型的更多信息可在 https://jakarta.ee/specifications/persistence/3.0/jakarta-persistence-spec-3.0.html#a6933[官方规范]中找到。
+
+== 禁用 Micronaut 静态元模型生成
+
+如果你使用的是另一个 JPA 静态元模型生成器（例如 Hibernate `hibernate-jpamodelgen`），可以通过设置以下构建期标志来禁用 Micronaut 的静态元模型生成：
+
+`micronaut.data.jpa.metamodel.enabled=false`
+
+NOTE: 这是一个*编译期*选项，属于注解处理器层面。
+必须在构建工具中配置它（作为编译器参数），而不是在 `application.properties` 中。
+
+=== Gradle（Java）
+
+[source,groovy]
+----
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += [
+        "-Amicronaut.data.jpa.metamodel.enabled=false"
+    ]
+}
+----
+
+=== Maven
+
+[source,xml]
+----
+<plugin>
+  <artifactId>maven-compiler-plugin</artifactId>
+  <configuration>
+    <compilerArgs>
+      <arg>-Amicronaut.data.jpa.metamodel.enabled=false</arg>
+    </compilerArgs>
+  </configuration>
+</plugin>
+----

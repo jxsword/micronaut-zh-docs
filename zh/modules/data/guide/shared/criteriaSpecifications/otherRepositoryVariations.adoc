@@ -1,0 +1,56 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Different repository variations](https://docs.micronaut.io/5.2.x/data/#data-otherRepositoryVariations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/criteriaSpecifications/otherRepositoryVariations.adoc  upstream_commit: ad578b16a91f0161625c46f1cd500867773ab28d  upstream_hash: 993502bb2dfd04a0faa952896337fe8efa3f5d58  translated_at: 2026-11-29 -->
+
+Micronaut Data 包含 specification executor 接口的多种变体，供异步或响应式仓库使用。
+
+.`JpaSpecificationExecutor` 仓库接口的内置变体
+[cols=2*]
+|===
+|*接口*
+|*描述*
+
+|api:data.repository.jpa.JpaSpecificationExecutor[]
+|用于查询、删除与更新数据的默认接口
+
+|api:data.repository.jpa.async.AsyncJpaSpecificationExecutor[]
+|specification 仓库的异步版本
+
+|api:data.repository.jpa.reactive.ReactiveStreamsJpaSpecificationExecutor[]
+|specification 仓库的响应式流（`Publisher<>`）版本
+
+|api:data.repository.jpa.reactive.ReactorJpaSpecificationExecutor[]
+|specification 仓库的 Reactor 版本
+
+|api:data.repository.jpa.kotlin.CoroutineJpaSpecificationExecutor[]
+|使用协程的 Kotlin 版本接口
+
+|===
+
+.每种变体支持不同的 Criteria specification
+[cols=2*]
+|===
+|*接口*
+|*描述*
+
+|api:data.repository.jpa.criteria.PredicateSpecification[]
+|使用 `Root` 与 `CriteriaBuilder` 产生 `Predicate` 的简单接口
+
+|api:data.repository.jpa.criteria.QuerySpecification[]
+|与 `PredicateSpecification` 相同，但还包含 `CriteriaQuery`
+
+|api:data.repository.jpa.criteria.DeleteSpecification[]
+|与 `PredicateSpecification` 相同，但还包含 `CriteriaDelete`
+
+|api:data.repository.jpa.criteria.UpdateSpecification[]
+|与 `PredicateSpecification` 相同，但还包含 `CriteriaUpdate`
+
+|api:data.repository.jpa.criteria.CriteriaQueryBuilder[]
+|使用 `CriteriaBuilder` 构建 `CriteriaQuery` 的构建器
+
+|api:data.repository.jpa.criteria.CriteriaUpdateBuilder[]
+|使用 `CriteriaBuilder` 构建 `CriteriaUpdate` 的构建器
+
+|api:data.repository.jpa.criteria.CriteriaDeleteBuilder[]
+|使用 `CriteriaBuilder` 构建 `CriteriaDelete` 的构建器
+
+|===

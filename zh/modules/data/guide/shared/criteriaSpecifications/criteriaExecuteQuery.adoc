@@ -1,0 +1,75 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Querying](https://docs.micronaut.io/5.2.x/data/#data-criteriaExecuteQuery)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/criteriaSpecifications/criteriaExecuteQuery.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 52d24b8d134893f83a48bea9d96ad1430cd9e654  translated_at: 2026-11-29 -->
+
+[[criteriaExecuteQuery]]
+要查找一个或多个实体，可以使用 api:data.repository.jpa.JpaSpecificationExecutor[] 接口的以下方法之一：
+
+snippet::example.PersonRepository[project-base="doc-examples/jdbc-example",source="main" tags="find",indent="0"]
+
+如你所见，`findOne`/`findAll` 方法有两种变体。
+
+第一个方法接受 api:data.repository.jpa.criteria.PredicateSpecification[]——一个简单的 specification 接口，实现它即可返回一个谓词：
+
+[source,java]
+----
+import static jakarta.persistence.criteria.*;
+
+public interface PredicateSpecification<T> {
+
+    // <1>
+    @Nullable
+    Predicate toPredicate(@NonNull Root<T> root, // <2>
+                          @NonNull CriteriaBuilder criteriaBuilder // <3>
+    );
+
+}
+----
+
+<1> specification 产生限制查询的谓词
+<2> 实体根
+<3> criteria builder
+
+该接口也可用于 update 与 delete 方法，并且它提供 `or` 与 `and` 方法来组合多个谓词。
+
+第二个接口只用于查询 criteria，因为它包含 `jakarta.persistence.criteria.CriteriaQuery` 作为参数。
+
+[source,java]
+----
+import static jakarta.persistence.criteria.*;
+
+public interface QuerySpecification<T> {
+
+    // <1>
+    @Nullable
+    Predicate toPredicate(@NonNull Root<T> root, // <2>
+                          @NonNull CriteriaQuery<?> query, // <3>
+                          @NonNull CriteriaBuilder criteriaBuilder // <4>
+    );
+
+}
+----
+
+<1> specification 产生限制查询的谓词
+<2> 实体根
+<3> criteria 查询实例
+<4> criteria builder
+
+要实现计数查询，可以使用以下方法：
+
+snippet::example.PersonRepository[project-base="doc-examples/jdbc-example",source="main" tags="count",indent="0"]
+
+你可以定义 criteria specification 方法来帮助你创建查询：
+
+snippet::example.PersonRepository[project-base="doc-examples/jdbc-example",source="main" tags="specifications",indent="0"]
+
+然后你可以为 `find` 或 `count` 查询组合它们：
+
+snippet::example.PersonRepositorySpec[project-base="doc-examples/jdbc-example",source="test" tags="find",indent="0"]
+
+NOTE: 示例使用了编译期已知的值；在这种情况下，更好的做法是创建自定义仓库方法——它们会带来编译期生成的查询并消除运行时开销。
+建议只在查询结构在构建期未知的动态查询上使用 criteria。
+
+使用 Micronaut Data JDBC / R2DBC 时，无法通过限制表格 SQL 结果的数量来正确实现带 JOIN 的分页，因此 Micronaut Data 会执行两个查询：
+
+- 1. 获取一页实体 ID
+- 2. 获取带 JOIN 关联的完整实体

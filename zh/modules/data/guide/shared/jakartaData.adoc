@@ -1,0 +1,450 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Jakarta Data](https://docs.micronaut.io/5.2.x/data/#data-jakartaData)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/jakartaData.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 58410e1411e89bab7ec0710b041497c11a81e7f2  translated_at: 2026-11-29 -->
+
+[[jakartaData]]
+Micronaut Data 为 https://jakarta.ee/specifications/data/[Jakarta Data 规范]提供了实现支持，使开发者能够在 Micronaut 应用中利用 Jakarta Data 的标准化数据访问方式。这一集成将 Micronaut 高效的预先编译（AoT）能力与 Jakarta Data 的标准化仓库模式结合在一起。Jakarta Data 规范提供了一个简化数据访问的 API。它让 Java 开发者能够专注于数据模型，而将数据持久化的复杂性委托出去。为此，Jakarta Data 提供了多种特性，例如预构建的数据访问接口、基于偏移量与游标的分页策略，以及组合由框架实现的自定义查询方法的能力。
+
+== 配置
+要在 Micronaut 项目中使用 Jakarta Data 注解，请确保拥有以下依赖：
+
+dependency:jakarta.data:jakarta.data-api[]
+
+== 关键特性
+
+Micronaut Data 支持将 Jakarta Data 注解和仓库与 Micronaut 注解组合使用。
+仍然需要使用 `@JdbcRepository`、`@MongoRepository` 等来指定应使用哪个数据实现。
+
+=== 核心仓库特性
+- 带 `@Repository` 注解的仓库模式
+- 开箱即用的标准 CRUD 操作
+- 类型安全的查询方法
+- 从方法名自动派生查询
+
+=== 查询能力
+- 基于方法名的查询生成
+- 使用 `@Query` 注解的自定义查询
+- 使用 `@Find` 的动态查找方法
+- 使用 `@OrderBy` 对结果排序
+- 使用 `Limit` 限制结果数量，使用 `PageRequest` 进行基于偏移量或游标的分页
+
+=== 数据修改
+- 使用 `@Insert` 插入实体
+- 使用 `@Update` 更新
+- 使用 `@Save` 持久化
+- 使用 `@Delete` 删除
+
+== 仓库映射
+
+该实现将 Micronaut 高效的编译与运行时特性同 Jakarta Data 的标准化数据访问方式的优势结合在一起。
+
+有关各个特性与能力的更多详细信息，请参阅 Micronaut Data 官方文档与 https://jakarta.ee/specifications/data/[Jakarta Data 规范]。
+
+== Jakarta Data 注解
+
+=== @Repository
+将接口标记为 Jakarta Data 仓库的核心注解。
+
+[source.multi-language-sample,java]
+----
+@Repository
+public interface UserRepository {
+    // repository methods
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Repository
+interface UserRepository {
+    // repository methods
+}
+----
+
+[source.multi-language-sample,groovy]
+----
+@Repository
+interface UserRepository {
+    // repository methods
+}
+----
+
+NOTE: 默认实现面向 JPA，请添加 `@JdbcRepository`、`@MongoRepository` 等以获得正确的实现
+
+=== @OrderBy
+指定查询结果的排序。该注解可重复；每次出现都会添加一条排序准则，按声明顺序应用。
+
+[source.multi-language-sample,java]
+----
+@Repository
+public interface UserRepository {
+    @Find
+    @OrderBy("lastName")
+    @OrderBy("firstName")
+    List<User> findAll();
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Repository
+interface UserRepository {
+    @Find
+    @OrderBy("lastName")
+    @OrderBy("firstName")
+    fun findAll(): List<User>
+}
+----
+
+[source.multi-language-sample,groovy]
+----
+@Repository
+interface UserRepository {
+    @Find
+    @OrderBy("lastName")
+    @OrderBy("firstName")
+    List<User> findAll()
+}
+----
+
+
+== 查询注解
+
+=== @Find
+从方法参数定义查询：每个标注了 `@By` 的参数都会约束它所命名的实体属性。方法名不会被解析。
+
+[source.multi-language-sample,java]
+----
+@Repository
+public interface UserRepository {
+    @Find
+    List<User> byEmail(@By("email") String email);
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Repository
+interface UserRepository {
+    @Find
+    fun byEmail(@By("email") email: String): List<User>
+}
+----
+
+[source.multi-language-sample,groovy]
+----
+@Repository
+interface UserRepository {
+    @Find
+    List<User> byEmail(@By("email") String email)
+}
+----
+
+
+=== @Query
+指定自定义查询字符串。
+
+[source.multi-language-sample,java]
+----
+@Repository
+public interface UserRepository {
+    @Query("SELECT u FROM User u WHERE u.status = :status")
+    List<User> findByCustomQuery(String status);
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Repository
+interface UserRepository {
+    @Query("SELECT u FROM User u WHERE u.status = :status")
+    fun findByCustomQuery(status: String): List<User>
+}
+----
+
+[source.multi-language-sample,groovy]
+----
+@Repository
+interface UserRepository {
+    @Query("SELECT u FROM User u WHERE u.status = :status")
+    List<User> findByCustomQuery(String status)
+}
+----
+
+=== @Save
+有条件地对实体执行插入或更新操作。对新实体表现为插入，对既有实体表现为更新。
+
+[source.multi-language-sample,java]
+----
+@Repository
+public interface UserRepository {
+    @Save
+    User save(User user);
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Repository
+interface UserRepository {
+    @Save
+    fun save(user: User): User
+}
+----
+
+[source.multi-language-sample,groovy]
+----
+@Repository
+interface UserRepository {
+    @Save
+    User save(User user)
+}
+----
+
+=== @Update
+更新数据库中既有实体的状态。如果实体不存在则抛出异常。
+
+[source.multi-language-sample,java]
+----
+@Repository
+public interface UserRepository {
+    @Update
+    User update(User user);
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Repository
+interface UserRepository {
+    @Update
+    fun update(user: User): User
+}
+----
+
+[source.multi-language-sample,groovy]
+----
+@Repository
+interface UserRepository {
+    @Update
+    User update(User user)
+}
+----
+
+=== @Insert
+向数据库添加新实体。如果具有相同 ID 的实体已存在则抛出异常。
+
+[source.multi-language-sample,java]
+----
+@Repository
+public interface UserRepository {
+    @Insert
+    User insert(User user);
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Repository
+interface UserRepository {
+    @Insert
+    fun insert(user: User): User
+}
+----
+
+[source.multi-language-sample,groovy]
+----
+@Repository
+interface UserRepository {
+    @Insert
+    User insert(User user)
+}
+----
+
+=== @Delete
+从数据库中移除实体。
+
+[source.multi-language-sample,java]
+----
+@Repository
+public interface UserRepository {
+    @Delete
+    void delete(User user);
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Repository
+interface UserRepository {
+    @Delete
+    fun delete(user: User)
+}
+----
+
+[source.multi-language-sample,groovy]
+----
+@Repository
+interface UserRepository {
+    @Delete
+    void delete(User user)
+}
+----
+
+== 方法参数
+
+=== @Param
+为查询中使用的方法参数命名。
+
+[source.multi-language-sample,java]
+----
+@Repository
+public interface UserRepository {
+    @Query("SELECT u FROM User u WHERE u.department = :dept")
+    List<User> findByDepartment(@Param("dept") String department);
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Repository
+interface UserRepository {
+    @Query("SELECT u FROM User u WHERE u.department = :dept")
+    fun findByDepartment(@Param("dept") department: String): List<User>
+}
+----
+
+[source.multi-language-sample,groovy]
+----
+@Repository
+interface UserRepository {
+    @Query("SELECT u FROM User u WHERE u.department = :dept")
+    List<User> findByDepartment(@Param("dept") String department)
+}
+----
+
+=== 限制结果
+传递 `jakarta.data.Limit` 参数来限制结果数量。`Limit.of(10)` 最多返回 10 条结果，`Limit.range(21, 30)` 返回第 21 到 30 条结果（位置从 1 开始），这也涵盖了基于偏移量的访问。需要带总数的分页时，使用下方 <<_pagination, 分页>> 一节所述的 `PageRequest`。
+
+[source.multi-language-sample,java]
+----
+@Repository
+public interface UserRepository {
+    List<User> findByLastName(String lastName, Limit limit);
+}
+
+// usage
+userRepository.findByLastName("Smith", Limit.of(10));
+userRepository.findByLastName("Smith", Limit.range(21, 30));
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Repository
+interface UserRepository {
+    fun findByLastName(lastName: String, limit: Limit): List<User>
+}
+
+// usage
+userRepository.findByLastName("Smith", Limit.of(10))
+userRepository.findByLastName("Smith", Limit.range(21, 30))
+----
+
+[source.multi-language-sample,groovy]
+----
+@Repository
+interface UserRepository {
+    List<User> findByLastName(String lastName, Limit limit)
+}
+
+// usage
+userRepository.findByLastName("Smith", Limit.of(10))
+userRepository.findByLastName("Smith", Limit.range(21, 30))
+----
+
+
+== 仓库方法约定
+除了注解之外，Jakarta Data 还支持针对常见查询的方法名约定：
+
+[source.multi-language-sample,java]
+----
+@Repository
+public interface UserRepository {
+    // Derived finder methods
+    List<User> findByLastName(String lastName);
+    Optional<User> findByEmail(String email);
+    List<User> findByAgeGreaterThan(int age);
+
+    // Count methods
+    long countByStatus(String status);
+
+    // Existence checks
+    boolean existsByEmail(String email);
+
+    // Delete methods
+    void deleteByLastName(String lastName);
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+@Repository
+interface UserRepository {
+    // Derived finder methods
+    fun findByLastName(lastName: String): List<User>
+    fun findByEmail(email: String): Optional<User>
+    fun findByAgeGreaterThan(age: Int): List<User>
+
+    // Count methods
+    fun countByStatus(status: String): Long
+
+    // Existence checks
+    fun existsByEmail(email: String): Boolean
+
+    // Delete methods
+    fun deleteByLastName(lastName: String)
+}
+----
+
+[source.multi-language-sample,groovy]
+----
+@Repository
+interface UserRepository {
+    // Derived finder methods
+    List<User> findByLastName(String lastName)
+    Optional<User> findByEmail(String email)
+    List<User> findByAgeGreaterThan(int age)
+
+    // Count methods
+    long countByStatus(String status)
+
+    // Existence checks
+    boolean existsByEmail(String email)
+
+    // Delete methods
+    void deleteByLastName(String lastName)
+}
+----
+
+[[_pagination]]
+== 分页
+
+=== 偏移量分页
+
+不同分页方式的示例：
+
+snippet::example.BookRepositoryJakartaTest[project-base="doc-examples/jdbc-jakarta-data-example", tags="pageable", indent="0"]
+
+=== 基于游标的分页
+
+使用游标与排序的高级分页：
+
+snippet::example.BookRepositoryJakartaTest[project-base="doc-examples/jdbc-jakarta-data-example", tags="cursored-pageable", indent="0"]
+
+<1> 创建按标题排序的页
+<2> 使用游标获取下一页
+<3> 查找页数介于特定值之间的书
+<4> 查找标题以特定字符串开头的书
+
+=== Jakarta Data 异常
+
+仅当仓库标注了 `@jakarta.data.repository.Repository` 或方法使用了其他任意 Jakarta Data 注解（`@jakarta.data.repository.Find`、`@jakarta.data.repository.Save` 等）时，Micronaut Data 才会将异常转换为 Jakarta Data 变体。

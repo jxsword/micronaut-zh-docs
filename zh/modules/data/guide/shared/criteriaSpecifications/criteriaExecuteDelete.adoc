@@ -1,0 +1,41 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Deleting](https://docs.micronaut.io/5.2.x/data/#data-criteriaExecuteDelete)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/criteriaSpecifications/criteriaExecuteDelete.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 0b5451b528901884c3aed0e01c544cb1277406ba  translated_at: 2026-11-29 -->
+
+要删除一个或多个实体，可以使用 api:data.repository.jpa.JpaSpecificationExecutor[] 仓库接口的以下方法之一：
+
+snippet::example.PersonRepository[project-base="doc-examples/jdbc-example",source="main" tags="delete",indent="0"]
+
+与查询一样，`deleteAll` 方法也有两种变体。
+
+第一个方法接受 api:data.repository.jpa.criteria.PredicateSpecification[]——即 <<criteriaExecuteQuery, 查询>> 一节所述的同一接口。
+
+第二个方法带有 api:data.repository.jpa.criteria.DeleteSpecification[]，它只用于删除 criteria，因为它包含对 `jakarta.persistence.criteria.CriteriaDelete` 的访问。
+
+[source,java]
+----
+import static jakarta.persistence.criteria.*;
+
+public interface DeleteSpecification<T> {
+
+    // <1>
+    @Nullable
+    Predicate toPredicate(@NonNull Root<T> root, // <2>
+                          @NonNull CriteriaDelete<?> query, // <3>
+                          @NonNull CriteriaBuilder criteriaBuilder // <4>
+    );
+
+}
+----
+
+<1> specification 产生限制查询的谓词
+<2> 实体根
+<3> criteria delete 实例
+<4> criteria builder
+
+对于删除，你可以复用与查询和更新相同的谓词：
+
+snippet::example.PersonRepository[project-base="doc-examples/jdbc-example",source="main" tags="specifications",indent="0"]
+
+只需将谓词 specification 传递给 `deleteAll` 方法：
+
+snippet::example.PersonRepositorySpec[project-base="doc-examples/jdbc-example",source="test" tags="delete",indent="0"]

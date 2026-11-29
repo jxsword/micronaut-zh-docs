@@ -1,0 +1,41 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Updating](https://docs.micronaut.io/5.2.x/data/#data-criteriaExecuteUpdate)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/criteriaSpecifications/criteriaExecuteUpdate.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 0de96ef762e1846a50726a529accf076ca6815da  translated_at: 2026-11-29 -->
+
+要实现更新，可以使用 api:data.repository.jpa.JpaSpecificationExecutor[] 仓库接口的以下方法：
+
+snippet::example.PersonRepository[project-base="doc-examples/jdbc-example",source="main" tags="update",indent="0"]
+
+该方法接受 api:data.repository.jpa.criteria.UpdateSpecification[]——specification 接口的一个变体，它包含对 `jakarta.persistence.criteria.CriteriaUpdate` 的访问：
+
+[source,java]
+----
+import static jakarta.persistence.criteria.*;
+
+public interface UpdateSpecification<T> {
+
+    // <1>
+    @Nullable
+    Predicate toPredicate(@NonNull Root<T> root, // <2>
+                          @NonNull CriteriaUpdate<?> query, // <3>
+                          @NonNull CriteriaBuilder criteriaBuilder // <4>
+    );
+
+}
+----
+
+<1> specification 产生限制查询的谓词
+<2> 实体根
+<3> criteria update 实例
+<4> criteria builder
+
+可以使用 `jakarta.persistence.criteria.CriteriaUpdate` 接口更新特定属性：
+
+snippet::example.PersonRepository[project-base="doc-examples/jdbc-example",source="main" tags="setUpdate",indent="0"]
+
+你可以定义 criteria specification 方法（包括 update specification）来帮助你创建更新查询：
+
+snippet::example.PersonRepository[project-base="doc-examples/jdbc-example",source="main" tags="allSpecifications",indent="0"]
+
+然后可以将 update specification 与谓词 specification 组合使用：
+
+snippet::example.PersonRepositorySpec[project-base="doc-examples/jdbc-example",source="test" tags="update",indent="0"]

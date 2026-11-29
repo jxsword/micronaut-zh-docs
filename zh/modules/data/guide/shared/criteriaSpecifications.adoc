@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Repositories with Jakarta Criteria API](https://docs.micronaut.io/5.2.x/data/#data-criteriaSpecifications)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/shared/criteriaSpecifications.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: eb9f0f9c519513d0eea1c84daeec1fd451e0764c  translated_at: 2026-11-29 -->
+
+[[criteriaSpecifications]]
+某些情况下，你需要以编程方式在运行时构建查询；为此，Micronaut Data 支持 Jakarta Persistence Criteria API 3.0。
+
+本节描述的 API 对每个 Micronaut Data 模块都相同。在 Micronaut Data JPA 中，criteria 由 Hibernate 执行；而 Micronaut Data JDBC / R2DBC、MongoDB 与 Azure Cosmos 则自行实现 Criteria API 的一个子集。关于这些模块所需的额外依赖以及它们不支持的功能，参见：
+
+- <<dbcCriteriaSpecifications, 基于 JDBC / R2DBC 的 Criteria API>>
+- <<mongoCriteriaSpecifications, 基于 MongoDB 的 Criteria API>>
+- <<azureCosmosCriteriaSpecifications, 基于 Azure Cosmos 的 Criteria API>>
+
+为了实现无法在编译期定义的查询，Micronaut Data 引入了 api:data.repository.jpa.JpaSpecificationExecutor[] 仓库接口，可以用来扩展你的仓库接口：
+
+.JDBC / R2DBC
+snippet::example.PersonRepository[project-base="doc-examples/jdbc-example",source="main" tags="repository",indent="0"]
+
+.MongoDB
+snippet::example.PersonRepository[project-base="doc-examples/mongo-example",source="main" tags="repository",indent="0"]
+
+.Azure Cosmos
+snippet::example.PersonRepository[project-base="doc-examples/azure-cosmos-example",source="main" tags="repository",indent="0"]
+
+各模块之间只有仓库注解与 ID 类型不同；在 Micronaut Data JPA 中，仓库以 ann:data.annotation.Repository[] 注解标注。本节其余示例使用 JDBC 示例工程；MongoDB 与 Azure Cosmos 示例工程声明等效的方法与 specification，按名称引用属性（例如 `root.get("name")`）而不是通过 <<typeSafeJava, 静态元模型>>。
+
+[.lang-python]
+NOTE: 在 Python 中请在仓库自身上声明 specification 方法：Micronaut Data 按其 `PredicateSpecification` / `QuerySpecification` / `UpdateSpecification` / `DeleteSpecification` 参数类型匹配它们。specification 是普通的 Python 函数或 lambda，并且由于 `and`、`or` 和 `not` 是 Python 关键字，对应的 `CriteriaBuilder` 方法会以 `and_`、`or_` 和 `not_` 的形式调用。
+
+每个方法都接受一个 specification（规约），它是一个函数式接口，携带一组 Criteria API 对象，用于以编程方式构建查询。
