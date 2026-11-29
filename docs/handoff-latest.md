@@ -1,6 +1,15 @@
 # 交接文档（handoff-latest）
 
-> 更新：2026-11-29 ｜ 会话：M4.2 会话 1（总会话 5）——**M4.2 开工：P1 17 模块前置核实 + data 快照切批（13 批）+ DATA-01 收口**｜ 下一会话任务：**DATA-02…13（data 剩余 119 条目），随后 sql+liquibase+flyway 组**（启动提示词见 `docs/新会话启动提示词.md`）
+> 更新：2026-11-29 ｜ 会话：M4.2 会话 2（总会话 6）——**DATA-02…04 三批收口（data 35/129）**｜ 下一会话任务：**DATA-05…13（data 剩余 94 条目），随后 sql+liquibase+flyway 组**（启动提示词见 `docs/新会话启动提示词.md`）
+
+## 已完成清单（M4.2 会话 2，全部随收尾提交入库）
+
+| 工作单元 | 说明 |
+|---|---|
+| 周检 | check_all 8 模块全 0 变更（code=0；data sha8=45963d42 与锁定基线一致），无需开 issue；周检产物随 DATA-02 commit 入库 |
+| DATA-02（0e45195） | 11 文件七步全流程（2334 非代码词/106 段）；validate 首轮拦 2 真缺陷（paginationHttp classpath 未译 + inserts 宏路径 reactive 触发 ③——实测结论 19 散文落「响应式」）；**首行注入 3 锚**（paginationHttp/explicitQueries/dataUpdates，消解 DATA-01 悬空 3 条，22→19）；零新术语 |
+| DATA-03（99ab8fd） | 4 文件七步全流程（2861 非代码词/117 段，upserts.adoc 70 段为 data 前 5 大文件）；validate 4/4 首轮全绿零缺陷；**锚预注入 2 处**（[[upserts]]/[[entityEvents]]——被 DATA-06/12 引用页引用而彼时尚未翻译，预注入防回溯债）；upsert 保留英文不译（业界通用操作名，与 whatsNew 引用显示文本一致） |
+| DATA-04（596a4d6） | 10 文件七步全流程（3196 非代码词/256 段）；**restore 首轮拦 1 处译丢段**（exceptions「异步与响应式仓库」整节漏译——占位符计数比对定位，补译后复跑全过）；初稿邻接自查拦 6 处（`}}（`×3、`*（`×3）；validate 首轮拦 2 处 ③（criteriaExecuteUpdate/ExecuteDelete 宏路径 repository，实测结论 19 散文落「仓库接口」）；**首行注入 5 锚**（transactions/criteriaSpecifications 消解 DATA-01 悬空 2 条，19→17 + jakartaData/typeSafeJava/criteriaExecuteQuery 批内互引）+ **节级锚注入 [][_pagination]]**（实测结论 22）+ **回溯补注入 [[validation]]**（B16/SEC-02/SEC-04 先例第 4 次复用） |
 
 ## 已完成清单（M4.2 会话 1，全部随收尾提交入库）
 
@@ -48,15 +57,15 @@
 | 渲染上线 | security.html（SEC-01 片段，55/144 渲染）0 真实失败；id="login"/"authenticationProviders"/"secured" 与对应 href 闭环实测通过；core/micrometer/validation 页无回归；**render 门禁修复（ca0c0f8）**：部分翻译模块不再硬拦 CI（missingPage 警告+诚实导航+部分译文提示），deploy-pages 曾被 8 条「zh 镜像缺失」拦死 |
 | 图片体量复测 | security 单模块 resources 5.9MB（不含 .sketch）；71 模块外推 <300MB 结论维持，**git-lfs 不启用** |
 
-## 状态快照（2026-11-29，M4.2 会话 1 收尾）
+## 状态快照（2026-11-29，M4.2 会话 2 收尾）
 
-- 分支 main，P0 层 7 模块 100%（tag v1.1 已推送）+ **M4.2 data 10/129（DATA-01 收口）**；glossary modules.terms **30 条**（micrometer 2、validation 1、security 15、tracing 6、session 1、data 4）
-- modules.json：P1 17 模块 repo/branch/batch_prefix 已全部补填（DATA/SQL/R2DBC/MONGODB/REDIS/NEO4J/CASSANDRA/COHERENCE/ECLIPSESTORE/LIQUIBASE/FLYWAY/KAFKA/RABBITMQ/NATS/JMS/PULSAR/MQTT）；**仅 data 有账本**（manifests/data.yml），其余 16 模块快照随各批次开工落地
-- data 剩余 12 批（DATA-02…13，119 条目）：DATA-02(11 文件 2334 词) 起步最轻；批内引用债 22 条悬空 href 随目标页批次消解
-- 聚合站 8 页 + landing 全渲染 failureCount 0；data.html 悬空 22 条为未译页预期态；core overloads 未入 toc 缺口维持备案（实测结论 18）
-- 下一会话首要：**DATA-02…13 逐批推进**（data 全模块预计 4–6 个批次会话）；随后 sql+liquibase+flyway 组（快照 @ 各自 5.2.x 开工）
+- 分支 main，P0 层 7 模块 100%（tag v1.1 已推送）+ **M4.2 data 35/129（DATA-01…04 收口，本会话 +25 条目）**；glossary modules.terms **30 条**（micrometer 2、validation 1、security 15、tracing 6、session 1、data 4）
+- modules.json：P1 17 模块 repo/branch/batch_prefix 已全部补填；**仅 data 有账本**（manifests/data.yml），其余 16 模块快照随各批次开工落地
+- data 剩余 9 批（DATA-05…13，94 条目）：DATA-05(11 文件 2928 词) 起步；悬空 href 17 条为未译页目标（批内 5 锚 + DATA-02 3 锚 + DATA-04 2 锚已闭环，validation 回溯注入 1 处），随 DATA-05…13 消解
+- 聚合站 8 页 + landing 维持 failureCount 0（本会话未渲染，data.html 未重生成——DATA-02…04 的 10 个新译页尚未上线，下一会话渲染冒烟时一并核对）；core overloads 未入 toc 缺口维持备案（实测结论 18）
+- 下一会话首要：**DATA-05…13 逐批推进**（预计 3–4 个批次会话）；随后 sql+liquibase+flyway 组（快照 @ 各自 5.2.x 开工）
 
-## 实测结论（M4.0 结论 1–7 + M4.1 会话 1 结论 8–10 + 会话 2 结论 12–14 + 会话 3 结论 15–17 + 会话 4 结论 18–19，继承 M3 结论 1–8 与 B01–B32 全部结论）
+## 实测结论（M4.0 结论 1–7 + M4.1 会话 1 结论 8–10 + 会话 2 结论 12–14 + 会话 3 结论 15–17 + 会话 4 结论 18–19 + 会话 6 结论 22–23，继承 M3 结论 1–8 与 B01–B32 全部结论）
 
 1. **dest 前缀约定**：`--manifest manifests/<site>.yml` ⇔ `source/modules/<site>/` ⇔ `zh/modules/<site>/` ⇔ 账本 file 字段 `modules/<site>/…` ⇔ 页 `<site>.html` ⇔ 锚 `<site>-<basename>`——全部由 manifest 文件名 stem 一一推导，无第二处配置。
 2. **模块结构同构性**：micrometer/validation 与 core 完全同构（guide/toc.yml + 嵌套 dict + title 键），segment/protect/validate/assemble/inventory 零改动复用成立；但**源文件可能是纯导读页**（metricsAndReporters.adoc 仅标题+一段，21 个 reporter 各为独立页）——切批后先 cat 源文件确认边界，勿按文件名推测内容。
@@ -78,16 +87,18 @@
 18. **新模块入站会使五页回归对照出现预期差异**（TRACING-01 冒烟实测）：modules.json 补填/快照落地后，重渲染的旧页 module-bar 与 landing 导航会新增该模块链接/解除 todo 态——实测结论 15 的「逐字节一致」判定须升级为「**差异穷举核对**」：行级 diff 穷举全部差异行，确认每行均为预期的导航增链（4 模块页各 1 行 module-bar + landing 3 处 todo→链接），无其他字节变化即视为回归干净。另一实测口径：1.4MB 单行大 HTML 上 SequenceMatcher 穷举会超时，行级 diff（`tr '>' '>\n'` 切行后 diff/uniq）是分钟级以下的可行口径。同批 WARN 备案：core languageSupport/python/overloads.adoc 未入 toc 且无同名分组键可挂载（内容未渲染）——备份页同样缺失，3ee6dde 起即存在，属预存在缺口非回归，随 core 批次/render 治理单独处理。
 19. **dependency: 宏行是 ③ 术语检查的扫描盲区来源**：dependency 行不被 protect 占位符化（逐字节保留），其 groupId="io.opentelemetry.instrumentation" 属性文本会触发 ③ 的必译术语检查（logback ③ instrumentation 实测）——处置口径：按语义在该文件散文中合法落出对应中文术语（「MDC 集成」→「MDC 插桩集成」，mdc.adoc 原文即称 instrumentation），不为此改保护器/校验器。同类触发源预判：groupId=io.micronaut.tracing（tracing 术语 ③ 首现于批内已闭环）、io.opentelemetry.contrib 等非词组 id 不触发。
 20. **check_all 的 sha8 是上游 HEAD 而非账本 locked 基线**：code=0 仅表示 docs 树 blob 无变更；上游仓库 docs 外提交（构建脚本/CI 等）同样前移 HEAD sha，故 sha8 与快照日值不同属正常，无动作。周检判断只看 code 与变更清单。
-21. **官方站 xref 解析为模块前缀锚，我方口径为裸 href+裸锚**：官方 data 单页 `<<dbc,…>>` 渲染 href="#data-dbc"（xref 经 toc 键解析加模块前缀，id="data-dbc" 同款）；我方渲染 href="#dbc" 原样 + 目标页注入 [[dbc]]（id="dbc"）自闭环——口径与实测结论 8 一致（self-consistent，非 URL 级对齐官方），已备案不改渲染器。**data 模块 toc 的分组键（dbc/hibernate/mongo/azureCosmos 等）均存在同名页面文件**（与 security 纯分组键 flows/oauth-endpoints 不同），后续批次译到目标页注入 [[basename]] 即闭环；data 的引用债共 22 条悬空 href（DATA-02…13 消解）。
+21. **官方站 xref 解析为模块前缀锚，我方口径为裸 href+裸锚**：官方 data 单页 `<<dbc,…>>` 渲染 href="#data-dbc"（xref 经 toc 键解析加模块前缀，id="data-dbc" 同款）；我方渲染 href="#dbc" 原样 + 目标页注入 [[dbc]]（id="dbc"）自闭环——口径与实测结论 8 一致（self-consistent，非 URL 级对齐官方），已备案不改渲染器。**data 模块 toc 的分组键（dbc/hibernate/mongo/azureCosmos 等）均存在同名页面文件**（与 security 纯分组键 flows/oauth-endpoints 不同），后续批次译到目标页在译文首行注入 [[basename]] 即闭环；data 的引用债共 22 条悬空 href（DATA-02…13 消解，会话 2 后余 17）。
+22. **自页内节级 xref 的锚注入位置=目标节标题前**（DATA-04 jakartaData 实测）：`<<_pagination, 分页>>` 引用目标不是页级而是同文件内的节（== Pagination），按页级口径注入译文首行会挂错位置——在译文对应节标题前独立一行注入 `[[_pagination]]`，restore→assemble 后落位于节标题之前，href="#_pagination" ↔ id 闭环；validate ⑤ 对未登记裸锚走豁免警告分支（实测结论 12 口径），渲染层兜底。官方站实测存在 id="data-_pagination"（上游自页内引用经官方构建器解析），佐证该引用真实有效、非上游悬空。
+23. **占位符计数比对是译丢段的 fastest 定位手段**（DATA-04 exceptions 实测）：初稿漏译整节时 restore 门禁会拦，但报错只给文件不给位置——`diff <(grep -o '{{PROTECTED_…}}' protected.txt | sort | uniq -c) <(同 translated.txt)` 直接列出缺失占位符及其出现次数，节名可由缺失占位符的上下文秒判。已固化为 DATA 批次初稿自查三件套：grep `}}（` 邻接 + 占位符计数比对 + restore 门禁兜底。
 
-## 待办（下一会话：DATA-02…13，随后 sql+liquibase+flyway 组）
+## 待办（下一会话：DATA-05…13，随后 sql+liquibase+flyway 组）
 
-1. **DATA-02…13 逐批推进**（data 账本 119 条目剩余）：每批七步流程；批内引用目标先行 grep 悬空清单（批次报告 22 条注入债为准）确定锚注入集；data 模块收口跑 render + 回归差异穷举核对（实测结论 18/21 口径）。data 全模块 13 批预计 4–6 个批次会话，建议每会话 2–3 批。
-2. **data 批次后续注意**：hibernate/jdbc/r2dbc/mongo/azureCosmos 组有大量 JPA/SQL 术语（已收 4 条 data 术语，滚动写回）；`api:data.*[]` / `ann:*[]` 宏路径与 dependency 行 groupId 会触发 ③（实测结论 19 口径：散文落术语兜底）；表格 `{{PROTECTED_CELLSEP}}` 结构密集（repositories/querying 两表为样板）。
+1. **DATA-05…13 逐批推进**（data 账本 94 条目剩余）：每批七步流程；批内引用目标先行 grep zh/ 与悬空清单确定锚注入集（首行注入批内目标 + 预注入被批外引用的目标 + 回溯补注入批外已译目标）；data 全模块收口跑 render + 回归差异穷举核对（实测结论 18/21/22 口径）。data 剩余 9 批预计 3–4 个批次会话，建议每会话 2–3 批。
+2. **data 批次后续注意**：DATA-05 的 dbc/jdbc 与 DATA-06 r2dbc 组有大量 JPA/SQL 术语（已收 4 条 data 术语，滚动写回）；`api:data.*[]` / `ann:*[]` 宏路径与 dependency 行 groupId 会触发 ③（实测结论 19 口径：散文落术语兜底——criteriaExecuteUpdate/Delete 的「仓库接口」为先例）；**初稿自查三件套**：grep `}}（` 邻接 + 占位符计数比对（DATA-04 exceptions 译丢整节靠此定位）+ 逐节核对 restore 门禁兜底。
 3. **sql+liquibase+flyway 组**（data 收口后）：快照 @ 各自 5.2.x（7b00646a / 4c9bfe13 / 5eec8522）→ inventory（SQL 29 adoc / LIQUIBASE 7 / FLYWAY 10）→ 逐批翻译。
 4. **其余组顺序**：mongodb+redis+neo4j+cassandra（快照各单批量小）→ coherence+eclipsestore（eclipsestore **ref=2.1.x**，账本/快照命令勿用默认分支）→ messaging 6 模块（kafka ref=6.3.x / pulsar 3.2.x / mqtt 4.2.x 默认分支口径见批次报告前置表）。
 5. **M4.2 收口**：17 模块 100% 后 progress 全绿 → 看板收口 → **tag v1.2**（层间收尾主动产出交接并建议开新会话——纪律 9）。
-6. **周检例行**：`bash scripts/check_all.sh`（data 有账本后 8 模块）；检出变更开 issue `[upstream-sync][<site>] <sha>`；core 增量复译优先于模块新批次（DR-006 §6），同会话不混排。
+6. **周检例行**：`bash scripts/check_all.sh`（8 模块有账本）；检出变更开 issue `[upstream-sync][<site>] <sha>`；core 增量复译优先于模块新批次（DR-006 §6），同会话不混排。
 7. 届时单独决策（DR-007 起）：5.3.x 基线切换、guides 二期、Maven/Platform 外链、configuration-reference、render 重复自动 id 噪音、core overloads 未入 toc 缺口（实测结论 18 备案）。
 
 ## 调试经验与坑位（M4.1 会话 1 增补 24–25，继承 1–23）

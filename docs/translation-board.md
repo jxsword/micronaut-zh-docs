@@ -82,6 +82,11 @@
   - **DATA-01（首批 9 文件+toc）**：3422 非代码词，restore 9/9 首轮全过，validate 10 文件全绿（glossary 写回后复验仍全绿），mark-current 10/10；锚注入 5 处（shared/buildConfig/querying/repositories/criteria，实测结论 13 路径）；22 悬空 href 全为未译页目标（DATA-02…13 注入债）；glossary modules.data +4（repository→仓库/dirty checking/persistence context/lazy loading）。详见 reports/batch-DATA-01.md。
   - **基建修复**：assemble_zh.py build_header 回退路径引用未定义变量（collect-commits 延后踩中——实测结论 4「两级兜底」自 M4.0 起从未生效），修复 + 实跑冒烟。
   - **渲染冒烟**：data 35/128 渲染（9 译页+26 分组键页头）failureCount 0；回归对照以 v1.1 tag worktree 重渲染为基线，七页+landing 差异穷举=纯 data 增链（7 页各 1 行 module-bar + landing 1 处 todo→链接）；HTTP 9 页全 200。data 全模块进度 10/129，下一批 DATA-02。
+- **M4.2 会话 6（2026-11-29，DATA-02…04）**：
+  - **DATA-02（11 文件）**：2334 非代码词，validate 首轮拦 2 真缺陷（classpath 未译 + inserts 宏路径 reactive 触发 ③，实测结论 19 散文落「响应式」）；首行注入 3 锚（paginationHttp/explicitQueries/dataUpdates，消解 DATA-01 悬空 3 条，悬空 22→19）；零新术语。
+  - **DATA-03（4 文件）**：2861 非代码词（upserts.adoc 70 段为 data 前 5 大文件）；validate 4/4 首轮全绿零缺陷；锚预注入 2 处（upserts/entityEvents，防 DATA-06/12 引用页回溯债）；**upsert 保留英文不译**（业界通用操作名）。
+  - **DATA-04（10 文件）**：3196 非代码词；restore 首轮拦 exceptions 译丢整节（按占位符计数比对定位）；邻接自查拦 6 处；③ 拦 2 处宏路径 repository 按实测结论 19 散文落词；**首行注入 5 锚**（transactions/criteriaSpecifications 消解 DATA-01 悬空 2 条，悬空 19→17）+ **节级 [[_pagination]] 自页内闭环**（实测结论 22）+ 回溯补注入 [[validation]]（先例第 4 次）。
+  - 会话 3 批合计 +25 条目，data 进度 **35/129**；悬空 href 22→17；validate 全绿零豁免新增；详见 reports/batch-DATA-02/03/04.md。
 
 ## 批次状态明细
 
