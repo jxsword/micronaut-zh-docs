@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Endpoints Path](https://docs.micronaut.io/5.2.x/openapi/#openapi-endpointspath)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/endpoints/endpointspath.adoc  upstream_commit: 39e349342fd8d7ae2315c267ae1b63d3cdb3ef38  upstream_hash: c2bc633c2ea18682e3d6cc62d85b778c9c5a1a6b  translated_at: 2026-11-30 -->
+
+如果您的端点使用自定义路径，请使用 `endpoints.path` 设置它：
+
+.openapi.properties *endpoints.path* 属性
+[source,properties]
+----
+endpoints.path=/endpoints
+...
+..
+.
+----

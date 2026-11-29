@@ -1,0 +1,142 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Merging Schemas](https://docs.micronaut.io/5.2.x/openapi/#openapi-mergingSchemas)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/mergingSchemas.adoc  upstream_commit: 6c487c1c87e72d628ee56b0d1d84d2d860a944b7  upstream_hash: 140cdf325eeddfe1633216761e17b661ec5e5da3  translated_at: 2026-11-30 -->
+
+很多时候，您可能希望为内置端点或来自其他模块（例如 `security`）的路径生成 OpenAPI（Swagger）YAML。为了生成包含所有这些信息的 YAML，Micronaut 支持合并多个 OpenAPI YAML 文件。因此，您可以在某个预定义路径下手动创建 OpenAPI YAML 文件，其中的信息随后会被合并到最终的 YAML 文件中。
+
+例如，如果您将 https://micronaut-projects.github.io/micronaut-security/latest/guide/index.html#openid[Micronaut Security OpenID Connect] 与 https://aws.amazon.com/cognito/[Amazon Cognito] 一起使用，您的应用会暴露若干端点，您可以在一个外部 OpenAPI YAML 文件中定义它们，例如：
+
+[source,yaml]
+.openapi/oauth.yml
+----
+openapi: 3.0.1
+info:
+  title: OAuth
+  description: Endpoints related to the integration with Amazon Cognito
+  version: "1.0"
+paths:
+  /logout:
+    get:
+      tags:
+      - security
+      description: deletes the JWT cookie and redirects to /oauth/login/cognito
+      operationId: logout
+      responses:
+        200:
+          description: logout 200 response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Object'
+        302:
+          description: Found
+          links:
+            oauth-login-cognito:
+              operationId: oauth-login-cognito
+  /oauth/callback/cognito:
+    get:
+      tags:
+      - security
+      description: receives a callback from the authorization server with a code to
+        exchange it for an access and id token
+      externalDocs:
+        description: Amazon Cognito Token Endpoint documentation
+        url: https://docs.aws.amazon.com/cognito/latest/developerguide/token-endpoint.html
+      operationId: oauth-callback-cognito
+      parameters:
+      - name: authorizationResponse
+        in: query
+        required: true
+        explode: true
+        schema:
+          $ref: '#/components/schemas/AuthorizationResponse'
+      responses:
+        303:
+          description: redirects to home page upon successful completion of the authorization
+            code grant flow
+          headers:
+            Set-Cookie:
+              description: Cookied named JWT with the id token obtained from the authorization
+                server as the value
+              schema:
+                type: string
+  /oauth/login/cognito:
+    get:
+      tags:
+      - security
+      description: redirects to authorization server sign in page
+      externalDocs:
+        description: Amazon Cognito Authorization Endpoint documentation
+        url: https://docs.aws.amazon.com/cognito/latest/developerguide/authorization-endpoint.html
+      operationId: oauth-login-cognito
+      responses:
+        302:
+          description: redirects to authorization server sign in page
+  /oauth/logout:
+    get:
+      tags:
+      - security
+      description: ends the session in the authorization server and the redirects
+        to /logout
+      externalDocs:
+        description: Amazon Cognito Logout Endpoint documentation
+        url: https://docs.aws.amazon.com/cognito/latest/developerguide/logout-endpoint.html
+      operationId: oauth-logout
+      responses:
+        302:
+          description: Found
+          links:
+            logout:
+              operationId: logout
+components:
+  schemas:
+    AuthorizationResponse:
+      required:
+      - code
+      - state
+      type: object
+      properties:
+        code:
+          type: string
+          description: an authorization code which the OAuth 2.0 client can exchange
+            for an access token
+        nonce:
+          type: string
+          nullable: true
+        state:
+          type: string
+    Object:
+      type: object
+----
+
+您也可以有一个描述该端点的 YAML 文件，该端点用于暴露生成的 OpenAPI YAML 文件：
+
+[source,yaml]
+.openapi/swagger.yml
+----
+openapi: 3.0.1
+info:
+  title: swagger
+  version: "1.0"
+paths:
+  /swagger/demo-0.0.yml:
+    get:
+      tags:
+        - openapi
+      description: returns the OpenAPI YAML file describing the API
+      operationId: swagger
+      responses:
+        "200":
+          description: OpenAPI YAML file describing the API
+          content:
+            text/plain: {}
+----
+
+为了把这些文件与生成的 OpenAPI 定义合并，Micronaut 会在 `openapi` 文件夹中搜索额外的 OpenAPI YAML 文件，该文件夹由 `micronaut.openapi.additional.files` 指定。
+
+.openapi.properties
+[source,properties]
+----
+micronaut.openapi.additional.files=openapi
+----
+
+Micronaut 会将这些文件中定义的端点包含在生成的输出中。

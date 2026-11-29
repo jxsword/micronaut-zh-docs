@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Exposing Endpoints](https://docs.micronaut.io/5.2.x/openapi/#openapi-endpoints)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/endpoints.adoc  upstream_commit: dc5b77aedcbbeccbfa6f384e4b722b22ddf8245a  upstream_hash: 5c97abd094333878946c7ffe2fb3dc4f82acca00  translated_at: 2026-11-30 -->
+
+可以在 openapi 规格文件中暴露管理端点（management endpoints）。

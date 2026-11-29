@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Naming Strategy](https://docs.micronaut.io/5.2.x/openapi/#openapi-namingstrategy)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/namingstrategy.adoc  upstream_commit: fe4361e157a415f66deb300c8f8f89fb9b8112b3  upstream_hash: c1e2a621f08bcb4f38e1fe7d26180b679c0236f0  translated_at: 2026-11-30 -->
+
+您可以通过设置 `micronaut.openapi.property.naming.strategy` 系统属性来控制 Schema 属性名的输出方式。它接受以下 *jackson* 的 `PropertyNamingStrategy` 之一：
+
+* *LOWER_CAMEL_CASE*
+* *UPPER_CAMEL_CASE*
+* *SNAKE_CASE*
+* *UPPER_SNAKE_CASE*
+* *LOWER_CASE*
+* *KEBAB_CASE*
+* *LOWER_DOT_CASE*

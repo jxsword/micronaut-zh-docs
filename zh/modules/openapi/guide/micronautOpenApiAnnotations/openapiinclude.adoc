@@ -1,0 +1,36 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – @OpenAPIInclude](https://docs.micronaut.io/5.2.x/openapi/#openapi-openapiinclude)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/micronautOpenApiAnnotations/openapiinclude.adoc  upstream_commit: 6c487c1c87e72d628ee56b0d1d84d2d860a944b7  upstream_hash: 44a625181fb0d834f6fdb5b0a5d8ab8691786038  translated_at: 2026-11-30 -->
+
+您可以使用 api:openapi.annotation.OpenAPIInclude[] 将已编译的其他 api:http.annotation.Controller[] 或
+api:management.endpoint.annotation.Endpoint[] 类纳入 OpenAPI 处理。
+
+[source,java]
+----
+@OpenAPIDefinition(
+        info = @Info(
+                title = "Hello World",
+                version = "${service.version}",
+                description = "${openapi.description}",
+                license = @License(name = "Apache 2.0", url = "https://foo.bar"),
+                contact = @Contact(url = "https://gigantic-server.com", name = "Fred", email = "Fred@gigagantic-server.com")
+        )
+)
+@OpenAPIInclude(
+        classes = {
+                io.micronaut.security.endpoints.LoginController.class,
+                io.micronaut.security.endpoints.LogoutController.class
+        },
+        tags = @Tag(name = "Security")
+)
+@OpenAPIInclude(
+        classes = io.micronaut.management.endpoint.env.EnvironmentEndpoint.class,
+        tags = @Tag(name = "Management"),
+        security = @SecurityRequirement(name = "BEARER", scopes = {"ADMIN"})
+)
+public class Application {
+
+    public static void main(String[] args) {
+        Micronaut.run(Application.class);
+    }
+}
+----

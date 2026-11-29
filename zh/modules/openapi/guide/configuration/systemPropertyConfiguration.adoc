@@ -1,0 +1,45 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Configuring OpenAPI Processing with system properties](https://docs.micronaut.io/5.2.x/openapi/#openapi-systemPropertyConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/configuration/systemPropertyConfiguration.adoc  upstream_commit: 39e349342fd8d7ae2315c267ae1b63d3cdb3ef38  upstream_hash: 8ac621259ec3368ff1773f58f7038c4a96da1310  translated_at: 2026-11-30 -->
+
+可以通过系统属性调整 OpenAPI 处理。
+
+例如在 gradle 中：
+
+.Gradle
+[source,groovy]
+----
+tasks.withType(JavaCompile) {
+    options.fork = true
+    options.forkOptions.jvmArgs << '-Dmicronaut.openapi.property.naming.strategy=SNAKE_CASE'
+
+    ...
+}
+----
+
+或在 gradle.properties 中
+[source,properties]
+----
+org.gradle.jvmargs=-Dmicronaut.openapi.property.naming.strategy=SNAKE_CASE
+----
+
+或在 maven 中：
+
+.Maven
+[source,xml]
+----
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+                <fork>true</fork>
+                <compilerArgs>
+                    <arg>-J-Dmicronaut.openapi.property.naming.strategy=SNAKE_CASE</arg>
+                    ...
+                </compilerArgs>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+----

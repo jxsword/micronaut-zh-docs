@@ -1,0 +1,36 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – @OpenAPIGroup](https://docs.micronaut.io/5.2.x/openapi/#openapi-openapigroup)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/micronautOpenApiAnnotations/openapigroup.adoc  upstream_commit: 6c487c1c87e72d628ee56b0d1d84d2d860a944b7  upstream_hash: a56aaadd59a82e9829ad5a1f850a7c45c34c71aa  translated_at: 2026-11-30 -->
+
+您可以使用 OpenAPIGroup 注解将 API 描述拆分为多个独立的文件。
+借助该注解，您可以指定该端点将纳入的一个或多个分组，也可以指定应将该端点排除在外的分组。您可以注解方法、类或包（不包括子包！）。
+
+例如，您有如下控制器：
+
+[source,java]
+----
+@Controller
+public class ApiController {
+
+    @OpenAPIGroup(exclude = "v2")
+    @Get("/read/{id}")
+    public String read(String id) {
+        return "OK!";
+    }
+
+    @OpenAPIGroup("v2")
+    @Post("/save/{id}")
+    public String save2(String id, Object body) {
+        return "OK!";
+    }
+
+    @OpenAPIGroup({"v1", "v2"})
+    @Post("/save")
+    public String save(Object body) {
+        return "OK!";
+    }
+}
+----
+
+处理完成后，您将得到 2 个不同的 swagger 文件。第一个文件面向分组 *v1*，包含端点 `/save` 与 `/read/{id}` 的描述。第二个文件将包含端点 `/save` 与 `/save/{id}` 的描述。
+
+关于分组的更多内容可在此阅读：xref:../versionsAndGroups.adoc[版本与分组]

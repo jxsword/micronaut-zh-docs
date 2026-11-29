@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Exposing Swagger Output](https://docs.micronaut.io/5.2.x/openapi/#openapi-exposingSwaggerOutput)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/exposingSwaggerOutput.adoc  upstream_commit: c10d8f948934b64dbd457bdb7f47f167a7e91f8a  upstream_hash: 380fc9aab51cc6901920c7b6a0e0257a99f3489d  translated_at: 2026-11-30 -->
+
+如果您希望从运行中的应用暴露生成的 OpenAPI YAML 输出，只需在应用配置中添加必要的静态资源即可。例如：
+
+.暴露 OpenAPI YAML
+[configuration]
+----
+micronaut:
+  router:
+    static-resources:
+      swagger:
+        paths: classpath:META-INF/swagger
+        mapping: /swagger/**
+----
+
+完成上述配置后，运行应用时即可通过 `http://localhost:8080/swagger/hello-world-0.0.yml` 访问您的 Swagger 文档。

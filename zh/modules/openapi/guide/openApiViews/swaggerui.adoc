@@ -1,0 +1,56 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Swagger-UI](https://docs.micronaut.io/5.2.x/openapi/#openapi-swaggerui)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/openApiViews/swaggerui.adoc  upstream_commit: 4fa6055bb8ee78ffe7aa2da92083701af454d704  upstream_hash: 95b1648715c9d284b29f3529f6a48d3303228992  translated_at: 2026-11-30 -->
+
+视图支持 https://swagger.io/tools/swagger-ui/[Swagger UI]，要启用它请使用 `swagger-ui.enabled=true`。
+
+视图将生成到项目类输出目录的 `META-INF/swagger/views/swagger-ui` 目录中。
+
+|===
+| `swagger-ui.enabled` | `true` 或 `false`。设为 'true' 时生成 Swagger-ui 视图。
+| `swagger-ui.js.url` | 用于查找 js 文件的覆盖路径。该路径必须包含名为 swagger-ui.css、swagger-ui-bundle.js、swagger-ui-standalone-present.js 的文件。取值可以是形如 "https://unpkg.com/swagger-ui-dist/" 的 URL 路径。必须以斜杠结尾。
+| `swagger-ui.spec.url` | swagger 文件路径行中的覆盖路径。如果不设置，取值将为 `<context-path>/swagger/<spec_filename>`。您可以使用占位符 `${filename}`，它会被替换为生成的 swagger 文件的最终名称。
+| `swagger-ui.copy-resources` | 是否复制本地 JS 与 CSS 资源。如果您使用外部资源（例如 https://unpkg.com/swagger-ui-dist/），请设为 `false`。默认为 `true`
+| `swagger-ui.theme` | `DEFAULT` 或 `MATERIAL` 或 `FEELING_BLUE` `FLATTOP` `MONOKAI` `MUTED` `NEWSPAPER` `OUTLINE` `DARK` `DARK2`。要使用的 swagger-ui 主题。不区分大小写。默认为 `DEFAULT`。参见 https://github.com/ostranme/swagger-ui-themes[Swagger UI Themes]。
+| `swagger-ui.theme.url` | 用于查找主题 CSS 文件的覆盖路径。
+| `swagger-ui.copy-theme` | 是否复制本地主题 CSS 资源。如果您使用外部资源（例如 https://swagger-theme.com/flattop.css），请设为 `false`。默认为 `true`
+| `swagger-ui.displayOperationId` |
+| `swagger-ui.oauth2RedirectUrl` |
+| `swagger-ui.showMutatedRequest` |
+| `swagger-ui.deepLinking` |
+| `swagger-ui.supportedSubmitMethods` |
+| `swagger-ui.defaultModelsExpandDepth` |
+| `swagger-ui.layout` |
+| `swagger-ui.defaultModelRendering` |
+| `swagger-ui.docExpansion` |
+| `swagger-ui.filter` |
+| `swagger-ui.validatorUrl` |
+| `swagger-ui.showCommonExtensions` |
+| `swagger-ui.maxDisplayedTags` |
+| `swagger-ui.withCredentials` |
+| `swagger-ui.displayRequestDuration` |
+| `swagger-ui.showExtensions` |
+| `swagger-ui.operationsSorter` |
+| `swagger-ui.tagsSorter` |
+| `swagger-ui.persistAuthorization` |
+|===
+
+说明见 https://github.com/swagger-api/swagger-ui/blob/HEAD/docs/usage/configuration.md[Swagger UI Configuration]。
+
+
+要暴露 `swagger-ui` 视图，您还必须暴露生成的 `yaml`：
+
+.暴露 Swagger YAML 与 Swagger UI 视图
+[configuration]
+----
+micronaut:
+  router:
+    static-resources:
+      swagger:
+        paths: classpath:META-INF/swagger
+        mapping: /swagger/**
+      swagger-ui:
+        paths: classpath:META-INF/swagger/views/swagger-ui
+        mapping: /swagger-ui/**
+----
+
+完成上述配置后，运行应用时即可在 +http://localhost:8080/swagger-ui+. 访问您的 Swagger 文档

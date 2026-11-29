@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Enable Views Generation with a properties file](https://docs.micronaut.io/5.2.x/openapi/#openapi-viewsGenerationWithPropertiesFile)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/openApiViews/viewsGenerationWithPropertiesFile.adoc  upstream_commit: 39e349342fd8d7ae2315c267ae1b63d3cdb3ef38  upstream_hash: 32a1141ef679d7252f7ce14abee2316da69c297e  translated_at: 2026-11-30 -->
+
+默认情况下，视图生成是禁用的。您可以通过 <<propertiesFileConfiguration, 配置属性文件>> 启用视图生成。
+
+.openapi.properties Swagger-UI、Redoc、Rapidoc 视图生成示例
+[source,properties]
+----
+micronaut.openapi.views.spec = swagger-ui.enabled=true,\
+    redoc.enabled=true, \
+    rapidoc.enabled=true, \
+    rapidoc.bg-color=#14191f, \
+    rapidoc.text-color=#aec2e0, \
+    rapidoc.sort-endpoints-by=method
+----

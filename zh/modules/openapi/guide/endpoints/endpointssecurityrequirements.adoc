@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Endpoints Security Requirements](https://docs.micronaut.io/5.2.x/openapi/#openapi-endpointssecurityrequirements)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/endpoints/endpointssecurityrequirements.adoc  upstream_commit: 39e349342fd8d7ae2315c267ae1b63d3cdb3ef38  upstream_hash: 22ecc02425fd30cee86e5c4b11d8b8dce9418577  translated_at: 2026-11-30 -->
+
+您还可以通过 `endpoints.security-requirements=<json array of io.swagger.v3.oas.models.security.SecurityRequirement>` 标志为所有端点提供一些安全要求，例如：
+
+.openapi.properties endpoints.security-requirement 属性
+[source,properties]
+----
+endpoints.security-requirements=[{"api_key": []}]
+...
+..
+.
+----
+
+不要忘记声明所引用的 `SecurityScheme`。

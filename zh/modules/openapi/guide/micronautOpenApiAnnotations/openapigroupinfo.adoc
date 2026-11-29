@@ -1,0 +1,49 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – @OpenAPIGroupInfo](https://docs.micronaut.io/5.2.x/openapi/#openapi-openapigroupinfo)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/micronautOpenApiAnnotations/openapigroupinfo.adoc  upstream_commit: 6c487c1c87e72d628ee56b0d1d84d2d860a944b7  upstream_hash: 568921908d308454523eca9cbab175b08a888f3e  translated_at: 2026-11-30 -->
+
+如果您需要用一个单独的 `@OpenAPIDefinition` 注解描述某个特定分组，请添加 OpenAPIGroupInfo 注解，并在其中指定该 OpenAPI 描述所属分组的名称。这样您就可以从一个项目生成任意多个不同的 swagger 文件。
+
+该注解可以添加在类级别或包级别。
+
+[source,java]
+----
+@OpenAPIGroupInfo(
+        names = "v1",
+        info = @OpenAPIDefinition(
+            info = @Info(
+                    title = "Public api v1",
+                    version = "v1",
+                    description = "This is API version 1",
+                    license = @License(name = "Apache 2.0", url = "https://foo.bar"),
+                    contact = @Contact(url = "https://gigantic-server.com", name = "Fred", email = "Fred@gigagantic-server.com")
+            )
+        )
+)
+@OpenAPIGroupInfo(
+        names = "v2",
+        info = @OpenAPIDefinition(
+            info = @Info(
+                    title = "Public api v2",
+                    version = "v2",
+                    description = "This is API version 2",
+                    license = @License(name = "Apache 2.0", url = "https://foo.bar"),
+                    contact = @Contact(url = "https://gigantic-server.com", name = "Fred", email = "Fred@gigagantic-server.com")
+            )
+        )
+)
+@OpenAPIDefinition(
+        info = @Info(
+                title = "Private api",
+                version = "${service.version}",
+                description = "This is API version 2",
+                license = @License(name = "Apache 2.0", url = "https://foo.bar"),
+                contact = @Contact(url = "https://gigantic-server.com", name = "Fred", email = "Fred@gigagantic-server.com")
+        )
+)
+public class Application {
+
+    public static void main(String[] args) {
+        Micronaut.run(Application.class);
+    }
+}
+----

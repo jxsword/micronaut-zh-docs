@@ -1,0 +1,46 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Configuring OpenAPI Processing with an application.yml file](https://docs.micronaut.io/5.2.x/openapi/#openapi-applicationConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/configuration/applicationConfiguration.adoc  upstream_commit: 053c36a5298688a038fa003a53cc1d7ec12c854e  upstream_hash: 393353f5c284eb840eab3ecaa05a22563219fdf2  translated_at: 2026-11-30 -->
+
+可以通过标准方式并结合 micronaut 环境（application.yml 文件）调整 OpenAPI 处理。
+
+.application.yml 示例
+[source,yaml]
+----
+micronaut:
+  openapi:
+    target:
+     file: myspecfile.yml
+    property:
+      naming:
+        strategy: KEBAB_CASE
+----
+
+此外，您可以使用 `application.yml` 文件中的属性作为占位符。
+
+.application.yml 占位符属性示例
+[source,yaml]
+----
+my:
+  api:
+    version: 1.0.0
+    title: My title
+    api-description: My description
+----
+
+.Application.java 简单应用
+[source,java]
+----
+@OpenAPIDefinition(
+        info = @Info(
+                title = "${my.api.version}",
+                version = "${my.api.title}",
+                description = "${my.api.api-description}"
+        )
+)
+public class Application {
+
+    public static void main(String[] args) {
+        Micronaut.run(Application.class);
+    }
+}
+----

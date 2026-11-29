@@ -1,0 +1,21 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – @OpenAPIManagement](https://docs.micronaut.io/5.2.x/openapi/#openapi-openapimanagement)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/micronautOpenApiAnnotations/openapimanagement.adoc  upstream_commit: 6c487c1c87e72d628ee56b0d1d84d2d860a944b7  upstream_hash: a438c5af02e2a1c47c46d05fea060a4e70db08ce  translated_at: 2026-11-30 -->
+
+api:openapi.annotation.OpenAPIManagement[] 添加管理端点。
+
+api:openapi.annotation.OpenAPIManagement[] 映射到：
+
+[source,java]
+----
+@OpenAPIInclude(classes = {
+        io.micronaut.management.endpoint.beans.BeansEndpoint.class,
+        io.micronaut.management.endpoint.env.EnvironmentEndpoint.class,
+        io.micronaut.management.endpoint.health.HealthEndpoint.class,
+        io.micronaut.management.endpoint.info.InfoEndpoint.class,
+        io.micronaut.management.endpoint.loggers.LoggersEndpoint.class,
+        io.micronaut.management.endpoint.refresh.RefreshEndpoint.class,
+        io.micronaut.management.endpoint.routes.RoutesEndpoint.class,
+        io.micronaut.management.endpoint.stop.ServerStopEndpoint.class,
+        io.micronaut.management.endpoint.threads.ThreadDumpEndpoint.class
+})
+----

@@ -1,0 +1,41 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Schemas naming](https://docs.micronaut.io/5.2.x/openapi/#openapi-schemasNaming)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/swaggerAnnotations/schemasNaming.adoc  upstream_commit: 39e349342fd8d7ae2315c267ae1b63d3cdb3ef38  upstream_hash: 24a6320725dba81b3570a083252a823612951dc2  translated_at: 2026-11-30 -->
+
+默认情况下，Micronaut 对自定义类型的 schema 使用类的简单名。无论 `@Schema` 注解是定义在类型上还是属性（getter）上，Micronaut 都使用简单名。这意味着，如果您有两个相同类型的属性都标注了 `@Schema` 而未设置 `name`，Micronaut 会意外地用一个定义覆盖另一个。因此在这种情况下，您应在 `@Schema` 注解上设置 `name`。
+
+.Schema 名称解析
+[source,java]
+----
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = "A pet") // <1>
+class Pet {
+}
+
+class Owner {
+
+    private Pet bird;
+    private Pet cat;
+    private Pet dog;
+
+    @Schema(description = "Pet that is a a bird") // <2>
+    public Pet getBird() {
+        return bird;
+    }
+
+    @Schema(description = "Pet that is a cat") // <3>
+    public Pet getCat() {
+        return cat;
+    }
+
+    @Schema(name = "Dog", description = "Pet that is a dog") // <4>
+    public Pet getDog() {
+        return cat;
+    }
+}
+----
+
+<1> Micronaut 将生成名为 `Pet` 的 schema
+<2> Micronaut 将生成名为 `Pet` 的 schema，因为未设置名称，这将与 <1> 和 <3> 冲突，最终的 Pet schema 可能不正确
+<3> Micronaut 将生成名为 `Pet` 的 schema，因为未设置名称，这将与 <1> 和 <2> 冲突，最终的 Pet schema 可能不正确
+<4> Micronaut 将生成唯一名称 `Dog` 的 schema，因为已设置名称，因此没有冲突，schema 正确生成

@@ -1,0 +1,94 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Custom serializers](https://docs.micronaut.io/5.2.x/openapi/#openapi-customSerializers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/customSerializers.adoc  upstream_commit: 5d6de2f77f9790ae55ba7eee87e3179a47d15a82  upstream_hash: 5194fbf81054a273fa744159306441b572b2b405  translated_at: 2026-11-30 -->
+
+您可以设置自定义类，为所选类创建不同的 open api schema：
+
+[configuration]
+----
+micronaut:
+  openapi:
+    schema:
+      org.somepackage.MyComplexType: java.lang.String
+      org.somepackage.MyComplexType2: java.lang.Integer
+----
+
+或通过系统属性：
+
+[source,commandline]
+----
+-Dmicronaut.openapi.schema.org.somepackage.MyComplexType=java.lang.String -Dmicronaut.openapi.schema.org.somepackage.MyComplexType2=java.lang.Integer
+----
+
+或通过 openapi.properties：
+
+[source,properties]
+----
+micronaut.openapi.schema.org.somepackage.MyComplexType=java.lang.String
+micronaut.openapi.schema.org.somepackage.MyComplexType2=java.lang.Integer
+----
+
+此外，它还可用于替换带泛型的类 schema，例如，如果您使用 jaxb 生成的类并为 JAXBElement 类提供了自定义序列化器。
+还可以为不同的类型参数设置自定义 schema。
+例如，如果您有如下类结构：
+
+[source,java]
+----
+package test.mypackage;
+
+class MyDto {
+
+    public JAXBElement<? extends XmlElement> xmlElement;
+    public JAXBElement<? extends XmlElement2> xmlElement2;
+    public JAXBElement<? extends XmlElement3> xmlElement3;
+}
+
+class XmlElement {
+    public String propStr;
+}
+
+class XmlElement2 {
+    public String propStr2;
+}
+
+class XmlElement3 {
+    public String propStr3;
+}
+----
+
+您可以自定义 openapi schema 的类结构：
+
+[source,java]
+----
+package io.micronaut.openapi;
+
+// if you want to use generic from fields with type JAXBElement<T>
+class MyJaxbElement<T> {
+    public String type;
+    public T value;
+}
+
+class MyJaxbElement2 {
+    public String type;
+    public List<String> values;
+}
+
+class MyJaxbElement3 {
+    public String type;
+    public String value;
+}
+----
+
+并设置 openapi 属性，将类映射到自定义的 openapi schema 类：
+
+[configuration]
+----
+micronaut:
+  openapi:
+    schema:
+      io.micronaut.openapi.JAXBElement: io.micronaut.openapi.MyJaxbElement
+      io.micronaut.openapi.JAXBElement<test.mypackage.XmlElement2>: io.micronaut.openapi.MyJaxbElement2
+      io.micronaut.openapi.JAXBElement<test.mypackage.XmlElement3>: io.micronaut.openapi.MyJaxbElement3
+----
+
+NOTE: 重要提示！
+更改这些设置后，必须完整重新编译项目，以确保新设置被正确应用。

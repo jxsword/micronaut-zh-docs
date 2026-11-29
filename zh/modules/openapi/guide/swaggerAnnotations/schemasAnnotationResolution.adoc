@@ -1,0 +1,34 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Schemas Annotation resolution](https://docs.micronaut.io/5.2.x/openapi/#openapi-schemasAnnotationResolution)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/swaggerAnnotations/schemasAnnotationResolution.adoc  upstream_commit: 9909b448e3a1dcb79958fa5e14ef47e8d67c7daa  upstream_hash: 71c1ff07c5c960fe8af082be0b0ad1e234007c3f  translated_at: 2026-11-30 -->
+
+您可以将 `@Schema` 注解应用于类型或属性。但需要注意，Micronaut 会优先使用属性上的 `@Schema`，而非类型上的 `@Schema`。
+
+.Schema 注解解析
+[source,java]
+----
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description="Pet") // <1>
+class Pet {
+}
+
+class Owner {
+
+    private Pet cat;
+    private Pet dog;
+
+    public Pet getCat() { // <2>
+        return cat;
+    }
+
+    @Schema(name="MyPet", description="This is my pet") // <3>
+    public Pet getDog() {
+        return dog;
+    }
+
+}
+----
+
+<1> Micronaut 会检测到此注解
+<2> 由于属性上没有注解，Micronaut 将使用类型上的注解 <1>
+<3> 即使 Pet 类型上已存在注解，Micronaut 也会使用此注解

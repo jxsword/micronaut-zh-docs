@@ -1,0 +1,31 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Micronaut Built-In Endpoints](https://docs.micronaut.io/5.2.x/openapi/#openapi-micronautendpoints)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/endpoints/micronautendpoints.adoc  upstream_commit: 5edf2945401c53a30477ebd2f7dd5089ccdd5246  upstream_hash: 06fe966908cb8d13c2a08ddaedd013f4aecb003f  translated_at: 2026-11-30 -->
+
+要启用内置端点（https://docs.micronaut.io/latest/guide/index.html#providedEndpoints）的处理，您必须将 `micronaut-management` 同时暴露为注解处理器依赖与运行时依赖：
+
+dependency:micronaut-management[scope="annotationProcessor", groupId="io.micronaut"]
+
+dependency:micronaut-management[scope="implementation", groupId="io.micronaut"]
+
+并在 <<propertiesFileConfiguration, openapi.properties>> 文件中声明它们：
+
+[source,properties]
+----
+endpoints.enabled=true
+endpoints.tags=Management Endpoints
+endpoints.routes.class=io.micronaut.management.endpoint.routes.RoutesEndpoint
+endpoints.beans.class=io.micronaut.management.endpoint.beans.BeansEndpoint
+endpoints.health.class=io.micronaut.management.endpoint.health.HealthEndpoint
+endpoints.loggers.class=io.micronaut.management.endpoint.loggers.LoggersEndpoint
+endpoints.refresh.class=io.micronaut.management.endpoint.refresh.RefreshEndpoint
+----
+
+语法如下：`endpoints.<name>.class=<full class name of the endpoint>`，其中 `name` 是任意名称。
+您还可以为每个端点添加标签、服务器与安全要求：
+
+[source,properties]
+----
+endpoints.refresh.class=io.micronaut.management.endpoint.refresh.RefreshEndpoint
+endpoints.refresh.servers=[{"url": "https://staging.gigantic-server.com/v1", "description": "Staging server"}]
+endpoints.refresh.security-requirements=[{"petstore_auth": ["write:pets", "read:pets"]}]
+----

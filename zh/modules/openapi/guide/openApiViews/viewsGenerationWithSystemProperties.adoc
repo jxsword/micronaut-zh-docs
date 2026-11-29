@@ -1,0 +1,118 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Enable Views Generation with system properties](https://docs.micronaut.io/5.2.x/openapi/#openapi-viewsGenerationWithSystemProperties)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/openApiViews/viewsGenerationWithSystemProperties.adoc  upstream_commit: 154022f3d7f10a75ada55f5f4c6895e40ba4044a  upstream_hash: 82a65c1a188b864a0622487bbc68daf37f36701f  translated_at: 2026-11-30 -->
+
+默认情况下，视图生成是禁用的。
+
+要启用它，您必须设置以下系统属性 `micronaut.openapi.views.spec`。
+
+该字符串的语法是一系列以逗号分隔的键值对，用于启用并配置各个视图。
+
+.系统属性
+[source,commandline]
+----
+-Dmicronaut.openapi.views.spec=redoc.enabled=true,rapidoc.enabled=true,swagger-ui.enabled=true,swagger-ui.theme=flattop
+----
+
+例如在 Kotlin 项目的 Gradle 中：
+
+.Gradle
+[source,shell]
+----
+JAVA_TOOL_OPTIONS=-Dmicronaut.openapi.views.spec=redoc.enabled=true,rapidoc.enabled=true,swagger-ui.enabled=true,swagger-ui.theme=flattop \
+        ./gradlew --no-daemon clean assemble
+----
+
+或在 gradle.properties 中：
+[source,properties]
+----
+org.gradle.jvmargs=-Dmicronaut.openapi.views.spec=redoc.enabled=true,rapidoc.enabled=true,swagger-ui.enabled=true,swagger-ui.theme=flattop
+----
+
+或在 build.gradle 中：
+[source,kotlin]
+----
+kapt {
+    arguments {
+        arg("micronaut.openapi.views.spec", "redoc.enabled=true,rapidoc.enabled=true,swagger-ui.enabled=true,swagger-ui.theme=flattop")
+    }
+}
+
+----
+
+或在 Java 项目的 Gradle 中：
+
+.Gradle
+[source,groovy]
+----
+tasks.withType(JavaCompile) {
+    options.fork = true
+    options.forkOptions.jvmArgs << '-Dmicronaut.openapi.views.spec=rapidoc.enabled=true,swagger-ui.enabled=true,swagger-ui.theme=flattop'
+
+    ...
+}
+----
+
+或在 Groovy 项目的 Gradle 中：
+
+.Gradle
+[source,groovy]
+----
+tasks.withType(GroovyCompile) {
+    groovyOptions.forkOptions.jvmArgs.add('-Dgroovy.parameters=true')
+    groovyOptions.forkOptions.jvmArgs.add('-Dmicronaut.openapi.views.spec=rapidoc.enabled=true,swagger-ui.enabled=true,swagger-ui.theme=flattop')
+    ...
+}
+----
+
+或在 Maven 中：
+
+.Maven
+[source,xml]
+----
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+                <fork>true</fork>
+                <compilerArgs>
+                    <arg>-Amicronaut.openapi.views.spec=rapidoc.enabled=true,swagger-ui.enabled=true,swagger-ui.theme=flattop</arg>
+                    ...
+                </compilerArgs>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+----
+
+或在 Maven + Groovy 中：
+
+.Maven + Groovy
+[source,xml]
+----
+<build>
+    <plugins>
+        <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>properties-maven-plugin</artifactId>
+        <version>1.1.0</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>set-system-properties</goal>
+            </goals>
+            <configuration>
+              <properties>
+                <property>
+                  <name>micronaut.openapi.views.spec</name>
+                  <value>rapidoc.enabled=true,swagger-ui.enabled=true,swagger-ui.theme=flattop</value>
+                </property>
+              </properties>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+</build>
+----

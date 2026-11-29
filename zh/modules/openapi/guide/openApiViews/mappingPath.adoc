@@ -1,0 +1,21 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Mapping Path](https://docs.micronaut.io/5.2.x/openapi/#openapi-mappingPath)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/openApiViews/mappingPath.adoc  upstream_commit: c10d8f948934b64dbd457bdb7f47f167a7e91f8a  upstream_hash: 01a9419cdb32535b61f1b4da7a942285b914d28f  translated_at: 2026-11-30 -->
+
+http 服务器提供 swagger 规格的路径默认为 `swagger`。您可以通过 `mapping.path` 属性修改它。
+
+因此，默认情况下，视图期望在 `/swagger` 下找到 `yaml`。
+
+如果您将该映射改为其他路径：
+
+.暴露 Swagger YAML
+[configuration]
+----
+micronaut:
+  router:
+    static-resources:
+      swagger:
+        paths: classpath:META-INF/swagger
+        mapping: /swaggerYAML/**
+----
+
+您需要相应地设置 `mapping.path` 属性：`micronaut.openapi.views.spec=mapping.path=swaggerYAML...`。

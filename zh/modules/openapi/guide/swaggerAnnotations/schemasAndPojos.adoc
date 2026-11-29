@@ -1,0 +1,54 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Schemas and POJOs](https://docs.micronaut.io/5.2.x/openapi/#openapi-schemasAndPojos)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/swaggerAnnotations/schemasAndPojos.adoc  upstream_commit: 39e349342fd8d7ae2315c267ae1b63d3cdb3ef38  upstream_hash: 58bc280e4d1ea8979c3f0bda7623e8f167cf8403  translated_at: 2026-11-30 -->
+
+如果您返回的类型不是简单字符串或基本类型，Micronaut 会尝试生成 Schema 定义。您可以通过在 POJO 上使用 `@Schema` 注解来自定义 Schema 的生成。例如：
+
+.使用 @Schema 注解
+[source,java]
+----
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(name="MyPet", description="Pet description") // <1>
+class Pet {
+
+    private PetType type;
+    private int age;
+    private String name;
+
+    public void setAge(int a) {
+        age = a;
+    }
+
+    /**
+     * The age
+     */
+    @Schema(description="Pet age", maximum="20") // <2>
+    public int getAge() {
+        return age;
+    }
+
+    public void setName(String n) {
+        name = n;
+    }
+
+    @Schema(description="Pet name", maxLength=20)
+    public String getName() {
+        return name;
+    }
+
+    public void setType(PetType t) {
+        type = t;
+    }
+
+    public PetType getType() {
+        return type;
+    }
+}
+
+enum PetType {
+    DOG, CAT
+}
+----
+
+<1> `@Schema` 注解用于自定义 schema 的名称
+<2> 属性也可以自定义。

@@ -1,0 +1,84 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Available OpenAPI processing options](https://docs.micronaut.io/5.2.x/openapi/#openapi-availableOptions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/configuration/availableOptions.adoc  upstream_commit: 5d6de2f77f9790ae55ba7eee87e3179a47d15a82  upstream_hash: 8b2aacca40a9da2c466ad2548ad59f9a663a5398  translated_at: 2026-11-30 -->
+
+|===
+|`micronaut.openapi.enabled` | 启用或禁用 open api 注解处理的系统属性。 | 默认值：`true`
+|`micronaut.openapi.config.file` | 用于设置 open api 配置文件的系统属性。 |
+|`micronaut.openapi.server.context.path` | 服务器上下文路径的系统属性。 |
+|`micronaut.openapi.property.naming.strategy` | 命名策略的系统属性。取值为 jackson 的某个 PropertyNamingStrategy。 | 默认值：`LOWER_CAMEL_CASE`
+|`micronaut.openapi.views.spec` | 视图（views）规格的系统属性。 |
+|`micronaut.openapi.target.file` | 用于设置写入目标文件的系统属性。 | 默认值：`META-INF/swagger/${applicationName}-${version}.yml`
+|`micronaut.openapi.views.dest.dir` | 指定生成的 UI 元素所在路径的系统属性。 | 默认值：`META-INF/swagger/views/`
+|`micronaut.openapi.additional.files` | 指定要读取的额外 swagger YAML 与 JSON 文件位置的系统属性。 |
+|`micronaut.openapi.project.dir` | 指定当前项目位置的系统属性。如果您使用 kotlin（为节省增量注解处理）或自动计算项目路径时出现问题，则需要手动设置该属性。 | 默认值：自动计算
+|`micronaut.openapi.security.default-schema-name` | 指定默认安全方案名称的系统属性，适用于未通过 SecurityScheme 注解指定的情况。 |
+|`micronaut.openapi.security.enabled` | 若该属性为 true，micronaut-openapi 将处理 micronaut-security 的属性与注解，以构建 openapi 安全方案。 | 默认值：`true`
+|`micronaut.openapi.field.visibility.level` | 指定 schema 类字段可见性级别的系统属性。默认仅 public 字段可见。 +
+{nbsp} +
+**可用取值：** +
+PRIVATE +
+PACKAGE +
+PROTECTED +
+PUBLIC | 默认值：`PUBLIC`
+|`micronaut.openapi.json.format` | 若该属性为 true，输出文件格式为 JSON，否则为 YAML。 | 默认值：`false`
+|`micronaut.openapi.filename` | 生成的 swagger 文件名称。 | 默认值：`${info.title}-${info.version}.yml`；若未设置 info 块，文件名将为 `swagger.yml`。
+|`micronaut.openapi.environments` | 将用于 @Requires 注解的激活 micronaut 环境。 |
+|`micronaut.openapi.environments.enabled` | 若该属性为 true，属性将以标准方式从 application.yml 加载。此外，如果您想为 openAPI 生成器设置特定的环境名称，`micronaut.openapi.environments` 属性中的环境将作为附加环境设置。 | 默认值：`true`
+|`micronaut.openapi.versioning.enabled` | 若该属性为 true，micronaut-openapi 将处理 micronaut-router 的版本化属性与注解。 | 默认值：`true`
+|`micronaut.server.context-path` | `micronaut-http` 服务器上下文路径属性。 |
+|`micronaut.internal.openapi.filenames` | 最终计算出的 openapi 文件名。 |
+|`jackson.json-view.enabled` | `micronaut-http` 属性（`json-view.enabled`）。 | 默认值：`false`
+|`micronaut.openapi.json.view.default.inclusion` | 该属性决定未带视图注解的属性是否包含在 JSON 序列化视图中。启用时，未注解的属性会被包含；禁用时则被排除。 | 默认值：`true`
+|`micronaut.openapi.expand.*` | 可展开属性的前缀。这些属性只能用作占位符。 |
+|`micronaut.openapi.config.file.locations` | 配置文件位置。默认情况下，micronaut-openapi 在标准路径 `<project_path>/src/main/resources/` 搜索配置 +
+{nbsp} +
+您可以设置自定义路径，以 `,` 分隔。设置绝对路径使用前缀 `file:`，类路径（classpath）位置使用前缀 `classpath:`，或使用前缀 `project:` 设置来自项目目录的路径。 |
+|`micronaut.openapi.schema.*` | 为所选类设置自定义 schema 实现的属性前缀。 +
+例如，如果您想把简单的 `java.lang.String` 类映射到某个复杂的 `org.somepackage.MyComplexType` 类，需要这样写： +
+{nbsp} +
+micronaut.openapi.schema.org.somepackage.MyComplexType=java.lang.String +
+{nbsp} +
+此外，也可以在 `application.yml` 文件中这样设置： +
+{nbsp} +
+micronaut: +
+{nbsp}{nbsp}openapi: +
+{nbsp}{nbsp}{nbsp}{nbsp}schema: +
+{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}org.somepackage.MyComplexType: java.lang.String +
+{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}org.somepackage.MyComplexType2: java.lang.Integer
+|
+|`micronaut.openapi.schema-prefix` +
+`micronaut.openapi.schema-postfix` | 按包设置 schema 名称前缀或后缀的属性前缀。 +
+例如，如果不同包中有同名类，可以这样设置后缀： +
+{nbsp} +
+micronaut.openapi.schema-postfix.org.api.v1_0_0=1_0_0 +
+micronaut.openapi.schema-postfix.org.api.v2_0_0=2_0_0 +
+{nbsp} +
+此外，也可以在 `application.yml` 文件中这样设置： +
+{nbsp} +
+micronaut: +
+{nbsp}{nbsp}openapi: +
+{nbsp}{nbsp}{nbsp}{nbsp}schema-postfix: +
+{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}org.api.v1_0_0: 1_0_0 +
+{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}org.api.v2_0_0: 2_0_0 +
+{nbsp}{nbsp}{nbsp}{nbsp}schema-prefix: +
+{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}org.api.v1_0_0: public +
+{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}org.api.v2_0_0: private +
+{nbsp} +
+|
+|`micronaut.openapi.groups.*` | 为所选类设置自定义 schema 实现的属性前缀。 +
+例如，如果您想把简单的 'java.lang.String' 类映射到某个复杂的 'org.somepackage.MyComplexType' 类，需要这样写： +
+{nbsp} +
+-Dmicronaut.openapi.group.my-group1.title="Title 1" +
+{nbsp} +
+此外，也可以在 application.yml 文件中这样设置： +
+{nbsp} +
+micronaut: +
+{nbsp}{nbsp}openapi: +
+{nbsp}{nbsp}{nbsp}{nbsp}group: +
+{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}my-group1: +
+{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}title: Title 1 +
+{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}filename: swagger-${group}-${apiVersion}-${version}.yml +
+{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}my-group2: +
+{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}{nbsp}title: Title 2 +
+|
+|===

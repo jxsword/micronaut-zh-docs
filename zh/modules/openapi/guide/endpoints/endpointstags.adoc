@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Endpoints Tags](https://docs.micronaut.io/5.2.x/openapi/#openapi-endpointstags)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/endpoints/endpointstags.adoc  upstream_commit: 39e349342fd8d7ae2315c267ae1b63d3cdb3ef38  upstream_hash: 41d9a29eb938854c00d8828e4803c9bad50fb388  translated_at: 2026-11-30 -->
+
+您还可以通过 `endpoints.tags=<comma separated list of tags>` 标志为所有端点提供一些标签，例如：
+
+.openapi.properties
+[source,properties]
+----
+endpoints.tags=Management Endpoints
+----

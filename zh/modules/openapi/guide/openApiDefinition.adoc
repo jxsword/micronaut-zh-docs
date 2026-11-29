@@ -1,0 +1,31 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – OpenAPI Definition](https://docs.micronaut.io/5.2.x/openapi/#openapi-openApiDefinition)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/openApiDefinition.adoc  upstream_commit: dc5b77aedcbbeccbfa6f384e4b722b22ddf8245a  upstream_hash: 50862210f9fdf0c61b214ac693e8394a0dc2d73c  translated_at: 2026-11-30 -->
+
+依赖配置完成后，最低要求是在 `Application` 类上添加 `@OpenAPIDefinition` 注解：
+
+.@OpenAPIDefinition 用法示例
+snippet::io.micronaut.configuration.openapi.docs.Application[tags="imports,clazz", project-base="docs-examples/example"]
+
+完成上述配置后编译您的项目，OpenAPI YAML 文件将生成到项目类输出目录的 `META-INF/swagger` 目录中。例如，上述配置会生成：
+
+* 对于 Java：`build/classes/java/main/META-INF/swagger/hello-world-0.0.yml`
+* 对于 Kotlin：`build/tmp/kapt3/classes/main/META-INF/swagger/hello-world-0.0.yml`
+
+前面定义的注解将生成如下 YAML：
+
+.生成的 OpenAPI YAML
+[source,yaml]
+----
+openapi: 3.0.1
+info:
+  title: the title
+  description: My API
+  contact:
+    name: Fred
+    url: https://gigantic-server.com
+    email: Fred@gigagantic-server.com
+  license:
+    name: Apache 2.0
+    url: https://foo.bar
+  version: "0.0"
+----

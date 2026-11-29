@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Schemas and Meta Annotations](https://docs.micronaut.io/5.2.x/openapi/#openapi-schemasAndMetaAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/swaggerAnnotations/schemasAndMetaAnnotations.adoc  upstream_commit: 39e349342fd8d7ae2315c267ae1b63d3cdb3ef38  upstream_hash: 1f2265a8980bae6fac13c324186240c3a417ffab  translated_at: 2026-11-30 -->
+
+如果您无法控制源代码，又不想用 `@Schema` 逐一注解每个参数，那么改用元注解（meta annotation）会很方便。
+
+例如，如果前述的 `Pet` 类无法标注 `@Schema`，您可以定义一个元注解：
+
+.Swagger 元注解
+[source,java]
+----
+@Documented
+@Retention(RUNTIME)
+@Target({ElementType.PARAMETER, ElementType.FIELD})
+@Schema(name = "MyPet", description = "Pet description")
+@interface MyAnn {
+}
+----
+
+之后，每当 `Pet` 用作参数时，您就可以用 `@MyAnn` 注解该参数。

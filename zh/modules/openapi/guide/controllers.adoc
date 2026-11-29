@@ -1,0 +1,48 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – OpenAPI Generation for Controllers](https://docs.micronaut.io/5.2.x/openapi/#openapi-controllers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/controllers.adoc  upstream_commit: c68ddae63d2cc8bec95c66115206e046963dfc0f  upstream_hash: 7aec2dbdcef79c5b3f1b46334c55706e9f3540f2  translated_at: 2026-11-30 -->
+
+默认情况下，Micronaut 会在编译期根据您定义的控制器和方法自动构建 Swagger YAML 定义。例如，给定以下类：
+
+.Hello World 示例
+snippet::io.micronaut.configuration.openapi.docs.controllers.HelloController[tags="imports,clazz", project-base="docs-examples/example"]
+
+生成的输出将是：
+
+.生成的 Swagger 输出示例
+[source,yaml]
+----
+openapi: 3.0.1
+info:
+  title: Hello World
+  description: My API
+  contact:
+    name: Fred
+    url: https://gigantic-server.com
+    email: Fred@gigagantic-server.com
+  license:
+    name: Apache 2.0
+    url: https://foo.bar
+  version: "0.0"
+paths:
+  /hello/{name}:
+    get:
+      description: ""
+      operationId: index
+      parameters:
+      - name: name
+        in: path
+        description: The person's name
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          description: The greeting
+          content:
+            text/plain:
+              schema:
+                type: string
+
+----
+
+注意 javadoc 注释是如何被用来填充 API 描述的。

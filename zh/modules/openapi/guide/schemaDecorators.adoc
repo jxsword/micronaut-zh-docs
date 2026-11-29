@@ -1,0 +1,31 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Schema decorators](https://docs.micronaut.io/5.2.x/openapi/#openapi-schemaDecorators)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/schemaDecorators.adoc  upstream_commit: c10d8f948934b64dbd457bdb7f47f167a7e91f8a  upstream_hash: 8da0f85f97f234a85ae4fdeca26f92f68a9c89fd  translated_at: 2026-11-30 -->
+
+如果不同包中存在同名类，可以这样设置后缀：
+
+[configuration]
+----
+micronaut:
+  openapi:
+    schema-postfix:
+      org.api.v1_0_0: 1_0_0
+      org.api.v2_0_0: 2_0_0
+----
+
+或通过系统属性：
+
+[source,commandline]
+----
+-Dmicronaut.openapi.schema-postfix.org.api.v1_0_0=1_0_0 -Dmicronaut.openapi.schema-postfix.org.api.v2_0_0=2_0_0
+----
+
+或通过 openapi.properties：
+
+[source,properties]
+----
+micronaut.openapi.schema-postfix.org.api.v1_0_0=1_0_0
+micronaut.openapi.schema-postfix.org.api.v2_0_0=2_0_0
+----
+
+NOTE: 重要提示！
+更改这些设置后，必须完整重新编译项目，以确保新设置被正确应用。

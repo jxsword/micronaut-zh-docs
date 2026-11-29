@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Endpoints Servers](https://docs.micronaut.io/5.2.x/openapi/#openapi-endpointservers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/endpoints/endpointservers.adoc  upstream_commit: 39e349342fd8d7ae2315c267ae1b63d3cdb3ef38  upstream_hash: 4b008a69b23f3cb13136879cd1055b679a8f8f6b  translated_at: 2026-11-30 -->
+
+您还可以通过 `endpoints.server=<json array of io.swagger.v3.oas.models.servers.Server>` 标志为所有端点提供一些服务器，例如：
+[source,properties]
+----
+endpoints.servers=[ \
+    { \
+      "url": "https://{username}.gigantic-server.com:{port}/{basePath}", \
+      "description": "The production API server", \
+      "variables": { \
+        "username": { \
+          "default": "demo", \
+          "description": "this value is assigned by the service provider, in this example `gigantic-server.com`" \
+        }, \
+        "port": { \
+          "enum": [ \
+            "8443", \
+            "443" \
+          ], \
+          "default": "8443" \
+        }, \
+        "basePath": { \
+          "default": "v2" \
+        } \
+      } \
+    } \
+  ]
+----

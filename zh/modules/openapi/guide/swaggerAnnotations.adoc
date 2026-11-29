@@ -1,0 +1,60 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Swagger Annotations](https://docs.micronaut.io/5.2.x/openapi/#openapi-swaggerAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/swaggerAnnotations.adoc  upstream_commit: 3f92488fa80dd4e90da02ffa1a085bc7ad80c916  upstream_hash: 60d4ec558e554d0e444a37d68aceacbe4baac6fa  translated_at: 2026-11-30 -->
+
+[[swaggerAnnotations]]
+您可以通过在定义中补充 https://github.com/swagger-api/swagger-core/wiki/Swagger-2.X---Annotations[Swagger Annotations] 来获得完全控制。**Swagger 注解优先于 javadoc**。
+
+将 Micronaut OpenAPI 注解添加到编译类路径（compile classpath）
+
+dependency:micronaut-openapi-annotations[scope="compileOnly", groupId="io.micronaut.openapi"]
+
+然后为控制器添加注解：
+
+.使用 Swagger Annotations
+snippet::io.micronaut.configuration.openapi.docs.controllers.annotations.HelloController[tags="imports,clazz", project-base="docs-examples/example"]
+
+生成的输出将是：
+
+.生成的 Swagger 输出示例
+[source,yaml]
+----
+openapi: 3.0.1
+info:
+  title: Hello World
+  description: My API
+  contact:
+    name: Fred
+    url: https://gigantic-server.com
+    email: Fred@gigagantic-server.com
+  license:
+    name: Apache 2.0
+    url: https://foo.bar
+  version: "0.0"
+paths:
+  /greetings/{name}:
+    get:
+      tags:
+      - greeting
+      summary: Greets a person
+      description: A friendly greeting is returned
+      operationId: greetings
+      parameters:
+      - name: name
+        in: path
+        description: The name of the person
+        required: true
+        schema:
+          minLength: 1
+          type: string
+      responses:
+        200:
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        400:
+          description: Invalid Name Supplied
+        404:
+          description: Person not found
+----

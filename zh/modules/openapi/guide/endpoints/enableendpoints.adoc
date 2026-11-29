@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Enable Endpoints](https://docs.micronaut.io/5.2.x/openapi/#openapi-enableendpoints)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/endpoints/enableendpoints.adoc  upstream_commit: 09a0a30260614026d194423c996d80c5412c83b3  upstream_hash: a0e438ba22f537d39270676afe078af78c5badd6  translated_at: 2026-11-30 -->
+
+要处理用户定义的端点，只需添加：
+
+.openapi.properties
+----
+endpoints.enabled=true
+...
+..
+.
+----

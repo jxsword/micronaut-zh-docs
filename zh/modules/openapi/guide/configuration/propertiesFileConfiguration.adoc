@@ -1,0 +1,76 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Configuring OpenAPI Processing with a properties file](https://docs.micronaut.io/5.2.x/openapi/#openapi-propertiesFileConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/configuration/propertiesFileConfiguration.adoc  upstream_commit: 053c36a5298688a038fa003a53cc1d7ec12c854e  upstream_hash: 08daff57d513c280c528de7b2a7837e151977884  translated_at: 2026-11-30 -->
+
+[[propertiesFileConfiguration]]
+您可以在项目目录的根级别指定一个文件来配置 OpenAPI 处理，期望的文件名是 `openapi.properties`。
+
+可以使用 `micronaut.openapi.config.file` 系统属性指定不同的位置和文件名。
+
+.openapi.properties 示例
+[source,properties]
+----
+micronaut.openapi.property.naming.strategy=KEBAB_CASE
+micronaut.openapi.target.file=myspecfile.yml
+...
+..
+.
+----
+
+以 `micronaut.openapi.expand` 为前缀的属性会在编译期展开，例如：
+
+.openapi.properties 属性解析
+[source,properties]
+----
+micronaut.openapi.expand.api.version=v1.1
+micronaut.openapi.expand.openapi.description=A nice API
+----
+
+下面的示例展示了如何使用前面的 `micronaut.openapi.expand` 属性：
+
+.简单应用
+[source,java]
+----
+@OpenAPIDefinition(
+        info = @Info(
+                title = "Hello World",
+                version = "${api.version}",
+                description = "${openapi.description}",
+                license = @License(name = "Apache 2.0", url = "https://foo.bar"),
+                contact = @Contact(url = "https://gigantic-server.com", name = "Fred", email = "Fred@gigagantic-server.com")
+        )
+)
+public class Application {
+
+    public static void main(String[] args) {
+        Micronaut.run(Application.class);
+    }
+}
+----
+
+生成的规格文件将类似于：
+
+.生成的 Swagger YAML
+[source,yaml]
+----
+openapi: 3.0.1
+info:
+  title: Hello World
+  description: A nice API
+  contact:
+    name: Fred
+    url: https://gigantic-server.com
+    email: Fred@gigagantic-server.com
+  license:
+    name: Apache 2.0
+    url: https://foo.bar
+  version: "v1.1"
+----
+
+NOTE: 因此，`micronaut-openapi` 展开属性是旧方案；现在您也可以使用任意属性作为占位符。例如，如果您设置不带 `micronaut.openapi.expand` 前缀的属性，micronaut-openapi 也会像带有该前缀一样处理它们。
+
+.openapi.properties 无前缀的属性解析
+[source,properties]
+----
+api.version=v1.1
+openapi.description=A nice API
+----

@@ -1,0 +1,52 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – @AccessorsStyle](https://docs.micronaut.io/5.2.x/openapi/#openapi-accessorsStyle)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/micronautOpenApiAnnotations/accessorsStyle.adoc  upstream_commit: 6c487c1c87e72d628ee56b0d1d84d2d860a944b7  upstream_hash: 58686c21c96464d646801b7a9b3d745bc1e7e1a1  translated_at: 2026-11-30 -->
+
+如果您的自定义 getter 与 setter 不是默认的 `get` 和 `set` 形式，可以使用 https://docs.micronaut.io/latest/api/io/micronaut/core/annotation/AccessorsStyle.html[@AccessorsStyle] 来声明它们。
+
+在以「流式（fluent）」方式定义 getter 与 setter，或使用 Lombok 时，这非常有用：
+
+[source,java]
+----
+@Introspected
+@AccessorsStyle(readPrefixes = "", writePrefixes = "") // <1>
+class Person {
+
+    private String name;
+    private Integer debtValue;
+    private Integer totalGoals;
+
+    Person(String name, Integer debtValue, Integer totalGoals) {
+        this.name = name;
+        this.debtValue = debtValue;
+        this.totalGoals = totalGoals;
+    }
+
+    public String name() { // <2>
+        return name;
+    }
+
+    public Integer debtValue() {
+        return debtValue;
+    }
+
+    public Integer totalGoals() {
+        return totalGoals;
+    }
+
+    public void name(String name) { // <2>
+        this.name = name;
+    }
+
+    public void debtValue(Integer debtValue) {
+        this.debtValue = debtValue;
+    }
+
+    public void totalGoals(Integer totalGoals) {
+        this.totalGoals = totalGoals;
+    }
+}
+----
+<1> 使用 `@AccessorsStyle` 配置自定义前缀。本例中没有前缀。
+<2> 定义不带前缀的 getter 与 setter。
+
+使用 `@AccessorsStyle` 会告诉 Micronaut 如何访问 getter 与 setter，同时也会生成相应的 OpenAPI 规格。

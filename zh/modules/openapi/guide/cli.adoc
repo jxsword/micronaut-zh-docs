@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Using the Micronaut CLI](https://docs.micronaut.io/5.2.x/openapi/#openapi-cli)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/cli.adoc  upstream_commit: 39e349342fd8d7ae2315c267ae1b63d3cdb3ef38  upstream_hash: b9d33cfb6c27553be3ea237edbd52e192b018693  translated_at: 2026-11-30 -->
+
+要使用 Micronaut CLI 创建带 OpenAPI/Swagger 支持的项目，请为 `features` 标志提供 `openapi` 特性。例如：
+
+[source,commandline]
+----
+$ mn create-app my-openapi-app --features openapi
+----
+
+这会创建一个包含 OpenAPI 所需最小配置的项目。
+
+如果您已经创建了 Micronaut 项目并希望添加 Swagger 支持，直接遵循后续章节中的说明即可。

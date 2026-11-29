@@ -1,0 +1,14 @@
+> 本文翻译自 Micronaut OpenAPI 官方文档（5.2.x 分支基线，2026-11-29 锁定） [OpenAPI – Micronaut OpenAPI annotations](https://docs.micronaut.io/5.2.x/openapi/#openapi-micronautOpenApiAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/openapi/guide/micronautOpenApiAnnotations.adoc  upstream_commit: 4fa6055bb8ee78ffe7aa2da92083701af454d704  upstream_hash: 4d1a0dfef3f2ce04707d0e48949525d9f30c9186  translated_at: 2026-11-30 -->
+
+以下注解可用于增强生成的 OpenAPI：
+api:openapi.annotation.OpenAPIDecorator[]
+api:openapi.annotation.OpenAPIGroup[]
+api:openapi.annotation.OpenAPIGroupInfo[]
+api:openapi.annotation.OpenAPIInclude[]
+api:openapi.annotation.OpenAPIManagement[]
+api:openapi.annotation.OpenAPISecurity[]
+
+要使用它们，请将 Micronaut 的 `openapi` 添加到应用的编译类路径（compile classpath）：
+
+dependency:micronaut-openapi-annotations[scope="compileOnly", groupId="io.micronaut.openapi"]
