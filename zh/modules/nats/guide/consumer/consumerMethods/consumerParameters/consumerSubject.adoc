@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Subject](https://docs.micronaut.io/5.2.x/nats/#nats-consumerSubject)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/consumer/consumerMethods/consumerParameters/consumerSubject.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 4fd3f529a416f2e4ef58402b7c4a0c74bad75178  translated_at: 2026-11-29 -->
+
+方法必须带 ann:configuration.nats.annotation.Subject[] 注解才能成为 Nats 消息的消费者。只需把注解应用于方法并提供你想监听的主题名称即可。
+
+snippet::io.micronaut.nats.docs.parameters.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 主题注解按方法设置。同一个类中可以定义使用不同主题的多个方法。
+
+
+=== 队列支持
+
+订阅者可以在订阅时指定队列组。当消息发布到该组时，NATS 会把它投递给唯一的订阅者。
+
+snippet::io.micronaut.nats.docs.consumer.queue.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 可以在 ann:configuration.nats.annotation.Subject[] 中定义队列
+
+IMPORTANT: 队列组不持久化消息。如果没有可用的监听器，消息将被丢弃。
+
+=== 其他选项
+
+如果配置了多个 NATS 服务器，可以在 ann:configuration.nats.annotation.Subject[] 注解中设置服务器名称，指定用哪个连接监听消息。
+
+snippet::io.micronaut.nats.docs.consumer.connection.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 连接设置在主题注解上。
+
+NOTE: `connection` 选项也可以设置在 ann:nats.annotation.NatsListener[] 注解上。

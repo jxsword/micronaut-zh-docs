@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Consumer Parameters](https://docs.micronaut.io/5.2.x/nats/#nats-consumerParameters)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/consumer/consumerMethods/consumerParameters.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 496b84985bc0f1d8de62daac7a59c0dca3e990e3  translated_at: 2026-11-29 -->
+
+api:configuration.nats.intercept.NatsConsumerAdvice[] 使用 link:{apinats}/io/nats/client/Connection.html#createDispatcher-io.nats.client.MessageHandler-[createDispatcher] 方法消费消息。部分选项可以直接通过注解配置。
+
+IMPORTANT: 要使消费者方法被调用，所有参数都必须可满足。要允许以 null 值执行该方法，参数*必须*声明为可空。若参数无法满足，消息将被拒绝。

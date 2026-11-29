@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Jetstream](https://docs.micronaut.io/5.2.x/nats/#nats-jetstream)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/jetstream.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 453d28834166f6ba7c7fa356941d1d9a5a28f918  translated_at: 2026-11-29 -->
+
+Jetstream 是 Nats.io 内置的分布式持久化系统，支持以下新功能：
+
+- 容错
+- 副本
+- 恰好一次语义
+- 重放策略
+- 保留策略与限制
+- 流式
+

@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Release History](https://docs.micronaut.io/5.2.x/nats/#nats-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/releaseHistory.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 6cf71c0806bbe9b4604198ee42c3b4947b0adae6  translated_at: 2026-11-29 -->
+
+本项目的版本发布列表（含发行说明）见：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]
+

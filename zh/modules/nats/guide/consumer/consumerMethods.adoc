@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Defining @NatsListener Methods](https://docs.micronaut.io/5.2.x/nats/#nats-consumerMethods)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/consumer/consumerMethods.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: e45acbd7abeafe9a6a524676435a3ce8716c84c6  translated_at: 2026-11-29 -->
+
+所有从 NATS 消费消息的方法必须满足以下条件：
+
+* 方法必须位于标注了 ann:nats.annotation.NatsListener[] 的类中。
+* 方法必须标注 ann:nats.annotation.Subject[]。
+
+NOTE: 要让本指南中设计的全部功能`designed`，你的类编译时必须设置 parameters 标志为 `true`。
+如果你的应用是用 Micronaut CLI 创建的，那么已经为你配置好了。

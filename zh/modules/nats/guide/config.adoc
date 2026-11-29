@@ -1,0 +1,107 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Configuring the connection](https://docs.micronaut.io/5.2.x/nats/#nats-config)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/config.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 7b8d4d3a54c4ece83899f7bf3068c52931fa4029  translated_at: 2026-11-29 -->
+
+link:{apinats}/io/nats/client/Options.html[Options] 上的所有属性都可以修改——通过配置或 link:{apimicronaut}context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 均可。
+
+可以从配置文件的字符串值转换的属性可以直接配置。
+
+include::{includedir}configurationProperties/io.micronaut.nats.connect.NatsConnectionFactoryConfig.adoc[]
+
+NOTE: 不做任何配置时，将使用 link:{apinats}/io/nats/client/Options.html[Options] 中的默认值。
+
+TIP: 也可以通过 `nats.enabled: false` 完全禁用该集成
+
+
+== 连接
+
+可以配置到同一服务器的多个连接、到不同服务器的多个连接，或到服务器列表的单个连接。
+
+[configuration]
+----
+nats:
+  server1:
+    addresses:
+      - "nats://localhost:4222"
+    username: guest
+    password: guest
+  server2:
+    addresses:
+      - "nats://randomServer:4222"
+    username: guest
+    password: guest
+----
+
+NATS 还支持故障转移连接策略：在服务器列表中使用第一个连接成功的服务器。要在 Micronaut 中使用该选项，只需提供 `host:port` 地址列表。
+
+[configuration]
+----
+nats:
+  default:
+    addresses:
+      - "nats://localhost:4222"
+      - "nats://randomServer:4222"
+    username: guest
+    password: guest
+----
+
+IMPORTANT: 使用 `nats.servers` 配置项时，不会读取 `nats` 之下的其他选项；例如 `nats.username`。
+
+如果需要设置 TLS，可以这样配置：
+
+[configuration]
+----
+nats:
+  default:
+    addresses:
+      - "nats://localhost:4222" # <1>
+    tls:
+      trust-store-path:  /path/to/client.truststore.jks # <2>
+      trust-store-password: secret
+      certificate-path: /path/to/certificate.crt # <3>
+----
+
+<1> 可以使用 `nats://localhost:4222` 或 `tls://localhost:4222` 作为协议。
+<2> 可以配置完整的信任库
+<3> 也可以使用单个证书安全地连接 NATS。
+
+如果服务器要求客户端证书（双向 TLS），还需配置一个保存客户端证书及其私钥的密钥库：
+
+[configuration]
+----
+nats:
+  default:
+    addresses:
+      - "tls://localhost:4222"
+    tls:
+      trust-store-path: /path/to/client.truststore.jks
+      trust-store-password: secret
+      key-store-path: /path/to/client.p12 # <1>
+      key-store-password: secret # <2>
+      key-store-type: PKCS12 # <3>
+----
+
+<1> 保存客户端证书与私钥的密钥库
+<2> 密钥库的密码，也用于私钥
+<3> 密钥库类型，默认为 JVM 默认密钥库类型
+
+== 更多连接选项
+
+除上述选项外，link:{apinats}/io/nats/client/Options.Builder.html[Options.Builder] 的所有可从配置值转换的选项都可以直接设置在连接之下。无参数的选项（例如 `noRandomize()`）通过设为 `true` 来启用。
+
+[configuration]
+----
+nats:
+  default:
+    addresses:
+      - "nats://localhost:4222"
+    max-pings-out: 5
+    no-randomize: true
+    request-cleanup-interval: 10s
+    reconnect-jitter: 200ms
+    max-messages-in-outgoing-queue: 10000
+    discard-messages-when-outgoing-queue-full: true
+----
+
+include::{includedir}configurationProperties/io.nats.client.Options$Builder.adoc[]
+
+NOTE: 运行期需要对象的选项（例如执行器、监听器或处理器）只能通过为 `io.micronaut.nats.connect.NatsConnectionFactoryConfig` 注册 link:{apimicronaut}context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 并使用 `getBuilder()` 来设置。

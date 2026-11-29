@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – NATS Producers](https://docs.micronaut.io/5.2.x/nats/#nats-producer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/producer.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: fee9bebf58be5ad317700a223065b8ef21d7db5f  translated_at: 2026-11-29 -->
+
+快速开始中的示例展示了用 ann:nats.annotation.NatsClient[] 注解自动实现接口的简单定义。
+
+不过，驱动 `@NatsClient` 的实现（由 api:nats.intercept.NatsIntroductionAdvice[] 类定义）非常灵活，为定义 NATS 客户端提供了一系列选项。
+

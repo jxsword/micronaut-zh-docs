@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Introduction](https://docs.micronaut.io/5.2.x/nats/#nats-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/introduction.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 68b119df82d9b6834d1990b1bd3d1df8b130ec81  translated_at: 2026-11-29 -->
+
+本项目包含 Micronaut 与 nats.io 之间的集成。实际的发布与消费使用标准 link:https://github.com/nats-io/nats.java[Java Client] 完成。

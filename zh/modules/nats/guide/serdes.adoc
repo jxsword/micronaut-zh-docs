@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Message Serialization/Deserialization (SerDes)](https://docs.micronaut.io/5.2.x/nats/#nats-serdes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/serdes.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 8bf6e37c1b500b201fac6fbcea975abc7d50417b  translated_at: 2026-11-29 -->
+
+[[serdes]]
+消息体的序列化与反序列化通过 api:configuration.nats.serdes.NatsMessageSerDes[] 实例处理。ser-des（序列化器/反序列化器）负责把 Nats 消息体与客户端及消费者方法中定义的消息体类型相互转换。
+
+ser-des 由 api:configuration.nats.serdes.NatsMessageSerDesRegistry[] 管理。所有 ser-des bean 按顺序注入注册表，需要序列化或反序列化时按序查找。第一个对 api:configuration.nats.serdes.NatsMessageSerDes#supports-java.lang.Class-[NatsMessageSerDes#supports(Class)] 返回 true 的 ser-des 会被选中使用。
+
+默认支持标准 Java lang 类型与 JSON 格式（使用 Jackson）。你可以注册一个类型为 api:configuration.nats.serdes.NatsMessageSerDes[] 的 bean 来提供自己的 ser-des。所有 ser-des 都实现 link:{apimicronaut}core/order/Ordered.html[Ordered] 接口，因此自定义实现可以排在默认实现之前、之后或之间。
+

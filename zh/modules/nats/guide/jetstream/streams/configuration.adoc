@@ -1,0 +1,137 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Configuration](https://docs.micronaut.io/5.2.x/nats/#nats-configuration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/jetstream/streams/configuration.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 54aa5a55ce3fc3505d898aa2d0f08289391a2dca  translated_at: 2026-11-29 -->
+
+link:{apinats}/io/nats/client/JetStreamOptions.Builder.html[JetStreamOptions.Builder] 与 link:{apinats}/io/nats/client/api/StreamConfiguration.Builder.html[StreamConfiguration.Builder] 上的所有属性都可以修改——通过配置或 link:{apimicronaut}context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 均可。
+
+stream 配置可用的属性如下：
+
+include::{includedir}configurationProperties/io.micronaut.nats.connect.NatsConnectionFactoryConfig$JetStreamConfiguration$StreamConfiguration.adoc[]
+
+include::{includedir}configurationProperties/io.nats.client.api.StreamConfiguration$Builder.adoc[]
+
+link:{apinats}/io/nats/client/JetStreamOptions.Builder.html[JetStreamOptions.Builder] 的选项配置在 `jetstream` 之下：
+
+include::{includedir}configurationProperties/io.nats.client.JetStreamOptions$Builder.adoc[]
+
+jetstream 与单个 stream 的简单配置示例：
+
+[configuration]
+----
+nats:
+  default:
+    jetstream:
+      streams:
+        events:
+          storage-type: Memory
+          subjects:
+            - events.>
+----
+
+
+=== 主题转换、压缩与元数据
+
+[configuration]
+----
+nats:
+  default:
+    jetstream:
+      streams:
+        events:
+          subjects:
+            - events.>
+          compression-option: s2 # <1>
+          metadata: # <2>
+            owner: team-a
+          subject-transform: # <3>
+            source: "events.*.*"
+            destination: "events.{{wildcard(2)}}.{{wildcard(1)}}"
+----
+
+<1> stream 存储的压缩，取值 `none` 或 `s2`
+<2> stream 的自定义元数据
+<3> 入站消息主题的转换
+
+=== 放置、重新发布与消费者限制
+
+[configuration]
+----
+nats:
+  default:
+    jetstream:
+      streams:
+        events:
+          subjects:
+            - events.>
+          placement: # <1>
+            cluster: east
+            tags:
+              - ssd
+          republish: # <2>
+            source: "events.>"
+            destination: "republished.>"
+            headers-only: false
+          consumer-limits: # <3>
+            inactive-threshold: 10m
+            max-ack-pending: 1000
+----
+
+<1> stream 应放置的集群与标签
+<2> 把存储的消息重新发布到另一个主题
+<3> stream 消费者的默认限制
+
+=== 镜像
+
+一个 stream 可以镜像另一个 stream。镜像不能有自己的主题。
+
+[configuration]
+----
+nats:
+  default:
+    jetstream:
+      streams:
+        events-mirror:
+          mirror:
+            name: events # <1>
+            filter-subject: "events.orders.>" # <2>
+            start-seq: 1
+            domain: hub # <3>
+            subject-transforms: # <4>
+              - source: "events.orders.>"
+                destination: "mirror.orders.>"
+----
+
+<1> 要镜像的 stream 名称
+<2> 只镜像消息的子集。不能与 `subject-transforms` 组合使用
+<3> 源 stream 的 JetStream 域。也可以配置 `external.api` 与 `external.deliver`
+<4> 镜像时主题的转换，sources 充当过滤器
+
+include::{includedir}configurationProperties/io.micronaut.nats.connect.NatsConnectionFactoryConfig$JetStreamConfiguration$StreamConfiguration$Mirror.adoc[]
+
+=== 来源
+
+一个 stream 除了自己的主题之外，还可以从一个或多个其他 stream 获取来源。
+
+[configuration]
+----
+nats:
+  default:
+    jetstream:
+      streams:
+        all-events:
+          sources:
+            - name: events # <1>
+              subject-transforms: # <2>
+                - source: "events.*"
+                  destination: "all.events.$1"
+            - name: remote-events
+              filter-subject: "remote.>"
+              external: # <3>
+                api: "$JS.remote.API"
+                deliver: "deliver.remote"
+----
+
+<1> 作为来源的 stream 名称
+<2> 获取来源时主题的转换，sources 充当过滤器。不能与 `filter-subject` 组合使用
+<3> 从另一个账户或域获取 stream 来源
+
+include::{includedir}configurationProperties/io.micronaut.nats.connect.NatsConnectionFactoryConfig$JetStreamConfiguration$StreamConfiguration$Source.adoc[]

@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Nats Types](https://docs.micronaut.io/5.2.x/nats/#nats-consumerTypes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/consumer/consumerMethods/consumerParameters/consumerTypes.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: d695462da397a7c8c602ffb77105ed20116a86ef  translated_at: 2026-11-29 -->
+
+参数也可以按类型绑定。默认支持几种类型，每种类型都有一个对应的 api:configuration.nats.bind.NatsTypeArgumentBinder[]。参数绑定器在 <<consumerCustom, 自定义参数绑定>> 一节中详细介绍。
+
+只有一种类型支持获取 link:{apinats}/io/nats/client/Message.html[Message] 的相关信息。
+
+snippet::io.micronaut.nats.docs.consumer.types.ProductListener[tags="imports,clazz", indent=0, project-base="docs-examples/example"]
+
+<1> 这些参数从 link:{apinats}/io/nats/client/Message.html[Message] 绑定。

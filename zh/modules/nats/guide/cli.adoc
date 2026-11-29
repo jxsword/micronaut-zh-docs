@@ -1,0 +1,33 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Using the Micronaut CLI](https://docs.micronaut.io/5.2.x/nats/#nats-cli)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/cli.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 544cc5ff89c211034bcbf65c2ef28a7da9ee95c7  translated_at: 2026-11-29 -->
+
+要使用 Micronaut CLI 创建带 NATS 支持的项目，请向 `features` 标志提供 `nats` 特性。
+
+----
+$ mn create-app my-nats-app --features nats
+----
+
+这会创建一个带有 NATS 最小必要配置的项目。
+
+
+=== 消息应用
+
+Micronaut CLI 可以生成消息应用。这会创建一个带 NATS 支持、_不带_ HTTP 服务器的 Micronaut 应用（当然你可以按需加一个）。该 profile 还提供了几条用于生成 NATS 消费者与生产者的命令。
+
+要创建 NATS 消息应用，使用以下命令：
+
+----
+$ mn create-messaging-app my-nats-service --features nats
+----
+
+如你所料，Gradle 下可以用 `./gradlew run` 启动应用，Maven 下则用 `./mvnw compile exec:exec`。应用将（按默认配置）尝试连接 `nats://localhost:4222` 处的 NATS，并在不启动 HTTP 服务器的情况下持续运行。与该服务的全部通信都经由 NATS 生产者和/或消费者进行。
+
+在新项目中，现在可以运行 NATS 专属的代码生成命令：
+
+----
+$ mn create-nats-producer Message
+| Rendered template Producer.java to destination src/main/java/my/nats/app/MessageProducer.java
+
+$ mn create-nats-listener Message
+| Rendered template Listener.java to destination src/main/java/my/nats/app/MessageListener.java
+----

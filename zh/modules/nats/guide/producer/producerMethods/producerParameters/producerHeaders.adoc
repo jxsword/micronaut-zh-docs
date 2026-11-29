@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Headers](https://docs.micronaut.io/5.2.x/nats/#nats-producerHeaders)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/producer/producerMethods/producerParameters/producerHeaders.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: daa5bb2aa3323a5fa1469143bde7f0bd3ed40560  translated_at: 2026-11-29 -->
+
+可以使用应用于方法或方法参数的 link:{apimicronaut}messaging/annotation/MessageHeader.html[@MessageHeader] 注解在消息上设置头。若每次执行的值都相同，把注解应用于方法本身；若值应按每次执行设置，则应用于方法的参数。
+
+snippet::io.micronaut.nats.docs.headers.ProductClient[tags="imports,clazz", indent=0, project-base="docs-examples/example"]
+
+<1> 头可以在类级别定义并应用于所有方法。如果方法上定义了与类上同名的头，将使用方法上的值。
+<2> 可以使用多个注解在方法或类级别设置多个头。
+<3> 头可以按每次执行设置。未设置注解值时，名称从参数推断。null 值会导致不设置该头。
+<4> 也可以使用 List 作为头。空列表或 null 值不会设置头。
+<5> `Headers` 参数可用于传递自定义头。注意：若 `@MessageHeader` 用在方法参数上，`Headers` 参数将被忽略。
+
+[.lang-python]
+NOTE: Python 方法不能重载，因此 Python 客户端为每个签名声明一个方法（`send`、`send_with_headers`、`send_with_product_sizes`、`send_with_nats_headers`）。

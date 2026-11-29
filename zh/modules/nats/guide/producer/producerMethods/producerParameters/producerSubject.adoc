@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Subject](https://docs.micronaut.io/5.2.x/nats/#nats-producerSubject)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/producer/producerMethods/producerParameters/producerSubject.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 110aa5f82ef60c5513ffcd5f92330c99d9d2ad4e  translated_at: 2026-11-29 -->
+
+如果需要指定消息的主题（subject），请把 ann:configuration.nats.annotation.Subject[] 注解应用于方法或方法的参数。若每次执行的值都相同，把注解应用于方法本身；若值应按每次执行设置，则应用于方法的参数。
+
+snippet::io.micronaut.nats.docs.parameters.ProductClient[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 主题是静态的
+<2> 主题必须按每次执行设置
+
+=== 生产者连接
+
+如果配置了多个 NATS 服务器，可以在 ann:configuration.nats.annotation.Subject[] 注解中设置服务器名称，指定用哪个连接发布消息。
+
+snippet::io.micronaut.nats.docs.consumer.connection.ProductClient[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 连接设置在主题注解上。
+
+NOTE: `connection` 选项也可以设置在 ann:nats.annotation.NatsClient[] 注解上。
+
+=== 队列
+
+TIP: NATS 服务器会把消息路由到队列并选择一个消息接收者。

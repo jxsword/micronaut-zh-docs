@@ -1,0 +1,15 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Headers](https://docs.micronaut.io/5.2.x/nats/#nats-consumerHeaders)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/consumer/consumerMethods/consumerParameters/consumerHeaders.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 01531e06f4b9c522953cbcc71d2c17a32883c14c  translated_at: 2026-11-29 -->
+
+可以使用应用于方法参数的 link:{apimicronaut}messaging/annotation/MessageHeader.html[@MessageHeader] 注解获取头。
+
+snippet::io.micronaut.nats.docs.headers.ProductListener[tags="imports,clazz", indent=0, project-base="docs-examples/example"]
+
+<1> 头名来自注解，值被取出并转换为 Boolean。
+<2> 头名来自注解，值被取出并转换为 Long。
+<3> 头名来自参数名。该参数允许 null 值。
+<4> 头也可以是表示多个值的列表。
+<5> 所有头都可以绑定到 `Headers` 参数。
+
+[.lang-python]
+NOTE: Python 方法不能重载，因此 Python 监听器为每个主题声明一个方法（`receive`、`receive_product_sizes`、`receive_headers`）。

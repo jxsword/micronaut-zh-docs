@@ -1,0 +1,35 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – NATS Quick Start](https://docs.micronaut.io/5.2.x/nats/#nats-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/quickStart.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: b353b282ac94dfda51c9062002d2b9511cbecad9  translated_at: 2026-11-29 -->
+
+要为现有项目添加 NATS.io 支持，首先应将 Micronaut NATS 配置加入构建配置。例如：
+
+dependency:micronaut-nats[groupId="io.micronaut.nats"]
+
+=== 用 @NatsClient 创建 NATS 生产者
+
+要创建发送消息的 NATS `Producer`，只需定义一个标注了 ann:nats.annotation.NatsClient[] 的接口。
+
+例如，下面是一个简单的 `@NatsClient` 接口：
+
+snippet::io.micronaut.nats.docs.quickstart.ProductClient[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> ann:nats.annotation.NatsClient[] 注解用于把该接口指定为客户端
+<2> ann:nats.annotation.Subject[] 注解指示 `Message` 应发布到哪个主题（subject）
+<3> 也可以通过把它声明为方法参数来使用动态主题
+
+编译期 Micronaut 会生成上述接口的实现。你既可以 api:context.ApplicationContext[] 中查找 bean，也可以用 `@Inject` 注入 bean 来获取 `ProductClient` 实例：
+
+snippet::io.micronaut.nats.docs.quickstart.QuickstartSpec[tags="producer", indent=0, project-base="docs-examples/example"]
+
+
+=== 用 @NatsListener 创建 NATS 消费者
+
+要监听 NATS 消息，可以使用 ann:nats.annotation.NatsListener[] 注解定义消息监听器。
+
+下面的示例将监听上一节 `ProductClient` 发布的消息：
+
+snippet::io.micronaut.nats.docs.quickstart.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> ann:nats.annotation.NatsListener[] 用于把该类指定为监听器。
+<2> ann:nats.annotation.Subject[] 注解再次用于指示订阅哪个主题。
+<3> `receive` 方法定义了一个参数，用于接收值。

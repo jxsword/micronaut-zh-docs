@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Publishing Parameters](https://docs.micronaut.io/5.2.x/nats/#nats-producerParameters)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/producer/producerMethods/producerParameters.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 96f73fd51db1bc7c14c79b4877c11a517f1b4a37  translated_at: 2026-11-29 -->
+
+发布消息时所有选项都可设置。api:configuration.nats.intercept.NatsIntroductionAdvice[] 使用 link:{apinats}/io/nats/client/Connection.html#publish-io.nats.client.Message-[publish] 方法发布消息，全部参数都可以通过注解或方法参数设置。

@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – NATS Consumers](https://docs.micronaut.io/5.2.x/nats/#nats-consumer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/consumer.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 2c6d1018b974fd4c0dbc5e3cf135ce558525802b  translated_at: 2026-11-29 -->
+
+快速开始一节展示了 ann:nats.annotation.NatsListener[] 注解可实现功能的简单示例。
+
+不过，驱动 `@NatsListener` 的实现（由 api:nats.intercept.NatsConsumerAdvice[] 类定义）非常灵活，为消费 NATS 消息提供了一系列选项。

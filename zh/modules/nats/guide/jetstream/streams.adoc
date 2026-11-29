@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Streams](https://docs.micronaut.io/5.2.x/nats/#nats-streams)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/jetstream/streams.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 87ff271ae24a8860df1e3cb6129b1bfdc3d47e70  translated_at: 2026-11-29 -->
+
+Stream 是「消息存储」，每个 stream 定义消息如何存储以及保留的限制（时长、大小、interest）。
+Stream 消费普通的 NATS 主题，发布到这些主题上的任何消息都会被捕获进定义好的存储系统。
+对未确认投递，你可以直接向主题做普通发布，但更好的做法是使用 JetStream 发布调用，因为 JetStream 服务器会回复一条「已成功存储」的确认。
+
+更多信息参见 https://docs.nats.io/using-nats/developer/develop_jetstream/model_deep_dive[JetStream Model Deep Dive]。

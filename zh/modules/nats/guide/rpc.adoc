@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Request-Reply (RPC)](https://docs.micronaut.io/5.2.x/nats/#nats-rpc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/rpc.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: ce12b26e3139923d4e9f54a858dc6e1179f3fb71  translated_at: 2026-11-29 -->
+
+本库通过 link:https://docs.nats.io/nats-concepts/core-nats/reqreply[Request-Reply] 支持 RPC。阻塞与非阻塞两种变体均支持。
+
+以下是一个 direct reply 示例：消费者把消息体转为大写并用转换后的字符串回复。
+
+== 客户端侧
+
+此处的「客户端侧」从发布一条消息开始。某处的消费者会收到该消息并回复一个新值。
+
+snippet::io.micronaut.nats.docs.rpc.ProductClient[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> send 方法是阻塞的，收到响应时返回。
+<2> sendReactive 方法返回一个响应式类型，收到响应时完成。响应式方法将在 IO 线程池上执行。
+
+IMPORTANT: 为了让发布者判定应使用 RPC 而不是发布确认后即完成，数据类型*不能*是 `Void`。上面两个示例的数据类型都是 `String`。
+
+== 服务端侧
+
+此处的「服务端侧」从消费一条消息开始，然后通过返回结果发布一条新消息。
+
+snippet::io.micronaut.nats.docs.rpc.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> 注入了消息中的数据。
+<2> 转换后的消息被返回。
+
+NOTE: 如果回复发布因任何原因失败，原始消息将被拒绝。
+
+IMPORTANT: RPC 消费者方法绝不能返回响应式类型。由于结果的发布必须发生在同一线程上且只能发出单个条目，这样做没有任何好处。

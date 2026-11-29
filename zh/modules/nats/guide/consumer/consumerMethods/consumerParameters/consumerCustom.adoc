@@ -1,0 +1,65 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Custom Parameter Binding](https://docs.micronaut.io/5.2.x/nats/#nats-consumerCustom)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/consumer/consumerMethods/consumerParameters/consumerCustom.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 8ad0ef04cd632776d3c524ce591873abd16f07a2  translated_at: 2026-11-29 -->
+
+[[consumerCustom]]
+=== 默认绑定功能
+
+消费者参数绑定通过一个专用于绑定 Nats 消息消费者的 link:{apimicronaut}core/bind/ArgumentBinderRegistry.html[ArgumentBinderRegistry] 实现。负责此事的类是 api:configuration.nats.bind.NatsBinderRegistry[]。
+
+注册表支持依据应用于参数的注解或参数类型来使用的参数绑定器。所有参数绑定器必须实现 api:configuration.nats.bind.NatsAnnotatedArgumentBinder[] 或 api:configuration.nats.bind.NatsTypeArgumentBinder[]。该规则的例外是 api:configuration.nats.bind.NatsDefaultBinder[]——当没有其他绑定器支持给定参数时使用它。
+
+当参数需要绑定时，link:{apinats}/io/nats/client/Message.html[Message] 用作全部可用数据的来源。绑定注册表按一小段步骤序列尝试找到支持该参数的绑定器。
+
+. 在基于注解的绑定器中搜索与参数上任何标注了 link:{apimicronaut}core/bind/annotation/Bindable.html[@Bindable] 的注解匹配的绑定器。
+. 在基于类型的绑定器中搜索与参数类型匹配或是其子类的绑定器。
+. 返回默认绑定器。
+
+默认绑定器把消息体绑定到该参数。
+
+=== 自定义绑定
+
+要注入自己的参数绑定行为，只需注册一个 bean。现有的绑定注册表会注入它并将其纳入正常处理。
+
+==== 注解绑定
+
+可以创建自定义注解来绑定消费者参数。然后可以创建一个使用该注解与 link:{apinats}/io/nats/client/Message.html[Message] 来为参数提供值的自定义绑定器。值实际上可以来自任何地方，但为本文档的目的，使用消息中的 replyTo。
+
+snippet::io.micronaut.nats.docs.consumer.custom.annotation.SID[tags="imports,clazz", project-base="docs-examples/example"]
+
+<1> link:{apimicronaut}core/bind/annotation/Bindable.html[@Bindable] 注解是让注解被纳入绑定考量的必要条件。
+
+snippet::io.micronaut.nats.docs.consumer.custom.annotation.SIDAnnotationBinder[tags="imports,clazz", indent=0, project-base="docs-examples/example"]
+
+<1> 通过标注 `@Singleton` 把该类变为 bean。
+<2> 自定义注解用作该接口的泛型类型。
+<3> 转换服务被注入实例。
+<4> 从消息状态取出 replyTo。
+<5> 把 replyTo 转换为参数类型。
+
+现在可以在消费者方法的参数上使用该注解。
+
+snippet::io.micronaut.nats.docs.consumer.custom.annotation.ProductListener[tags="imports,clazz", project-base="docs-examples/example"]
+
+==== 类型绑定
+
+可以创建自定义绑定器来支持任意参数类型。例如，可以创建如下类从头中绑定值。这一功能可以把「取出并转换头」的工作集中到一处，而不必在代码中多次重复。
+
+snippet::io.micronaut.nats.docs.consumer.custom.type.ProductInfo[tags="clazz", project-base="docs-examples/example"]
+
+<1> `size` 参数不是必需的
+<2> `count` 参数是必需的
+<3> `sealed` 参数是必需的
+
+随后可以创建一个类型参数绑定器来构建 `ProductInfo` 实例，绑定到你的消费者方法参数。
+
+snippet::io.micronaut.nats.docs.consumer.custom.type.ProductInfoTypeBinder[tags="imports,clazz", indent=0, project-base="docs-examples/example"]
+
+<1> 通过标注 `@Singleton` 把该类变为 bean。
+<2> 自定义类型用作该接口的泛型类型。
+<3> 转换服务被注入实例。
+<4> 从消息状态取出头。
+<5> 取出 `productSize` 头，未找到或无法转换时默认为 null。
+<6> 取出 `x-product-count` 头并用新的参数上下文转换，该上下文用于之后获取转换错误。
+<7> 取出 `x-product-sealed` 头并用新的参数上下文转换，该上下文用于之后获取转换错误。
+<8> 没有转换错误且两个必需参数都在，因此可以构造实例。
+<9> 存在转换错误或某个必需参数缺失，因此返回自定义的 `BindingResult`，允许妥善处理转换错误。

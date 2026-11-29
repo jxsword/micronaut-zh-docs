@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – Message Body](https://docs.micronaut.io/5.2.x/nats/#nats-consumerBody)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/consumer/consumerMethods/consumerParameters/consumerBody.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 5862add45811000e1c4c4122360c0934a3b06269  translated_at: 2026-11-29 -->
+
+为简洁起见，前文大多数示例都使用 `byte[]` 作为消息体类型。本库默认支持大多数标准 Java 类型与 JSON 反序列化（使用 Jackson）。该功能可扩展，可以为其他类型与反序列化策略添加支持。更多信息参见 <<serdes, 消息序列化/反序列化>> 一节。

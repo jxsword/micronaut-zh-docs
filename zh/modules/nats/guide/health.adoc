@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut NATS 官方文档（5.2.x 分支基线，2026-11-29 锁定） [NATS – NATS Health Indicator](https://docs.micronaut.io/5.2.x/nats/#nats-health)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/nats/guide/health.adoc  upstream_commit: 7910593619ae69f8c44296d6c8cd5222a88c7598  upstream_hash: 4e51ca541e630e9b6081c02adc0e0a959bbc11a4  translated_at: 2026-11-29 -->
+
+本库为在 Micronaut 中使用 `management` 模块的应用提供了健康指示器。端点本身的更多信息参见 link:https://docs.micronaut.io/latest/guide/index.html#healthEndpoint[Health 端点] 文档。
+
+健康指示器报告的信息位于 `nats` 键之下。
+
+[configuration]
+----
+"nats": {
+  "status": "UP",
+  "details": {
+    "servers": ["nats://localhost:4222"]
+  }
+}
+----
+
+TIP: 要完全禁用 NATS 健康指示器，请添加 `endpoints.health.nats.enabled: false`。
