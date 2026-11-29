@@ -1,0 +1,129 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Quick Start](https://docs.micronaut.io/5.2.x/data/#data-jdbcQuickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/jdbc/jdbcQuickStart.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 104731bfb9543e4b11c0bf4fe9d469d8aa0d9c26  translated_at: 2026-11-29 -->
+
+[[jdbcQuickStart]]
+最快的上手方式是用 https://micronaut.io/launch/[Micronaut Launch] 创建一个新的 Micronaut 应用，并选择 `data-jdbc`、一个数据库驱动以及一个数据库迁移框架特性。这也可以通过 CLI 完成。
+
+TIP: 在 Micronaut Guide 中你也可以找到一篇关于构建 Micronaut Data JDBC 应用的优秀指南，包含多种语言的示例代码：https://guides.micronaut.io/latest/micronaut-data-jdbc-repository.html[使用 Micronaut Data JDBC 访问数据库]
+
+点击下表中的链接会带你进入 https://micronaut.io/launch/[Micronaut Launch]，并已按你选择的语言与构建工具预配置好相应选项：
+
+
+.用 Micronaut Launch 创建 JDBC 应用
+[cols=3*]
+|===
+|
+|*Gradle*
+|*Maven*
+
+|*Java*
+
+|https://micronaut.io/launch?features=data-jdbc&features=flyway&features=mysql&features=jdbc-hikari&lang=JAVA&build=GRADLE[Open,role=external]
+|https://micronaut.io/launch?features=data-jdbc&features=flyway&features=mysql&features=jdbc-hikari&lang=JAVA&build=MAVEN[Open,role=external]
+
+
+|*Kotlin*
+
+|https://micronaut.io/launch?features=data-jdbc&features=flyway&features=mysql&features=jdbc-hikari&lang=KOTLIN&build=GRADLE[Open,role=external]
+|https://micronaut.io/launch?features=data-jdbc&features=flyway&features=mysql&features=jdbc-hikari&lang=KOTLIN&build=MAVEN[Open,role=external]
+
+|*Groovy*
+
+|https://micronaut.io/launch?features=data-jdbc&features=flyway&features=mysql&features=jdbc-hikari&lang=GROOVY&build=GRADLE[Open,role=external]
+|https://micronaut.io/launch?features=data-jdbc&features=flyway&features=mysql&features=jdbc-hikari&lang=GROOVY&build=MAVEN[Open,role=external]
+
+|===
+
+.用 CLI 创建应用
+[source,bash]
+----
+# For Maven add: --build maven
+$ mn create-app --lang java example --features data-jdbc,flyway,mysql,jdbc-hikari
+----
+
+或通过 `curl`：
+
+.用 `curl` 创建应用
+[source,bash]
+----
+# For Maven add to the URL: &build=maven
+$ curl https://launch.micronaut.io/demo.zip?lang=java&features=data-jdbc,flyway,mysql,jdbc-hikari -o demo.zip && unzip demo.zip -d demo && cd demo
+----
+
+生成的应用将对 `micronaut-data-jdbc` 模块具有 compile 作用域的依赖，并使用 MySQL，因为我们传入了 `mysql` 特性，添加了对 MySQL JDBC 驱动的依赖：
+
+dependency:io.micronaut.data:micronaut-data-jdbc[]
+
+你还应确保配置了 JDBC 驱动与连接池依赖。连接池模块会创建 Micronaut Data JDBC 所使用的 `DataSource`；缺少它时应用将在启动时以 `No bean of type [io.micronaut.data.operations.PrimaryRepositoryOperations] exists` 失败：
+
+dependency:io.micronaut.sql:micronaut-jdbc-hikari[scope="runtime"]
+
+注解处理器需要正确配置 Micronaut Data 处理器依赖，以启用编译期生成与求值：
+
+dependency:io.micronaut.data:micronaut-data-processor[scope="annotationProcessor"]
+
+NOTE: 对于 Kotlin，请在 https://docs.micronaut.io/latest/guide/#kaptOrKsp[kapt 或 ksp 作用域]中添加 `micronaut-data-processor` 依赖；对于 Groovy，请在 compileOnly 作用域中添加 `micronaut-data-processor`。
+
+接下来你需要配置至少一个数据源。以下应用配置文件片段是配置默认 JDBC 数据源的示例：
+
+[configuration]
+----
+include::doc-examples/jdbc-example-java/src/main/resources/application.yml[]
+----
+
+NOTE: `schema-generate` 设置只对演示与测试简单示例有用；对于生产用途，建议将 Micronaut Data 与诸如 https://micronaut-projects.github.io/micronaut-flyway/latest/guide/index.html[Flyway] 或 https://micronaut-projects.github.io/micronaut-liquibase/latest/guide/index.html[Liquibase] 的 SQL 迁移工具搭配使用。
+
+要从数据库取回对象，你需要定义一个标注 ann:data.annotation.MappedEntity[] 的类。注意这是一个元注解——事实上如果你愿意，可以使用 JPA 注解（仅支持其中一个子集，稍后详述）。若希望使用 JPA 注解，请包含以下 `compileOnly` 作用域的依赖：
+
+dependency:jakarta.persistence:jakarta.persistence-api[scope="compileOnly"]
+
+WARNING: 如果你想在 Micronaut Data JDBC 的实体中使用 JPA 注解，我们强烈建议使用 `jakarta.persistence` 注解。Micronaut Data 将来会移除对 `javax.persistence` 注解的支持。
+
+如上所述，由于只使用了注解，该依赖可以只在编译期包含而不在运行时包含，因此不会拖带其余 API，从而减小 JAR 文件体积。
+
+然后你可以定义一个 `@Entity`：
+
+snippet::example.Book[project-base="doc-examples/jdbc-example", source="main"]
+
+随后定义一个扩展自 api:data.repository.CrudRepository[] 的接口：
+
+snippet::example.BookRepository[project-base="doc-examples/jdbc-example", source="main", tags="repository"]
+
+<1> 该接口标注 ann:data.jdbc.annotation.JdbcRepository[]，并指定方言 `H2` 用于生成查询
+<2> `CrudRepository` 接口接受 2 个泛型参数：实体类型（本例中为 `Book`）与 ID 类型（本例中为 `Long`）
+
+现在你可以对该实体执行 CRUD（创建、读取、更新、删除）操作。`example.BookRepository` 的实现是在编译期创建的。要获得它的引用，只需注入该 bean：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/jdbc-example", tags="inject", indent="0"]
+
+== 保存实例（创建）
+
+要保存实例，使用 `CrudRepository` 接口的 `save` 方法：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/jdbc-example", tags="save", indent="0"]
+
+NOTE: 与 JPA 实现不同，这里没有脏检查。`save` 会插入没有标识值的实体，并更新带有生成式或总是自动填充标识值且已存在的实体。具有非生成式手动指定标识的实体默认会被插入。用 `insert` 强制插入，用 `update` 方法做显式或部分更新。
+
+== 读取实例（读取）
+
+要把书读回来，使用 `findById`：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/jdbc-example", tags="read", indent="0"]
+
+== 更新实例（更新）
+
+使用 Micronaut Data JDBC 时，你必须手动实现 `update` 方法，因为 JDBC 实现不包含任何脏检查或持久化上下文（会话）概念。所以你必须在仓库中为更新定义显式的更新方法。例如：
+
+snippet::example.BookRepository[project-base="doc-examples/jdbc-example", source="main" tags="update", indent="0"]
+
+随后可以这样调用它：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/jdbc-example", tags="update", indent="0"]
+
+== 删除实例（删除）
+
+要删除实例，使用 `deleteById`：
+
+snippet::example.BookRepositorySpec[project-base="doc-examples/hibernate-example", tags="delete", indent="0"]
+
+恭喜你实现了第一个 Micronaut Data JDBC 仓库！继续阅读以了解更多。

@@ -1,0 +1,23 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Reactive repositories](https://docs.micronaut.io/5.2.x/data/#data-r2querying)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/r2dbc/r2querying.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: dbc5e00e4f4cbc96dd1e2a7191433566806fd36d  translated_at: 2026-11-29 -->
+
+下表总结了 Micronaut Data 自带、推荐与 R2DBC 使用的响应式仓库接口：
+
+.内置响应式仓库接口
+[cols=2*]
+|===
+|*接口*
+|*描述*
+
+|api:data.repository.reactive.ReactiveStreamsCrudRepository[]
+|扩展 api:data.repository.GenericRepository[]，添加返回 rs:Publisher[] 的 CRUD 方法
+
+|api:data.repository.reactive.ReactorCrudRepository[]
+|扩展 api:data.repository.reactive.ReactiveStreamsCrudRepository[]，使用 Reactor 返回类型
+
+|api:data.repository.reactive.RxJavaCrudRepository[]
+|扩展 api:data.repository.GenericRepository[]，添加返回 RxJava 3 类型的 CRUD 方法
+
+|api:data.repository.kotlin.CoroutineCrudRepository[]
+|扩展 api:data.repository.GenericRepository[]，使用 Kotlin 协程执行响应式 CRUD 操作
+|===

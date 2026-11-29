@@ -1,0 +1,34 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Transactions](https://docs.micronaut.io/5.2.x/data/#data-r2transactionManagement)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/r2dbc/r2transactionManagement.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: d34ad3a297ee09a485f556b3bafa7060a888ccd9  translated_at: 2026-11-29 -->
+
+Micronaut Data R2DBC 提供响应式事务管理支持：你可以在方法上声明 `jakarta.transaction.Transactional`，即可发起一个响应式事务，例如：
+
+snippet::example.AuthorService[project-base="doc-examples/r2dbc-example", source="main", indent="0"]
+
+<1> 注入支持的仓库
+<2> `@Transactional` 用于声明事务
+
+同样的声明式逻辑也可以以编程方式完成：注入 api:data.r2dbc.operations.R2dbcOperations[] 接口：
+
+snippet::example.BookControllerTest[project-base="doc-examples/r2dbc-example", source="test", indent="0", tags="programmatic-tx"]
+
+在上述情况下，`withTransaction` 方法用于发起事务。
+
+但请注意，事务管理可能是响应式编程中最难做对的领域之一，因为你需要跨响应式流传播事务。
+
+大多数 R2DBC 驱动都基于 https://projectreactor.io/[Project Reactor] 实现，它能够 https://projectreactor.io/docs/core/release/reference/#context[跨响应式操作符传播上下文]；Micronaut Data R2DBC 会填充该上下文，并确保在上下文中找到的事务被复用。
+
+然而，上下文仍然很容易丢失，因为实现 Reactive Streams 的不同库之间不会相互传播上下文——如果你引入 RxJava 或任何其他响应式操作符库，上下文很可能会丢失。
+
+为避免这种情况，建议将参与事务的写操作标注为 `MANDATORY`：这能确保没有外层事务时不可能运行这些方法，从而即使事务在响应式流中意外丢失，也不会导致操作在相互分离的事务中运行：
+
+snippet::example.BookRepository[project-base="doc-examples/r2dbc-example", source="main", indent="0", tags="mandatory"]
+
+如果事务在响应式流中意外丢失，有几种解决方式。一种是使用 api:data.r2dbc.operations.R2dbcOperations[] 接口的 `withTransaction` 方法获取当前 `ReactiveTransactionStatus`，然后可以将该实例传入另一次 `withTransaction` 方法调用，或作为最后一个参数直接传给仓库自身声明的任何方法。
+
+下面展示前一种方法的示例，这次使用 RxJava 3（它会导致传播丢失）：
+
+snippet::example.BookControllerTest[project-base="doc-examples/r2dbc-example", source="test", indent="0", tags="programmatic-tx-status"]
+
+<1> 外层 `withTransaction` 调用启动事务
+<2> 内层调用确保既有事务被传播

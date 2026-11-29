@@ -1,0 +1,96 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Configuration](https://docs.micronaut.io/5.2.x/data/#data-r2dbcConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/r2dbc/r2dbcConfiguration.adoc  upstream_commit: ec596abbc0e38db5e2a3acb005b96c4277fdcab6  upstream_hash: 5e2fb4e337840bac89102b635e01fbf2ae0c115a  translated_at: 2026-11-29 -->
+
+=== R2DBC 驱动
+
+Micronaut Data R2DBC 要求使用 https://micronaut-projects.github.io/micronaut-r2dbc/latest/guide/#jdbc[Micronaut R2DBC] 进行驱动配置。
+
+.撰写本文时可用驱动如下。
+[cols=2*]
+|===
+|*数据库*
+|*依赖*
+
+|H2 数据库
+|`io.r2dbc:r2dbc-h2`
+
+|MySQL
+|`dev.miku:r2dbc-mysql`
+
+|MariaDB
+|`org.mariadb:r2dbc-mariadb`
+
+|Postgres
+|`org.postgresql:r2dbc-postgresql`
+
+|SQL Server
+|`io.r2dbc:r2dbc-mssql`
+
+|Oracle
+|`com.oracle.database.r2dbc:oracle-r2dbc`
+
+|===
+
+NOTE: 对于在 R2DBC 中使用 Oracle 稀疏 `VECTOR(..., SPARSE)`，请同时包含较新的 Oracle JDBC 驱动，以便在运行时可用 Oracle 稀疏 VECTOR API。
+
+dependency:com.oracle.database.jdbc:ojdbc11[scope="runtimeOnly"]
+
+NOTE: 对于 R2DBC 下的 PostgreSQL 向量支持，Micronaut Data 使用 PostgreSQL R2DBC 驱动中的 `io.r2dbc.postgresql.codec.Vector`。pgvector Java 库仅在使用 JDBC pgvector 驱动原生类型时才需要；稀疏 `PGsparsevec` 映射目前仅支持 JDBC。
+
+=== SQL 日志
+
+通过为 `io.micronaut.data.query` 日志器启用 trace 级日志可以开启 SQL 日志。例如在 `logback.xml` 中：
+
+.启用 SQL 查询日志
+[source,xml]
+----
+<logger name="io.micronaut.data.query" level="trace" />
+----
+
+=== 创建模式（Schema）
+
+要创建数据库模式（schema），建议将 Micronaut Data 与诸如 https://micronaut-projects.github.io/micronaut-flyway/latest/guide/index.html[Flyway] 或 https://micronaut-projects.github.io/micronaut-liquibase/latest/guide/index.html[Liquibase] 的 SQL 迁移工具搭配使用。
+
+SQL 迁移工具为跨一系列数据库创建与演进 schema 提供更完整的支持。
+
+NOTE: 大多数数据库迁移工具使用 JDBC 驱动来做数据库变更。因此，除了 R2DBC 驱动之外，你很可能还需要包含一个 https://micronaut-projects.github.io/micronaut-sql/latest/guide/#jdbc[JDBC 驱动模块]，schema 迁移才能工作。
+
+如果你想快速试用 Micronaut Data R2DBC，可以把数据源的 `schema-generate` 选项设为 `create-drop` 并指定相应的 schema 名：
+
+.使用 `schema-generate`
+[configuration]
+----
+include::doc-examples/r2dbc-example-java/src/main/resources/application.yml[]
+----
+
+`schema-generate` 选项目前仅推荐用于简单应用、测试与演示，不被视为生产就绪。配置中设置的方言将被用于生成 schema。
+
+请注意，目前 Micronaut Data R2DBC 不支持 schema 校验。
+
+=== 设置方言
+
+如上面的配置所示，你还应配置方言。虽然查询在仓库中预先计算，某些情况（如分页）仍需要指定方言。下表总结了受支持的方言：
+
+.受支持的 JDBC / R2DBC 方言
+[cols=2*]
+|===
+|*方言*
+|*描述*
+
+|api:data.model.query.builder.sql.Dialect#H2[]
+|H2 数据库（通常用于内存测试）
+
+|api:data.model.query.builder.sql.Dialect#MYSQL[]
+|MySQL 5.5 或更高
+
+|api:data.model.query.builder.sql.Dialect#POSTGRES[]
+|Postgres 9.5 或更高
+
+|api:data.model.query.builder.sql.Dialect#SQL_SERVER[]
+|SQL Server 2012 或更高
+
+|api:data.model.query.builder.sql.Dialect#ORACLE[]
+|Oracle 12c 或更高
+|===
+
+IMPORTANT: 配置中的方言设置并*不能*取代在仓库上确保设置正确方言的需要。如果配置中的方言是 H2，仓库应具有 `@R2dbcRepository(dialect = Dialect.H2)`。由于仓库在编译期计算，配置值在那时是未知的。

@@ -1,0 +1,110 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Configuration](https://docs.micronaut.io/5.2.x/data/#data-jdbcConfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/jdbc/jdbcConfiguration.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 96ed2ca293bd3a266a68f0d57b26a482e40e3b46  translated_at: 2026-11-29 -->
+
+[[jdbcConfiguration]]
+=== JDBC 驱动
+
+Micronaut Data JDBC 要求配置一个合适的 `java.sql.DataSource` bean。
+
+你可以手动配置，或使用 https://micronaut-projects.github.io/micronaut-sql/latest/guide/#jdbc[Micronaut JDBC] 模块——它开箱即用地支持以 Tomcat JDBC、Hikari、Commons DBCP 或 Oracle UCP 配置连接池。
+
+=== SQL 日志
+
+通过为 `io.micronaut.data.query` 日志器启用 trace 级日志可以开启 SQL 日志。例如在 `logback.xml` 中：
+
+.启用 SQL 查询日志
+[source,xml]
+----
+<logger name="io.micronaut.data.query" level="trace" />
+----
+
+=== 创建模式（Schema）
+
+要创建数据库模式（schema），建议将 Micronaut Data 与诸如 https://micronaut-projects.github.io/micronaut-flyway/latest/guide/index.html[Flyway] 或 https://micronaut-projects.github.io/micronaut-liquibase/latest/guide/index.html[Liquibase] 的 SQL 迁移工具搭配使用。
+
+SQL 迁移工具为跨一系列数据库创建与演进 schema 提供更完整的支持。
+
+如果你想快速试用 Micronaut Data，可以把数据源的 `schema-generate` 选项设为 `create-drop` 并指定相应的 schema 名：
+
+NOTE: 大多数数据库迁移工具使用 JDBC 驱动来做数据库变更。如果你使用 R2DBC，则需要单独配置一个 JDBC 数据源。
+
+.使用 `schema-generate`
+[configuration]
+----
+include::doc-examples/jdbc-example-java/src/main/resources/application.yml[]
+----
+
+`schema-generate` 选项目前仅推荐用于简单应用、测试与演示，不被视为生产就绪。配置中设置的方言将被用于生成 schema。
+
+==== 模式校验
+
+为了让映射实体针对当前 schema 状态进行校验，在配置中设置 `schema-generate=validate`。
+如果映射实体在 schema 中没有对应的表，或某个字段在数据库表中没有对应的列，或类型不匹配，应用会报错并停止。
+
+请注意该选项目前被视为实验性。
+
+=== 设置方言
+
+如上面的配置所示，你还应配置方言。虽然查询在仓库中预先计算，某些情况（如分页）仍需要指定方言。下表总结了受支持的方言：
+
+.受支持的 JDBC / R2DBC 方言
+[cols=2*]
+|===
+|*方言*
+|*描述*
+
+|api:data.model.query.builder.sql.Dialect#H2[]
+|H2 数据库（通常用于内存测试）
+
+|api:data.model.query.builder.sql.Dialect#MYSQL[]
+|MySQL 5.5 或更高
+
+|api:data.model.query.builder.sql.Dialect#POSTGRES[]
+|Postgres 9.5 或更高
+
+|api:data.model.query.builder.sql.Dialect#SQL_SERVER[]
+|SQL Server 2012 或更高
+
+|api:data.model.query.builder.sql.Dialect#ORACLE[]
+|Oracle 12c 或更高
+
+|api:data.model.query.builder.sql.Dialect#SQLITE[]
+|SQLite（需要 `io.micronaut.sql:micronaut-jdbc-sqlite`）
+|===
+
+IMPORTANT: 要使用 SQLite，请添加依赖 `io.micronaut.sql:micronaut-sql-sqlite`，它会添加 https://github.com/xerial/sqlite-jdbc[SQLite JDBC 驱动]并配置一个自定义的 api:data.connection.ConnectionCapabilities[] 实现。
+
+IMPORTANT: 配置中的方言设置并*不能*取代在仓库上确保设置正确方言的需要。如果配置中的方言是 H2，仓库应具有 `@JdbcRepository(dialect = Dialect.H2)` / `@R2dbcRepository(dialect = Dialect.H2)`。由于仓库在编译期计算，配置值在那时是未知的。
+
+=== 从 Java 追踪到 Oracle 数据库会话的调用
+
+按数据源指定配置属性 `datasources.<datasource-name>.enable-oracle-client-info=true`，将数据库会话与 Java 线程活动关联起来。默认情况下，它会设置：
+
+- `micronaut.application.name` 的值作为 `CLIENTID`。
+- 仓库的类/接口名作为 `MODULE`，包名可能被缩短。
+- 仓库中的方法名作为 `ACTION`。
+- JVM 线程名作为 `CLIENT_INFO`。
+
+这些元数据会出现在 `V$SESSION` 视图中，可用于弄清线程在数据库内部正在做什么。以下查询有助于查看正在执行的 SQL：
+
+[source,sql]
+----
+SELECT
+    s.sid,
+    s.serial#,
+    s.client_identifier as app_name,
+    s.client_info as thread_name,
+    s.module as repository_name,
+    s.action as repository_method,
+    q.sql_text,
+    s.event,
+    s.wait_time,
+    s.seconds_in_wait
+FROM v$session s
+LEFT JOIN v$sql q ON s.sql_id = q.sql_id
+WHERE s.username = USER
+----
+
+你可以用仓库上的 ann:data.connection.annotation.ClientInfo[] 注解控制 `ACTION`、`MODULE`、`CLIENTID` 与 `CLIENT_INFO` 的值。注意 ann:data.connection.annotation.ClientInfo.Attribute[] 注解既可用于类也可用于方法，因此可以分别定制 module 与 action。以这种方式设置 client info 时，应给键加上 `OCSID.` 前缀，例如 `OCSID.ACTION`。Oracle 对这些值的最大长度限制为 64 个字符，因此线程、类与方法名可能被缩短或截断以适应限制。
+
+TIP: 了解更多请参见指南 https://guides.micronaut.io/latest/micronaut-data-jdbc-repository.html[使用 Micronaut Data JDBC 访问数据库]。

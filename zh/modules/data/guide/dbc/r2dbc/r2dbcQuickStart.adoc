@@ -1,0 +1,107 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Quick Start](https://docs.micronaut.io/5.2.x/data/#data-r2dbcQuickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/r2dbc/r2dbcQuickStart.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 2173092b72df0f5c8123585c453d36f9353afc7b  translated_at: 2026-11-29 -->
+
+[[r2dbcQuickStart]]
+最快的上手方式是用 https://micronaut.io/launch/[Micronaut Launch] 创建一个新的 Micronaut 应用并选择 `data-r2dbc`、一个数据库驱动以及一个数据库迁移框架特性。这也可以通过 CLI 完成。
+
+点击下表中的链接会带你进入 https://micronaut.io/launch/[Micronaut Launch]，并已按你选择的语言与构建工具预配置好相应选项：
+
+.用 Micronaut Launch 创建 R2DBC 应用
+[cols=3*]
+|===
+|
+|*Gradle*
+|*Maven*
+
+|*Java*
+
+|https://micronaut.io/launch?features=data-r2dbc&features=mysql&lang=JAVA&build=GRADLE[Open,role=external]
+|https://micronaut.io/launch?features=data-r2dbc&features=mysql&lang=JAVA&build=MAVEN[Open,role=external]
+
+|*Kotlin*
+
+|https://micronaut.io/launch?features=data-r2dbc&features=mysql&lang=KOTLIN&build=GRADLE[Open,role=external]
+|https://micronaut.io/launch?features=data-r2dbc&features=mysql&lang=KOTLIN&build=MAVEN[Open,role=external]
+
+|*Groovy*
+
+|https://micronaut.io/launch?features=data-r2dbc&features=mysql&lang=GROOVY&build=GRADLE[Open,role=external]
+|https://micronaut.io/launch?features=data-r2dbc&features=mysql&lang=GROOVY&build=MAVEN[Open,role=external]
+
+|===
+
+.用 CLI 创建应用
+[source,bash]
+----
+# For Maven add: --build maven
+$ mn create-app --lang java example --features data-r2dbc,flyway,mysql
+----
+
+或通过 `curl`：
+
+.用 `curl` 创建应用
+[source,bash]
+----
+# For Maven add to the URL: &build=maven
+$ curl https://launch.micronaut.io/demo.zip?lang=java&features=data-r2dbc,flyway,mysql -o demo.zip && unzip demo.zip -d demo && cd demo
+----
+
+生成的应用将使用 MySQL，因为我们传入了 `mysql` 特性，添加了对 MySQL R2DBC 驱动的依赖：
+
+dependency:io.asyncer:r2dbc-mysql[scope="runtimeOnly"]
+
+Flyway 则用 JDBC 驱动：
+
+dependency:com.mysql:mysql-connector-j[scope="runtimeOnly"]
+
+TIP: 要创建其他驱动的配置，你可以选择相应的特性：`oracle`、`postgres`、`sqlserver`、`h2` 或 `mariadb`。
+
+现在在 `src/main/resources/db/migration` 中定义一个创建初始 schema 的 SQL 脚本。例如：
+
+.`V1__create-schema.sql` 示例
+[source,sql]
+----
+CREATE TABLE book(id SERIAL NOT NULL PRIMARY KEY, title VARCHAR(255), pages INT, author_id BIGINT NOT NULL);
+CREATE TABLE author(id SERIAL NOT NULL PRIMARY KEY, name VARCHAR(255));
+----
+
+你现在可以使用 `src/main/resources` 下的应用配置文件把应用配置为连接数据库：
+
+[configuration]
+----
+flyway:
+  datasources:
+    default:
+      enabled: true
+datasources:
+  default:
+    url: jdbc:mysql://localhost:3306/mydatabase
+r2dbc:
+  datasources:
+    default: # <3>
+      url: r2dbc:mysql:///mydatabase
+----
+
+- `enabled` 设置确保 Flyway schema 迁移被应用。更多信息参见 https://micronaut-projects.github.io/micronaut-flyway/latest/guide/index.html[Micronaut Flyway]。
+- Flyway 配置需要一个 JDBC 数据源。`datasources.default.url` 配置了一个。更多信息参见 <<jdbcConfiguration, 数据源配置>>。
+- `r2dbc.datasources.default.url` 用于配置默认的 R2DBC `ConnectionFactory`
+
+TIP: R2DBC `ConnectionFactory` 对象可以通过依赖注入在代码的任何位置注入。
+
+现在定义一个映射到 schema 中所定义 `author` 表的 `@MappedEntity`：
+
+snippet::example.Author[project-base="doc-examples/r2dbc-example", source="main", indent="0"]
+
+以及一个扩展自 `ReactiveStreamsRepository` 的仓库接口来访问数据库：
+
+snippet::example.AuthorRepository[project-base="doc-examples/r2dbc-example", source="main", indent="0"]
+
+<1> ann:data.r2dbc.annotation.R2dbcRepository[] 注解可用于指定数据源与方言
+<2> 你可以重写超接口的方法，把默认的 rs:Publisher[] 返回类型特化为具体实现
+
+现在你可以把这个接口注入控制器，并用它执行 R2DBC 查询：
+
+snippet::example.AuthorController[project-base="doc-examples/r2dbc-example", source="main", indent="0"]
+
+<1> 通过返回发射多个元素的响应式类型，你可以流式输出数据（rx:Flowable[] 或 `Flux`）
+<2> 通过返回发射单个元素的响应式类型，你返回整个响应（rx:Single[] 或 `Mono`）

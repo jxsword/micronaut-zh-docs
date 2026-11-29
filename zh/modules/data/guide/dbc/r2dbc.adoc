@@ -1,0 +1,7 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – R2DBC](https://docs.micronaut.io/5.2.x/data/#data-r2dbc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/r2dbc.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: 696bbca18460f242e93a8cfd9c64fe0dcea23717  translated_at: 2026-11-29 -->
+
+[[r2dbc]]
+Micronaut Data R2DBC 为偏好更底层体验、直接使用 SQL 并希望构建非阻塞响应式应用的用户设计。
+
+以下各节包含 R2DBC 特定的配置与文档。

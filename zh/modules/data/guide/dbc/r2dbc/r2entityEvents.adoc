@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Reactive Entity Events](https://docs.micronaut.io/5.2.x/data/#data-r2entityEvents)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/r2dbc/r2entityEvents.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 8d4d6a945038f2789b20d1f6ba2ed62f473b1735  translated_at: 2026-11-29 -->
+
+Micronaut Data R2DBC 支持 <<entityEvents, 实体事件>>，但需注意这些监听器不应阻塞，且只应执行不产生网络 I/O 的操作；如果确实需要网络 I/O，应由新线程执行该逻辑。
+
+请注意，持久化事件最常用于在执行插入之前预填充数据库属性（例如对密码编码等），这类操作通常不涉及阻塞式 I/O，可以安全执行。
+
+TIP: 了解更多请参见指南 https://guides.micronaut.io/latest/micronaut-data-r2dbc-repository.html[使用 Micronaut Data R2DBC 访问数据库]。

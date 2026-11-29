@@ -151,7 +151,7 @@ files:
 - file: modules/data/guide/dbc/dbcRepositories.adoc
   blob_sha: 23c8c37d8b7bd9cb4717c047a9e71c88e6e87f1a
   size: 4193
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/dbcRepositories.adoc
   paragraphs: 29
   updated_at: '2026-11-29'
@@ -175,7 +175,7 @@ files:
 - file: modules/data/guide/dbc/dbcRepositories/sqlInserts.adoc
   blob_sha: 9d877ad97585434efbe70e3f070a4e75af103558
   size: 1476
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/dbcRepositories/sqlInserts.adoc
   paragraphs: 5
   updated_at: '2026-11-29'
@@ -199,7 +199,7 @@ files:
 - file: modules/data/guide/dbc/jdbc/jdbcConfiguration.adoc
   blob_sha: 96ed2ca293bd3a266a68f0d57b26a482e40e3b46
   size: 5467
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/jdbc/jdbcConfiguration.adoc
   paragraphs: 35
   updated_at: '2026-11-29'
@@ -207,7 +207,7 @@ files:
 - file: modules/data/guide/dbc/jdbc/jdbcQuickStart.adoc
   blob_sha: 104731bfb9543e4b11c0bf4fe9d469d8aa0d9c26
   size: 7251
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/jdbc/jdbcQuickStart.adoc
   paragraphs: 51
   updated_at: '2026-11-29'
@@ -223,7 +223,7 @@ files:
 - file: modules/data/guide/dbc/r2dbc.adoc
   blob_sha: 696bbca18460f242e93a8cfd9c64fe0dcea23717
   size: 243
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/r2dbc.adoc
   paragraphs: 2
   updated_at: '2026-11-29'
@@ -231,7 +231,7 @@ files:
 - file: modules/data/guide/dbc/r2dbc/r2dbcConfiguration.adoc
   blob_sha: 5e2fb4e337840bac89102b635e01fbf2ae0c115a
   size: 3730
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/r2dbc/r2dbcConfiguration.adoc
   paragraphs: 29
   updated_at: '2026-11-29'
@@ -239,7 +239,7 @@ files:
 - file: modules/data/guide/dbc/r2dbc/r2dbcQuickStart.adoc
   blob_sha: 2173092b72df0f5c8123585c453d36f9353afc7b
   size: 4403
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/r2dbc/r2dbcQuickStart.adoc
   paragraphs: 34
   updated_at: '2026-11-29'
@@ -247,7 +247,7 @@ files:
 - file: modules/data/guide/dbc/r2dbc/r2entityEvents.adoc
   blob_sha: 8d4d6a945038f2789b20d1f6ba2ed62f473b1735
   size: 643
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/r2dbc/r2entityEvents.adoc
   paragraphs: 3
   updated_at: '2026-11-29'
@@ -255,7 +255,7 @@ files:
 - file: modules/data/guide/dbc/r2dbc/r2querying.adoc
   blob_sha: dbc5e00e4f4cbc96dd1e2a7191433566806fd36d
   size: 864
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/r2dbc/r2querying.adoc
   paragraphs: 4
   updated_at: '2026-11-29'
@@ -263,7 +263,7 @@ files:
 - file: modules/data/guide/dbc/r2dbc/r2transactionManagement.adoc
   blob_sha: d34ad3a297ee09a485f556b3bafa7060a888ccd9
   size: 2866
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/r2dbc/r2transactionManagement.adoc
   paragraphs: 15
   updated_at: '2026-11-29'
