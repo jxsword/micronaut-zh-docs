@@ -1,0 +1,147 @@
+> 本文翻译自 Micronaut Liquibase 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Liquibase – Configuration](https://docs.micronaut.io/5.2.x/liquibase/#liquibase-configuration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/liquibase/guide/configuration.adoc  upstream_commit: 06d01b786012d11557cb51d14dfc49ca4850cb58  upstream_hash: b37ff252d79ec7b2a51bcc9253b33ee4190dfb85  translated_at: 2026-11-29 -->
+
+你可以为每个数据源定义 liquibase 配置。以下示例演示了具体用法：
+
+[source, yaml]
+.src/main/resources/application.yml
+----
+include::{liquibasetests}/groovy/io/micronaut/liquibase/docs/LiquibaseSpec.groovy[tag=yamlconfig,indent=0]
+----
+
+<1> 禁用 schema DDL 创建。
+<2> 所有 liquibase 配置都定义在 `liquibase.datasources` 键之下。
+<3> 为 `default` 数据源配置 liquibase 配置。
+<4> 根 changelog 位于 `src/main/resources/db/liquibase-changelog.xml`。
+
+
+通常，你会有一个根 changelog：
+
+[source, xml]
+.resources/db/liquibase-changelog.xml
+----
+include::{liquibasetests}/resources/db/liquibase-changelog.xml[indent=0]
+----
+
+它导入你在应用演进过程中持续生成的各个 changelog：
+
+[source, xml]
+.resources/db/changelog/01-create-books-schema.xml
+----
+include::{liquibasetests}/resources/db/changelog/01-create-books-schema.xml[indent=0]
+----
+
+NOTE: Liquibase 迁移会在数据源创建时执行。由于 Micronaut bean 默认是延迟创建的，如果你没有在某处注入 `Datasource`，迁移就不会执行。
+当你单独创建一个命令模块只为运行迁移时（例如使用 Micronaut 对 https://docs.micronaut.io/latest/guide/index.html#commandLineApps[picocli] 的支持），就可能出现这种情况。
+此时只需在任意一个单例中注入 `Datasource`，迁移即会执行。
+
+== 手动运行迁移
+
+如果需要更精细地控制迁移的执行时机，可以这样配置应用：
+
+[source,yaml]
+----
+liquibase:
+  enabled: true # <1>
+  datasources:
+    default:
+      enabled: false # <2>
+----
+<1> Liquibase 需要处于启用状态
+<2> 为你的特定数据源禁用 liquibase 迁移
+
+现在你就可以注入 `LiquibaseMigrator` bean，并在你希望的时候手动调用 `run` 方法执行迁移。
+
+
+有多个可用于配置的选项：
+
+include::{includedir}configurationProperties/io.micronaut.liquibase.LiquibaseConfigurationProperties.adoc[]
+
+
+== 日志
+
+Liquibase 4.0 更改了日志的实现方式，现在它基于 Java Util Logging（JUL）。这意味着什么都不做的话，日志格式将不同于 Micronaut 的惯例：
+
+[source, bash]
+----
+16:39:58.744 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+16:39:58.945 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+Nov 10, 2020 4:39:59 PM liquibase.lockservice
+INFO: Successfully acquired change log lock
+Nov 10, 2020 4:39:59 PM liquibase.changelog
+INFO: Creating database history table with name: PUBLIC.DATABASECHANGELOG
+Nov 10, 2020 4:39:59 PM liquibase.changelog
+INFO: Reading from PUBLIC.DATABASECHANGELOG
+Nov 10, 2020 4:39:59 PM liquibase.changelog
+INFO: Table users created
+Nov 10, 2020 4:39:59 PM liquibase.changelog
+INFO: ChangeSet db/changelog/01-create-users-table.xml::01::ilopmar ran successfully in 10ms
+Nov 10, 2020 4:39:59 PM liquibase.changelog
+INFO: New row inserted into users
+Nov 10, 2020 4:39:59 PM liquibase.changelog
+INFO: New row inserted into users
+Nov 10, 2020 4:39:59 PM liquibase.changelog
+INFO: ChangeSet db/changelog/02-insert-users-data.xml::02::ilopmar ran successfully in 4ms
+Nov 10, 2020 4:39:59 PM liquibase.lockservice
+INFO: Successfully released change log lock
+16:40:00.277 [main] INFO  io.micronaut.runtime.Micronaut - Startup completed in 2392ms. Server Running: http://localhost:8080
+----
+
+如果你想把 JUL 与 Logback 集成起来，需要在应用中做以下几步：
+
+- 添加依赖：
+
+dependency:jul-to-slf4j[groupId="org.slf4j", version="1.7.30"]
+
+- 在 `logback.xml` 中添加以下 `contextListener`：
+
+[source, xml]
+.src/main/resources/logback.xml
+----
+<configuration>
+
+    <contextListener class="ch.qos.logback.classic.jul.LevelChangePropagator">
+        <resetJUL>true</resetJUL>
+    </contextListener>
+
+    <appender ...>
+        ...
+    </appender>
+
+    ...
+
+</configuration>
+
+----
+
+- 初始化 JUL 到 Slf4j 的桥接。你可以在 `Application` 类中添加如下代码：
+
+[source,java]
+.src/main/java/my/package/Application.java
+----
+public static void main(String[] args) {
+    // Bridge JUL to Slf4j
+    SLF4JBridgeHandler.removeHandlersForRootLogger();
+    SLF4JBridgeHandler.install();
+
+    Micronaut.run(Application.class, args);
+}
+----
+
+完成上述配置后，重新启动应用即可正常显示日志：
+
+[source, bash]
+----
+16:47:10.868 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+16:47:11.042 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+16:47:11.344 [main] INFO  liquibase.lockservice - Successfully acquired change log lock
+16:47:11.744 [main] INFO  liquibase.changelog - Creating database history table with name: PUBLIC.DATABASECHANGELOG
+16:47:11.747 [main] INFO  liquibase.changelog - Reading from PUBLIC.DATABASECHANGELOG
+16:47:11.844 [main] INFO  liquibase.changelog - Table users created
+16:47:11.844 [main] INFO  liquibase.changelog - ChangeSet db/changelog/01-create-users-table.xml::01::ilopmar ran successfully in 20ms
+16:47:11.857 [main] INFO  liquibase.changelog - New row inserted into users
+16:47:11.858 [main] INFO  liquibase.changelog - New row inserted into users
+16:47:11.859 [main] INFO  liquibase.changelog - ChangeSet db/changelog/02-insert-users-data.xml::02::ilopmar ran successfully in 3ms
+16:47:11.861 [main] INFO  liquibase.lockservice - Successfully released change log lock
+16:47:12.288 [main] INFO  io.micronaut.runtime.Micronaut - Startup completed in 2213ms. Server Running: http://localhost:8080
+----

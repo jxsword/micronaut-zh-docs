@@ -1,0 +1,58 @@
+> 本文翻译自 Micronaut Liquibase 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Liquibase – Endpoint](https://docs.micronaut.io/5.2.x/liquibase/#liquibase-endpoint)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/liquibase/guide/endpoint.adoc  upstream_commit: d1e6d7f5d27891a8d4d85b2285a36729d8ab1938  upstream_hash: 6e511ba08555f46f9401b810bf1211a7623b3471  translated_at: 2026-11-29 -->
+
+此配置提供了一个内置端点，用于在 `/liquibase` 中公开所有已执行的迁移。
+
+要启用该端点，请在配置中添加以下内容：
+
+[source,yaml]
+.resources/application.yml
+----
+endpoints:
+    liquibase:
+        enabled: true # <1>
+        sensitive: false # <2>
+----
+<1> `/liquibase` 端点已启用。
+<2> `/liquibase` 端点对未认证访问开放。
+
+[source,json]
+----
+$ curl http://localhost:8080/liquibase
+
+[{
+    "name": "default",
+    "changeSets": [{
+        "author": "sdelamo",
+        "changeLog": "classpath:db/changelog/01-create-books-and-author-schema.xml",
+        "comments": "",
+        "contexts": [],
+        "dateExecuted": "2018-10-29T16:33:05Z",
+        "deploymentId": "0830784929",
+        "description": "createTable tableName=books; createTable tableName=authors; addForeignKeyConstraint baseTableName=books, constraintName=author_fk, referencedTableName=authors",
+        "execType": "EXECUTED",
+        "id": "01",
+        "labels": [],
+        "checksum": "8:140eb966bb6a14bccade2c2d9133b7d3",
+        "orderExecuted": 1,
+        "tag": "tag1"
+    }, {
+        "author": "sdelamo",
+        "changeLog": "classpath:db/changelog/02-insert-data-authors.xml",
+        "comments": "Inserting Authors",
+        "contexts": [],
+        "dateExecuted": "2018-10-29T16:33:05Z",
+        "deploymentId": "0830784929",
+        "description": "insert tableName=authors; insert tableName=authors; insert tableName=authors; insert tableName=authors; insert tableName=authors",
+        "execType": "EXECUTED",
+        "id": "02",
+        "labels": [],
+        "checksum": "8:6204c525ce5c1c55f064888d078b8f05",
+        "orderExecuted": 2,
+        "tag": null
+    }]
+}]
+----
+
+
+NOTE: 更多信息请参阅用户指南中 https://docs.micronaut.io/latest/guide/index.html#providedEndpoints[内置端点] 一节。

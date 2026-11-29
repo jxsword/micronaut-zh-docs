@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut Liquibase 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Liquibase – Introduction](https://docs.micronaut.io/5.2.x/liquibase/#liquibase-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/liquibase/guide/introduction.adoc  upstream_commit: 35b709b0fc28d77e099e430f8424cc1c8c186d3e  upstream_hash: 232496c3ad6b96f2558e7f756ba72afcbaaa300c  translated_at: 2026-11-29 -->
+
+Micronaut Liquibase 集成用于运行 Liquibase changelog。它不会创建 changelog。
+
+要使用 Micronaut 与 http://www.liquibase.org[Liquibase] 的集成，你必须已在类路径上加入 `micronaut-liquibase`
+依赖：
+
+dependency:micronaut-liquibase[groupId="io.micronaut.liquibase"]

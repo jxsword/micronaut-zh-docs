@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Liquibase 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Liquibase – Repository](https://docs.micronaut.io/5.2.x/liquibase/#liquibase-repository)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/liquibase/guide/repository.adoc  upstream_commit: 1302ccd2dd0cac521f38c1dca665850003309c87  upstream_hash: f10e226dd6738bf53249fb9cae8bb07bf715b274  translated_at: 2026-11-29 -->
+
+你可以在以下仓库找到本项目的源代码：
+
+https://github.com/{githubSlug}[https://github.com/{githubSlug}]

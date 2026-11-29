@@ -1,0 +1,9 @@
+> 本文翻译自 Micronaut Liquibase 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Liquibase – GraalVM support](https://docs.micronaut.io/5.2.x/liquibase/#liquibase-graalvm)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/liquibase/guide/graalvm.adoc  upstream_commit: d500059293c6f423e46cbdb5beae97bc22bb94e6  upstream_hash: 320276e2aa451af81c6a453ef91074ea4505aca1  translated_at: 2026-11-29 -->
+
+
+Micronaut Liquibase 兼容 https://www.graalvm.org/[GraalVM]，因此可以创建原生镜像（native image）并在应用启动期间运行迁移。
+
+一切均由本库自动处理，用户无需任何特殊配置。
+
+NOTE: 更多信息请参阅用户指南中 https://docs.micronaut.io/latest/guide/index.html#graal[GraalVM] 一节。

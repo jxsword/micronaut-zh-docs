@@ -1,0 +1,51 @@
+> 本文翻译自 Micronaut Liquibase 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Liquibase – GORM Support](https://docs.micronaut.io/5.2.x/liquibase/#liquibase-gorm)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/liquibase/guide/gorm.adoc  upstream_commit: 6db4cb7e6f0f0a6a735215e5cacf1fe388d0b28f  upstream_hash: 6b4f7fcc89f2dc35bd1e16b75290a37efda55e62  translated_at: 2026-11-29 -->
+
+
+使用 GORM 时，也支持运行 Liquibase 迁移。
+
+1.- 添加依赖：
+
+dependency:micronaut-hibernate-gorm[groupId="io.micronaut.groovy"]
+
+2.- 你还需要至少一个标注了 `@grails.gorm.annotation.Entity` 的类来触发迁移。
+[source, groovy]
+.src/main/groovy/example/Book.groovy
+----
+package example
+
+include::{liquibasetests}/groovy/io/micronaut/liquibase/docs/Book.groovy[tag=clazz]
+----
+
+3.- 然后需要配置 GORM 数据源：
+
+[source, yaml]
+.src/main/resources/application.yml
+----
+include::{liquibasetests}/groovy/io/micronaut/liquibase/docs/GormSpec.groovy[tag=yamlconfig,indent=0]
+----
+
+<1> GORM 中第一个数据源的定义。其名称为 `default`，不可更改。
+<2> 禁用 schema DDL 创建。
+<3> 在 `liquibase.datasources` 键下定义 liquibase 配置。
+<4> 为 `default` 数据源定义 liquibase 配置。
+<5> 迁移文件路径为 `src/main/resources/db/liquibase-changelog.xml`。
+
+
+=== 多数据源
+
+使用 GORM 时也可以为多个数据源配置 Liquibase 迁移：
+
+[source, yaml]
+.src/main/resources/application.yml
+----
+include::{liquibasetests}/groovy/io/micronaut/liquibase/docs/GormMultipleDataSourcesSpec.groovy[tag=yamlconfig,indent=0]
+----
+
+<1> GORM 中第一个数据源的定义。其名称为 `default`，不可更改。
+<2> 附加数据源的名称。
+<3> 为 `default` 数据源定义 liquibase 配置。
+<4> 为 `books` 数据源定义 liquibase 配置。
+
+
+NOTE: 有关如何配置 GORM 的更多信息，请参阅 http://gorm.grails.org/latest/hibernate/manual/index.html[文档]。
