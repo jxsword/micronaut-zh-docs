@@ -1,0 +1,88 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Oracle Reservable Columns](https://docs.micronaut.io/5.2.x/data/#data-sqlReservable)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlReservable.adoc  upstream_commit: 7d82a8694d8422c61961b7fefb00869dc7cf478f  upstream_hash: 15cc5c0e4eb9adcf4baa94f8c123704492fce3dc  translated_at: 2026-11-29 -->
+
+[[sqlReservable]]
+Micronaut Data JDBC 与 R2DBC 可以使用 ann:data.annotation.Reservable[] 映射 Oracle 无锁预留（lock-free reservation）列。
+
+Oracle 可预留列面向高并发数字更新场景：数据库跟踪预留，而无需为每次预留操作持有行锁。
+可预留列要求 Oracle Database 23.26.1 或更高版本。Oracle 文档可能使用 `26` 代号指代该能力。
+Micronaut Data 只校验配置的方言是 Oracle；它不配置也不检测数据库版本。
+仅当目标 Oracle Database 支持可预留列时才使用 ann:data.annotation.Reservable[]。否则 Oracle 会拒绝生成的 DDL 或 DML。
+
+ann:data.annotation.Reservable[] 注解可用于数字型持久化属性。
+包括嵌入组件内部的标量属性，但不包括嵌入关联属性本身。
+它还可以与校验注解组合，为可预留列生成 Oracle `CHECK` 约束。
+不带 ann:data.annotation.Reservable[] 的校验注解不会创建数据库约束。
+
+snippet::example.Account[project-base="doc-examples/jdbc-example-records", source="main", tags="reservable"]
+
+生成的 Oracle DDL 包含 `RESERVABLE` 列修饰符，并且当存在受支持的校验注解时，还包含列级 `CHECK` 约束：
+
+[source,sql]
+----
+CREATE TABLE "ACCOUNT" (
+    "ID" NUMBER(19) NOT NULL,
+    "NAME" VARCHAR(255) NOT NULL,
+    "BALANCE" NUMBER(19) RESERVABLE CONSTRAINT "CK_ACCOUNT_BALANCE_GE_0" CHECK ("BALANCE" >= 0) NOT NULL,
+    PRIMARY KEY("ID")
+)
+----
+
+可预留列也可以在无校验注解的情况下声明。
+此时 Micronaut Data 生成不带 `CHECK` 约束的可预留列。
+
+== 更新
+
+Oracle 可预留列的更新必须表达为增量操作，例如 `balance = balance + ?` 或 `balance = balance - ?`，并且必须在 `WHERE` 子句中标识主键。
+Oracle 不允许在同一条更新语句中混合可预留与不可预留列的赋值。
+使用派生的预留方法来生成预留增量更新。方法名以 `reserve` 开头，并声明一个或多个由 `And` 连接的 `Increment<Property>` 或 `Decrement<Property>` 操作。
+
+这个 `Account` 示例有一个不可预留的可变 `name` 属性，因此它可以扩展 api:data.repository.CrudRepository[]。
+
+snippet::example.AccountRepository[project-base="doc-examples/jdbc-example-records", source="main", tags="reservable"]
+
+对于无法用派生方法语法表达的预留更新，使用显式的 ann:data.annotation.Query[] 方法：
+
+snippet::example.AccountRepository[project-base="doc-examples/jdbc-example-records", source="main", tags="reservable-raw-query"]
+
+原生查询绕过派生预留方法匹配器。它们可以使用不同的 `WHERE` 谓词，但 Micronaut Data 不校验其无锁预留语义。查询的 `SET` 子句必须只使用可预留增量赋值，且不得混合可预留与不可预留赋值。
+
+生成的实体更新操作会跳过可预留属性。
+例如，`repository.update(account)` 更新不可预留属性，但不直接为可预留列赋值。
+如果实体没有不可预留的更新属性，Micronaut Data 会使查询生成失败，而不是渲染一条无效的更新语句。
+同样的限制适用于 `save(...)`，因为 save 在运行时可能解析为更新路径。
+如果实体的唯一可更新属性都是可预留的，则不支持生成的 `save(...)` 与 `update(...)` 方法，包括从 api:data.repository.CrudRepository[] 继承的方法。
+Micronaut Data 会在编译期报告这一点，消息会解释所有可更新属性都是可预留的，并引导用户使用 api:data.repository.GenericRepository[]。
+对于这种仅有可预留属性的实体，扩展 api:data.repository.GenericRepository[] 并显式声明受支持的操作，例如 `insert(...)`、查找方法、删除方法与派生预留方法；不需要预留专用的仓库层级。
+新行使用 `insert(...)`，既有行使用显式的派生预留方法。
+
+该限制特定于仅有可预留属性的更新形态。
+如果实体至少有一个不可预留的可更新属性，生成的 `save(...)` 与 `update(...)` 方法仍然受支持，Micronaut Data 只是会在生成的 `SET` 子句中省略可预留属性。
+
+每个预留方法都使用恰好一个 `@Id` 参数来标识行，该参数的类型与实体标识匹配。对于复合主键，使用实体的 `@EmbeddedId` 值对象作为该参数；Micronaut Data 会将其展开为全部主键列。
+每个操作目标都必须是数字型的 ann:data.annotation.Reservable[] 标量属性。增量参数的名称必须与其可预留属性相同，且不允许额外的非 ID 参数。嵌入标量属性在方法名与参数名中使用展平的属性路径，例如 `reserveDecrementLimitsAvailableBalance(@Id Long id, Long limitsAvailableBalance)`。
+预留方法不能以关系路径为目标。支持嵌入组件内部的标量可预留属性，但当 `account` 是关系时会拒绝 `reserveIncrementAccountBalance(...)`。
+生成的预留更新不能混合可预留与不可预留赋值，也不支持 Oracle DML `RETURNING`。
+不支持对可预留属性进行 Criteria API 更新。请改用派生预留方法；任意的 criteria 表达式不会针对 Oracle 无锁预留限制做校验。
+
+== 运行时错误
+
+因数据库完整性约束（例如生成的可预留 `CHECK` 约束）而失败的预留更新会抛出 api:data.exceptions.DataIntegrityViolationException[]。
+这适用于 JDBC 与 R2DBC，且不限于可预留列。Micronaut Data 把宽泛的 SQL 完整性失败映射到该异常类型，同时对唯一与重复键情形保留既有 api:data.exceptions.EntityExistsException[] 行为。
+
+该数据库异常与 Bean Validation 失败不同。
+在 SQL 执行之前失败的方法或实体校验继续抛出 `jakarta.validation.ConstraintViolationException`。
+
+== 限制
+
+Micronaut Data 在 schema 生成期间校验可预留映射：
+
+* ann:data.annotation.Reservable[] 仅支持 Oracle schema 生成。
+* 属性类型必须是数字型。
+* 实体必须具有主键。
+* 可预留属性不能是主键、生成值、关系、外键、索引属性，也不能使用自定义列定义。
+* 一个实体最多可以声明 10 个可预留属性。
+* 只生成由受支持校验注解派生的列级 check 约束；不生成表级 check 约束。
+* Oracle 还有额外的表级限制，例如针对分区键以及某些表类型（索引组织表、外部表、临时表、区块链表与分片表）。Micronaut Data 不会在编译期 schema 生成时尝试检测每一个数据库侧的表限制。
+
+受支持的校验注解包括 `Positive` 的 `jakarta.validation` 与 `javax.validation` 变体，以及 `PositiveOrZero`、`Negative`、`NegativeOrZero`、`Min`、`Max`、`DecimalMin` 与 `DecimalMax`。

@@ -1,0 +1,26 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – JSON Column Support](https://docs.micronaut.io/5.2.x/data/#data-sqlJsonType)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlJsonType.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 4ead2abddb78ec12f1f8d3a3d210d0b1554e8a92  translated_at: 2026-11-29 -->
+
+你可以使用 ann:data.annotation.TypeDef[] 注解把类的字段声明为 JSON 类型，如下所示：
+
+[source.multi-language-sample,java]
+----
+@TypeDef(type = DataType.JSON)
+private Map<String, String> data;
+----
+
+[source.multi-language-sample,kotlin]
+----
+@TypeDef(type = DataType.JSON)
+var data: Map<String, String>? = null
+----
+
+[source.multi-language-sample,groovy]
+----
+@TypeDef(type = DataType.JSON)
+Map<String, String> data
+----
+
+上面会映射到一个名为 `data` 的列。根据底层数据库的不同，列类型会被调整。例如对于原生支持 JSON 的 Postgres，列类型将是 `JSONB`。
+
+NOTE: 要在实体属性中序列化与反序列化 JSON，你的类路径上必须有 Jackson 和 `micronaut-runtime` 模块。

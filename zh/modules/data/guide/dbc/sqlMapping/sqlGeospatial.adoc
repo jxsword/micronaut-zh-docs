@@ -1,0 +1,472 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Geospatial Support](https://docs.micronaut.io/5.2.x/data/#data-sqlGeospatial)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlGeospatial.adoc  upstream_commit: 1b975b1642add9f97ad4337cf61eb8995c3c5289  upstream_hash: 02153daeb9844caccbf23feeb13f038bfb536bff  translated_at: 2026-11-29 -->
+
+[[sqlGeospatial]]
+Micronaut Data 通过 Micronaut 仓库使用 `io.micronaut.data.model.geo` 模型类型支持地理空间持久化：
+
+* api:data.model.geo.Point[]
+* api:data.model.geo.MultiPoint[]
+* api:data.model.geo.LineString[]
+* api:data.model.geo.MultiLineString[]
+* api:data.model.geo.Polygon[]
+* api:data.model.geo.MultiPolygon[]
+* api:data.model.geo.GeometryCollection[]
+
+该实现是感知数据库的。Micronaut Data 在 Java 模型中使用 JSON 与 WKT 转换器，
+然后在读写原生空间列时应用方言特定的 SQL 函数。
+
+== JSON 与 WKT 转换器
+
+`io.micronaut.data.model.geo` 中的模型类型以 `@TypeDef(type = DataType.STRING, converter = GeometryJsonConverter.class)` 声明，
+因此 GeoJSON 是默认映射。
+
+api:data.model.runtime.convert.GeometryJsonConverter[] 在 Micronaut Data 地理空间对象与 GeoJSON 字符串之间转换。
+api:data.model.runtime.convert.GeometryWktConverter[] 将同样的模型类型与 Well-Known Text（WKT）互相转换。
+
+当你希望 Micronaut Data 把地理空间值序列化为 JSON 时，使用默认的 GeoJSON 映射：
+
+snippet::example.GeometryEntityJson[project-base="doc-examples/jdbc-geospatial", source="main", tags="get"]
+
+当你希望改为 WKT 转换时，使用 `@MappedProperty(converter = GeometryWktConverter.class)`：
+
+snippet::example.GeometryEntityWkt[project-base="doc-examples/jdbc-geospatial", source="main", tags="get"]
+
+NOTE: 转换器控制的是 Java 侧的表示。当方言支持时，生成的 SQL 仍使用数据库特定的空间函数
+与原生空间列定义。
+
+== SRID 与坐标参考系类型
+
+使用 api:data.annotation.Srid[] 为持久化地理空间属性声明所使用的空间参考系标识符（SRID）。Micronaut Data 在生成读写转换 SQL、schema 元数据以及
+谓词参数转换时会使用 SRID 值。
+
+使用 `Srid` 上声明的常量来表示常见空间参考系：
+
+* `Srid.WGS_84`——SRID 4326——世界大地坐标系 1984（WGS 84）
+* `Srid.WEB_MERCATOR`——SRID 3857——Web Mercator
+* `Srid.ETRS_89`——SRID 4258——欧洲地球参考系 1989（ETRS89）
+
+例如，WGS 84 坐标使用 `@Srid(value = Srid.WGS_84, type = Srid.CrsType.GEOGRAPHIC)`。
+
+对于平面与球面距离检查使用不同函数的方言，Micronaut Data 使用 `Srid.CrsType` 来选择距离函数：
+
+[cols="1,1,2"]
+|===
+| 方言 | `Srid.CrsType` | 距离谓词
+
+| MySQL 与 MariaDB
+| `Srid.CrsType.PROJECTED`
+| `ST_Distance(column, convertedValue) <= distanceValue`
+
+| MySQL 与 MariaDB
+| `Srid.CrsType.GEOGRAPHIC`
+| `ST_Distance_Sphere(column, convertedValue) <= distanceValue`
+
+| H2 / H2GIS
+| `Srid.CrsType.PROJECTED`
+| `ST_DWithin(column, convertedValue, distanceValue)`
+
+| H2 / H2GIS
+| `Srid.CrsType.GEOGRAPHIC`
+| `ST_DistanceSphere(column, convertedValue) <= distanceValue`
+|===
+
+对于其他受支持的 SQL 方言，`Srid.CrsType` 目前不会改变生成的 `Near` 谓词函数。
+对于 PostgreSQL / PostGIS 与 SQL Server，`Srid.CrsType.GEOGRAPHIC` 选择原生 `GEOGRAPHY` 列类型及匹配的
+读写转换。其他方言保留其原生几何列类型。显式的
+`@MappedProperty(definition = "...")` 始终优先于推断的列类型。
+
+== 查询谓词
+
+Micronaut Data 还会把用于地理空间比较的仓库查找方法与 criteria 谓词翻译成
+方言特定的 SQL。
+
+例如，对于支持地理空间的 SQL 方言，以下仓库方法片段是受支持的：
+
+* `findByLocationGeoWithin(geometry)`
+* `findByLocationGeoIntersects(geometry)`
+* `findByLocationNear(geometry, distance)`
+
+相同的操作也可以通过 criteria API 使用 `geoWithin`、`geoIntersects` 与 `near` 谓词完成。
+
+Micronaut Data 对谓词参数应用与上文相同的 GeoJSON 或 WKT 转换规则，下面的每个数据库小节都会记录该方言
+实际发出的空间函数。
+
+`Near` 期望第二个参数是数值型的距离值。Micronaut Data 将该值作为绑定参数传递，
+并为当前方言使用最合适的距离谓词。
+
+== 数据库厂商细节
+
+每个受支持的 SQL 方言都使用自己内置的空间函数进行读写转换、
+生成自己的空间列定义，并发出自己的索引 DDL。
+
+=== Oracle
+
+Oracle 把空间值存储在 `SDO_GEOMETRY` 列中。
+
+Micronaut Data 使用以下函数读写空间数据：
+[cols="1,1,1,1"]
+|===
+| 映射 | 读转换 | 写转换 | 带 SRID 的写转换
+
+| GeoJSON
+| `SDO_UTIL.TO_GEOJSON(column)`
+| `SDO_UTIL.FROM_GEOJSON(?)`
+| `SDO_UTIL.FROM_GEOJSON(?, NULL, srid)`
+
+| WKT
+| `SDO_UTIL.TO_WKTGEOMETRY(column)`
+| `SDO_UTIL.FROM_WKTGEOMETRY(TO_CHAR(?))`
+| `SDO_UTIL.FROM_WKTGEOMETRY(TO_CHAR(?), srid)`
+|===
+
+WARNING: Oracle `SDO_UTIL.FROM_GEOJSON` 目前不接受 `NULL`。该 bug 已上报，修复即将发布。
+在修复发布之前，只能对必需（required）的地理空间列使用 GeoJSON 转换。
+否则可以使用 WKT 转换。
+
+==== 模式生成
+
+Oracle 数据库要求为被索引的空间列在 `USER_SDO_GEOM_METADATA` 中有对应行。如果你使用 Micronaut Data 内部的 schema 生成工具，Micronaut Data 会
+自动生成这些元数据语句——该工具面向测试而非生产 schema 管理。此时，生成的元数据取决于 SRID。
+内部 schema 生成工具目前支持以下 SRID：
+
+* `Srid.WGS_84`——SRID 4326——WGS 84——世界大地坐标系 1984
+* `Srid.WEB_MERCATOR`——SRID 3857——Web Mercator
+* `Srid.ETRS_89`——SRID 4258——ETRS89——欧洲大地坐标系
+
+如果使用内部 schema 生成工具且 SRID 不在上述之列，则不会向 `USER_SDO_GEOM_METADATA` 表插入新行。
+
+生产环境中，你将使用诸如
+https://micronaut-projects.github.io/micronaut-flyway/latest/guide/index.html[Flyway] 或
+https://micronaut-projects.github.io/micronaut-liquibase/latest/guide/index.html[Liquibase] 的 SQL 迁移工具插入这些元数据行。
+
+如果使用内部 schema 生成工具，将为属性标注了 `@Index` 的所有列创建空间索引：
+
+[source,sql]
+----
+CREATE INDEX "IDX_GEOMETRY_ENTITY_JSON_LOCATION" ON "GEOMETRY_ENTITY_JSON" ("LOCATION") INDEXTYPE IS MDSYS.SPATIAL_INDEX
+----
+
+==== 查询谓词
+
+Micronaut Data 将地理空间仓库方法与 criteria 谓词翻译为以下 Oracle 空间函数：
+
+[cols="1,4"]
+|===
+| 谓词 | Oracle 空间函数
+
+| `GeoWithin`
+| `SDO_INSIDE(column, convertedValue) = 'TRUE'`
+
+| `GeoIntersects`
+| `SDO_ANYINTERACT(column, convertedValue) = 'TRUE'`
+
+| `Near`
+| `SDO_WITHIN_DISTANCE(column, convertedValue, 'distance=distanceValue') = 'TRUE'`
+|===
+
+`convertedValue` 是 Oracle 空间转换调用，例如 `SDO_UTIL.FROM_GEOJSON(?, NULL, srid)` 或
+`SDO_UTIL.FROM_WKTGEOMETRY(TO_CHAR(?), srid)`。
+
+=== PostgreSQL
+
+PostgreSQL 的地理空间支持需要 PostGIS 扩展，因为 Micronaut Data 使用的空间类型、函数与索引
+来自 PostGIS。
+
+PostGIS 把空间值存储在 `GEOMETRY` 或 `GEOGRAPHY` 列中。Micronaut Data 默认使用 `GEOMETRY` 列类型。要把列类型改为 `GEOGRAPHY`，设置 `@MappedProperty(definition = "geography")`：
+
+snippet::example.GeographyEntityJson[project-base="doc-examples/jdbc-geospatial", source="main", tags="get"]
+
+对于 WKT 转换，使用：
+
+snippet::example.GeographyEntityWkt[project-base="doc-examples/jdbc-geospatial", source="main", tags="get"]
+
+Micronaut Data 使用以下函数读写空间数据：
+[cols="1,1,1,1"]
+|===
+| 映射 | 读转换 | 写转换 | 带 SRID 的写转换
+
+| GeoJSON
+| `ST_AsGeoJSON(column)`
+| `ST_GeomFromGeoJSON(?)`
+| `ST_SetSRID(ST_GeomFromGeoJSON(?), srid)`
+
+| WKT
+| `ST_AsText(column)`
+| `ST_GeomFromText(?)`
+| `ST_GeomFromText(?, srid)`
+|===
+
+对于 `GEOGRAPHY` 数据类型，Micronaut Data 仍使用相同的 `ST_GeomFromGeoJSON`、`ST_GeomFromText`、`ST_AsGeoJSON`
+与 `ST_AsText` 函数，但在写入时经 `::geography` 转换、读取时经 `::geometry` 转换，
+因为 PostGIS 的 JSON 与文本转换函数作用于 geometry 值。
+
+==== 模式生成
+
+如果使用内部 schema 生成工具，将为属性标注了 `@Index` 的所有列创建空间索引：
+
+[source,sql]
+----
+CREATE INDEX "idx_geography_entity_json_location" ON "geography_entity_json" USING GIST ("location");
+----
+
+==== 查询谓词
+
+Micronaut Data 将地理空间仓库方法与 criteria 谓词翻译为以下 PostgreSQL / PostGIS 空间函数：
+
+[cols="1,3"]
+|===
+| 谓词 | PostgreSQL / PostGIS 空间函数
+
+| `GeoWithin`
+| `ST_CoveredBy(column, convertedValue)`
+
+| `GeoIntersects`
+| `ST_Intersects(column, convertedValue)`
+
+| `Near`
+| `ST_DWithin(column, convertedValue, distanceValue)`
+|===
+
+`convertedValue` 是 PostGIS 空间转换调用，例如 `ST_SetSRID(ST_GeomFromGeoJSON(?), srid)` 或
+`ST_GeomFromText(?, srid)`。
+
+=== MySQL
+
+MySQL 把空间值存储在 `GEOMETRY` 列中。
+
+Micronaut Data 使用以下函数读写空间数据：
+[cols="1,1,1,1"]
+|===
+| 映射 | 读转换 | 写转换 | 带 SRID 的写转换
+
+| GeoJSON
+| `ST_AsGeoJSON(column)`
+| `ST_GeomFromGeoJSON(?)`
+| `ST_GeomFromGeoJSON(?, 1, srid)`
+
+| WKT
+| `ST_AsText(column /*!80001 , 'axis-order=long-lat' */)`
+| `ST_GeomFromText(?)`
+| `ST_GeomFromText(?, srid /*!80001 , 'axis-order=long-lat' */)`
+|===
+
+WKT 坐标使用 `(x, y)` 顺序，对于地理型 SRID 即 `(longitude, latitude)`。
+MySQL 8.0.1 及更高版本默认使用 SRID 的轴顺序，因此 Micronaut Data 在带 SRID 的 WKT 写入、谓词参数与读取时显式设置
+`axis-order=long-lat`。该选项被包裹在 MySQL 可执行注释中，因此 MariaDB 与更旧的 MySQL 版本保持其既有的 x/y 行为。
+
+[WARNING]
+====
+MySQL 8.0.1 及更高版本上使用诸如 4326 之类地理型 SRID 的既有 WKT 映射数据需要一次性迁移。
+由于地理空间支持自 Micronaut Data 5.0.0 引入，在此轴顺序修复之前的版本存储时
+经度与纬度是互换的：`ST_GeomFromText(?, 4326)` 使用 SRID 的轴顺序，而 `ST_AsText(column)`
+在读取时再换回来，使往返看起来正确。超出 ±90 的经度会被拒绝。
+使用显式的 `axis-order=long-lat` 选项后，这些既有行读回时经度与纬度是颠倒的，
+并可能被排除在 `Near` 查询结果之外。
+
+升级时，用 `ST_SwapXY` 一次性修复受影响的值。例如，如果
+`delivery_driver_wkt` 中的所有行都是按旧行为写入的：
+
+[source,sql]
+----
+UPDATE delivery_driver_wkt SET location = ST_SwapXY(location);
+----
+
+按你的 schema 调整表与列名。如果旧值与已修正的行并存，请把更新限制在按旧行为写入的行上。Micronaut Data 无法自动区分它们。
+不要对新写入或已迁移的值执行该更新：再次执行会把轴再换回去。
+====
+
+==== 模式生成
+
+如果使用内部 schema 生成工具，将为属性标注了 `@Index` 的所有列创建空间索引：
+
+[source,sql]
+----
+CREATE SPATIAL INDEX `idx_geometry_entity_json_location` ON `geometry_entity_json` (`location`);
+----
+
+==== 查询谓词
+
+Micronaut Data 将地理空间仓库方法与 criteria 谓词翻译为以下 MySQL 空间函数：
+
+[cols="1,3"]
+|===
+| 谓词 | MySQL 空间函数
+
+| `GeoWithin`
+| `ST_Within(column, convertedValue)`
+
+| `GeoIntersects`
+| `ST_Intersects(column, convertedValue)`
+
+| `Near` 与 `Srid.CrsType.PROJECTED`
+| `ST_Distance(column, convertedValue) <= distanceValue`
+
+| `Near` 与 `Srid.CrsType.GEOGRAPHIC`
+| `ST_Distance_Sphere(column, convertedValue) <= distanceValue`
+|===
+
+`convertedValue` 是 MySQL 空间转换调用，例如 `ST_GeomFromGeoJSON(?, 1, srid)` 或
+`ST_GeomFromText(?, srid /*!80001 , 'axis-order=long-lat' */)`。
+
+=== MariaDB
+
+MariaDB 在 Micronaut Data 中使用与 MySQL 相同的转换器模型。生成的 SQL 与函数处理遵循同样的 MySQL 风格 `GEOMETRY` 存储模型、`ST_AsGeoJSON` 与 `ST_AsText` 读转换、
+`ST_GeomFromGeoJSON` 与 `ST_GeomFromText` 写转换，以及 `CREATE SPATIAL INDEX ...` DDL。
+
+[cols="1,1,1,1"]
+|===
+| 映射 | 读转换 | 写转换 | 带 SRID 的写转换
+
+| GeoJSON
+| `ST_AsGeoJSON(column)`
+| `ST_GeomFromGeoJSON(?)`
+| `ST_GeomFromGeoJSON(?, 1, srid)`
+
+| WKT
+| `ST_AsText(column /*!80001 , 'axis-order=long-lat' */)`
+| `ST_GeomFromText(?)`
+| `ST_GeomFromText(?, srid /*!80001 , 'axis-order=long-lat' */)`
+|===
+
+如果你的目标是 MariaDB，请使用与 MySQL 相同的映射指引，除非你的数据库版本引入了不同的
+空间函数行为。
+
+==== 查询谓词
+
+Micronaut Data 将地理空间仓库方法与 criteria 谓词翻译为以下 MariaDB 空间函数：
+
+[cols="1,3"]
+|===
+| 谓词 | MariaDB 空间函数
+
+| `GeoWithin`
+| `ST_Within(column, convertedValue)`
+
+| `GeoIntersects`
+| `ST_Intersects(column, convertedValue)`
+
+| `Near` 与 `Srid.CrsType.PROJECTED`
+| `ST_Distance(column, convertedValue) <= distanceValue`
+
+| `Near` 与 `Srid.CrsType.GEOGRAPHIC`
+| `ST_Distance_Sphere(column, convertedValue) <= distanceValue`
+|===
+
+`convertedValue` 是 MariaDB 空间转换调用，例如 `ST_GeomFromGeoJSON(?, 1, srid)` 或
+`ST_GeomFromText(?, srid /*!80001 , 'axis-order=long-lat' */)`。
+
+=== H2
+
+H2 的地理空间支持需要 H2GIS 扩展，因为 Micronaut Data 使用的空间类型、函数与索引
+来自 H2GIS。
+
+H2GIS 把空间值存储在 `GEOMETRY` 列中。
+
+Micronaut Data 使用以下函数读写空间数据：
+[cols="1,1,1,1"]
+|===
+| 映射 | 读转换 | 写转换 | 带 SRID 的写转换
+
+| GeoJSON
+| `ST_AsGeoJSON(column)`
+| `ST_GeomFromGeoJSON(?)`
+| `ST_SetSRID(ST_GeomFromGeoJSON(?), srid)`
+
+| WKT
+| `ST_AsText(column)`
+| `ST_GeomFromText(?)`
+| `ST_GeomFromText(?, srid)`
+|===
+
+==== 模式生成
+
+如果使用内部 schema 生成工具，将为属性标注了 `@Index` 的所有列创建空间索引：
+
+[source,sql]
+----
+CREATE SPATIAL INDEX `idx_geometry_entity_json_location` ON `geometry_entity_json` (`location`);
+----
+
+==== 查询谓词
+
+Micronaut Data 将地理空间仓库方法与 criteria 谓词翻译为以下 H2 / H2GIS 空间函数：
+
+[cols="1,3"]
+|===
+| 谓词 | H2 / H2GIS 空间函数
+
+| `GeoWithin`
+| `ST_Within(column, convertedValue)`
+
+| `GeoIntersects`
+| `ST_Intersects(column, convertedValue)`
+
+| `Near` 与 `Srid.CrsType.PROJECTED`
+| `ST_DWithin(column, convertedValue, distanceValue)`
+
+| `Near` 与 `Srid.CrsType.GEOGRAPHIC`
+| `ST_DistanceSphere(column, convertedValue) <= distanceValue`
+|===
+
+`convertedValue` 是 H2GIS 空间转换调用，例如 `ST_SetSRID(ST_GeomFromGeoJSON(?), srid)` 或
+`ST_GeomFromText(?, srid)`。
+
+=== SQL Server（微软）
+
+SQL Server 把空间值存储在 `GEOMETRY` 或 `GEOGRAPHY` 列中。Micronaut Data 默认使用 `GEOMETRY` 列类型。要把列类型改为 `GEOGRAPHY`，设置 `@MappedProperty(definition = "geography")`：
+
+snippet::example.GeographyEntityWkt[project-base="doc-examples/jdbc-geospatial", source="main", tags="get"]
+
+SQL Server 对默认 `GeometryJsonConverter` 映射与显式
+`GeometryWktConverter` 映射都使用 WKT 转换。SQL Server 不为其空间类型提供内置 GeoJSON 转换。
+当转换上下文识别出 SQL Server 时，`GeometryJsonConverter` 会把读与写都委托给 `GeometryWktConverter`，以匹配生成的空间 SQL。这也适用于地理空间谓词参数；
+无需显式的转换器注解。其他数据库类型与没有数据库信息的转换上下文
+在 `GeometryJsonConverter` 下继续使用 GeoJSON。
+
+Micronaut Data 使用以下函数读写空间数据：
+[cols="1,1,2"]
+|===
+| 映射 | 读转换 | 写转换
+
+| WKT
+| `column.STAsText()`
+| `geometry::STGeomFromText(?, srid)` 或 `geography::STGeomFromText(?, srid)`
+|===
+
+如果使用内部 schema 生成工具，将为属性标注了 `@Index` 的所有列创建空间索引：
+
+[source,sql]
+----
+CREATE SPATIAL INDEX [idx_geography_entity_wkt_location] ON [geography_entity_wkt] ([location]);
+----
+
+当被索引列的定义包含 `geometry` 时，内部 schema 生成工具还会为 `Srid.WEB_MERCATOR`，即 SRID 3857，使用默认坐标追加几何网格包围盒子句：
+
+[source,sql]
+----
+CREATE SPATIAL INDEX [idx_geometry_entity_wkt_location] ON [geometry_entity_wkt] ([location])
+USING GEOMETRY_GRID WITH (BOUNDING_BOX = (-20037508.3427892, -20037508.3427892, 20037508.3427892,  20037508.3427892));
+----
+
+该子句为 `geometry` SQL Server 映射生成，不用于 `geography` 映射。
+
+==== 查询谓词
+
+Micronaut Data 将地理空间仓库方法与 criteria 谓词翻译为以下 SQL Server 空间函数：
+
+[cols="1,3"]
+|===
+| 谓词 | SQL Server 空间函数
+
+| `GeoWithin`
+| `column.STWithin(convertedValue) = 1`
+
+| `GeoIntersects`
+| `column.STIntersects(convertedValue) = 1`
+
+| `Near`
+| `column.STDistance(convertedValue) <= distanceValue`
+|===
+
+`convertedValue` 是 SQL Server 空间转换调用，例如 `geometry::STGeomFromText(?, srid)` 或
+`geography::STGeomFromText(?, srid)`。

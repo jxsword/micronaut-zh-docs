@@ -343,7 +343,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlGeospatial.adoc
   blob_sha: 02153daeb9844caccbf23feeb13f038bfb536bff
   size: 17985
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlGeospatial.adoc
   paragraphs: 134
   updated_at: '2026-11-29'
@@ -359,7 +359,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlJsonType.adoc
   blob_sha: 4ead2abddb78ec12f1f8d3a3d210d0b1554e8a92
   size: 807
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlJsonType.adoc
   paragraphs: 9
   updated_at: '2026-11-29'
@@ -391,7 +391,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlReservable.adoc
   blob_sha: 15cc5c0e4eb9adcf4baa94f8c123704492fce3dc
   size: 7590
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlReservable.adoc
   paragraphs: 25
   updated_at: '2026-11-29'
