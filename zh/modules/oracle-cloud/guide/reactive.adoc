@@ -1,0 +1,26 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Reactive Support](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-reactive)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/reactive.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: a67b21a8233f7bdcba08761f1a24667023d82da3  translated_at: 2026-11-30 -->
+
+除了阻塞客户端外，该模块还为每个 SDK 提供使用 RxJava 或 Reactor 的客户端，以便在 Micronaut 中进行响应式编程。
+
+对于 RxJava 2，请添加以下模块以及 `micronaut-oraclecloud-sdk-[OCI SDK client]` 模块：
+
+dependency:io.micronaut.rxjava2:micronaut-rxjava2[]
+
+对于 Reactor，请添加以下模块以及 `micronaut-oraclecloud-sdk-[OCI SDK client]` 模块：
+
+dependency:io.micronaut.reactor:micronaut-reactor[]
+
+例如，你可以注入 `ObjectStorageRxClient`——用于 RxJava 2，或 `ObjectStorageReactorClient`——用于 Reactor，来代替 `ObjectStorageClient`，从而使用 Object Storage API：
+
+snippet::example.BucketController[project-base="docs-examples/example", source="main", tags="imports,class"]
+
+<1> `ObjectStorageRxClient` 被注入到构造器中。
+
+一旦你获得了相关响应式客户端的引用，就更容易组合非阻塞操作。以下示例创建了一个存储桶：
+
+snippet::example.BucketController[project-base="docs-examples/example", source="main", tags="method", indent="0"]
+
+<1> 首先发送一个请求以获取命名空间
+<2> 然后利用响应，使用 `flatMap` 操作符发送另一个请求来创建存储桶
+<3> 最后在响应中返回存储桶的位置

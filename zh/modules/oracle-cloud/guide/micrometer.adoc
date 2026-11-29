@@ -1,0 +1,56 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Micrometer Support For Oracle Monitoring](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-micrometer)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/micrometer.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: e9bd2493b9cfcaa06a9365b343334be6ab42972b  translated_at: 2026-11-30 -->
+
+https://docs.oracle.com/en-us/iaas/Content/Monitoring/Concepts/monitoringoverview.htm[OCI Monitoring service] 让你能够使用 Metrics 和 Alarms 特性主动且被动地监控云资源。
+
+`micronaut-oraclecloud-micrometer` 模块将 https://micronaut-projects.github.io/micronaut-micrometer/latest/guide/[Micronaut 的 Micrometer 支持] 与 OCI Monitoring service 集成。
+
+开始使用时，首先根据 https://micronaut-projects.github.io/micronaut-micrometer/latest/guide/#_configuration[文档] 为 Micronaut Micrometer 模块添加标准依赖。
+
+接下来，为 `micronaut-oraclecloud-micrometer` 模块添加依赖：
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-micrometer[scope="runtime"]
+
+别忘了为 OCI SDK Monitoring 模块添加依赖：
+
+dependency:com.oracle.oci.sdk:oci-java-sdk-monitoring[scope="implementation"]
+
+然后配置 <<authentication, 认证提供者>>。
+
+你可以使用 `micronaut.metrics.export.oraclecloud` 配置这个 Micrometer reporter。最常更改的配置属性如下：
+
+|=======
+|*Name* |*Description*
+|enabled | 是否启用该 reporter。例如可在本地开发时禁用。默认值：`true`。
+|applicationName | 用作通用维度的应用名称。默认值：`${micronaut.application.name}`。
+|namespace | 指标命名空间。必需。
+|resourceGroup | 指标资源组。
+|compartmentId | Oracle Cloud compartment ID。默认值：Oracle SDK tenantId。
+|step | 报告指标的频率。默认值：`PT1M` (1 分钟)。参见 `java.time.Duration#parse(CharSequence)`。
+|batchSize | 每批发送多少指标。默认值：`50`——当前 API 允许的最大指标数——（Max allowed number of metrics for current API）。
+|descriptions | 布尔值，指标描述是否应发送到 InfluxDB。关闭此项可最大程度减少每次抓取发送的数据量。默认值：`true`
+|=======
+
+.Oracle Cloud 配置示例
+[configuration]
+----
+micronaut:
+  metrics:
+    enabled: true
+    export:
+      oraclecloud:
+        enabled: true
+        namespace: test
+        resourceGroup: foo
+----
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-metrics-oci.html[使用 Micronaut Framework 收集指标并在 Oracle Cloud 上监控] 指南。
+
+=== OCI SDK 客户端指标
+
+如果你使用由 Micronaut 框架默认插桩的 OCI SDK 客户端，则默认会为每个请求收集指标。
+
+|=======
+|*Name* |*Type* |*Description*
+|micronaut.metrics.oci.sdk.client.enabled | boolean |是否启用 OCI SDK 客户端指标。默认值：`true`。
+|=======

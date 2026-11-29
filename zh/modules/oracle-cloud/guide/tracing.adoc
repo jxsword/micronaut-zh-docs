@@ -1,0 +1,114 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – OCI Application Performance Monitoring as a Tracing Endpoint](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-tracing)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/tracing.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: c46b8d6bf813f7940e018644a852c6fcf07468ea  translated_at: 2026-11-30 -->
+
+你可以使用 OCI Application Performance Monitoring（APM）作为 Micronaut 应用中 Tracing 的直接替代方案。
+
+OCI APM 是一套服务，通过运行在机器上的一个小代理，聚合并报告指标数据，让你深入了解运行在 OCI 中的应用和服务器。
+这是一个监控和诊断性能问题的好服务。
+它还包含一个兼容 Zipkin（和 Jaeger）的 Trace Explorer，我们可以在 Micronaut 应用中使用它（即使不通过 Java Agent 充分利用 APM）。
+
+=== 添加依赖
+
+.Micronaut Management
+dependency:io.micronaut:micronaut-management[scope="implementation"]
+
+.Micronaut Tracing
+dependency:io.micronaut:micronaut-tracing[scope="implementation"]
+
+.Brave Instrumentation
+dependency:io.zipkin.brave:brave-instrumentation-http[scope="runtime"]
+
+.Zipkin Reporter
+dependency:io.zipkin.reporter2:zipkin-reporter[scope="runtime"]
+
+.Open Tracing
+dependency:io.opentracing.brave:brave-opentracing[scope="compile"]
+
+=== 创建 APM 域
+
+现在，在 OCI 控制台中创建一个 APM 域。我们将共享一个域来对所有服务进行分组和追踪。
+"domain"（域）这个名称可能有点令人困惑，把它更多地理解为 "project group"（项目组）或 "environment"（环境）（你可能想为 QA、Test、Prod 等创建单独的域）。
+搜索 `Application Performance Monitoring` 并点击 `Administration`。
+
+image::oci_console_apm_admin.png[APM Adinistration]
+
+在左侧边栏，点击 `APM Domains`。
+
+image::oci_console_apm_domains.png[APM Domains]
+
+点击 `Create APM Domain`。
+
+image::oci_console_create_apm_domain.png[Create APM Domain]
+
+为其命名，选择 compartment，并输入描述。
+
+image::oci_console_create_apm_domain_details.png[Create APM Domain Details]
+
+域创建完成后，查看域详情。
+你需要获取几个值，请复制数据上传端点（#1）、私钥（#2）和公钥（#3）。
+
+image::oci_console_apm_domain_details.png[Create APM Domain]
+
+现在我们有了在应用配置文件中构建 URL 所需的内容。
+`Collector URL` 格式要求我们使用 `data upload endpoint` 作为基础 URL，并根据一些选择（包括来自私钥或公钥的值）生成路径。
+格式在 https://docs.oracle.com/en-us/iaas/application-performance-monitoring/doc/configure-open-source-tracing-systems.html#APMGN-GUID-B5EDE254-C854-436D-B844-B986A4E077AA[此处有文档]。
+构建好 URL 路径后，我们可以将其添加到 `application-oraclecloud` 配置文件中。
+
+.Oracle Cloud 配置示例
+[configuration]
+----
+micronaut:
+  application:
+    name: demo2
+tracing:
+  zipkin:
+    enabled: true
+    sampler:
+      probability: 1
+    http:
+      url: https://[redacted].apm-agt.us-phoenix-1.oci.oraclecloud.com
+      path: /20200101/observations/public-span?dataFormat=zipkin&dataFormatVersion=2&dataKey=[public key]
+    supportsJoin: false
+----
+
+如果你想把这些值排除在配置文件之外，可以在服务器上将它们设置为环境变量，如下所示：
+
+.设置环境变量
+[source,bash]
+----
+export TRACING_ZIPKIN_HTTP_URL="https://[redacted].apm-agt.us-phoenix-1.oci.oraclecloud.com" export TRACING_ZIPKIN_HTTP_PATH="/20200101/observations/public-span?dataFormat=zipkin&dataFormatVersion=2&dataKey=[public key]"
+----
+
+你的应用现在将向 APM 发送追踪信息。
+
+=== 在 APM 中查看追踪数据
+
+前往 OCI 控制台中的 APM Trace Explorer。
+
+image::oci_console_trace_explorer.png[APM Trace Explorer]
+
+在右上角选择你的 APM 域和你想要查看/搜索的时间段。
+
+image::oci_console_trace_explorer_choose_domain.png[APM Trace Explorer Choose Domain]
+
+选择顶部可用的预配置查询之一。
+
+image::oci_console_trace_explorer_choose_query.png[APM Trace Explorer Choose Query]
+
+查看追踪和 span：
+
+image::oci_console_trace_explorer_traces.png[APM Trace Explorer Traces]
+
+点击某个追踪以查看详细信息。
+
+image::oci_console_trace_explorer_trace_details.png[APM Trace Explorer Trace Details]
+
+点击追踪中的某个 span 以查看详细信息和标记值。
+
+image::oci_console_span_details.png[APM Trace Explorer Span Details]
+
+更多信息请参阅 https://blogs.oracle.com/developers/adding-tracing-to-your-distributed-cloud-native-microservices[为你的分布式云原生微服务添加追踪]。
+
+在 https://docs.oracle.com/en-us/iaas/application-performance-monitoring/doc/use-trace-explorer.html[文档] 中阅读更多关于 Trace Explorer 的内容。
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-cloud-trace-oci.html[使用 Oracle Cloud 与 Micronaut Framework 进行 OpenTelemetry 追踪] 指南。

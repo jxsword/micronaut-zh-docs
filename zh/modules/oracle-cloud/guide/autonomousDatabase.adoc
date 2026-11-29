@@ -1,0 +1,71 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Oracle Autonomous Database](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-autonomousDatabase)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/autonomousDatabase.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: 6554e597234411d324ca2dacef4774e7de573869  translated_at: 2026-11-30 -->
+
+Oracle Cloud Autonomous Database 的连接信息与凭证存储在 https://docs.oracle.com/en-us/iaas/Content/Database/Tasks/adbconnecting.htm[Oracle Wallet] 中。
+
+Micronaut 可以自动生成并下载 Wallet，并配置数据源。
+
+首先你需要正确版本的 Oracle Database 驱动与必需模块。为确保使用正确版本，请通过 Gradle 应用 21.1.0.0 或更高版本的 Oracle Database BOM：
+
+[source,groovy]
+----
+implementation platform("com.oracle.database.jdbc:ojdbc-bom:21.1.0.0")
+----
+
+或使用 Maven：
+
+[source,xml]
+----
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>com.oracle.database.jdbc</groupId>
+        <artifactId>ojdbc-bom</artifactId>
+        <version>21.1.0.0</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+----
+
+其次，你需要为 `micronaut-oraclecloud-atp` 模块添加依赖：
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-atp[scope="runtime"]
+
+然后你必须配置 <<authentication, 认证提供者>>。
+
+接着只需为 Micronaut 连接池实现之一添加依赖。
+
+NOTE: 自动配置目前仅支持 HikariCP 与 UCP 连接池。
+
+dependency:micronaut-jdbc-ucp[groupId="io.micronaut.sql", scope="runtime"]
+
+或：
+
+dependency:micronaut-jdbc-hikari[groupId="io.micronaut.sql", scope="runtime"]
+
+NOTE: 注意 `micronaut-oraclecloud-atp` 模块兼容 Java 11+。
+
+要使用来自 Wallet 的自动数据源配置，请提供类似如下的配置：
+
+[configuration]
+----
+datasources:
+  default:
+    ocid: ocid1.autonomousdatabase.oc1.....
+    walletPassword: micronaut.1
+    username: foo
+    password: bar
+----
+- `ocid` 指定自治数据库 ID
+- `walletPassword` 对 Wallet 内的密钥进行加密（至少 8 个字符，包含至少一个字母以及一个数字字符或特殊字符）
+- 指定数据库 `username` 与 `password`
+
+NOTE: `username` 与 `password` 不会自动生成，必须提前创建。
+
+模块使用 `<db_name>_high` 作为默认服务别名。可通过 `serviceAlias` 属性覆盖。
+
+Wallet 类型为 `SINGLE`。可使用 `walletType` 属性配置不同类型。其他有效选项见 https://docs.oracle.com/en-us/iaas/api/#/en/database/20160918/datatypes/GenerateAutonomousDatabaseWalletDetails[]。
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-oracle-autonomous-db.html[访问 Oracle Autonomous Database] 指南。

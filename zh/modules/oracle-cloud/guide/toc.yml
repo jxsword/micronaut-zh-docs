@@ -1,0 +1,23 @@
+# > 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Oracle Cloud](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/oracle-cloud/guide/toc.yml  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: e38a420cb478e3dc685f5686d0fd0f53ec5bc0b2  translated_at: 2026-11-30 -->
+
+introduction: 引言
+releaseHistory: 发布历史
+breaks: 破坏性变更
+quickStart: 快速上手
+authentication: 认证
+modules: 可用模块
+httpclient: OCI SDK Netty HTTP 客户端
+reactive: 响应式支持
+functions: Oracle Functions (Serverless)
+httpFunctions: Oracle Functions HTTP (Serverless)
+autonomousDatabase: Oracle Autonomous Database
+micrometer: Micrometer 对 Oracle Monitoring 的支持
+tracing: OCI Application Performance Monitoring 作为追踪端点
+logging: OCI Logging 服务
+vault: 使用 Oracle Cloud Vault 的安全分布式配置
+cloudStorage: Oracle Cloud Storage 支持
+certificates: OCI Certificate SSL 支持
+okeKubernetesClient: OCI OKE Kubernetes Client
+oracleCloudGuides: 指南
+repository: 仓库

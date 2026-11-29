@@ -1,0 +1,96 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Available Modules](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-modules)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/modules.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: b0e93540bfa36da2db51c0a501e8115053bee880  translated_at: 2026-11-30 -->
+
+提供以下模块。
+
+=== micronaut-oraclecloud-common
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-common[]
+
+提供通用功能并设置以下 bean：
+
+* link:{ocidocs}/com/oracle/bmc/auth/BasicAuthenticationDetailsProvider.html[BasicAuthenticationDetailsProvider] - 从本地 `$USER/.oci/config` 或环境中自动检测的认证详情
+* link:{ocidocs}/com/oracle/bmc/ClientConfiguration.html[ClientConfiguration] - 所有客户端的通用配置
+* api:oci.core.TenancyIdProvider[] - 解析当前租户的接口
+
+=== micronaut-oraclecloud-httpclient-netty
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-httpclient-netty[]
+
+提供基于 Netty 和 Micronaut Serialization 的 OCI SDK 客户端实现。
+
+NOTE: 必须使用 `micronaut-oraclecloud-bmc-[OCI SDK Client]` 模块，而不是 OCI Java SDK 模块，因为它们与此客户端兼容。
+
+=== micronaut-oraclecloud-bmc-[OCI SDK Client] 版本
+
+依赖 `micronaut-oraclecloud-httpclient-netty` 的 OCI SDK 客户端依赖。
+这些模块还支持注入 OCI SDK 客户端接口。
+通过添加以下依赖之一，支持注入 Reactor 或 RxJava 2 客户端：
+
+dependency:io.micronaut.reactor:micronaut-reactor[]
+dependency:io.micronaut.rxjava2:micronaut-rxjava2[]
+
+=== micronaut-oraclecloud-sdk
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-sdk[]
+
+提供支持注入任何可用的 SDK 客户端接口。
+
+NOTE: 仅当你想使用带有 Jersey 实现的 OCI SDK 客户端时才需要此模块，因为 Netty 客户端实现默认支持 Micronaut 注入。例如，要将 Object Vault 与 OCI Jersey 客户端一起使用，你需要定义对此模块的依赖，以及：
+
+dependency:com.oracle.oci.sdk:oci-java-sdk-vault[]
+dependency:com.oracle.oci.sdk:oci-java-sdk-common-httpclient-jersey[]
+
+=== micronaut-oraclecloud-sdk-rxjava2
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-sdk-rxjava2[]
+
+提供支持注入 RxJava 2 客户端实现。
+
+NOTE: 仅当你想使用带有 Jersey 实现的 OCI SDK 客户端时才需要此模块，因为 Netty 客户端实现默认支持 Micronaut 注入。例如，要将 Object Vault 与 OCI Jersey 客户端一起使用，你需要定义对此模块的依赖，以及：
+
+dependency:com.oracle.oci.sdk:oci-java-sdk-vault[]
+dependency:com.oracle.oci.sdk:oci-java-sdk-common-httpclient-jersey[]
+
+=== micronaut-oraclecloud-sdk-reactor
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-sdk-reactor[]
+
+提供支持注入 Reactor 客户端实现。
+
+NOTE: 仅当你想使用带有 Jersey 实现的 OCI SDK 客户端时才需要此模块，因为 Netty 客户端实现默认支持 Micronaut 注入。例如，要将 Object Vault 与 OCI Jersey 客户端一起使用，你需要定义对此模块的依赖，以及：
+
+dependency:com.oracle.oci.sdk:oci-java-sdk-vault[]
+dependency:com.oracle.oci.sdk:oci-java-sdk-common-httpclient-jersey[]
+
+=== micronaut-oraclecloud-function
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-function[]
+
+提供 api:oci.function.OciFunction[] 超类，你可以子类化它来用 Micronaut 编写可利用 Micronaut 依赖注入的 Oracle Cloud Functions。
+
+=== micronaut-oraclecloud-function-http
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-function-http[]
+
+提供 api:oci.function.http.HttpFunction[] 类，可用作处理器来编写 HTTP API Gateway 函数处理器，这些处理器委托给常规的 Micronaut 控制器。
+
+=== micronaut-oraclecloud-atp
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-atp[]
+
+提供支持通过指定 Oracle Cloud Autonomous Database 配置来为 UCP 和 HikariCP 连接池配置数据源连接。
+
+NOTE: 该模块在启动时生成 OracleWallet。
+
+=== micronaut-oraclecloud-micrometer
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-micrometer[]
+
+提供支持将 https://micrometer.io[Micrometer] 指标发送到 https://docs.oracle.com/en-us/iaas/Content/Monitoring/Concepts/monitoringoverview.htm[Oracle Cloud Monitoring] 服务。
+
+=== micronaut-oraclecloud-vault
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-vault[]
+
+提供支持配合 https://docs.oracle.com/en-us/iaas/Content/KeyManagement/Concepts/keyoverview.htm[Oracle Cloud Vault] 服务的 https://docs.micronaut.io/latest/guide/#cloudConfiguration[分布式配置]。

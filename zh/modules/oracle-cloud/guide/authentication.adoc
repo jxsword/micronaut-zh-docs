@@ -1,0 +1,92 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Authentication](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-authentication)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/authentication.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: 720600a26b8c4be50514552f83a42fa373fed1d5  translated_at: 2026-11-30 -->
+
+本模块支持以下认证提供者：
+
+* <<config-auth, ConfigFileAuthenticationDetailsProvider>>
+* <<simple-auth, SimpleAuthenticationDetailsProvider>>
+* <<instance-principals, InstancePrincipalsAuthenticationDetailsProvider>>
+* <<resource-principals, ResourcePrincipalAuthenticationDetailsProvider>>
+
+[#config-auth]
+== ConfigFileAuthenticationDetailsProvider
+
+{ocidocs}/com/oracle/bmc/auth/ConfigFileAuthenticationDetailsProvider.html[ConfigFileAuthenticationDetailsProvider] 使用位于 `$USER_HOME/.oci/config` 的配置文件。通过你的 `application` 配置文件指定配置文件中的 profile 或配置文件路径：
+
+include::{includedir}configurationProperties/io.micronaut.oraclecloud.core.OracleCloudConfigFileConfigurationProperties.adoc[]
+
+NOTE: 在 Oracle Java SDK 中，环境变量 `OCI_CONFIG_FILE` 不会优先于已存在的 `~/.oci/config`。将 `OCI_CONFIG_FILE` 赋值为 `oci.config.path`。要改变顺序：`oci.config.path: ${OCI_CONFIG_FILE}`
+
+[#simple-auth]
+== SimpleAuthenticationDetailsProvider
+
+{ocidocs}/com/oracle/bmc/auth/SimpleAuthenticationDetailsProvider.html[SimpleAuthenticationDetailsProvider] 让你通过标准的 Micronaut 配置文件提供配置详情。
+
+[configuration]
+----
+oci:
+  fingerprint: <value>
+  passphrase: <value>
+  private-key: <value>
+  private-key-file: <value>
+  region: <value>
+  tenant-id: <value>
+  user-id: <value>
+----
+
+- `fingerprint`：私钥指纹
+- `passphrase`：私钥口令
+- `private-key`：私钥内容。可选，传递私钥文件路径（见下方私钥文件）。
+- `private-key-file`：私钥文件路径（用于替代上述 private-key）
+- `region`：例如 us-phoenix-1
+- `tenant-id`：租户 OCID
+- `user-id`：用户 OCID
+
+[#instance-principals]
+== InstancePrincipalsAuthenticationDetailsProvider
+
+如果你的应用运行在 Oracle Cloud 中，你可以授权 {ocidocs}/com/oracle/bmc/auth/InstancePrincipalsAuthenticationDetailsProvider.html[InstancePrincipalsAuthenticationDetailsProvider] 进行 SDK 调用并使用 Instance Principal 认证。请参阅 https://docs.cloud.oracle.com/en-us/iaas/Content/Identity/Tasks/callingservicesfrominstances.htm[文档] 通过动态组与策略启用该功能，然后通过 `application-oraclecloud` 配置文件为 Oracle Cloud 环境启用它：
+
+[configuration]
+----
+oci:
+  config:
+    instance-principal:
+        enabled: true
+----
+
+[#resource-principals]
+== ResourcePrincipalAuthenticationDetailsProvider
+
+{ocidocs}/com/oracle/bmc/auth/ResourcePrincipalAuthenticationDetailsProvider.html[ResourcePrincipalAuthenticationDetailsProvider] 类似于 <<instance-principals, instance principals>>，但用于 Oracle Functions（serverless）。请参阅 https://docs.cloud.oracle.com/en-us/iaas/Content/Functions/Tasks/functionsaccessingociresources.htm[文档] 了解如何配置必要的动态组规则与策略，以便将 Resource Principal 认证用于你的 serverless 函数。完成适当配置后，你的 Micronaut 驱动的 serverless 函数将能够使用 OCI SDK。
+
+[#oke-workload-identity]
+== OkeWorkloadIdentityAuthenticationDetailsProvider
+
+如果你的应用运行在 Oracle Cloud OKE（Container Engine for Kubernetes）中，你可以授权 `/com/oracle/bmc/auth/okeworkloadidentity/OkeWorkloadIdentityAuthenticationDetailsProvider` 进行 SDK 调用并使用 OKE Workload Identity 认证。请参阅 https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contenggrantingworkloadaccesstoresources.htm[文档] 通过动态组与策略启用该功能，然后通过 `application-k8s` 配置文件为 K8s 环境启用它：
+[configuration]
+----
+oci:
+  config:
+    oke-workload-identity:
+        enabled: true
+----
+
+所需依赖：
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-oke-workload-identity[]
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-cloud-oidc-oracle.html[使用 OpenID Connect 与 Oracle IDCS 认证 Micronaut 应用用户] 指南。
+
+[#session-token]
+== SessionTokenAuthenticationDetailsProvider
+
+你可以通过设置以下内容启用 {ocidocs}/com/oracle/bmc/auth/SessionTokenAuthenticationDetailsProvider.html[SessionTokenAuthenticationDetailsProvider]：
+
+[configuration]
+----
+oci:
+  config:
+    session-token: true
+----
+
+结合其余 `oci.config` 配置属性，你可以使用非默认配置文件或不同的 profile。

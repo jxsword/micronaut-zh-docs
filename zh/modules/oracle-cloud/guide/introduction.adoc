@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Introduction](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/introduction.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: 13b78291759c91d8baac14a9b37e30a9a14d6bbf  translated_at: 2026-11-30 -->
+
+本模块提供了 Micronaut 与 Oracle Cloud Infrastructure（OCI）SDK 的集成，让你能够轻松地将 SDK 客户端注入到 Micronaut 服务与控制器中。除了支持 SDK 的阻塞客户端外，该模块还提供使用 RxJava 的响应式客户端，作为 SDK 中阻塞客户端的异步替代方案（改进了 SDK「开箱即用」的异步客户端）。该模块还包含对 Oracle Cloud（serverless）Functions 和 Oracle Cloud Autonomous Database 的支持。

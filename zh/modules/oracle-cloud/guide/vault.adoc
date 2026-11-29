@@ -1,0 +1,95 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Secure Distributed Configuration with Oracle Cloud Vault](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-vault)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/vault.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: b6e08f4552829e415c21f4b6fbb5ce523346312a  translated_at: 2026-11-30 -->
+
+要开始使用 https://docs.micronaut.io/latest/guide/#cloudConfiguration[分布式配置] 配合 https://docs.oracle.com/en-us/iaas/Content/KeyManagement/Concepts/keyoverview.htm[Oracle Cloud Vault]，请向项目添加以下依赖：
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-vault[]
+
+然后在 `src/main/resources/` 中创建 `bootstrap` 配置文件，并确保其中包含你的 <<authentication, 认证>> 配置，以便你可以使用受支持的机制之一（config、instance principal、resource principal 等）进行认证。
+
+然后向 `bootstrap` 配置文件添加以下内容以指定 Vault 支持：
+
+[configuration]
+----
+micronaut:
+  application:
+    name: myapp
+  config-client:
+    enabled: true
+oci:
+  vault:
+    config:
+      enabled: true
+    vaults:
+      - ocid: ocid1.vault.oc1.phx...
+        compartment-ocid: ocid1.compartment.oc1...
+----
+
+可以配置一个或多个 Vault，每个 Vault 应包含 `ocid` 与 `compartment-ocid` 配置条目。注意 `compartment-ocid` 不是 vault compartment，而是 secrets 将被获取的那个 compartment。
+
+NOTE: 如果你只希望该配置在 Oracle Cloud 环境而非本地生效，请将配置文件命名为 `bootstrap-oraclecloud`——并附带适当的扩展名，如 .yml。
+
+你现在可以开始使用了！你可以通过几种不同的方式访问配置变量。如果你在 Oracle Cloud Vault 中创建了一个名为 `SECRET_ONE` 的 secret，那么它将像任何标准配置变量一样在你的应用中可用：
+
+[source,java]
+----
+@Value("${SECRET_ONE}") String secretOne;
+----
+
+你也可以使用 `@Property`：
+
+[source,java]
+----
+@Property(name = "SECRET_ONE") String secretOne;
+----
+
+Vault 检索的值始终是 `String`——但你可以对 bean 使用 @ConfigurationProperties 来提供正确类型的配置变量。
+
+因此，如果你在 Oracle Cloud Vault 中创建如下 secrets：
+
+[cols="1,1"]
+|===
+|Name |Value
+
+|MY_SECRETS_ONE
+|Value One
+
+|MY_SECRETS_TWO
+|value two
+
+|MY_SECRETS_THREE
+|true
+
+|MY_SECRETS_FOUR
+|42
+
+|MY_SECRETS_FIVE
+|3.16
+|===
+
+你可以添加一个 config bean，如下所示：
+
+[source,java]
+----
+@ConfigurationProperties("my-secrets")
+public class Config {
+    private String one;
+    private String two;
+    private boolean three;
+    private int four;
+    private Double five;
+
+    /* getters/setters removed for brevity */
+}
+----
+
+另一种选择是将变量注入到你的配置文件中，这让你能够把数据库密码、API 密钥等存储在 vault 中：
+
+[configuration]
+----
+datasources:
+    default:
+        password: ${DB_PASSWORD}
+----
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-cloud-secrets-oracle.html[在 Oracle Cloud Vault 中安全存储 Micronaut 应用 Secrets] 指南。

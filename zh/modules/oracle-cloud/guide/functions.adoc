@@ -1,0 +1,120 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Oracle Functions (Serverless)](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-functions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/functions.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: 70c3d8101eb5990c6388743c363bf0ff5832fd0c  translated_at: 2026-11-30 -->
+
+Oracle Functions 基于 https://fnproject.io/[Project.fn]。你可以通过继承 api:oci.function.OciFunction[] 超类来编写面向 Oracle Function 环境的简单函数。
+
+NOTE: Micronaut 的 Oracle Function 支持可利用运行在 Docker 容器内的 GraalVM `native-image`。这将产生极其敏捷的 serverless 函数，仅使用极少的云资源。
+
+该超类为函数启用依赖注入。注意函数定义必须符合以下规则：
+
+* 该类必须有一个公共的无参构造器
+* 必须定义一个执行函数的公共方法
+* 该类必须以 `@Singleton` 注解
+
+Micronaut 对 Oracle Functions 的支持可以与 OCI SDK 支持结合，让你的 serverless 函数按需访问 OCI SDK。
+
+NOTE: 你必须正确配置 <<resource-principals, resource principal authentication>>，该示例才能工作。
+
+=== 使用 Gradle 构建创建函数
+
+使用 Micronaut 2.1 及以上版本，你可以使用 Gradle 作为构建工具，通过以下命令行命令创建新的 Oracle Function：
+
+[source,bash]
+----
+$ mn create-function-app myfunction --features oracle-function
+----
+
+这将创建一个设置好 Micronaut Gradle 插件的 Gradle 构建。你只需要修改 `build.gradle`，并将 `dockerBuild` 与 `dockerBuildNative` 指向你希望发布函数 Docker 镜像的 Oracle Cloud Registry：
+
+[source,bash]
+----
+dockerBuild {
+    images = ["[REGION].ocir.io/[TENANCY_ID]/[REPOSITORY]/$project.name:$project.version"]
+}
+
+dockerBuildNative {
+    images = ["[REGION].ocir.io/[TENANCY_ID]/[REPOSITORY]/$project.name:$project.version"]
+}
+----
+
+`REGION` 应改为你的区域，`TENANCY_ID` 改为你的租户，`REPOSITORY` 改为你希望发布的 Docker 仓库。
+
+=== 使用 Maven 构建创建函数
+
+使用 Micronaut 2.2 及以上版本，你可以使用 Maven 作为构建工具，通过以下命令行命令创建新的 Oracle Function：
+
+[source,bash]
+----
+$ mn create-function-app myfunction --build=maven --features oracle-function
+----
+
+这将创建一个设置好 Micronaut Maven 插件的 Maven 构建。你只需要修改 `pom.xml`，并在 `<properties>` 部分添加这些属性，以指向你希望发布函数 Docker 镜像的 Oracle Cloud Registry：
+
+[source, xml]
+----
+<jib.docker.image>[REGION].ocir.io/[TENANCY_ID]/[REPOSITORY]/${project.artifactId}</jib.docker.image>
+
+<jib.docker.tag>${project.version}</jib.docker.tag>
+----
+
+`REGION` 应改为你的区域，`TENANCY_ID` 改为你的租户，`REPOSITORY` 改为你希望发布的 Docker 仓库。
+
+还需添加一个属性来定义函数类的完整类名与包名，例如：
+
+[source, xml]
+----
+<exec.mainClass>com.mycompany.MyFunction</exec.mainClass>
+----
+
+[#functions-build]
+=== 构建
+
+以下提供了一个使用 Object Storage API 列出可用存储桶的 serverless 函数示例：
+
+snippet::example.ListBucketsFunction[project-base="docs-examples/example-function", source="main", tags="imports,class"]
+
+<1> 一个带有无参公共构造器、以 `@Singleton` 注解并继承自 api:oci.function.OciFunction[] 的公共类
+<2> 你可以使用 `@Inject` 注解注入 SDK 组件
+
+定义好函数后，定义一个作为函数处理器的公共方法，例如：
+
+snippet::example.ListBucketsFunction[project-base="docs-examples/example-function", source="main", tags="method", indent="0"]
+
+上述示例使用 Object Storage API 列出可用的存储桶。
+
+[#functions-dockerfile]
+=== Docker 构建
+
+要用 Gradle 构建 Oracle Function，请运行 `./gradlew dockerBuild` 命令；要构建 GraalVM native image 版本（即 `./gradlew dockerBuildNative`），请运行 `./gradlew dockerBuildNative`。
+
+要用 Maven 构建 Oracle Function，请运行 `./mvnw package -Dpackaging=docker` 命令；要构建 GraalVM native image 版本（即 `./mvnw package -Dpackaging=docker-native`），请运行 `./mvnw package -Dpackaging=docker-native`。
+
+[#functions-deploy]
+=== 部署
+
+要用 Gradle 将 Oracle Function 作为 Java 函数部署，请运行 `./gradlew dockerPush` 将函数推送到 Oracle Container Registry；要部署 GraalVM native image 版本（即 `./gradlew dockerPushNative`），请运行 `./gradlew dockerPushNative`。
+
+要用 Maven 将 Oracle Function 作为 Java 函数部署，请运行 `./mvnw deploy -Dpackaging=docker` 将函数推送到 Oracle Container Registry；要部署 GraalVM native image 版本（即 `./mvnw deploy -Dpackaging=docker-native`），请运行 `./mvnw deploy -Dpackaging=docker-native`。
+
+注意，这些命令仅将函数发布到 Oracle Container Registry。要使函数可被调用，请使用 Oracle Cloud UI 创建该函数，或使用 `fn` 命令行应用从容器镜像创建函数：
+
+.从容器镜像创建函数
+[source,bash]
+----
+$ fn create function myapp myfunction [REGION].ocir.io/[TENANCY]/[REPOSITORY/[FUNCTION_NAME]:[FUNCTION_VERSION]
+
+## For example:
+$ fn create function myapp myfunction us-ashburn-1.ocir.io/mytenancy/myrepository/myfunction:1.0.0
+----
+
+NOTE: 对于不使用 Native Image——GraalVM native image 的 Java 函数，你需要传递 `--memory 512 --timeout 120`，因为 Java 函数比原生函数占用更多内存。
+
+如果你用 `./gradlew dockerPush` 或 `./gradlew dockerPushNative`——或用 Maven 的 `./mvnw deploy -Dpackaging=docker` 或 `./mvnw deploy -Dpackaging=docker-native`——为现有函数发布了新镜像，你也可以用 `fn update` 更新它：
+
+.从容器镜像更新现有函数
+[source,bash]
+----
+$ fn update function myapp myfunction [REGION].ocir.io/[TENANCY]/[REPOSITORY/[FUNCTION_NAME]:[FUNCTION_VERSION]
+----
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-oracle-function.html[将 Micronaut Function（Serverless）应用部署到 Oracle Cloud] 指南。

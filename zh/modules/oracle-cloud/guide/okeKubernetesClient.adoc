@@ -1,0 +1,29 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – OCI OKE Kubernetes Client](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-okeKubernetesClient)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/okeKubernetesClient.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: 26dbc682dd5c561f7d5ef9d32bb90b115ec0f9ed  translated_at: 2026-11-30 -->
+
+`micronaut-oraclecloud-oke-kubernetes-client` 模块将 https://micronaut-projects.github.io/micronaut-kubernetes/latest/guide/#kubernetes-client-openapi[Micronaut Kubernetes Client] 与 OKE 和 OCI Container Engine 服务集成。
+
+启用该模块后，客户端会从 OKE 集群获取 kubeconfig 并为发往 OKE API 服务器的请求提供认证。不连接 Kubernetes API 服务器的 Kubernetes 节点不需要此模块。它主要用于发送请求以管理 OKE 集群。
+
+NOTE: 如果你想在 OKE 节点内使用 OCI 客户端，请改用 `micronaut-oraclecloud-oke-workload-identity` 模块。
+
+首先，为 `micronaut-oraclecloud-oke-kubernetes-client` 模块添加依赖：
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-oke-kubernetes-client[scope="runtime"]
+
+添加对 Kubernetes OpenAPI 客户端（有阻塞版和 reactor 版）的依赖：
+
+dependency:io.micronaut.kubernetes:micronaut-kubernetes-client-openapi[scope="implementation"]
+
+然后配置 OKE kubernetes client cluster id：
+
+[configuration,title="Configuring cluster id"]
+----
+oci:
+  oke:
+    kubernetes:
+      client:
+        cluster-id: 'ocid..my-cluster-id'
+----
+
+所有可用配置属性请见 https://micronaut-projects.github.io/micronaut-oracle-cloud/snapshot/guide/configurationreference.html#io.micronaut.oraclecloud.oke.kubernetes.client.OkeKubernetesClientConfig[OkeKubernetesClientConfig]。

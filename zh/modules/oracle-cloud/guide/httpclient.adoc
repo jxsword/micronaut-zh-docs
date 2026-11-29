@@ -1,0 +1,59 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – OCI SDK Netty HTTP Client](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-httpclient)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/httpclient.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: e6b8758d5bbcd9e179382bf169ab578d1940ba39  translated_at: 2026-11-30 -->
+
+该模块为 Java OCI SDK 提供了一个基于 Netty 的客户端实现。该客户端使用 link:https://micronaut-projects.github.io/micronaut-serialization/latest/guide/[Micronaut Serialization]。
+
+向 `micronaut-oraclecloud-httpclient-netty` 模块添加依赖：
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-httpclient-netty[]
+
+为使序列化正常工作，请使用 micronaut OCI SDK 模块之一，而不是 OCI SDK 模块。例如，对于 Object Store，请定义依赖：
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-bmc-objectstorage[]
+
+### 迁移
+
+将 `com.oracle.oci.sdk:oci-java-sdk-common-httpclient-jersey` 替换为 `micronaut-oraclecloud-httpclient-netty` 客户端，将 `com.oracle.oci.sdk:oci-java-sdk-bom` 替换为 `micronaut-oraclecloud-bom`。
+
+然后用 micronaut 模块替换其他 OCI SDK 模块。为简化流程，你可以使用以下正则表达式：
+
+对于 Maven 替换
+[source,regex]
+----
+<dependency>(\s*)<groupId>com.oracle.oci.sdk</groupId>(\s*)<artifactId>oci-java-sdk-([^<]+)</artifactId>(((?!</dependency>)[\s\S])+)</dependency>
+----
+替换为
+[source,regex]
+----
+<dependency>$1<groupId>io.micronaut.oraclecloud</groupId>$2<artifactId>micronaut-oraclecloud-bmc-$3</artifactId>$4</dependency>
+----
+
+对于 Gradle 替换
+[source,regex]
+----
+com.oracle.oci.sdk:oci-java-sdk-([^:"')]+)
+----
+替换为
+[source,regex]
+----
+io.micronaut.oraclecloud:micronaut-oraclecloud-bmc-$1
+----
+
+如果你打算在 Micronaut 应用中使用这些模块，请添加 `micronaut-oraclecloud-sdk`、`micronaut-oraclecloud-sdk-rxjava2` 或 `micronaut-oraclecloud-sdk-reactor` 模块之一。
+
+### 配置
+
+Jersey HTTP 客户端可以通过 `ClientConfigurator` 和 `StandardClientProperties` 进行配置。只有部分属性支持 netty 客户端。支持哪些属性还取决于 netty 客户端是否在托管上下文中使用，即 SDK 客户端是否从应用上下文注入。支持以下属性：
+
+- `StandardClientProperties.BUFFER_REQUEST` 始终支持
+- `StandardClientProperties.READ_TIMEOUT` 仅当客户端_不_受托管时支持
+- `StandardClientProperties.CONNECT_TIMEOUT` 仅当客户端_不_受托管时支持
+- `StandardClientProperties.ASYNC_POOL_SIZE` 仅当客户端_不_受托管时支持
+
+所有其他属性，特别是与代理或 TLS 配置相关的属性，均不支持。相反，你可以通过常规的 Micronaut HTTP 客户端配置属性来配置这些设置，特殊的服务名称为 `oci`，例如 `micronaut.http.services.oci.read-timeout` 属性。对于受托管的 netty 客户端，这允许你配置 TLS、代理设置、各种超时和池大小。服务名称可通过 `NettyClientProperties.SERVICE_ID` 属性自定义。
+
+#### 日志记录
+
+要启用所有请求的日志记录，请将 `micronaut.http.services.oci.log-level` 属性设置为 `INFO`。日志消息将以 `INFO` 级别显示。
+
+WARNING: 此日志记录包含认证令牌等敏感数据，应仅用于调试目的。

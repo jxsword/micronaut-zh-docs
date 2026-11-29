@@ -1,0 +1,193 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – OCI Logging service](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-logging)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/logging.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: ed5d8d4f8080ce8838e6a7546273ffa626576646  translated_at: 2026-11-30 -->
+
+要使用 https://docs.oracle.com/en-us/iaas/Content/Logging/Concepts/loggingoverview.htm[Oracle Logging Service]，请向项目添加以下依赖：
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-logging[]
+
+
+=== 创建 Oracle Cloud 自定义日志
+
+如果你还没有 https://cloud.oracle.com/logging/log-groups[日志组]，你应该创建一个。
+
+image::oci_logging_create_log_group.png[Create Group Log]
+
+要创建自定义日志，请先访问 https://cloud.oracle.com/logging/logs[Oracle 日志门户]。
+
+
+点击 "Create Custom log"。
+
+image::oci_logging_custom_log.png[Create Custom log]
+
+选择你的日志名称并进入下一步。
+
+image::oci_logging_custom_log_create_step_1.png[Choose Name of Custom log]
+
+选择 "Add Configuration later" 并完成向导。
+
+image::oci_logging_custom_log_create_step_2.png[Add Configuration later]
+
+复制 OCID，稍后你将需要它。
+
+image::oci_logging_ocid.png[Logger OCID]
+
+=== Logback 配置
+
+编辑 `src/main/resources/logback.xml` 文件，使其如下所示：
+
+.src/main/resources/logback.xml
+[source,xml]
+----
+<configuration>
+
+    <appender name="ORACLE" class="io.micronaut.oraclecloud.logging.OracleCloudAppender">
+        <logId>ocid1.log.oc1.iad...</logId>
+        <!-- <blackListLoggerName>example.app.Application</blackListLoggerName> -->
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="ch.qos.logback.contrib.json.classic.JsonLayout">
+                <jsonFormatter class="io.micronaut.oraclecloud.logging.OracleCloudJsonFormatter" />
+            </layout>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="ORACLE" />
+    </root>
+</configuration>
+----
+在 `OracleCloudAppender` 的 `logId` 字段中填入你的日志 OCID。
+你可以使用 https://javadoc.io/static/ch.qos.logback.contrib/logback-json-classic/0.1.5/ch/qos/logback/contrib/json/classic/JsonLayout.html[Logback 的 JsonLayout] 官方文档中提供的附加参数自定义你的 JsonLayout。
+
+`OracleCloudAppender` 支持通过指定日志记录器名称来将日志记录器列入黑名单。如果你想为根日志记录器级别使用 `level=DEBUG` 或 `level=TRACE`，这可能会派上用场。
+
+.可配置的 OracleCloudAppender Appender 属性
+|===
+|Property|Type|Required|Default value|Description
+
+|`logId`
+|`String`
+|true
+|/
+|日志的 Ocid
+
+|`type`
+|`String`
+|false
+|host-name.application-name
+|日志的类型
+
+|`subject`
+|`String`
+|false
+|application-name
+|日志的主题
+
+|`source`
+|`String`
+|false
+|host-name
+|日志的来源
+
+|`publishPeriod`
+|`Integer`
+|false
+|100
+|两次批量发布日志之间的间隔时间（毫秒）
+
+|`maxBatchSize`
+|`Integer`
+|false
+|128
+|单个批量请求中发送的最大日志行数
+
+|`queueSize`
+|`Integer`
+|false
+|128
+|发布日志队列的大小
+
+|`blackListLoggerName`
+|`List`
+|false
+|empty
+|不会被发布的日志记录器名称列表
+|===
+
+NOTE: `logId` 也可以通过 `application` 与 `application-oraclecloud` 配置文件以 `oci.logging.logId` 键进行配置，它将被视为主要来源。
+
+=== OpenTelemetry 与日志
+
+如果你使用 https://opentelemetry.io/[OpenTelemetry] 进行追踪，你可以把 `traceId` 与 `spanId` 字段包含到日志中。首先你需要向项目添加以下依赖：
+
+dependency:io.opentelemetry.instrumentation:opentelemetry-logback-mdc-1.0:1.16.0-alpha[scope="runtime"]
+
+在你的 `src/main/resources/logback.xml` 中，你应当添加一个新的 appender https://javadoc.io/doc/io.opentelemetry.instrumentation/opentelemetry-logback-1.0/latest/io/opentelemetry/instrumentation/logback/v1_0/OpenTelemetryAppender.html[io.opentelemetry.instrumentation.logback.v1_0.OpenTelemetryAppender]。
+
+.src/main/resources/logback.xml
+[source,xml]
+----
+<configuration>
+
+    <appender name="ORACLE" class="io.micronaut.oraclecloud.logging.OracleCloudAppender">
+        <logId>ocid1.log.oc1.iad...</logId>
+        <!-- <blackListLoggerName>example.app.Application</blackListLoggerName> -->
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="ch.qos.logback.contrib.json.classic.JsonLayout">
+                <jsonFormatter class="io.micronaut.oraclecloud.logging.OracleCloudJsonFormatter" />
+            </layout>
+        </encoder>
+    </appender>
+
+    <appender name="OTEL" class="io.opentelemetry.instrumentation.logback.v1_0.OpenTelemetryAppender">
+        <appender-ref ref="ORACLE" />
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="OTEL" />
+    </root>
+</configuration>
+----
+
+=== 紧急 Appender
+
+由于该 appender 会先把日志消息排队，再把它们远程写出，因此存在若干可能导致日志消息未能正确远程写出的情形。为应对这类场景，你可以配置紧急 appender 来保留这些消息。
+
+在你的 `src/main/resources/logback.xml` 中，你应当添加一个新的 appender，示例中为 `STDOUT`。在 `OracleCloudAppender` 内添加指向新建 appender 的 `appender-ref`。
+
+.src/main/resources/logback.xml
+[source,xml]
+----
+<configuration>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <withJansi>true</withJansi>
+        <!-- encoders are assigned the type
+             ch.qos.logback.classic.encoder.PatternLayoutEncoder by default -->
+        <encoder>
+            <pattern>%cyan(%d{HH:mm:ss.SSS}) %gray([%thread]) %highlight(%-5level) %magenta(%logger{36}) - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="ORACLE" class="io.micronaut.oraclecloud.logging.OracleCloudAppender">
+        <appender-ref ref="STDOUT"/>
+        <logId>ocid1.log.oc1.iad.amaaaaaabnqp5kqao2yjg6xymuql7w25otmcoylqgnqymwsh3gaxm2j3qgtza</logId>
+        <blackListLoggerName>org.apache.http.impl.conn.PoolingHttpClientConnectionManager</blackListLoggerName>
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="ch.qos.logback.contrib.json.classic.JsonLayout">
+                <jsonFormatter class="io.micronaut.oraclecloud.logging.OracleCloudJsonFormatter" />
+            </layout>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="ORACLE" />
+    </root>
+</configuration>
+----
+
+=== 浏览日志
+
+完成设置后，你可以在 https://cloud.oracle.com/logging/logs[Oracle 日志门户] 上浏览日志。选择你创建的日志。在 "Explore Log" 一节中，你应当能够看到你的服务日志。
+
+image::oci_logging_explore_log.png[Add Configuration later]
+
+如果你在配置 Oracle Appender 时遇到任何问题，可以尝试在 logback 配置中添加 `<configuration debug="false">`。

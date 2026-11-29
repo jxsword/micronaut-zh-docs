@@ -1,0 +1,14 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Oracle Cloud Storage Support](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-cloudStorage)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/cloudStorage.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: eea559934a5783af76844a4990e70d6a8370c42f  translated_at: 2026-11-30 -->
+
+Micronaut 提供了一个跨主流云服务商工作的高层统一对象存储 API：https://micronaut-projects.github.io/micronaut-object-storage/latest/guide/[Micronaut Object Storage]。
+
+开始使用时，请在 https://micronaut.io/launch?features=object-storage-oracle-cloud[Micronaut Launch] 中选择 `object-storage-oracle-cloud` 特性，或添加以下依赖：
+
+dependency:io.micronaut.objectstorage:micronaut-object-storage-oci[]
+
+更多信息请查阅 https://guides.micronaut.io/latest/micronaut-object-storage-oracle-cloud.html[Micronaut Object Storage OCI support] 文档。
+
+TIP: 更多信息请参阅相关指南。
+
+https://micronaut-projects.github.io/micronaut-object-storage/latest/guide/#oracleCloud

@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Quick Start](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-quickStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/quickStart.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: 9473bb676a983aa5e5635981bf1d25e963a51d4f  translated_at: 2026-11-30 -->
+
+要快速开始，请先 https://docs.cloud.oracle.com/en-us/iaas/Content/API/SDKDocs/cliinstall.htm[设置 Oracle Cloud CLI]，确保你已运行 `oci setup config` 以配置对 Oracle Cloud 的本地访问。
+
+然后为你想要使用的 OCI SDK 客户端对应的 Micronaut OracleCloud 模块添加依赖，例如 Vault：
+
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-bmc-vault[]
+
+利用 Micronaut 注入在你的应用中获取客户端实例，例如：
+
+```java
+@Inject
+Vault vault
+```
+
+支持所有 OCI SDK 客户端。

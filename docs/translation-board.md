@@ -119,6 +119,12 @@
 | kubernetes | KUBERNETES-01 | 8 | 3334 | 3411 | — | current（ref 9.2.x） |
 | kubernetes | KUBERNETES-02 | 5 | 3413 | 3500 | — | current |
 | kubernetes | KUBERNETES-03 | 8+toc | 2017 | 2082 | — | current（kubernetes 收口 100%） |
+| oracle-cloud | ORACLE-CLOUD-01 | 11 | 3214 | 3245 | — | current（ref 5.2.x） |
+| oracle-cloud | ORACLE-CLOUD-02 | 5 | 3413 | 3500 | — | current |
+| oracle-cloud | ORACLE-CLOUD-03 | 7+toc+micrometer | 2017 | 2082 | — | current（oracle-cloud 收口 100%） |
+| kubernetes | KUBERNETES-01 | 8 | 3334 | 3411 | — | current（ref 9.2.x） |
+| kubernetes | KUBERNETES-02 | 5 | 3413 | 3500 | — | current |
+| kubernetes | KUBERNETES-03 | 8+toc | 2017 | 2082 | — | current（kubernetes 收口 100%） |
 
 - SEC-03（2026-11-23 完成）：29 文件七步全流程，validate 112 文件全绿（豁免 3 条均为既有跟踪：loginController 悬空 + wwwAuthenticate 上游不平衡 xref ×2）；**注入 4 锚**（[[oauth]]/[[openid-authorization-code]]/[[keys]] 消解 SEC-01/02 遗留豁免新消解 3 条 + [[openid-configuration]] 批内闭环）；批内裸 xref 3 处走 SEC-01 口径；validate 拦 ⑦ 邻接 ×1 与 ③ bean 口径 ×13 文件（新译大写 Bean 统一改小写，SEC-01 先例）；术语 +4（refresh token→刷新令牌、access token→访问令牌、Client Credentials Grant→客户端凭证许可、nonce 不译；state/issuer 试用撤回——词形通用致 ③ 误报）。详见 reports/batch-SEC-03.md。
 - **SEC-04（2026-11-23 完成，security 收口）**：28 文件七步全流程，validate 140 文件全绿；**security 145 条目全部处置完成（140 current + 5 skipped = 100%）**。注入 [[protectedResourceMetadata]] + **回溯补注入 5 锚**（runAs/jwks/ipPattern/interceptUrlMap/builtInEndpointsAccess——批内引用触发的既有页缺锚，B16/B30/SEC-02 先例第 3 次复用）；③ bean 口径修正 ×4。**全量渲染冒烟**：144/144 片段、10 锚闭环、failureCount 0；实测发现 render.mjs 两处内容缺口（无页分组键无标题页头致 5 导航死链 + 根层 securityRule/ldap 未入 toc 内容静默缺失）并修复（3ee6dde，回归对照四页逐字节一致）；「部分译文」横幅随 missingPage=0 消失。详见 reports/batch-SEC-04.md。

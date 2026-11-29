@@ -1,0 +1,95 @@
+> 本文翻译自 Micronaut Oracle Cloud 官方文档（5.2.x 分支基线，2026-11-30 锁定） [Oracle Cloud – Oracle Functions HTTP (Serverless)](https://docs.micronaut.io/5.2.x/oracle-cloud/#oracle-cloud-httpFunctions)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/oracle-cloud/guide/httpFunctions.adoc  upstream_commit: 656498c0f58478a844f1ec191c60f6ac84e6354f  upstream_hash: 35c6183e72bfe98476d6878cdfddec0773b810e9  translated_at: 2026-11-30 -->
+
+`micronaut-oraclecloud-function-http` 模块让你能够编写 HTTP API Gateway 函数处理器，并将其委托给常规的 Micronaut 控制器。
+
+自 Micronaut 2.1 起，你可以使用 Gradle 构建通过命令行或 https://micronaut.io/launch/[Micronaut Launch] 创建 HTTP 函数：
+
+.使用 CLI 创建新函数
+[source,bash]
+----
+$ mn create-app myfunction --features oracle-function
+----
+
+自 Micronaut 2.2 起，你可以使用 Maven 构建通过命令行或 https://micronaut.io/launch/[Micronaut Launch] 创建 HTTP 函数：
+
+.使用 CLI 创建新函数
+[source,bash]
+----
+$ mn create-app myfunction --build=maven --features oracle-function
+----
+
+然后你可以像编写常规 Micronaut 控制器一样编写你的控制器。
+
+snippet::example.BucketController[project-base="docs-examples/example-http-function", source="main", tags="imports,class"]
+
+<1> 本示例使用 `micronaut-oraclecloud-sdk` 模块执行 Object Storage 操作，因此注入了 `ObjectStorage` 客户端与 `TenancyIdProvider`。
+
+接着，添加一个控制器方法以列出某个 compartment 中的所有存储桶：
+
+snippet::example.BucketController[project-base="docs-examples/example-http-function", source="main", tags="listBuckets", indent="0"]
+
+[#http-functions-dockerfile]
+=== Docker 构建
+
+要用 Gradle 构建 Oracle Function，请运行 `./gradlew dockerBuild` 命令；要构建原生版本，请运行 `./gradlew dockerBuildNative`。
+
+要用 Maven 构建 Oracle Function，请运行 `./mvnw package -Dpackaging=docker` 命令；要构建原生版本，请运行 `./mvnw package -Dpackaging=docker-native`。
+
+=== 部署
+
+要部署你的函数，请遵循 <<functions, 相同的说明>>（针对常规 Oracle Functions）。
+
+=== API Gateway 版本
+
+部署完函数后，你需要创建一个 API Gateway 将请求路由到你的 serverless 部署。Micronaut 路由器会根据传入的 HTTP 请求方法与路径调用相应的控制器函数。
+
+首先，在 Oracle Cloud 控制台仪表盘中选择 "Developer Services"，然后选择 "API Gateway" 来创建 API Gateway。
+
+image::api-gateway-menu.png[API Gateway Menu]
+
+点击 "Create Gateway"。
+
+image::create-gateway.png[Create Gateway Button]
+
+输入网关的名称，选择其所在的 compartment 以及网络与子网。
+
+image::gateway-details.png[Create Gateway Button]
+
+当网关 `Active` 时，点击 `Deployments`，然后 `Create Deployment`。
+
+image::create-deployment-button.png[Create Gateway Button]
+
+为部署提供名称并输入 "Path Prefix"。如有必要，配置 Authentication、CORS 或 Rate Limiting，然后点击 `Next`。
+
+NOTE: 路径前缀必须与你在控制器中使用的路径匹配（例如 `@Controller("/os")`）。
+
+image::deployment-details-basic.png[Create Gateway Button]
+
+输入路由信息。
+
+1. 输入 `/{path*}` 作为 Path。这将捕获所有传入请求，Micronaut 路由器将根据传入路径与请求方法匹配相应的控制器方法。
+2. 选择 `ANY` 作为 methods。可选地，单独选择必要的方法。
+3. 选择 "Oracle Functions" 作为类型。
+4. 选择合适的 Oracle Functions 应用。
+5. 选择你使用的函数名。这可以在你函数的 `func.yaml` 文件中找到。
+
+image::deployment-routes.png[Create Gateway Button]
+
+点击 "Next"，然后查看部署详情并点击 "Create"。
+
+image::deployment-review.png[Review Deployment Details]
+
+你的新部署将在 "Creating" 状态下列出。
+
+image::deployment-creating.png[Deployment Creating]
+
+当你的新部署变为 "Active" 状态时，点击该部署查看部署详情。复制 "Endpoint" —— 这是你将用于函数调用的基础 URL。
+
+image::deployment-details.png[Create Gateway Button]
+
+通过追加正确的控制器路径与你的控制器端点之一来测试你的函数。
+
+image::deployment-invocation.png[Create Gateway Button]
+
+TIP: 更多内容请参阅 https://guides.micronaut.io/latest/micronaut-oracle-function-http.html[将 Micronaut HTTP API Gateway Function（Serverless）应用部署到 Oracle Cloud] 指南。

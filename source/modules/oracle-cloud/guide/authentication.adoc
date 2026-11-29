@@ -1,0 +1,89 @@
+The following authentication providers are supported in this module:
+
+* <<config-auth, ConfigFileAuthenticationDetailsProvider>>
+* <<simple-auth, SimpleAuthenticationDetailsProvider>>
+* <<instance-principals, InstancePrincipalsAuthenticationDetailsProvider>>
+* <<resource-principals, ResourcePrincipalAuthenticationDetailsProvider>>
+
+[#config-auth]
+== ConfigFileAuthenticationDetailsProvider
+
+{ocidocs}/com/oracle/bmc/auth/ConfigFileAuthenticationDetailsProvider.html[ConfigFileAuthenticationDetailsProvider] uses a config file located at `$USER_HOME/.oci/config`. Specify a profile or config file path within the config file via your `application` configuration file:
+
+include::{includedir}configurationProperties/io.micronaut.oraclecloud.core.OracleCloudConfigFileConfigurationProperties.adoc[]
+
+NOTE: In the Oracle Java SDK the environment variable `OCI_CONFIG_FILE` doesn't take precedence over the `~/.oci/config` if the file exists. Assign the `OCI_CONFIG_FILE` to `oci.config.path`. To change the order: `oci.config.path: ${OCI_CONFIG_FILE}`
+
+[#simple-auth]
+== SimpleAuthenticationDetailsProvider
+
+{ocidocs}/com/oracle/bmc/auth/SimpleAuthenticationDetailsProvider.html[SimpleAuthenticationDetailsProvider] lets you provide config details via standard Micronaut configuration files.
+
+[configuration]
+----
+oci:
+  fingerprint: <value>
+  passphrase: <value>
+  private-key: <value>
+  private-key-file: <value>
+  region: <value>
+  tenant-id: <value>
+  user-id: <value>
+----
+
+- `fingerprint`: the private key fingerprint]
+- `passphrase`: the private key passphrase]
+- `private-key`: the contents of your private key. Optionally, pass a path with private-key-file (see below).]
+- `private-key-file`: the path to the private key file (used in place of private-key above)]
+- `region`: e.g. us-phoenix-1
+- `tenant-id`: the tenancy OCID
+- `user-id`: the user OCID
+
+
+[#instance-principals]
+== InstancePrincipalsAuthenticationDetailsProvider
+
+If your application is running in Oracle Cloud, you can authorize {ocidocs}/com/oracle/bmc/auth/InstancePrincipalsAuthenticationDetailsProvider.html[InstancePrincipalsAuthenticationDetailsProvider] to make SDK calls and utilize Instance Principal authentication. See the https://docs.cloud.oracle.com/en-us/iaas/Content/Identity/Tasks/callingservicesfrominstances.htm[documentation] to enable this via dynamic groups and policies, and then enable it for the Oracle Cloud environment via the `application-oraclecloud` configuration file with:
+
+[configuration]
+----
+oci:
+  config:
+    instance-principal:
+        enabled: true
+----
+
+[#resource-principals]
+== ResourcePrincipalAuthenticationDetailsProvider
+
+{ocidocs}/com/oracle/bmc/auth/ResourcePrincipalAuthenticationDetailsProvider.html[ResourcePrincipalAuthenticationDetailsProvider] is similar to <<instance-principals, instance principals>>, but used for Oracle Functions (serverless). See the https://docs.cloud.oracle.com/en-us/iaas/Content/Functions/Tasks/functionsaccessingociresources.htm[documentation] for instructions on how to configure the necessary dynamic group rules and policies to use Resource Principal auth with your serverless functions. Once the proper configuration is complete, your Micronaut driven serverless functions will be able to use the OCI SDKs.
+
+[#oke-workload-identity]
+== OkeWorkloadIdentityAuthenticationDetailsProvider
+If your application is running in Oracle Cloud OKE (Container Engine for Kubernetes), you can authorize `/com/oracle/bmc/auth/okeworkloadidentity/OkeWorkloadIdentityAuthenticationDetailsProvider` to make SDK calls and utilize OKE Workload Identity authentication. See the https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contenggrantingworkloadaccesstoresources.htm[documentation] to enable this via dynamic groups and policies, and then enable it for the K8s environment via the `application-k8s` configuration file with:
+[configuration]
+----
+oci:
+  config:
+    oke-workload-identity:
+        enabled: true
+----
+
+Required dependency:
+dependency:io.micronaut.oraclecloud:micronaut-oraclecloud-oke-workload-identity[]
+
+TIP: See the guide for https://guides.micronaut.io/latest/micronaut-cloud-oidc-oracle.html[Authenticate Micronaut Application Users with OpenID Connect and Oracle IDCS] to learn more.
+
+[#session-token]
+== SessionTokenAuthenticationDetailsProvider
+
+You can enable a {ocidocs}/com/oracle/bmc/auth/SessionTokenAuthenticationDetailsProvider.html[SessionTokenAuthenticationDetailsProvider] by setting:
+
+[configuration]
+----
+oci:
+  config:
+    session-token: true
+----
+
+With the rest of the `oci.config` configuration properties, you can use a non-default configuration file or use a different profile.
