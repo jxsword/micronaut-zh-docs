@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – MicronautRequestStreamHandler](https://docs.micronaut.io/5.2.x/aws/#aws-lambdaStreamHandler)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/lambdaStreamHandler.adoc  upstream_commit: 8119d1c1226eeed7b6949a5e3bb436e71a0f1d04  upstream_hash: d3217000e31a8b17ead777ca6c41ff2214991f02  translated_at: 2026-11-30 -->
+
+将 api:function.aws.MicronautRequestStreamHandler[] 与一个以 ann:function.FunctionBean[] 注解、并实现 `java.util.function` 包中某个接口的类结合使用。
+
+.函数式接口
+|===
+|Interface|Dependency
+
+|jdk:java.util.function.Supplier[] | 不接受参数并返回单个结果
+|jdk:java.util.function.Consumer[] | 接受单个参数且不返回结果
+|jdk:java.util.function.BiConsumer[] | 接受两个参数且不返回结果
+|jdk:java.util.function.Function[] | 接受单个参数并返回单个结果
+|jdk:java.util.function.BiFunction[] | 接受两个参数并返回单个结果
+|===
+
+例如，你可以拥有一个记录输入事件的 `@FunctionBean`。
+
+snippet::io.micronaut.docs.function.aws.EventLogger[tags="clazz"]
+
+单个项目可以定义多个函数，但应用只为执行配置一个函数。
+
+默认情况下，它通过属性 `micronaut.function.name` 解析。若该属性不存在，则使用 Lambda 上下文中的函数名（即 AWS 控制台上函数的名称）。
+
+或者，你可以编写一个继承 api:function.aws.MicronautRequestStreamHandler[] 并重写 `MicronautRequestStreamHandler::resolveFunctionName(Environment)` 的自定义处理器
+
+snippet::io.micronaut.docs.function.aws.Handler[tags="clazz", languages="java,kotlin,groovy"]
+
+[.lang-python]
+NOTE: AWS Lambda 运行时会在任何 Micronaut 应用上下文（以及随之存在的 Python 运行时）创建之前实例化处理器类，因此在 AWS Lambda 中配置的处理器是一个 Java、Kotlin 或 Groovy 类。它解析出的 `@FunctionBean`——例如上文提到的 `EventLogger`——可以用 Python 编写：保持默认处理器并设置 `micronaut.function.name` 属性，或使用这里展示的 Java `Handler`。

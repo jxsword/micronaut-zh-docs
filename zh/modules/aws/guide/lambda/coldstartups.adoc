@@ -1,0 +1,14 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Cold Startups](https://docs.micronaut.io/5.2.x/aws/#aws-coldstartups)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/coldstartups.adoc  upstream_commit: 9ac108d4b3706864c1ed8f63b46e8214d00636ee  upstream_hash: 369b50b75bf230a574088a3a956f3ce6c290c441  translated_at: 2026-11-30 -->
+
+随着请求并发增加，Lambda 函数实例会自动增加。
+当新实例处理它的第一个请求时，它必须启动 JVM 并加载你的代码，这个一次性的过程称为冷启动（cold start）。随后请求被处理，实例保持存活以便后续请求复用。Lambda 实例可能随时被替换，并且无法确定一个 Lambda 实例能存活多久。
+
+Lambda 函数执行有不同的阶段（初始化、调用等）。
+
+在初始化阶段：
+
+- AWS Lambda 启动一个 JVM。
+- Java 运行时加载并初始化处理器类。
+
+初始化阶段可以访问更多 CPU，因此 Micronaut 会在处理器类的初始化期间启动应用上下文并急切地初始化单例。

@@ -1,0 +1,14 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Alexa Skill as a Web Service](https://docs.micronaut.io/5.2.x/aws/#aws-webservice)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/alexa/webservice.adoc  upstream_commit: 48a17faa10e74cce113d7e3dd7cb4d7790e1f746  upstream_hash: 1e10108af7220a1d68cd9655e98abd1d3f5c4370  translated_at: 2026-11-30 -->
+
+Micronaut 简化了 https://developer.amazon.com/en-US/docs/alexa/custom-skills/host-a-custom-skill-as-a-web-service.html[把自定义技能托管为 Web 服务] 的过程。
+
+`micronaut-aws-webservice` 是 Amazon Servlet 模块的一个分支。它让你能够在以 Netty 或 servlet 运行时部署的 Micronaut 应用中运行你的 Alexa 技能后端逻辑。
+
+只需包含以下依赖：
+
+dependency:micronaut-aws-alexa-httpserver[groupId="io.micronaut.aws"]
+
+你就会得到一个位于 `/alexa` 的 POST 端点（该路由可通过 `alexa.endpoint.path` 配置。
+
+你可以在 Alexa 开发者控制台中把技能的端点配置在 `Build/Endpoint` 下。

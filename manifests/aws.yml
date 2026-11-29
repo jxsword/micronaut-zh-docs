@@ -7,7 +7,7 @@ files:
 - file: modules/aws/guide/alexa.adoc
   blob_sha: 5326ac42facd5ca46224f1efabc0b75fefe613de
   size: 162
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/alexa.adoc
   paragraphs: 2
   updated_at: '2026-11-30'
@@ -15,7 +15,7 @@ files:
 - file: modules/aws/guide/alexa/alexahandlers.adoc
   blob_sha: 4a80c199b5731b3585ba5c2de906682e469fdafb
   size: 1517
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/alexa/alexahandlers.adoc
   paragraphs: 4
   updated_at: '2026-11-30'
@@ -23,7 +23,7 @@ files:
 - file: modules/aws/guide/alexa/alexalambda.adoc
   blob_sha: 59dc4aa076e9ec7ee7a12a1dd8c16a302c3b60f3
   size: 420
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/alexa/alexalambda.adoc
   paragraphs: 3
   updated_at: '2026-11-30'
@@ -31,7 +31,7 @@ files:
 - file: modules/aws/guide/alexa/alexaskillconfiguration.adoc
   blob_sha: f0c508d657aaa3373570273b9e0026ba9c65e20a
   size: 270
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/alexa/alexaskillconfiguration.adoc
   paragraphs: 3
   updated_at: '2026-11-30'
@@ -39,7 +39,7 @@ files:
 - file: modules/aws/guide/alexa/flashbriefings.adoc
   blob_sha: 9992ca4caa6ca1a9f87697615a284363e5c26cfa
   size: 1222
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/alexa/flashbriefings.adoc
   paragraphs: 5
   updated_at: '2026-11-30'
@@ -47,7 +47,7 @@ files:
 - file: modules/aws/guide/alexa/localeresoultion.adoc
   blob_sha: 74af387d540a6c3f210615f819ff02e5d08ecc59
   size: 643
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/alexa/localeresoultion.adoc
   paragraphs: 4
   updated_at: '2026-11-30'
@@ -55,7 +55,7 @@ files:
 - file: modules/aws/guide/alexa/skillbuilderprovider.adoc
   blob_sha: 676b829a88e5027fd6a68c7547810ccc2c575d02
   size: 979
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/alexa/skillbuilderprovider.adoc
   paragraphs: 5
   updated_at: '2026-11-30'
@@ -63,7 +63,7 @@ files:
 - file: modules/aws/guide/alexa/ssmlbuilder.adoc
   blob_sha: e4a51569a300e2e24e0c47922d1e421c1fdda24c
   size: 272
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/alexa/ssmlbuilder.adoc
   paragraphs: 2
   updated_at: '2026-11-30'
@@ -71,7 +71,7 @@ files:
 - file: modules/aws/guide/alexa/webservice.adoc
   blob_sha: 1e10108af7220a1d68cd9655e98abd1d3f5c4370
   size: 648
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/alexa/webservice.adoc
   paragraphs: 6
   updated_at: '2026-11-30'
@@ -87,7 +87,7 @@ files:
 - file: modules/aws/guide/breaks.adoc
   blob_sha: 910537b529aa374798e8af4daec647ce63522652
   size: 793
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/breaks.adoc
   paragraphs: 3
   updated_at: '2026-11-30'
@@ -103,7 +103,7 @@ files:
 - file: modules/aws/guide/distributedconfiguration.adoc
   blob_sha: 0aef19cc06b1b15c904dbb25e6f191459fd4450f
   size: 2253
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/distributedconfiguration.adoc
   paragraphs: 10
   updated_at: '2026-11-30'
@@ -111,7 +111,7 @@ files:
 - file: modules/aws/guide/distributedconfiguration/distributedconfigurationsecretsmanager.adoc
   blob_sha: c02397c4488eee00426e46037cbdd1c4fc360e56
   size: 6023
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/distributedconfiguration/distributedconfigurationsecretsmanager.adoc
   paragraphs: 35
   updated_at: '2026-11-30'
@@ -119,7 +119,7 @@ files:
 - file: modules/aws/guide/distributedconfiguration/distributedconfigurationsecretsmanagersearch.adoc
   blob_sha: fb5f2963c3dde0017dc3755f7a434ebc00f60842
   size: 1569
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/distributedconfiguration/distributedconfigurationsecretsmanagersearch.adoc
   paragraphs: 19
   updated_at: '2026-11-30'
@@ -127,7 +127,7 @@ files:
 - file: modules/aws/guide/distributedconfiguration/parametersStore.adoc
   blob_sha: ead40ea240c163f3e05cb5fe66cd79d35a0a2e66
   size: 6671
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/distributedconfiguration/parametersStore.adoc
   paragraphs: 31
   updated_at: '2026-11-30'
@@ -151,7 +151,7 @@ files:
 - file: modules/aws/guide/lambda/afterExecutionEvent.adoc
   blob_sha: 581ce81d02239f19f1eefc9713ba2775e8f0765c
   size: 1011
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/lambda/afterExecutionEvent.adoc
   paragraphs: 3
   updated_at: '2026-11-30'
@@ -191,7 +191,7 @@ files:
 - file: modules/aws/guide/lambda/coldstartups.adoc
   blob_sha: 369b50b75bf230a574088a3a956f3ce6c290c441
   size: 820
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/lambda/coldstartups.adoc
   paragraphs: 5
   updated_at: '2026-11-30'
@@ -207,7 +207,7 @@ files:
 - file: modules/aws/guide/lambda/customRuntimes.adoc
   blob_sha: 18437acd3ad7282ba1ae5c18464df78022272e7e
   size: 2998
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/lambda/customRuntimes.adoc
   paragraphs: 16
   updated_at: '2026-11-30'
@@ -215,7 +215,7 @@ files:
 - file: modules/aws/guide/lambda/eventsLambdaSerde.adoc
   blob_sha: 893bfca4ea5f4b9ed0806ffef8caba48a31877d2
   size: 642
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/lambda/eventsLambdaSerde.adoc
   paragraphs: 3
   updated_at: '2026-11-30'
@@ -223,7 +223,7 @@ files:
 - file: modules/aws/guide/lambda/lambdaGuides.adoc
   blob_sha: 28f7b80f8796f2c79e8a21b81c647bd4a0b918ed
   size: 1150
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/lambda/lambdaGuides.adoc
   paragraphs: 2
   updated_at: '2026-11-30'
@@ -231,7 +231,7 @@ files:
 - file: modules/aws/guide/lambda/lambdaStreamHandler.adoc
   blob_sha: d3217000e31a8b17ead777ca6c41ff2214991f02
   size: 1877
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/lambda/lambdaStreamHandler.adoc
   paragraphs: 11
   updated_at: '2026-11-30'
@@ -247,7 +247,7 @@ files:
 - file: modules/aws/guide/lambda/lambdaTesting.adoc
   blob_sha: 765b1ee9bd1a2a3e4eb475b5042dd93d8c0afe5b
   size: 961
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/lambda/lambdaTesting.adoc
   paragraphs: 7
   updated_at: '2026-11-30'
@@ -255,7 +255,7 @@ files:
 - file: modules/aws/guide/lambda/lambdaTutorials.adoc
   blob_sha: f45aab5d242a0ac0766e151d37576df7010430dd
   size: 1168
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/lambda/lambdaTutorials.adoc
   paragraphs: 3
   updated_at: '2026-11-30'
@@ -271,7 +271,7 @@ files:
 - file: modules/aws/guide/lambda/lambdafunctionclient.adoc
   blob_sha: 65b63f0af5d87bab19219548017550e240e4fae7
   size: 2594
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/lambda/lambdafunctionclient.adoc
   paragraphs: 21
   updated_at: '2026-11-30'
@@ -287,7 +287,7 @@ files:
 - file: modules/aws/guide/lambda/mdc.adoc
   blob_sha: 646db26fde5af266308c1feae844583ead791247
   size: 1339
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/lambda/mdc.adoc
   paragraphs: 7
   updated_at: '2026-11-30'
@@ -367,7 +367,7 @@ files:
 - file: modules/aws/guide/repository.adoc
   blob_sha: c44680d761fc97722ba730443c2296b49e60755a
   size: 130
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/repository.adoc
   paragraphs: 2
   updated_at: '2026-11-30'
@@ -607,7 +607,7 @@ files:
 - file: modules/aws/guide/thirdPartyLibraries.adoc
   blob_sha: b498743b20c78a3be191fd4a4d4eff2301ea228b
   size: 137
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/thirdPartyLibraries.adoc
   paragraphs: 1
   updated_at: '2026-11-30'
@@ -615,7 +615,7 @@ files:
 - file: modules/aws/guide/toc.yml
   blob_sha: b8548f3890e1c4e6272246734d36892f9ebbb27d
   size: 3072
-  status: missing
+  status: current
   zh: zh/modules/aws/guide/toc.yml
   paragraphs: 1
   updated_at: '2026-11-30'

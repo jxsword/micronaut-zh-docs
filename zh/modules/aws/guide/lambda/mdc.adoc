@@ -1,0 +1,44 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – MDC Logging](https://docs.micronaut.io/5.2.x/aws/#aws-mdc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/mdc.adoc  upstream_commit: 102d84abdee0611b50607ec9352c4fcf0ad6e73e  upstream_hash: 646db26fde5af266308c1feae844583ead791247  translated_at: 2026-11-30 -->
+
+`micronaut-function-aws` 为以下内容添加 SLF4J 映射诊断上下文（MDC）键/值对：
+
+[%header,cols=2*]
+|===
+| MDC 键
+| 描述
+| AWSRequestId
+| 与该请求关联的 AWS 请求 ID。
+| AWSFunctionName
+| 正在执行的函数的名称。
+| AWSFunctionVersion
+| 正在执行的函数的版本。
+| AWSFunctionArn
+| 被调用资源的函数 Arn。
+| AWSFunctionMemoryLimit
+| 为 Lambda 函数配置的内存大小
+| AWSFunctionRemainingTime
+| 本次执行剩余的时间（毫秒）
+| AWS-XRAY-TRACE-ID
+| Amazon XRay 追踪 ID。
+|===
+
+你可以在日志模式中使用这些 MDC 键：
+
+[source,xml]
+----
+<configuration>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <withJansi>false</withJansi>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} %X{AWSRequestId} %X{AWSFunctionVersion}  %X{AWS-XRAY-TRACE-ID} %-5p %c{1} - %m%n</pattern>
+        </encoder>
+    </appender>
+    <root level="info">
+        <appender-ref ref="STDOUT" />
+    </root>
+    <logger name="groovycalamari.bots.l337" level="TRACE"/>
+</configuration>
+----
+
+重写 api:function.aws.MicronautRequestHandler[] 的 `populateMappingDiagnosticContextValues` 或 `populateMappingDiagnosticContextWithXrayTraceId` 方法，以按你的需求调整功能。

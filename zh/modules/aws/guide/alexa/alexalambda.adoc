@@ -1,0 +1,8 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Alexa Skill as an AWS Lambda Function](https://docs.micronaut.io/5.2.x/aws/#aws-alexalambda)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/alexa/alexalambda.adoc  upstream_commit: 48a17faa10e74cce113d7e3dd7cb4d7790e1f746  upstream_hash: 59dc4aa076e9ec7ee7a12a1dd8c16a302c3b60f3  translated_at: 2026-11-30 -->
+
+`micronaut-function-aws-alexa` 模块包含把 Alexa 技能构建并部署为 Lambda 函数的支持。
+
+dependency:micronaut-function-aws-alexa[groupId="io.micronaut.aws"]
+
+处理器指定为 `io.micronaut.function.aws.alexa.AlexaFunction`。你不需要创建继承 `SkillStreamHandler` 的类，api:function.aws.alexa.AlexaFunction[] 会负责添加请求处理器、拦截器等。

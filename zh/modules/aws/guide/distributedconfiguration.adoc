@@ -1,0 +1,41 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Distributed Configuration](https://docs.micronaut.io/5.2.x/aws/#aws-distributedconfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/distributedconfiguration.adoc  upstream_commit: d5deba30fb355f85b31ca83c91bed35f772b805b  upstream_hash: 0aef19cc06b1b15c904dbb25e6f191459fd4450f  translated_at: 2026-11-30 -->
+
+Micronaut AWS 支持通过 https://aws.amazon.com/secrets-manager/[AWS Secrets Manager] 与 https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html[AWS System Manager Parameter Store] 等服务实现分布式配置。
+
+你还可以通过在下划线 `_` 之后包含环境名来创建特定于环境的配置。例如，如果 `micronaut.application.name` 设置为 `helloworld`，那么在 `helloworld_test` 下指定的配置值将只应用于 `test` 环境。
+
+注意配置名称中的尾斜杠。
+
+.配置解析优先级
+|===
+|Precedence|Directory|Description
+
+|🔝
+|`/config/application/`
+|所有应用共享的配置
+
+|🔝🔝
+|`/config/[APPLICATION_NAME]/`
+|特定于应用的配置，例如 `/config/hello-world`
+
+|🔝🔝🔝
+|`/config/application_prod/`
+|`prod` https://docs.micronaut.io/latest/guide/#environments[Environment] 中所有应用共享的配置
+
+|🔝🔝🔝🔝
+|`/config/[APPLICATION_NAME]_prod/`
+|针对活动 https://docs.micronaut.io/latest/guide/#environments[Environment] 的特定于应用的配置
+
+|===
+
+例如，如果配置名 `/config/application_test/server.url` 在 AWS Parameter Store 中配置，那么连接到该参数存储的任何应用都可以使用 `server.url` 检索该值。如果应用把 `micronaut.application.name` 配置为 `myapp`，则名为 `/config/myapp_test/server.url` 的值只会覆盖该应用的值。
+
+include::{includedir}configurationProperties/io.micronaut.aws.distributedconfiguration.AwsDistributedConfigurationProperties.adoc[]
+
+TIP: 阅读 https://guides.micronaut.io/latest/micronaut-aws-parameter-store.html[Micronaut AWS Parameter Store]，进一步了解使用 AWS Parameter 进行配置发现。
+
+阅读以下指南以进一步了解使用 Micronaut Framework 的 AWS 分布式配置：
+
+- https://guides.micronaut.io/latest/micronaut-aws-parameter-store.html[Micronaut AWS Parameter Store]
+- https://guides.micronaut.io/latest/micronaut-aws-secretsmanager.html[使用 AWS Secrets Manager 的分布式配置]

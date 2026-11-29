@@ -1,0 +1,17 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Testing Lambda Handlers](https://docs.micronaut.io/5.2.x/aws/#aws-lambdaTesting)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/lambdaTesting.adoc  upstream_commit: 8119d1c1226eeed7b6949a5e3bb436e71a0f1d04  upstream_hash: 765b1ee9bd1a2a3e4eb475b5042dd93d8c0afe5b  translated_at: 2026-11-30 -->
+
+要使用 JUnit 5 测试 Lambda 处理器，请使用 api:function.aws.test.annotation.MicronautLambdaTest[]
+注解，它会配置一个适合在 Lambda 环境中使用的 `ApplicationContext`。需要以下依赖：
+
+dependency:micronaut-function-aws-test[scope="testImplementation",groupId="io.micronaut.aws"]
+
+使用该注解测试 `MicronautRequestHandler` 或 `MicronautRequestStreamHandler` 的子类时，需要同时具备无参与单参两个构造器，后者用于注入测试应用上下文：
+
+snippet::io.micronaut.docs.function.aws.test.SampleRequestHandler[tags="clazz"]
+
+用法示例：
+
+snippet::io.micronaut.docs.function.aws.test.RequestHandlerTest[tags="clazz"]
+
+该注解支持与 `@MicronautTest` 相同的选项。请注意，无论你是否提供自定义构建器，都会设置一些 Lambda 特有的配置（例如饿汉式初始化与激活的环境）。

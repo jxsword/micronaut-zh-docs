@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Handlers](https://docs.micronaut.io/5.2.x/aws/#aws-alexahandlers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/alexa/alexahandlers.adoc  upstream_commit: 8119d1c1226eeed7b6949a5e3bb436e71a0f1d04  upstream_hash: 4a80c199b5731b3585ba5c2de906682e469fdafb  translated_at: 2026-11-30 -->
+
+要使用 Micronaut 的 Alexa 创建 https://developer.amazon.com/en-US/docs/alexa/alexa-skills-kit-sdk-for-java/develop-your-first-skill.html[Amazon 文档——开发你的第一个技能] 中描述的示例技能，你将编写相同的 https://developer.amazon.com/en-US/docs/alexa/alexa-skills-kit-sdk-for-java/develop-your-first-skill.html#launchrequest-handler[LaunchRequestHandler]、https://developer.amazon.com/en-US/docs/alexa/alexa-skills-kit-sdk-for-java/develop-your-first-skill.html#helloworldintent-handler[HelloWorldIntent]、https://developer.amazon.com/en-US/docs/alexa/alexa-skills-kit-sdk-for-java/develop-your-first-skill.html#helpintent-handler[HelpIntent]、https://developer.amazon.com/en-US/docs/alexa/alexa-skills-kit-sdk-for-java/develop-your-first-skill.html#cancelandstopintent-handler[CancelandStopHandler]、https://developer.amazon.com/en-US/docs/alexa/alexa-skills-kit-sdk-for-java/develop-your-first-skill.html#fallbackintent-handler[FallbackIntentHandler]、https://developer.amazon.com/en-US/docs/alexa/alexa-skills-kit-sdk-for-java/develop-your-first-skill.html#sessionendedrequest-handler[SessionEndedRequestHandler] 处理器。
+
+你只需做一处改动：以 `jakarta.inject.Singleton` 注解这些处理器。
+
+snippet::io.micronaut.docs.aws.alexa.handlers.HelloWorldIntentHandler[tags="clazz"]
+
+<1> Singleton 作用域表明 https://docs.micronaut.io/latest/guide/index.html#beanContext[Micronaut 的 Bean 上下文] 中只应存在该 bean 的一个实例

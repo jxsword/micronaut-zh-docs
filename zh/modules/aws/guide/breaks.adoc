@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Breaking Changes](https://docs.micronaut.io/5.2.x/aws/#aws-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/breaks.adoc  upstream_commit: 125afd8f2345da7c49f74262f17e9f062e7d3d32  upstream_hash: 910537b529aa374798e8af4daec647ce63522652  translated_at: 2026-11-30 -->
+
+本节记录 Micronaut AWS 各版本之间的破坏性变更：
+
+== Micronaut AWS 5.0.0 版本
+
+- 此前已弃用的 `io.micronaut.function.aws.proxy.MicronautLambdaHandler` 类已被移除。
+请改用以下类之一：
+** `io.micronaut.function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction`
+** `io.micronaut.function.aws.proxy.payload2.APIGatewayV2HTTPEventFunction`
+** `io.micronaut.function.aws.proxy.alb.ApplicationLoadBalancerFunction`
+** 面向 AWS Parameter Store 与 AWS Secrets Manager 的旧版 bootstrap/上下文分布式配置客户端已弃用。请在 `application.yml` 中优先使用 `micronaut.config.import=parameterstore:/...` 与 `micronaut.config.import=aws-secretsmanager:///...`，而不是启用 bootstrap 配置客户端路径。

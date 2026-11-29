@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Locale Resolution](https://docs.micronaut.io/5.2.x/aws/#aws-localeresoultion)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/alexa/localeresoultion.adoc  upstream_commit: b41e83ce96bdb31e3d14aa79b9050195cba210df  upstream_hash: 74af387d540a6c3f210615f819ff02e5d08ecc59  translated_at: 2026-11-30 -->
+
+要解析 https://developer.amazon.com/en-US/docs/alexa/custom-skills/request-and-response-json-reference.html#request-locale[请求区域设置]，请注入一个 `api:aws.alexa.locale.HandlerInputLocaleResolver[]` 类型的 bean。
+
+你可以通过配置强制使用固定区域设置或自定义默认区域设置：
+
+include::{includedir}configurationProperties/io.micronaut.aws.alexa.locale.HandlerInputLocaleResolutionConfigurationProperties.adoc[]
+
+如果内置方法不能满足你的用例，可以创建一个 api:aws.alexa.locale.HandlerInputLocaleResolver[] 类型的 bean，并（通过 `getOrder` 方法）设置它相对于现有解析器的顺序。

@@ -1,0 +1,156 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – AWS System Manager Parameter Store](https://docs.micronaut.io/5.2.x/aws/#aws-parametersStore)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/distributedconfiguration/parametersStore.adoc  upstream_commit: 2a89f605cbabccfa8e1f0e642ac60635b9a45099  upstream_hash: ead40ea240c163f3e05cb5fe66cd79d35a0a2e66  translated_at: 2026-11-30 -->
+
+Micronaut 支持通过 https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html[AWS System Manager Parameter Store] 进行配置共享。你需要配置以下依赖：
+
+dependency:io.micronaut.aws:micronaut-aws-parameter-store[]
+
+从 Parameter Store 导入配置的推荐方式是使用 `micronaut.config.import`。
+
+.application.yml
+[configuration]
+----
+micronaut:
+  application:
+    name: hello-world
+  config:
+    import:
+      - parameterstore:/config/application
+      - optional:parameterstore:/config/hello-world
+----
+
+你也可以使用结构化形式：
+
+.application.yml
+[configuration]
+----
+micronaut:
+  application:
+    name: hello-world
+  config:
+    import:
+      - provider: parameterstore
+        path: /config/application
+      - provider: parameterstore
+        path: /config/hello-world
+        optional: true
+----
+
+认证与 AWS 客户端配置选项也可以直接在导入声明上提供。
+
+对于连接字符串声明，使用 user-info 部分承载凭证，使用查询参数承载受支持的选项：
+
+.application.yml
+[configuration]
+----
+micronaut:
+  config:
+    import:
+      - "parameterstore://ACCESS_KEY_ID:SECRET_ACCESS_KEY@localhost/config/application?region=eu-west-1&use-secure-parameters=true"
+      - "parameterstore://ACCESS_KEY_ID:SECRET_ACCESS_KEY@localhost/config/hello-world?aws.region=eu-west-1&search-active-environments=true"
+----
+
+authority 部分会被导入器忽略。`localhost` 仅用于让含凭证的示例在语法上有效。
+
+对于结构化声明，使用与文档相同的 Micronaut AWS 凭证键（`access-key-id` / `aws.access-key-id`、`secret-access-key` / `aws.secret-access-key`、`secret-key` / `aws.secret-key`、`session-token` / `aws.session-token`、`region` / `aws.region`）。Parameter Store 在 map 形式中还支持 `root-hierarchy-path`、`use-secure-parameters` 与 `search-active-environments`。
+
+Parameter Store 导入还支持 Micronaut 的标准重试声明选项。你既可以把它们设置为连接字符串上的查询参数，也可以设置为结构化 map 声明中的键。
+
+.受支持的 Parameter Store 导入选项
+[cols="1,2,2"]
+|===
+| 查询参数 / map 键 | 描述 | 示例
+
+| `access-key-id`
+| AWS 访问密钥 ID 查询参数别名。在连接字符串中，它通常作为 `ACCESS_KEY_ID:SECRET_ACCESS_KEY@...` 的用户名部分提供，但也接受该别名。
+| `parameterstore://ACCESS_KEY_ID:SECRET_ACCESS_KEY@localhost/config/application?region=eu-west-1`
+
+| `aws.access-key-id`
+| 结构化 map 声明的规范 Micronaut AWS 属性键。
+| `aws.access-key-id: my-access-key`
+
+| `secret-access-key`
+| AWS 私有访问密钥查询参数别名。在连接字符串中，它通常作为 `ACCESS_KEY_ID:SECRET_ACCESS_KEY@...` 的密码部分提供，但也接受该别名。
+| `parameterstore://ACCESS_KEY_ID:SECRET_ACCESS_KEY@localhost/config/application?region=eu-west-1`
+
+| `aws.secret-access-key`
+| 结构化 map 声明的规范 Micronaut AWS 属性键。
+| `aws.secret-access-key: my-secret-key`
+
+| `secret-key`
+| 连接字符串与结构化声明均接受的无前缀别名。
+| `parameterstore:/config/application?secret-key=my-secret-key`
+
+| `aws.secret-key`
+| 结构化 map 声明中受支持的规范 Micronaut AWS 属性键。
+| `aws.secret-key: my-secret-key`
+
+| `session-token`
+| 连接字符串可选的 AWS 会话令牌别名。
+| `parameterstore:/config/application?session-token=token123`
+
+| `aws.session-token`
+| 结构化 map 声明中受支持的规范 Micronaut AWS 属性键。
+| `aws.session-token: token123`
+
+| `region`
+| AWS 区域的首选连接字符串查询参数。
+| `parameterstore:/config/application?region=eu-west-1`
+
+| `aws.region`
+| 结构化 map 声明中受支持的规范 Micronaut AWS 属性键。
+| `aws.region: eu-west-1`
+
+| `root-hierarchy-path`
+| 在结构化或查询绑定的配置中覆盖 `aws.client.system-manager.parameterstore.root-hierarchy-path`。
+| `parameterstore:/config/application?root-hierarchy-path=/config/`
+
+| `use-secure-parameters`
+| 映射到 `aws.client.system-manager.parameterstore.use-secure-parameters` 以启用 SecureString 解密。
+| `parameterstore:/config/application?use-secure-parameters=true`
+
+| `search-active-environments`
+| 映射到 `aws.client.system-manager.parameterstore.search-active-environments`。
+| `parameterstore:/config/application?search-active-environments=false`
+
+| `retry-attempts`
+| 导入尝试的最大次数。
+| `parameterstore:/config/application?retry-attempts=5`
+
+| `retry-count`
+| `retry-attempts` 的别名。
+| `retry-count: 5`
+
+| `retry-delay`
+| 重试尝试之间的延迟。
+| `parameterstore:/config/application?retry-delay=250ms`
+
+| `retry-max-delay`
+| 总体重试延迟的上限。
+| `parameterstore:/config/application?retry-max-delay=5s`
+
+| `retry-multiplier`
+| 应用于每次延迟的退避乘数。
+| `parameterstore:/config/application?retry-multiplier=1.5`
+
+| `retry-jitter`
+| `0.0` 与 `1.0` 之间的抖动因子。
+| `parameterstore:/config/application?retry-jitter=0.2`
+|===
+
+IMPORTANT: 此变更不添加 AWS 监听/刷新支持。导入的 Parameter Store 值仅在启动时解析。
+
+[NOTE]
+====
+旧版 bootstrap/上下文配置客户端路径在迁移期间仍然可用，但已弃用。使用 `src/main/resources/bootstrap.yml` 配合 `micronaut.config-client.enabled=true` 与 `aws.client.system-manager.parameterstore.enabled=true` 的既有应用目前仍可继续工作。
+====
+
+所有配置选项请参见 https://micronaut-projects.github.io/micronaut-aws/latest/guide/configurationreference.html#io.micronaut.discovery.aws.parameterstore.AWSParameterStoreConfiguration[配置参考]。
+
+你可以从 AWS 控制台的 System Manager -> Parameter Store 配置共享属性。
+
+Micronaut 使用层级结构读取配置值，并支持 `String`、`StringList` 与 `SecureString` 类型。
+
+树的每一层都可以由 key=value 对组成。对于多个键/值对，请把类型设置为 `StringList`。
+
+对于密钥或密码等特殊敏感信息，请使用 `SecureString` 类型。添加和检索值时会自动调用 KMS，并使用你账户的默认密钥库解密它们。如果你把配置设置为不使用安全字符串，它们将以加密状态返回，你必须手动解密。

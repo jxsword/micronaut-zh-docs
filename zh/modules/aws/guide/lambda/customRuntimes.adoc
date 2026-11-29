@@ -1,0 +1,42 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – GraalVM and AWS Custom runtimes](https://docs.micronaut.io/5.2.x/aws/#aws-customRuntimes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/customRuntimes.adoc  upstream_commit: c15a0d4b04d27bba21b57f213965c31d34d759b4  upstream_hash: 18437acd3ad7282ba1ae5c18464df78022272e7e  translated_at: 2026-11-30 -->
+
+https://www.graalvm.org/[GraalVM] 是一台通用虚拟机，它允许把 Java 程序编译为 https://www.graalvm.org/reference-manual/native-image/[原生可执行文件]。
+
+https://docs.aws.amazon.com/lambda/latest/dg/runtimes-custom.html[AWS Lambda 自定义运行时] 的引入，为运行在 AWS Lambda 中的 Java 应用带来了冷启动性能的提升。
+
+> 运行时（runtime）是一个程序，当函数被调用时，它运行 Lambda 函数的处理器方法。你可以在函数的部署包中包含一个运行时，形式为一个名为 bootstrap 的可执行文件
+
+Micronaut 的依赖 https://mvnrepository.com/artifact/io.micronaut.aws/micronaut-function-aws-custom-runtime[micronaut-function-aws-custom-runtime] 简化了创建 AWS Lambda 自定义运行时来执行 Micronaut 函数的过程。
+
+你将与之交互的主要 API 是 api:function.aws.runtime.AbstractMicronautLambdaRuntime[]。这是一个抽象类，你可以扩展它来创建你的自定义运行时 `mainClass`。该类包含了执行自定义运行时文档中所述 https://docs.aws.amazon.com/lambda/latest/dg/runtimes-custom.html#runtimes-custom-build[处理任务] 所需的代码。
+
+
+对于响应 HTTP 触发器的 Lambda，Micronaut AWS 自带 api:function.aws.runtime.AbstractMicronautLambdaRuntime[] 的若干实现：
+
+- api:io.micronaut.function.aws.runtime.MicronautLambdaRuntime[]，针对 https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html#http-api-develop-integrations-lambda.proxy-format[载荷 1.0]。
+- api:io.micronaut.function.aws.runtime.APIGatewayV2HTTPEventMicronautLambdaRuntime[]，针对 https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html#http-api-develop-integrations-lambda.proxy-format[载荷 2.0]。
+- api:io.micronaut.function.aws.runtime.ApplicationLoadBalancerMicronautLambdaRuntime[]，针对应用负载均衡器。
+
+你可以通过 Gradle 插件配置运行时中使用的 `mainClass`：
+
+[source, groovy]
+----
+micronaut {
+    nativeLambda {
+        lambdaRuntimeClassName = "io.micronaut.function.aws.runtime.APIGatewayV2HTTPEventMicronautLambdaRuntime"
+    }
+----
+
+或通过 Maven 插件：
+
+[source, bash]
+----
+mvn package -Dpackaging=native-image -Dexec.mainClass=io.micronaut.function.aws.runtime.APIGatewayV2HTTPEventMicronautLambdaRuntime
+----
+
+当你使用 Micronaut CLI 或 https://launch.micronaut.io[Micronaut Launch] 并带上 `aws-lambda` 与 `graalvm` 特性生成项目时，输出中包含必要的文件，用于生成一个 ZIP 文件，把你的函数以 GraalVM 原生镜像的形式分发，并从 AWS Lambda 自定义运行时执行。
+
+当你以原生可执行文件部署时，Micronaut Framework 需要一个 https://docs.micronaut.io/latest/guide/#httpClient[HTTP 客户端] 来轮询 Lambda 运行时。请添加以下依赖来满足这一要求。
+
+dependency:micronaut-http-client[groupId="io.micronaut"]

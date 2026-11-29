@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – SSML Builder](https://docs.micronaut.io/5.2.x/aws/#aws-ssmlbuilder)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/alexa/ssmlbuilder.adoc  upstream_commit: 8119d1c1226eeed7b6949a5e3bb436e71a0f1d04  upstream_hash: e4a51569a300e2e24e0c47922d1e421c1fdda24c  translated_at: 2026-11-30 -->
+
+Micronaut Alexa 自带一个 https://developer.amazon.com/en-US/docs/alexa/custom-skills/speech-synthesis-markup-language-ssml-reference.html[语音合成标记语言（SSML）] 构建器。
+
+snippet::io.micronaut.docs.aws.alexa.ssml.AudioSpec[tags="ssmlsample", indent="false"]

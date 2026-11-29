@@ -1,0 +1,50 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Invoke Lambda with @FunctionClient](https://docs.micronaut.io/5.2.x/aws/#aws-lambdafunctionclient)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/lambda/lambdafunctionclient.adoc  upstream_commit: b1389bb2b6b127a1442baceb728892f60f1d64ba  upstream_hash: 65b63f0af5d87bab19219548017550e240e4fae7  translated_at: 2026-11-30 -->
+
+Micronaut AWS 支持在 Micronaut 应用上下文中调用 AWS Lambda 函数。
+
+
+=== AWS SDK V2 版本
+
+要使用本节描述的特性，你需要在类路径上有以下依赖：
+
+dependency:micronaut-function-client-aws-v2[groupId="io.micronaut.aws"]
+
+NOTE: 为调用函数，Micronaut 配置了一个 `LambdaAsyncClient` 与 `LambdaClient`。你可以通过为 `software.amazon.awssdk.services.lambda.LambdaAsyncClient` 或 `software.amazon.awssdk.services.lambda.LambdaAsyncClientBuilder` 注册 https://docs.micronaut.io/latest/api/io/micronaut/context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] 来配置它们
+
+你可以在 `aws.lambda.functions` 配置下定义多个具名函数。
+每个函数由 `AwsInvokeRequestDefinition` 配置，它允许在底层 `software.amazon.awssdk.services.lambda.model.InvokeRequest` 上设置任意属性。
+
+
+=== 示例
+
+例如，你调用在 AWS Lambda 控制台中名为 `AwsLambdaFunctionName` 的函数，使用以下配置：
+
+[configuration]
+----
+include::test-suite/src/test/resources/application.yml[tags="config"]
+----
+
+你创建一个以 `@FunctionClient` 注解的接口来调用 Lambda 函数：
+
+snippet::io.micronaut.docs.function.client.aws.atnamed.AnalyticsClient[tags="clazz"]
+
+<1> `@Named` 注解的值与配置 `aws.lambda.functions.`**analytics**`.function-name` 中使用的 bean 名称匹配。
+
+或者，你可以移除 `@Named` 注解，让方法名与函数 bean 名称匹配。
+
+snippet::io.micronaut.docs.function.client.aws.methodnamed.AnalyticsClient[tags="clazz"]
+
+
+=== AWS SDK V1 版本
+
+要使用 AWS SDK v1，请改为添加以下依赖：
+
+dependency:micronaut-function-client-aws[groupId="io.micronaut.aws"]
+
+NOTE: 为调用函数，Micronaut 使用 api:function.client.aws.AWSLambdaConfiguration[] 配置了一个 `AWSLambdaAsyncClient`，它允许配置 `AWSLambdaAsyncClientBuilder` 类的任意属性。
+
+你可以在 `aws.lambda.functions` 配置下定义多个具名函数。
+每个函数由 `AWSInvokeRequestDefinition` 配置，它允许在底层 `com.amazonaws.services.lambda.model.InvokeRequest` 上设置任意属性。
+
+要配置调用函数所需的凭证，你既可以定义一个 `~/.aws/credentials` 文件，也可以使用应用配置文件。Micronaut 注册了一个 api:configurations.aws.EnvironmentAWSCredentialsProvider[]，它从 Micronaut 环境中解析 AWS 凭证。

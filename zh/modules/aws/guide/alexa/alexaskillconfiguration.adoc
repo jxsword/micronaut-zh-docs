@@ -1,0 +1,13 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Alexa Skill Configuration](https://docs.micronaut.io/5.2.x/aws/#aws-alexaskillconfiguration)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/alexa/alexaskillconfiguration.adoc  upstream_commit: a3c81301f03eff1ff8be6c3ec0604c4b738b2fdf  upstream_hash: f0c508d657aaa3373570273b9e0026ba9c65e20a  translated_at: 2026-11-30 -->
+
+通常，下一步是提供
+api:aws.alexa.conf.AlexaSkillConfiguration[] 的实例。最简单的方式是通过配置来设置技能 ID：
+
+[configuration]
+----
+alexa:
+  skills:
+    myskill:
+      skill-id 'xxxx-yaaa-zz123'
+----

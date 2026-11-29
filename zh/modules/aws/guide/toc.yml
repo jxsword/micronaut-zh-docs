@@ -1,0 +1,89 @@
+# > 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – AWS](https://docs.micronaut.io/5.2.x/aws/#aws-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/aws/guide/toc.yml  upstream_commit: 7b781d6d200701ff2a3c7a74cdd25101135769e6  upstream_hash: b8548f3890e1c4e6272246734d36892f9ebbb27d  translated_at: 2026-11-30 -->
+
+introduction: 引言
+releases: 发布历史
+mnawsfour:
+  title: Micronaut AWS 4.0
+  mnawsfourBreaks: Micronaut AWS 4.0 的破坏性变更
+mnawsthree:
+  title: Micronaut AWS 3.0
+  mnawsthreeBreaks: Micronaut AWS 3.0 的破坏性变更
+mnawstwo:
+  title: Micronaut AWS 2.0
+  mnawstwoWhatsNew: Micronaut AWS 2.0 的新特性
+  mnawstwoBreaks: Micronaut AWS 2.0 的破坏性变更
+corretto: Amazon Corretto
+sdkv1:
+  title: AWS SDK v1
+  awsCredentialsProvider: AWS 凭证提供者
+sdkv2:
+  title: AWS SDK v2
+  sdkHttpClient:
+    title: SDK HTTP 客户端
+    urlConnection: URLConnection 客户端
+    apacheHttpClient: Apache HTTP 客户端
+    nettyClient: Netty 客户端
+    crtClient: AWS CRT 客户端
+  awsCredentials: 提供 AWS 凭证
+  awsRegionSelection: AWS 区域选择
+  endpointoverride: 端点覆盖
+  apiGatewayManagementApi: API Gateway Management API 客户端
+  s3: S3
+  dynamodb: Dynamo DB
+  ses: SES
+  lambdaClient: Lambda 客户端
+  sns: SNS
+  sqs: SQS
+  ssm: SSM
+  secretsmanager: Secrets Manager
+  servicediscovery: Service discovery
+  cloudWatchLogging:
+    title: CloudWatch 日志
+    setCloudWatchLogging: 设置 CloudWatch 日志
+    logbackConfiguration: Logback 配置
+    openTelemetryAndLogging: OpenTelemetry 与日志
+    emergencyAppender: 紧急 Appender
+    browsingTheLogs: 浏览日志
+  advancedConfiguration: 高级配置
+  otherServices: 其他服务
+amazonApiGateway: Amazon API Gateway
+lambda:
+  title: AWS Lambda 支持
+  applicationtypesforawslambda: AWS Lambda 的 Micronaut 应用类型
+  awslambdaconsiderations: AWS Lambda 注意事项
+  awslambdaruntimes: AWS Lambda 运行时
+  applicationtyperuntimedependencies: 应用类型、Lambda 运行时与依赖
+  lambdatriggers: Lambda 触发器
+  lambdaTest: AWS Lambda 测试
+  lambdacontext: Lambda 上下文
+  requestHandlers: Lambda 处理器
+  customPojoSerialization: 序列化
+  eventsLambdaSerde: AWS Lambda 事件序列化
+  afterExecutionEvent: AfterExecutionEvent
+  coldstartups: 冷启动
+  customRuntimes: GraalVM 与 AWS 自定义运行时
+  mdc: MDC 日志
+  lambdaTutorials: Micronaut AWS Lambda 教程
+  lambdaTesting: 测试 Lambda 处理器
+  lambdaStreamHandler: MicronautRequestStreamHandler
+  lambdafunctionclient: 使用 @FunctionClient 调用 Lambda
+  lambdaGuides: AWS Lambda 指南
+alexa:
+  title: Alexa 支持
+  alexaskillconfiguration: Alexa 技能配置
+  skillbuilderprovider: 技能构建器提供者
+  alexahandlers: 处理器
+  alexalambda: 作为 AWS Lambda 函数的 Alexa 技能
+  webservice: 作为 Web 服务的 Alexa 技能
+  ssmlbuilder: SSML 构建器
+  flashbriefings: Flash Briefings
+  localeresoultion: 区域设置解析
+distributedconfiguration:
+  title: 分布式配置
+  distributedconfigurationsecretsmanager: AWS Secrets Manager
+  distributedconfigurationsecretsmanagersearch: 搜索 secret 所用的前缀
+  parametersStore: AWS System Manager Parameter Store
+breaks: 破坏性变更
+repository: 仓库
+thirdPartyLibraries: 第三方库

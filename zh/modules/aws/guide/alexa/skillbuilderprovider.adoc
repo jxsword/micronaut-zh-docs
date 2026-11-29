@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut AWS 官方文档（5.2.x 分支基线，2026-11-30 锁定） [AWS – Skill Builder Provider](https://docs.micronaut.io/5.2.x/aws/#aws-skillbuilderprovider)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/aws/guide/alexa/skillbuilderprovider.adoc  upstream_commit: 4560a2286bc977851385cf9afef63d5f517d6239  upstream_hash: 676b829a88e5027fd6a68c7547810ccc2c575d02  translated_at: 2026-11-30 -->
+
+你需要提供 Micronaut 的 api:aws.alexa.builders.SkillBuilderProvider[] 的一个实现。
+
+Micronaut 的 alexa 模块默认提供
+api:aws.alexa.builders.StandardSkillBuilderProvider[]，它使用 `Skills.standard` 构建器创建 SDK 实例。不过，要使用它，你需要添加依赖：
+
+dependency:ask-sdk[groupId="com.amazon.alexa"]
+
+对于每个 api:aws.alexa.conf.AlexaSkillConfiguration[] bean，
+Micronaut 使用 [api:aws.alexa.builders.SkillBuilderProvider[] 提供的构建器为你创建一个 https://ask-sdk-java-javadocs.s3-website-us-west-2.amazonaws.com[AlexaSkill] 类型的 bean，并装配以下类型的 bean：
+
+* `com.amazon.ask.dispatcher.request.handler.RequestHandler`
+* `com.amazon.ask.dispatcher.request.interceptor.RequestInterceptor`
+* `com.amazon.ask.dispatcher.request.interceptor.ResponseInterceptor`
+* `com.amazon.ask.dispatcher.exception.ExceptionHandler`
+* `com.amazon.ask.builder.SkillBuilder`
