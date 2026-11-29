@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Neo4j 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Neo4j – Release History](https://docs.micronaut.io/5.2.x/neo4j/#neo4j-releaseHistory)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/neo4j/guide/releaseHistory.adoc  upstream_commit: 94d22b79be76b1d04b43d4f2517305552161b983  upstream_hash: f5c7f786e6ee63fca702773f23492b991c588fb0  translated_at: 2026-11-29 -->
+
+本项目的版本发布列表（含发行说明）见：
+
+https://github.com/{githubSlug}/releases[https://github.com/{githubSlug}/releases]

@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut Neo4j 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Neo4j – Neo4j and Testing](https://docs.micronaut.io/5.2.x/neo4j/#neo4j-testing)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/neo4j/guide/testing.adoc  upstream_commit: 94d22b79be76b1d04b43d4f2517305552161b983  upstream_hash: 27e1cd49b28357e293fa2c046c58bbcacaf8f051  translated_at: 2026-11-29 -->
+
+你可以通过加入 Neo4j test harness 依赖为测试嵌入 Neo4j：
+
+dependency:neo4j-harness[groupId="org.neo4j.test", scope="test"]
+
+如果 Neo4j 服务器尚未在所配置的端口上运行，将启动一个内嵌版本。
+
+你可以使用 api:neo4j.bolt.Neo4jBoltConfiguration[] 暴露的 `neo4j.embedded` 设置来配置内嵌 Neo4j 服务器的选项。
+
+一个有用的选项是 `ephemeral`，它确保数据在多次测试运行之间被清理。例如在 `application-test` 配置文件中：
+
+.使用 ephemeral
+[configuration]
+----
+neo4j:
+    embedded:
+        ephemeral: true
+----

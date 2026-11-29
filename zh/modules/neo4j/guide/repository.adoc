@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Neo4j 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Neo4j – Repository](https://docs.micronaut.io/5.2.x/neo4j/#neo4j-repository)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/neo4j/guide/repository.adoc  upstream_commit: 94d22b79be76b1d04b43d4f2517305552161b983  upstream_hash: c44680d761fc97722ba730443c2296b49e60755a  translated_at: 2026-11-29 -->
+
+你可以在以下仓库找到本项目的源代码：
+
+https://github.com/{githubSlug}[https://github.com/{githubSlug}]

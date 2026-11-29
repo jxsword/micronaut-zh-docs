@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut Neo4j 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Neo4j – Configuring the Neo4j Bolt Driver](https://docs.micronaut.io/5.2.x/neo4j/#neo4j-config)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/neo4j/guide/config.adoc  upstream_commit: 94d22b79be76b1d04b43d4f2517305552161b983  upstream_hash: 2af7253f6475ee0eb66164c4da9235b0ebb4630b  translated_at: 2026-11-29 -->
+
+配置还可以使用 api:neo4j.bolt.Neo4jBoltConfiguration[] 类暴露的全部选项进一步定制。
+
+`Neo4jBoltConfiguration` 也暴露了 `org.neo4j.driver.v1.Config.ConfigBuilder` 类的全部选项。
+
+下面是一个示例配置：
+
+.定制 Bolt 配置
+[configuration]
+----
+neo4j:
+    uri: bolt://localhost
+    maxConnectionPoolSize: 50
+    connectionAcquisitionTimeout: 30s
+----
+
+TIP: 你还可以创建 https://docs.micronaut.io/latest/api/io/micronaut/context/event/BeanCreatedEventListener.html[BeanCreatedEventListener] bean，监听 api:configuration.neo4j.bolt.Neo4jBoltConfiguration[] 的创建，以进一步以编程方式定制配置

@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut Neo4j 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Neo4j – Version Matrix](https://docs.micronaut.io/5.2.x/neo4j/#neo4j-version-matrix)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/neo4j/guide/version-matrix.adoc  upstream_commit: 94d22b79be76b1d04b43d4f2517305552161b983  upstream_hash: cc451d9df72e41e9f46d128ee91bcaef5b4aff9b  translated_at: 2026-11-29 -->
+
+- Micronaut Neo4j 6.x 使用 Neo4j 4.x。它支持 Java 11 运行时版本，但不支持 Java 17。要在 Micronaut 项目中使用它，依赖需要指定 `micronaut-neo4j-bolt` 版本。
+
+dependency::micronaut-neo4j-bolt[groupId="io.micronaut.neo4j", version="{version}"]
+
+- Micronaut Neo4j 5.x 使用 Neo4j 3.x。它支持 Java 8 与 11 运行时版本。要在 Micronaut 项目中使用它则无需指定版本，因为 BOM 已暴露该版本。
+
+dependency::micronaut-neo4j-bolt[groupId="io.micronaut.neo4j"]
+
+- Neo4j 的未来主版本（5.x）预计将支持 Java 17。

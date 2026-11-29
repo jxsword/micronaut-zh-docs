@@ -1,0 +1,35 @@
+> 本文翻译自 Micronaut Neo4j 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Neo4j – Setting up the Neo4j Bolt Driver](https://docs.micronaut.io/5.2.x/neo4j/#neo4j-setup)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/neo4j/guide/setup.adoc  upstream_commit: 94d22b79be76b1d04b43d4f2517305552161b983  upstream_hash: f25648b0b76edd9f57d80d5bc24789122ee236c5  translated_at: 2026-11-29 -->
+
+[TIP]
+.使用 CLI
+====
+如果你正使用 Micronaut CLI 创建项目，提供 `neo4j-bolt` 特性即可在项目中配置 Neo4j Bolt 驱动：
+----
+$ mn create-app my-app --features neo4j-bolt
+----
+====
+
+要配置 Neo4j Bolt 驱动，首先应将 `neo4j-bolt` 模块加入类路径：
+
+dependency::micronaut-neo4j-bolt[groupId="io.micronaut.neo4j", version="{version}"]
+
+然后应在 `application` 配置文件中配置你要通信的 Neo4j 服务器的 URI：
+
+.配置 `neo4j.uri`
+[configuration]
+----
+neo4j:
+    uri: bolt://localhost
+----
+
+TIP: `neo4j.uri` 设置的格式应符合 Neo4j 文档的 https://neo4j.com/docs/developer-manual/current/drivers/client-applications/#driver-connection-uris[Connection URIs] 一节
+
+
+上述配置就绪后，你可以注入 `org.neo4j.driver.v1.Driver` bean 的实例，它同时提供同步阻塞式 API 与基于 `CompletableFuture` 的非阻塞式 API。
+
+=== Neo4j 健康检查
+
+`micronaut-neo4j-bolt` 模块激活后，api:neo4j.bolt.health.Neo4jHealthIndicator[] 会被激活，由 `/health` 端点与 https://docs.micronaut.io/latest/api/io/micronaut/health/CurrentHealthStatus.html[CurrentHealthStatus] 接口负责解析 Neo4j 连接的健康状况。
+
+更多信息参见 https://docs.micronaut.io/latest/guide/index.html#healthEndpoint[Health 端点] 一节。

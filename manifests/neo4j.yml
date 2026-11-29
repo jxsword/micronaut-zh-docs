@@ -1,0 +1,64 @@
+schema: v1
+upstream:
+  remote: https://github.com/micronaut-projects/micronaut-neo4j
+  baseline_commit: 94d22b79be76b1d04b43d4f2517305552161b983
+  snapshot_date: '2026-11-29'
+files:
+- file: modules/neo4j/guide/config.adoc
+  blob_sha: 2af7253f6475ee0eb66164c4da9235b0ebb4630b
+  size: 751
+  status: current
+  zh: zh/modules/neo4j/guide/config.adoc
+  paragraphs: 7
+  updated_at: '2026-11-29'
+- file: modules/neo4j/guide/introduction.adoc
+  blob_sha: 511eaa34825c771f852961f815ff5aaff49bfa40
+  size: 81
+  status: current
+  zh: zh/modules/neo4j/guide/introduction.adoc
+  paragraphs: 1
+  updated_at: '2026-11-29'
+- file: modules/neo4j/guide/releaseHistory.adoc
+  blob_sha: f5c7f786e6ee63fca702773f23492b991c588fb0
+  size: 160
+  status: current
+  zh: zh/modules/neo4j/guide/releaseHistory.adoc
+  paragraphs: 2
+  updated_at: '2026-11-29'
+- file: modules/neo4j/guide/repository.adoc
+  blob_sha: c44680d761fc97722ba730443c2296b49e60755a
+  size: 130
+  status: current
+  zh: zh/modules/neo4j/guide/repository.adoc
+  paragraphs: 2
+  updated_at: '2026-11-29'
+- file: modules/neo4j/guide/setup.adoc
+  blob_sha: f25648b0b76edd9f57d80d5bc24789122ee236c5
+  size: 1532
+  status: current
+  zh: zh/modules/neo4j/guide/setup.adoc
+  paragraphs: 17
+  updated_at: '2026-11-29'
+- file: modules/neo4j/guide/testing.adoc
+  blob_sha: 27e1cd49b28357e293fa2c046c58bbcacaf8f051
+  size: 641
+  status: current
+  zh: zh/modules/neo4j/guide/testing.adoc
+  paragraphs: 8
+  updated_at: '2026-11-29'
+- file: modules/neo4j/guide/toc.yml
+  blob_sha: b9c53e760730bb1623a412386a028108bebd63fb
+  size: 222
+  status: current
+  zh: zh/modules/neo4j/guide/toc.yml
+  paragraphs: 1
+  updated_at: '2026-11-29'
+- file: modules/neo4j/guide/version-matrix.adoc
+  blob_sha: cc451d9df72e41e9f46d128ee91bcaef5b4aff9b
+  size: 609
+  status: current
+  zh: zh/modules/neo4j/guide/version-matrix.adoc
+  paragraphs: 5
+  updated_at: '2026-11-29'
+ref: 5.2.x
+locked_at: '2026-11-29'
