@@ -1,0 +1,12 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Introduction](https://docs.micronaut.io/5.2.x/spring/#spring-introduction)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/introduction.adoc  upstream_commit: d9cd1a8b6d8b136782d75281feb4c00e9d296d12  upstream_hash: ea8cfeaed80a3dbdc9a903c3b0a98fe715098402  translated_at: 2026-11-30 -->
+
+Micronaut 使用提前（AOT）编译在编译期预先计算应用的需求。其结果是显著更低的内存需求、更快的启动时间，以及无反射的框架基础设施。
+
+本项目由多个组件构成，使其更容易：
+
+* 把 Spring 组件集成到 Micronaut 应用中
+* 把 Spring 应用作为 Micronaut 应用运行
+* 把 Micronaut bean 暴露给 Spring 应用
+
+为此，本项目提供了使用 Spring 基于注解编程模型的一个子集来构建 Micronaut 应用的能力。其目标未必要为 Spring 提供替代运行时，而是让构建同时适用于 Spring 与 Micronaut 的库成为可能。

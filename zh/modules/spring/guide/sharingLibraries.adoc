@@ -1,0 +1,36 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Sharing Libraries between Spring and Micronaut](https://docs.micronaut.io/5.2.x/spring/#spring-sharingLibraries)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/sharingLibraries.adoc  upstream_commit: 024966aa28a11b0d1d96da9d8e0c451aa1bcfde4  upstream_hash: 0647ebba009d2cf321549758d8214ee7e8b61734  translated_at: 2026-11-30 -->
+
+如果您有大量既有 Spring 应用，在 Micronaut 与 Spring 之间共享库可能很有用。
+
+当您想共享可加入类路径（classpath）的公共可注入组件时，这是常见需求。
+
+如果您有这种用例，可以通过使用 Spring 注解定义组件来解决，例如 link:{springapi}org/springframework/context/annotation/Configuration.html[@configuration]、link:{springapi}org/springframework/stereotype/Component.html[@component] 与 link:{springapi}org/springframework/context/annotation/Bean.html[@bean]。
+
+例如：
+
+.Spring 配置示例
+[source, java]
+----
+include::spring-context/src/test/java/io/micronaut/spring/annotation/context/MyConfiguration.java[tags=class, indent=0]
+----
+
+上述配置暴露一个 `MyBean` 类型的 bean，任何 Spring 应用都可以通过如下声明的 link:{springapi}org/springframework/context/annotation/Import.html[@import] 注解导入并使用它：
+
+.使用 `@Import`
+[source, java]
+----
+import org.springframework.context.annotation.Import;
+
+@Import(MyConfiguration.class)
+class Application {}
+----
+
+假设您已正确为 Spring 配置好 Micronaut，还可以在 Micronaut 应用中使用同一配置。如何为 Spring 配置 Micronaut，请参阅 https://guides.micronaut.io/latest/micronaut-spring-boot.html[Run a Spring Boot Application as a Micronaut Application] 指南的示例项目。
+
+Micronaut 会在编译期导入所有声明的 bean。唯一的限制是：需要 `BeanClassLoaderAware` 等运行期接口的 `ImportBeanDefinitionRegistrar` 会因编译错误而无法导入，因为 Micronaut 的导入处理发生在编译期。创建共享组件时，尽量避免定义依赖以下接口之一的 `ImportBeanDefinitionRegistrar` 类型：
+
+* `BeanClassLoaderAware`
+* `BeanFactoryAware`
+* `EnvironmentAware`
+* `ResourceLoaderAware`

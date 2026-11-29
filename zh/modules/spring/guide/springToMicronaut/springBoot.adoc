@@ -1,0 +1,81 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Supported Spring Boot Annotations](https://docs.micronaut.io/5.2.x/spring/#spring-springBoot)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/springToMicronaut/springBoot.adoc  upstream_commit: 024966aa28a11b0d1d96da9d8e0c451aa1bcfde4  upstream_hash: 5c64595e4b61c381b97d95036765853a48650191  translated_at: 2026-11-30 -->
+
+以下 Spring Boot 专属注解受支持：
+
+
+.受支持的 Spring Boot 注解
+|===
+|Spring Boot 注解|目标注解|说明
+
+|link:{springbootapi}/org/springframework/boot/context/properties/ConfigurationProperties.html[@ConfigurationProperties]
+|link:{micronautapi}context/annotation/ConfigurationProperties.html[@ConfigurationProperties]
+| 示例 `@ConfigurationProperties("foo.bar")`
+
+|link:{springbootapi}/org/springframework/boot/autoconfigure/condition/ConditionalOnBean.html[@ConditionalOnBean]
+|link:{micronautapi}context/annotation/Requires.html[@Requires]
+| 映射到 `@Requires(beans=Foo.class)`
+
+|link:{springbootapi}/org/springframework/boot/autoconfigure/condition/ConditionalOnClass.html[@ConditionalOnClass]
+|link:{micronautapi}context/annotation/Requires.html[@Requires]
+| 映射到 `@Requires(classes=Foo.class)`
+
+|link:{springbootapi}/org/springframework/boot/autoconfigure/condition/ConditionalOnMissingBean.html[@ConditionalOnMissingBean]
+|link:{micronautapi}context/annotation/Requires.html[@Requires]
+| 映射到 `@Requires(missingBeans=Foo.class)`
+
+|link:{springbootapi}/org/springframework/boot/autoconfigure/condition/ConditionalOnMissingClass.html[@ConditionalOnMissingClass]
+|link:{micronautapi}context/annotation/Requires.html[@Requires]
+| 映射到 `@Requires(missing=Foo.class)`
+
+|link:{springbootapi}/org/springframework/boot/autoconfigure/condition/ConditionalOnNotWebApplication.html[@ConditionalOnNotWebApplication]
+|link:{micronautapi}context/annotation/Requires.html[@Requires]
+| 映射到 `@Requires(missingBeans=EmbeddedServer.class)`
+
+|link:{springbootapi}/org/springframework/boot/autoconfigure/condition/ConditionalOnProperty.html[@ConditionalOnProperty]
+|link:{micronautapi}context/annotation/Requires.html[@Requires]
+| 映射到 `@Requires(property="foo.bar")`
+
+|link:{springbootapi}/org/springframework/boot/autoconfigure/condition/ConditionalOnSingleCandidate.html[@ConditionalOnSingleCandidate]
+|`@RequiresSingleCandidateCondition`
+| 映射到 `@RequiresSingleCandidateCondition(Foo.class)`
+
+|link:{springbootapi}/org/springframework/boot/autoconfigure/condition/ConditionalOnWebApplication.html[@ConditionalOnWebApplication]
+|link:{micronautapi}context/annotation/Requires.html[@Requires]
+| 映射到 `@Requires(beans=EmbeddedServer.class)`
+
+|===
+
+借助对 `@Configuration` 与大多数 Spring Boot 条件的支持，可以构建同时适用于 Spring Boot 与 Micronaut 的自动配置。
+
+此外，以下 Spring Boot Actuator 注解受支持：
+
+
+.受支持的 Spring Boot Actuator 注解
+|===
+|Spring Actuator Boot 注解|目标注解|说明
+
+|link:{springbootapi}/org/springframework/boot/actuate/endpoint/annotation/Endpoint.html[@Endpoint]
+|link:{micronautapi}management/endpoint/annotation/Endpoint.html[@Endpoint]
+| 示例 `@Endpoint("features")`
+
+
+|link:{springbootapi}/org/springframework/boot/actuate/endpoint/annotation/ReadOperation.html[@ReadOperation]
+|link:{micronautapi}management/endpoint/annotation/Read.html[@Read]
+| 示例 `@ReadOperation`
+
+|link:{springbootapi}/org/springframework/boot/actuate/endpoint/annotation/WriteOperation.html[@WriteOperation]
+|link:{micronautapi}management/endpoint/annotation/Write.html[@Write]
+| 示例 `@WriteOperation`
+
+|link:{springbootapi}/org/springframework/boot/actuate/endpoint/annotation/DeleteOperation.html[@DeleteOperation]
+|link:{micronautapi}management/endpoint/annotation/Delete.html[@Delete]
+| 示例 `@DeleteOperation`
+
+|link:{springbootapi}/org/springframework/boot/actuate/endpoint/annotation/Selector.html[@Selector]
+|link:{micronautapi}management/endpoint/annotation/Selector.html[@Selector]
+| 示例 `@Selector`
+
+|===
+
+这带来的是编写同时适用于 Spring Boot 与 Micronaut 的管理端点的能力。

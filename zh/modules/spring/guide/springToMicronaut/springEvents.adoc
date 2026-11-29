@@ -1,0 +1,18 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Supported Spring Events](https://docs.micronaut.io/5.2.x/spring/#spring-springEvents)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/springToMicronaut/springEvents.adoc  upstream_commit: aef43c30a623b958b543962d91e4b2d64dfd875e  upstream_hash: 65b4c73a3d79df167e805cbccdb90279bd7ff5e4  translated_at: 2026-11-30 -->
+
+为保证兼容性，以下 `ApplicationEvent` 实例受支持：
+
+.受支持的 Spring 事件
+|===
+
+|Spring 事件|描述
+
+|link:{springapi}org/springframework/context/event/ContextStartedEvent.html[ContextStartedEvent]
+|应用上下文启动时触发
+
+|link:{springapi}org/springframework/context/event/ContextClosedEvent.html[ContextClosedEvent]
+|应用上下文关闭时触发
+|===
+
+您可以在任一框架中编写标注 link:{springapi}org/springframework/context/event/EventListener.html[@EventListener] 的方法来接收这些事件。

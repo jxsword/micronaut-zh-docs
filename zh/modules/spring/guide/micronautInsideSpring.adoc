@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Using Micronaut Modules with Spring](https://docs.micronaut.io/5.2.x/spring/#spring-micronautInsideSpring)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/micronautInsideSpring.adoc  upstream_commit: 024966aa28a11b0d1d96da9d8e0c451aa1bcfde4  upstream_hash: a255f2048ccad4dda532660bee227ea8aa8292bc  translated_at: 2026-11-30 -->
+
+在 Spring 或 Spring Boot 应用中使用 Micronaut 模块或库可能很有价值。例如，您可能希望在 Spring 应用中使用 https://guides.micronaut.io/latest/micronaut-http-client.html[Micronaut HTTP Client] 或 https://micronaut-projects.github.io/micronaut-data/latest/guide/[Micronaut Data]。有多种方式可以把 Micronaut 集成到 Spring 应用中，以下分别描述。

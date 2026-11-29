@@ -1,0 +1,144 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Writing Spring MVC Controllers](https://docs.micronaut.io/5.2.x/spring/#spring-springMvc)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/springToMicronaut/springMvc.adoc  upstream_commit: 590e0305aa1a26f29fb15afd019db7e205c94350  upstream_hash: e1df430200d81227ae44fecca5b7d3b0ae23e72d  translated_at: 2026-11-30 -->
+
+您可以编写在编译期被计算为 Micronaut 控制器的 Spring MVC 控制器。该编程模型与 Spring Web Reactive 大体兼容。
+
+Spring Web Reactive 应用被转换为 Micronaut 应用的示例，请参阅 https://guides.micronaut.io/latest/micronaut-spring-boot.html[Run a Spring Boot Application as a Micronaut Application] 指南的示例项目。
+
+仅支持 `@RestController` 语义，这对大多数微服务用例已经足够。`micronaut-spring-web` 依赖提供特殊支持，允许返回 link:{springapi}org/springframework/http/ResponseEntity.html[ResponseEntity]。
+
+TIP: 如何构建可计算为 Micronaut 的 Spring MVC 应用，演示见 https://github.com/micronaut-projects/micronaut-guides/pull/839[Example application]。
+
+绑定语义见 https://docs.micronaut.io/latest/guide/index.html#binding[Micronaut documentation] 的描述，大体与 Spring MVC 的行为等价。
+
+以下额外的、Spring 专属的方法实参类型受支持：
+
+.受支持的方法实参类型
+|===
+|类型 | 说明
+
+|link:{springapi}org/springframework/http/server/reactive/ServerHttpRequest.html[ServerHttpRequest]
+|接收整个响应式（reactive）请求
+
+|`java.security.Principal`
+|需要 `micronaut-security` 模块
+
+|link:{springapi}org/springframework/http/HttpMethod.html[HttpMethod]
+|HTTP 方法
+
+|link:{springapi}org/springframework/ui/ModelMap.html[ModelMap]、link:{springapi}org/springframework/ui/Model.html[Model]
+|需 `micronaut-views` 模块。见 https://docs.micronaut.io/latest/guide/index.html#views[Server Side View Rendering]。
+
+|===
+
+以下返回类型受支持：
+
+.受支持的返回类型
+|===
+|类型 | 说明
+
+|link:{springapi}org/springframework/http/HttpEntity.html[HttpEntity]、link:{springapi}org/springframework/http/ResponseEntity.html[ResponseEntity]
+|用于定制响应
+
+|link:{springapi}org/springframework/http/HttpHeaders.html[HttpHeaders]
+|用于只发送响应头
+
+|`java.lang.String`
+|与 `Model` 组合时的视图名
+
+|任意响应式或 POJO 返回类型
+|被计算为相应的 JSON 响应
+
+|===
+
+以下 Spring MVC 注解受支持：
+
+.受支持的 Spring MVC 注解
+|===
+|Spring 注解|目标注解|说明
+
+|link:{springapi}org/springframework/web/bind/annotation/RestController.html[@RestController]
+|link:{micronautapi}http/annotation/Controller.html[@Controller]
+|示例 `@RestController`
+
+|link:{springapi}org/springframework/web/service/annotation/HttpExchange.html[@HttpExchange]
+|link:{micronautapi}http/annotation/UriMapping.html[@UriMapping]
+|示例：`@HttpExchange("/foo/bar")`
+
+    |link:{springapi}org/springframework/web/service/annotation/GetExchange.html[@GetExchange]
+|link:{micronautapi}http/annotation/Get.html[@Get]
+|示例：`@GetExchange("/foo/bar")`
+
+|link:{springapi}org/springframework/web/service/annotation/PostExchange.html[@PostExchange]
+|link:{micronautapi}http/annotation/Post.html[@Post]
+|示例：`@PostExchange("/foo/bar")`
+
+|link:{springapi}org/springframework/web/service/annotation/DeleteExchange.html[@DeleteExchange]
+|link:{micronautapi}http/annotation/Delete.html[@Delete]
+|示例：`@DeleteExchange("/foo/bar")`
+
+|link:{springapi}org/springframework/web/service/annotation/PatchExchange.html[@PatchExchange]
+|link:{micronautapi}http/annotation/Patch.html[@Patch]
+|示例：`@PatchExchange("/foo/bar")`
+
+|link:{springapi}org/springframework/web/service/annotation/PutExchange.html[@PutExchange]
+|link:{micronautapi}http/annotation/Put.html[@Put]
+|示例：`@PutExchange("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestMapping.html[@RequestMapping]
+|link:{micronautapi}http/annotation/UriMapping.html[@UriMapping]
+|示例：`@RequestMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/GetMapping.html[@GetMapping]
+|link:{micronautapi}http/annotation/Get.html[@Get]
+|示例：`@GetMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/PostMapping.html[@PostMapping]
+|link:{micronautapi}http/annotation/Post.html[@Post]
+|示例：`@PostMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/DeleteMapping.html[@DeleteMapping]
+|link:{micronautapi}http/annotation/Delete.html[@Delete]
+|示例：`@DeleteMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/PatchMapping.html[@PatchMapping]
+|link:{micronautapi}http/annotation/Patch.html[@Patch]
+|示例：`@PatchMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/PutMapping.html[@PutMapping]
+|link:{micronautapi}http/annotation/Put.html[@Put]
+|示例：`@PutMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestHeader.html[@RequestHeader]
+|link:{micronautapi}http/annotation/Header.html[@Header]
+|示例：`@RequestHeader("Accept")`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestAttribute.html[@RequestAttribute]
+|无等价物
+|示例：`@RequestAttribute("Accept")`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestBody.html[@RequestBody]
+|link:{micronautapi}http/annotation/Body.html[@Body]
+|示例：`@RequestBody`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestPart.html[@RequestPart]
+|link:{micronautapi}http/annotation/Part.html[@Part]
+|示例：`@RequestPart("my-part)`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestParam.html[@RequestParam]
+|link:{micronautapi}http/annotation/QueryValue.html[@QueryValue]
+|示例：`@RequestParam("myParam")`
+
+|link:{springapi}org/springframework/web/bind/annotation/ResponseStatus.html[@ResponseStatus]
+|link:{micronautapi}http/annotation/Status.html[@Status]
+|示例：`@ResponseStatus(value=HttpStatus.NOT_FOUND)`
+
+|link:{springapi}org/springframework/web/bind/annotation/ExceptionHandler.html[@ExceptionHandler]
+|link:{micronautapi}http/annotation/Error.html[@Error]
+|示例：`@ExceptionHandler`
+
+|link:{springapi}org/springframework/web/bind/annotation/CookieValue.html[@CookieValue]
+|link:{micronautapi}http/annotation/CookieValue.html[@CookieValue]
+|示例：`@CookieValue("myCookie")`
+
+|===

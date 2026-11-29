@@ -1,0 +1,68 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Using the Micronaut Spring Boot Starter](https://docs.micronaut.io/5.2.x/spring/#spring-springBootStarter)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/micronautInsideSpring/springBootStarter.adoc  upstream_commit: 4a56d8b0c2459a3f21d830adb5853f5dcaf10cfe  upstream_hash: aa6813f91f1bc6b7d2c0277b00e6487f342f5d7e  translated_at: 2026-11-30 -->
+
+在 Spring 中使用 Micronaut 最简单的方式是使用 Micronaut Spring Boot starter。首先在 Spring Boot 应用的 Gradle 构建配置中引入 Micronaut BOM：
+
+.在 Gradle 中添加 Micronaut BOM
+[source,groovy]
+----
+implementation platform("io.micronaut.platform:micronaut-platform:4.0.0")
+annotationProcessor platform("io.micronaut.platform:micronaut-platform:4.0.0")
+----
+
+或 Maven：
+
+.在 Maven 中添加 Micronaut BOM
+[source,xml]
+----
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.micronaut.platform</groupId>
+            <artifactId>micronaut-platform</artifactId>
+            <version>4.0.0</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+----
+
+NOTE: 如果您不想导入 BOM 也可以，但注意您将不得不显式声明依赖版本。
+
+然后把 Micronaut 注解处理器添加到构建配置：
+
+dependency:micronaut-inject-java[scope="annotationProcessor"]
+
+您还需要显式指定对使用 `jakarta` 命名空间（而非 `javax` 命名空间）的 Jakarta Annotations 模块版本的依赖（2.0.x 及以上版本）。这是因为 Spring Boot BOM 会自动把该模块的版本降级到使用 `javax` 命名空间的版本，而它与 Micronaut 不兼容：
+
+dependency:jakarta.annotation-api[scope="annotationProcessor", groupId="jakarta.annotation", version="2.1.1"]
+
+dependency:jakarta.annotation-api[scope="compile", groupId="jakarta.annotation", version="2.1.1"]
+
+最后，可以把对 `micronaut-spring-boot-starter` 的依赖加入构建：
+
+dependency:micronaut-spring-boot-starter[scope="compile", groupId="io.micronaut.spring"]
+
+Spring Boot 应用启动时，Micronaut 提供的全部 bean 也会作为 Spring bean 暴露。
+
+NOTE: 您可以通过在 `Application` 类上使用 ann:spring.boot.starter.EnableMicronaut[] 注解并指定一个 api:spring.boot.starter.MicronautBeanFilter[] 来控制哪些 bean 暴露给 Spring，从而包含或排除来自 Micronaut 的 bean。
+
+== 使用 Micronaut Data
+
+添加 Micronaut Data 注解处理器即可使用 Micronaut Data：
+
+dependency:micronaut-data-processor[scope="annotationProcessor", groupId="io.micronaut.data"]
+
+以及您感兴趣的模块，例如 Micronaut Data JDBC：
+
+dependency:micronaut-data-jdbc[scope="compile", groupId="io.micronaut.data"]
+
+不过需要注意，您还要再次指定使用 `jakarta` 命名空间（而非 `javax` 命名空间）的 Jakarta Persistence API 版本，因为 Spring Boot 2.x 中 Spring Boot BOM 把它们强制为旧版本：
+
+dependency:jakarta.persistence-api[scope="annotationProcessor", groupId="jakarta.persistence", version="3.1.0"]
+
+dependency:jakarta.persistence-api[scope="compile", groupId="jakarta.persistence", version="3.1.0"]
+
+NOTE: 上述注解处理器对不同语言的项目有不同的依赖要求。
+Java 项目请在 annotationProcessor 作用域添加注解处理器；Kotlin 请在 https://docs.micronaut.io/4.4.3/guide/#kaptOrKsp[kapt or ksp scope] 中添加；Groovy 请在 compileOnly 作用域添加

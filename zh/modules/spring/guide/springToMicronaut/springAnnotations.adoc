@@ -1,0 +1,86 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Supported Spring Annotations](https://docs.micronaut.io/5.2.x/spring/#spring-springAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/springToMicronaut/springAnnotations.adoc  upstream_commit: 135fb184d4025b0a82bcfbd7ba99f9755d641473  upstream_hash: f9d5f6138111524967579be83c0144730d7b8c12  translated_at: 2026-11-30 -->
+
+下表汇总了 Micronaut for Spring 支持的注解，以及它们在编译期映射到的 Micronaut 注解：
+
+.受支持的 Spring 注解
+|===
+|Spring 注解|目标注解|说明
+
+|link:{springapi}org/springframework/stereotype/Component.html[@Component]
+|link:{micronautapi}context/annotation/Bean.html[@Bean]
+| 示例 `@Component("myBean")`。需要 `micronaut-context` 依赖。
+
+|link:{springapi}org/springframework/stereotype/Service.html[@Service]
+|link:{micronautapi}context/annotation/Bean.html[@Bean]
+| 示例 `@Service("myBean")`。需要 `micronaut-context` 依赖。
+
+|link:{springapi}org/springframework/stereotype/Repository.html[@Repository]
+|link:{micronautapi}context/annotation/Bean.html[@Bean]
+| 示例 `@Repository("myBean")`。需要 `micronaut-context` 依赖。
+
+|link:{springapi}org/springframework/beans/factory/annotation/Autowired.html[@Autowired]
+|`@javax.inject.Inject`
+| 示例 `@Autowired`。`required=false` 增加 `@Nullable`
+
+|link:{springapi}org/springframework/beans/factory/annotation/Value.html[@Value]
+|link:{micronautapi}context/annotation/Value.html[@Value]
+| 示例 `@Value("${foo.bar}")`
+
+|link:{springapi}org/springframework/beans/factory/annotation/Qualifier.html[@Qualifier]
+|`@javax.inject.Named`
+|示例 `@Qualifier("myBean")`
+
+|link:{springapi}org/springframework/context/annotation/Configuration.html[@Configuration]
+|link:{micronautapi}context/annotation/Factory.html[@Factory]
+|示例 `@Configuration`——@Configuration 映射为 Micronaut 的工厂（@Factory）注解
+
+|link:{springapi}org/springframework/context/annotation/Profile.html[@Profile]
+|link:{micronautapi}context/annotation/Requires.html[@Requires(env="test")]
+|示例 `@Profile("test")`
+
+|link:{springapi}org/springframework/context/annotation/Bean.html[@Bean]
+|link:{micronautapi}context/annotation/Bean.html[@Bean]
+|示例 `@Bean`。需要 `micronaut-context` 依赖。
+
+|link:{springapi}org/springframework/context/annotation/Import.html[@Import]
+|link:{micronautapi}context/annotation/Import.html[@Import]
+|示例 `@Import(MyConfiguration.class)`。需要 `micronaut-context` 依赖。
+
+|link:{springapi}org/springframework/context/annotation/Primary.html[@Primary]
+|link:{micronautapi}context/annotation/Primary.html[@Primary]
+|示例 `@Primary`。需要 `micronaut-context` 依赖。
+
+|link:{springapi}org/springframework/context/annotation/Fallback.html[@Fallback]
+|link:{micronautapi}context/annotation/Secondary.html[@Secondary]
+|示例 `@Fallback`。需要 `micronaut-context` 依赖。
+
+|link:{springapi}org/springframework/context/event/EventListener.html[@EventListener]
+|link:{micronautapi}runtime/event/annotation/EventListener.html[@EventListener]
+|示例 `@EventListener`。需要 `micronaut-inject` 依赖。
+
+|link:{springapi}org/springframework/scheduling/annotation/Async.html[@Async]
+|link:{micronautapi}scheduling/annotation/Async.html[@Async]
+|示例 `@Async`。需要 `micronaut-context` 依赖。
+
+|link:{springapi}org/springframework/scheduling/annotation/Scheduled.html[@Scheduled]
+|link:{micronautapi}scheduling/annotation/Scheduled.html[@Scheduled]
+|示例 `@Scheduled`。需要 `micronaut-context` 依赖。
+
+|link:{springapi}org/springframework/transaction/annotation/Transactional.html[@Transactional]
+|link:{micronautapi}spring/tx/annotation/TransactionInterceptor.html[TransactionInterceptor]
+|示例 `@Transactional`。需要 `micronaut-spring` 依赖。
+
+|link:{springapi}org/springframework/cache/annotation/Cacheable.html[@Cacheable]
+|link:{micronautcache}annotation/Cacheable.html[@Cacheable]
+|需要 `micronaut-runtime` 与已配置的缓存。仅支持 `cacheNames` 成员。
+
+|link:{springapi}org/springframework/cache/annotation/CacheEvict.html[@CacheEvict]
+|link:{micronautcache}annotation/CacheInvalidate.html[@CacheInvalidate]
+|需要 `micronaut-runtime` 与已配置的缓存。仅支持 `cacheNames` 成员。
+
+|link:{springapi}org/springframework/cache/annotation/CachePut.html[@CachePut]
+|link:{micronautcache}annotation/CachePut.html[@CachePut]
+|需要 `micronaut-runtime` 与已配置的缓存。仅支持 `cacheNames` 成员。
+
+|===

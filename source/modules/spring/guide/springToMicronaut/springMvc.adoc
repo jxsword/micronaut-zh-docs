@@ -1,0 +1,141 @@
+You can write Spring MVC controllers that are computed into Micronaut controllers at compilation time. The programming model is largely compatible with Spring Web Reactive.
+
+See the example project that is part of the guide https://guides.micronaut.io/latest/micronaut-spring-boot.html[Run a Spring Boot Application as a Micronaut Application] for an example Spring Web Reactive applications transformed into a Micronaut application.
+
+Only `@RestController` semantics are supported, which is fine for most Microservice use cases. Special support is provided by the `micronaut-spring-web` dependency to allowing returning a link:{springapi}org/springframework/http/ResponseEntity.html[ResponseEntity].
+
+TIP: See the https://github.com/micronaut-projects/micronaut-guides/pull/839[Example application] for a demonstration on how to build a Spring MVC application computable to Micronaut.
+
+The binding semantics as described in the https://docs.micronaut.io/latest/guide/index.html#binding[Micronaut documentation] and are generally equivalent to how Spring MVC behaves.
+
+The following additional, Spring specific, method argument types are supported:
+
+.Supported Method Argument Types
+|===
+|Type | Notes
+
+|link:{springapi}org/springframework/http/server/reactive/ServerHttpRequest.html[ServerHttpRequest]
+|For receiving the whole reactive request
+
+|`java.security.Principal`
+|Requires the `micronaut-security` module
+
+|link:{springapi}org/springframework/http/HttpMethod.html[HttpMethod]
+|The HTTP method
+
+|link:{springapi}org/springframework/ui/ModelMap.html[ModelMap], link:{springapi}org/springframework/ui/Model.html[Model]
+|With `micronaut-views` module. See https://docs.micronaut.io/latest/guide/index.html#views[Server Side View Rendering].
+
+|===
+
+The following return types are supported:
+
+.Supported Return Types
+|===
+|Type | Notes
+
+|link:{springapi}org/springframework/http/HttpEntity.html[HttpEntity], link:{springapi}org/springframework/http/ResponseEntity.html[ResponseEntity]
+|For customizing the response
+
+|link:{springapi}org/springframework/http/HttpHeaders.html[HttpHeaders]
+|For sending back only headers
+
+|`java.lang.String`
+|A view name when combined with `Model`
+
+|Any reactive or POJO return type
+|Computed to appropriate JSON response
+
+|===
+
+The following Spring MVC annotations are supported:
+
+.Supported Spring MVC Annotations
+|===
+|Spring Annotation|Target Annotation|Notes
+
+|link:{springapi}org/springframework/web/bind/annotation/RestController.html[@RestController]
+|link:{micronautapi}http/annotation/Controller.html[@Controller]
+|Example `@RestController`
+
+|link:{springapi}org/springframework/web/service/annotation/HttpExchange.html[@HttpExchange]
+|link:{micronautapi}http/annotation/UriMapping.html[@UriMapping]
+|Example: `@HttpExchange("/foo/bar")`
+
+    |link:{springapi}org/springframework/web/service/annotation/GetExchange.html[@GetExchange]
+|link:{micronautapi}http/annotation/Get.html[@Get]
+|Example: `@GetExchange("/foo/bar")`
+
+|link:{springapi}org/springframework/web/service/annotation/PostExchange.html[@PostExchange]
+|link:{micronautapi}http/annotation/Post.html[@Post]
+|Example: `@PostExchange("/foo/bar")`
+
+|link:{springapi}org/springframework/web/service/annotation/DeleteExchange.html[@DeleteExchange]
+|link:{micronautapi}http/annotation/Delete.html[@Delete]
+|Example: `@DeleteExchange("/foo/bar")`
+
+|link:{springapi}org/springframework/web/service/annotation/PatchExchange.html[@PatchExchange]
+|link:{micronautapi}http/annotation/Patch.html[@Patch]
+|Example: `@PatchExchange("/foo/bar")`
+
+|link:{springapi}org/springframework/web/service/annotation/PutExchange.html[@PutExchange]
+|link:{micronautapi}http/annotation/Put.html[@Put]
+|Example: `@PutExchange("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestMapping.html[@RequestMapping]
+|link:{micronautapi}http/annotation/UriMapping.html[@UriMapping]
+|Example: `@RequestMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/GetMapping.html[@GetMapping]
+|link:{micronautapi}http/annotation/Get.html[@Get]
+|Example: `@GetMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/PostMapping.html[@PostMapping]
+|link:{micronautapi}http/annotation/Post.html[@Post]
+|Example: `@PostMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/DeleteMapping.html[@DeleteMapping]
+|link:{micronautapi}http/annotation/Delete.html[@Delete]
+|Example: `@DeleteMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/PatchMapping.html[@PatchMapping]
+|link:{micronautapi}http/annotation/Patch.html[@Patch]
+|Example: `@PatchMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/PutMapping.html[@PutMapping]
+|link:{micronautapi}http/annotation/Put.html[@Put]
+|Example: `@PutMapping("/foo/bar")`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestHeader.html[@RequestHeader]
+|link:{micronautapi}http/annotation/Header.html[@Header]
+|Example: `@RequestHeader("Accept")`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestAttribute.html[@RequestAttribute]
+|No equivalent
+|Example: `@RequestAttribute("Accept")`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestBody.html[@RequestBody]
+|link:{micronautapi}http/annotation/Body.html[@Body]
+|Example: `@RequestBody`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestPart.html[@RequestPart]
+|link:{micronautapi}http/annotation/Part.html[@Part]
+|Example: `@RequestPart("my-part)`
+
+|link:{springapi}org/springframework/web/bind/annotation/RequestParam.html[@RequestParam]
+|link:{micronautapi}http/annotation/QueryValue.html[@QueryValue]
+|Example: `@RequestParam("myParam")`
+
+|link:{springapi}org/springframework/web/bind/annotation/ResponseStatus.html[@ResponseStatus]
+|link:{micronautapi}http/annotation/Status.html[@Status]
+|Example: `@ResponseStatus(value=HttpStatus.NOT_FOUND)`
+
+|link:{springapi}org/springframework/web/bind/annotation/ExceptionHandler.html[@ExceptionHandler]
+|link:{micronautapi}http/annotation/Error.html[@Error]
+|Example: `@ExceptionHandler`
+
+|link:{springapi}org/springframework/web/bind/annotation/CookieValue.html[@CookieValue]
+|link:{micronautapi}http/annotation/CookieValue.html[@CookieValue]
+|Example: `@CookieValue("myCookie")`
+
+|===

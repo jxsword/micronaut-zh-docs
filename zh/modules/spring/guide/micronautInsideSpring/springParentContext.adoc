@@ -1,0 +1,30 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Using Micronaut Parent Context](https://docs.micronaut.io/5.2.x/spring/#spring-springParentContext)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/micronautInsideSpring/springParentContext.adoc  upstream_commit: 91e7d6d42fef5d19638d478ec1213c8bd2b23729  upstream_hash: 1bafe86401cb8faa62e5a12ac5f2c56bb82c8649  translated_at: 2026-11-30 -->
+
+您还可以把 Micronaut for Spring 用作常规 Spring 应用的父应用上下文。
+
+这有诸多好处：例如，您可以用 Micronaut 定义 bean，并把任意 Micronaut bean 供 Spring 应用消费，从而让 Spring 使用更少的内存并拥有无反射的基础设施。
+
+您还可以在常规 Spring Boot 或 Spring 应用中使用任何 Micronaut 特性，包括 https://docs.micronaut.io/latest/guide/index.html#clientAnnotation[declaring clients for HTTP] 与 https://docs.micronaut.io/latest/guide/index.html#kafkaClient[Kafka]。
+
+您还可以在 Spring 中使用 Micronaut 的任何编译期工具，例如 Micronaut 对 https://docs.micronaut.io/latest/guide/index.html#openapi[Swagger] 的支持。
+
+== 依赖
+
+要使用 Spring 父上下文特性（或其他 Spring 集成特性），请向构建配置添加以下依赖：
+
+dependency:micronaut-spring-context[scope="compile", groupId="io.micronaut.spring"]
+
+以下示例展示如何用 `SpringApplicationBuilder` 为 Spring Boot 应用配置一个由 Micronaut 驱动的父应用上下文：
+
+.使用 Micronaut 父上下文
+[source,java]
+----
+var builder = new SpringApplicationBuilder();
+var context = new MicronautApplicationContext();
+context.start();
+builder.parent(context)
+    .sources(Application.class)
+    .build()
+    .run();
+----

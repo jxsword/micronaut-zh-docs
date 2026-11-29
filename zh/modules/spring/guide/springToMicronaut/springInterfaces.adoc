@@ -1,0 +1,48 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Supported Spring Interfaces](https://docs.micronaut.io/5.2.x/spring/#spring-springInterfaces)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/springToMicronaut/springInterfaces.adoc  upstream_commit: aef43c30a623b958b543962d91e4b2d64dfd875e  upstream_hash: 6b9e7251cad3ae28f6a153cf7aa8fe99d24686d5  translated_at: 2026-11-30 -->
+
+以下 Spring 接口受支持，可注入任何 bean：
+
+.受支持的可注入接口
+|===
+
+|Spring 接口|适配目标|描述
+|link:{springapi}org/springframework/core/env/Environment.html[Environment]
+|link:{micronautapi}context/env/Environment.html[Environment]
+|应用环境
+
+|link:{springapi}org/springframework/core/convert/ConversionService.html[ConversionService]
+|link:{micronautapi}core/convert/ConversionService.html[ConversionService]
+|用于类型转换
+
+|link:{springapi}org/springframework/context/ApplicationEventPublisher.html[ApplicationEventPublisher]
+|link:{micronautapi}context/event/ApplicationEventPublisher.html[ApplicationEventPublisher]
+|用于发布事件
+
+|link:{springapi}org/springframework/context/ApplicationContext.html[ApplicationContext]
+|link:{micronautapi}context/ApplicationContext.html[ApplicationContext]
+|应用上下文
+
+|link:{springapi}org/springframework/beans/factory/BeanFactory.html[BeanFactory]
+|link:{micronautapi}context/BeanContext.html[BeanContext]
+|bean 上下文——对应 Spring 的 bean 工厂
+
+|===
+
+为保证兼容性，以下 `Aware` 接口受支持：
+
+.受支持的 `Aware` 接口
+|===
+
+|Spring 接口|描述
+
+|link:{springapi}org/springframework/context/EnvironmentAware.html[EnvironmentAware]
+|用于查找 `Environment`——但更推荐 `@Autowired`
+
+|link:{springapi}org/springframework/context/ApplicationContextAware.html[ApplicationContextAware]
+|用于查找 `ApplicationContext`——但更推荐 `@Autowired`
+
+|link:{springapi}org/springframework/beans/factory/BeanFactoryAware.html[BeanFactoryAware]
+|用于查找 bean 工厂 `BeanFactory`——但更推荐 `@Autowired`
+
+|===

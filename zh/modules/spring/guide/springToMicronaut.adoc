@@ -1,0 +1,20 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Transforming Spring Applications into Micronaut Applications](https://docs.micronaut.io/5.2.x/spring/#spring-springToMicronaut)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/springToMicronaut.adoc  upstream_commit: 81e2a0f455798afb852783b371efa5c8c3be0c97  upstream_hash: 74449acd8b18fde250790e94f476cc6577728118  translated_at: 2026-11-30 -->
+
+Micronaut for Spring 允许您使用传统的 Spring 注解——它们在编译期映射为 Micronaut 注解。这使您编写的应用可以不经修改地导入另一个 Spring 或 Micronaut 应用。
+
+与传统的基于运行时反射的框架不同，Micronaut 使用提前（AOT）编译，因此支持额外一组注解（此处即 Spring 的注解编程模型）没有任何运行期开销。
+
+作为本项目的一部分，提供了一个 https://guides.micronaut.io/latest/micronaut-spring-boot.html[Example Application]——其源码完全不依赖 Micronaut 本身（只有 Spring 依赖），却在编译期被计算为 Micronaut 应用。
+
+这样做的价值在于：
+
+* 您可以把编译出的应用不加修改地纳入另一个 Spring 或 Micronaut 应用——这对库作者而言是巨大的收益。
+* 如果您的团队由既有 Spring 开发者组成，他们无需学习新的注解 DSL 即可上手 Micronaut。
+* IntelliJ IDEA 与 STS 4.0 等既有工具对 Micronaut「开箱即用」。
+
+此外，https://guides.micronaut.io/latest/spring-boot-to-micronaut-application-class.html[Application Class - Spring Boot to Micronaut Framework] 指南比较了 Spring Boot 应用与 Micronaut Framework 应用的应用类。
+
+注意，Spring 生态庞大，本项目只支持其一个子集，但足以构建既适用于 Micronaut 又适用于 Spring 的真实应用与库。以下文档覆盖受支持的注解与 Spring 接口。
+
+NOTE: Spring 的注解或接口若未在本文档中提及，请视为不受支持。

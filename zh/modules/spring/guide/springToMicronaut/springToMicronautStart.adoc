@@ -1,0 +1,4 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Build Configuration](https://docs.micronaut.io/5.2.x/spring/#spring-springToMicronautStart)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/springToMicronaut/springToMicronautStart.adoc  upstream_commit: 8bbafeeff5de63cf1b280765c930e2542faedcbc  upstream_hash: a4add08a130ddcd754e44718d677b2d1ecb12074  translated_at: 2026-11-30 -->
+
+Gradle 或 Maven 的构建配置示例，请参阅 https://guides.micronaut.io/latest/micronaut-spring-boot.html[Run a Spring Boot Application as a Micronaut Application] 指南的示例项目。

@@ -1,0 +1,16 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Using Micronaut's HTTP Client](https://docs.micronaut.io/5.2.x/spring/#spring-micronautClient)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/springToMicronaut/micronautClient.adoc  upstream_commit: 024966aa28a11b0d1d96da9d8e0c451aa1bcfde4  upstream_hash: 4e6c1e97f2e8372e8931a7377507b528013c7b86  translated_at: 2026-11-30 -->
+
+由于注解的值在编译期映射，这也影响 Micronaut 编译期声明式 HTTP 客户端的编写。
+
+您基本上可以使用 Spring 注解定义一个编译期 HTTP 客户端：
+
+.Spring `@Client` 实现
+[source,java]
+----
+include::spring-web/src/test/java/io/micronaut/spring/web/annotation/GreetingClient.java[]
+----
+
+这也意味着您可以定义 Spring 应用客户端与服务器之间的公共接口，并在编译期计算客户端。
+
+TIP: 如果您使用低层 HTTP 客户端，请参阅 https://guides.micronaut.io/latest/spring-boot-to-micronaut-uri-components-builder-vs-uri-builder.html[Building URIs - Spring Boot to Micronaut Framework] 指南，它比较了 Spring 的 `UriComponentsBuilder` 与 Micronaut Framework 的 `UriBuilder`。

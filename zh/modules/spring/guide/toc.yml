@@ -1,0 +1,28 @@
+# > 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Spring](https://docs.micronaut.io/5.2.x/spring/#spring-toc)，非官方译文，以英文原文为准。
+# <!-- upstream_file: modules/spring/guide/toc.yml  upstream_commit: c7a7fb35eb50569b5f3b7c661274f2d2d4513954  upstream_hash: 9cfe91bfc8e052d2c874e2a42b66ad86eea8d96b  translated_at: 2026-11-30 -->
+
+introduction: 引言
+releaseHistory: 发布历史
+springToMicronaut:
+  title: 把 Spring 应用转换为 Micronaut 应用
+  springToMicronautStart: 构建配置
+  springAnnotations: 受支持的 Spring 注解
+  springDataAnnotations: 受支持的 Spring Data 注解
+  springInterfaces: 受支持的 Spring 接口
+  springEvents: 受支持的 Spring 事件
+  springMvc: 编写 Spring MVC 控制器
+  springBoot: 受支持的 Spring Boot 注解
+  springLimitations: 不受支持的 Spring 特性
+  micronautClient: 使用 Micronaut 的 HTTP 客户端
+sharingLibraries:
+  title: 在 Spring 与 Micronaut 之间共享库
+micronautInsideSpring:
+  title: 在 Spring 中使用 Micronaut 模块
+  springBootStarter: 使用 Micronaut Spring Boot Starter
+  springParentContext:
+    title: 使用 Micronaut 父上下文
+  beanPostProcessor:
+    title: 使用 Bean 后处理器
+springGuides: 指南
+breaks: 破坏性变更
+repository: 仓库

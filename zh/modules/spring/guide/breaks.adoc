@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Breaking Changes](https://docs.micronaut.io/5.2.x/spring/#spring-breaks)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/breaks.adoc  upstream_commit: c7a7fb35eb50569b5f3b7c661274f2d2d4513954  upstream_hash: 3be19b6b9068f47543e6a828fc1e2d5272c44d27  translated_at: 2026-11-30 -->
+
+本节记录 Micronaut Spring 各版本之间的破坏性变更：
+
+=== Micronaut Spring 6.0.0 版本
+
+==== 弃用移除
+
+- 内部类方法 `io.micronaut.spring.context.aware.SpringAwareListener.onBeanCreated(Object, Object)` 之前弃用的已被移除。
+改用 `onBeanCreated(BeanDefinition, Object, String)`。

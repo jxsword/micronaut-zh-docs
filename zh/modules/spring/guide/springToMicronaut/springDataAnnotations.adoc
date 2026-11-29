@@ -1,0 +1,57 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Supported Spring Data Annotations](https://docs.micronaut.io/5.2.x/spring/#spring-springDataAnnotations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/springToMicronaut/springDataAnnotations.adoc  upstream_commit: 4a56d8b0c2459a3f21d830adb5853f5dcaf10cfe  upstream_hash: 26b6bb90cf6df313f7cac9df09332f09a63640b3  translated_at: 2026-11-30 -->
+
+Micronaut Data 支持 Spring Data 注解。要使用它们，请添加以下依赖：
+
+dependency:micronaut-data-processor[scope="annotationProcessor", groupId="io.micronaut.data"]
+
+NOTE: 对于 Kotlin，请在 https://docs.micronaut.io/4.4.3/guide/#kaptOrKsp[kapt or ksp scope] 中添加 `micronaut-data-processor` 依赖；对于 Groovy，请在 compileOnly 作用域添加 `micronaut-data-processor`。
+
+下表汇总了 Micronaut Data 支持的 Spring Data 注解，以及它们在编译期映射到的 Micronaut 注解：
+
+.受支持的 Spring Data 注解
+|===
+|Spring Data 注解|Micronaut Data 注解|说明
+
+|link:{springdataapi}org/springframework/data/annotation/CreatedDate.html[@CreatedDate]
+|link:{micronautdataapi}data/annotation/DateCreated.html[@DateCreated]
+| 示例 `@CreatedDate private long createdDate`。
+
+|link:{springdataapi}org/springframework/data/annotation/Id.html[@Id]
+|link:{micronautdataapi}data/annotation/Id.html[@Id]
+| 示例 `@Id private long id`。
+
+|link:{springdataapi}org/springframework/data/annotation/LastModifiedDate.html[@LastModifiedDate]
+|link:{micronautdataapi}data/annotation/DateUpdated.html[@DateUpdated]
+| 示例 `@LastModifiedDate private long modifiedDate`。
+
+|link:{springdataapi}org/springframework/data/annotation/PersistenceConstructor.html[@PersistenceConstructor]
+|link:{micronautapi}core/annotation/Creator.html[@Creator]
+| 示例 `@PersistenceConstructor public User(String name, Integer age)`。
+
+|link:{springdataapi}org/springframework/data/annotation/Persistent.html[@Persistent]
+|link:{micronautdataapi}data/annotation/MappedEntity.html[@MappedEntity]
+| 示例 `@Persistent public class User`。
+
+|link:{springapi}org/springframework/stereotype/Repository.html[@Repository]
+|link:{micronautdataapi}data/annotation/Repository.html[@Repository]
+| 示例 `@Repository interface PersonRepository extends CrudRepository`。
+
+|link:{springapi}org/springframework/transaction/event/TransactionalEventListener.html[@TransactionalEventListener]
+|link:{micronautdataapi}transaction/annotation/TransactionalEventListener.html[@TransactionalEventListener]
+| 示例 `@TransactionalEventListener public void handleEvent(MyEvent event)`。
+
+|link:{springapi}org/springframework/transaction/annotation/Transactional.html[@Transactional]
+|link:{micronautdataapi}transaction/annotation/Transactional.html[@Transactional]
+| 示例 `@Transactional @Service public class MyService`。
+
+|link:{springdataapi}org/springframework/data/annotation/Transient.html[@Transient]
+|link:{micronautdataapi}data/annotation/Transient.html[@Transient]
+| 示例 `@Transient private String ssn`。
+
+|link:{springdataapi}org/springframework/data/annotation/Version.html[@Version]
+|link:{micronautdataapi}data/annotation/Version.html[@Version]
+| 示例 `@Version private long version`。
+|===
+
+TIP: 了解更多请参阅 https://guides.micronaut.io/latest/spring-boot-micronaut-data.html[Micronaut Data from a Spring Boot Application] 指南。

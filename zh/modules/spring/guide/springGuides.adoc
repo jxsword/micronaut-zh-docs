@@ -1,0 +1,6 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Guides](https://docs.micronaut.io/5.2.x/spring/#spring-springGuides)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/springGuides.adoc  upstream_commit: 81e2a0f455798afb852783b371efa5c8c3be0c97  upstream_hash: c207686dc4431e17c4f8a46f7b9f38c4545e03ef  translated_at: 2026-11-30 -->
+
+请查看以下指南列表，了解更多在 Micronaut Framework 中使用 Spring 的内容：
+
+https://guides.micronaut.io/latest/tag-spring-boot.html

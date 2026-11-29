@@ -1,0 +1,10 @@
+> 本文翻译自 Micronaut Spring 官方文档（6.2.x 分支基线，2026-11-30 锁定） [Spring – Unsupported Spring Features](https://docs.micronaut.io/5.2.x/spring/#spring-springLimitations)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/spring/guide/springToMicronaut/springLimitations.adoc  upstream_commit: 024966aa28a11b0d1d96da9d8e0c451aa1bcfde4  upstream_hash: 685e1dddfe5c79439ef265d5b9e00805e7ba79d6  translated_at: 2026-11-30 -->
+
+如前所述，本项目只实现了 Spring 的一个子集，但足以构建真实应用。从 Spring 过来的您需要问自己：您到底需要多少 Spring？
+
+以下显著特性目前在 Micronaut for Spring 中同样不受支持；总体而言，未在本文档中记录的特性请视为不受支持：
+
+* *AspectJ* —— 不支持 Spring 的 AOP 实现，但可以使用 https://docs.micronaut.io/latest/guide/index.html#aop[Micronaut AOP]，它是编译期且无反射的。
+* *Spring Expression Language (SpEL)* —— 不支持 SpEL 表达式，但支持属性占位符。
+* *Servlet API* —— 对 Servlet API 的任何引用都不受支持。
