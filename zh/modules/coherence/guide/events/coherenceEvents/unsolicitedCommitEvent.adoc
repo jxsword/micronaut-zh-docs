@@ -1,0 +1,19 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Unsolicited Commit Events](https://docs.micronaut.io/5.2.x/coherence/#coherence-unsolicitedCommitEvent)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/coherenceEvents/unsolicitedCommitEvent.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 578782788a37856ce50ccac98f9f1b1ea5f49a2b  translated_at: 2026-11-29 -->
+
+link:{coherenceApi}com/tangosol/net/events/partition/UnsolicitedCommitEvent.html[UnsolicitedCommitEvent] 捕获与针对缓存的全部被观察变更相关的变更，这些变更并非由分区服务直接引发（主动请求）。这些事件可能源于底层 map 的内部变化（如逐出）或底层 map 的引用方导致的变更。
+
+Unsolicited commit 事件由启用存储的缓存服务发出，只在同一成员上被接收。
+
+要订阅 `UnsolicitedCommitEvent`，只需创建一个带有标注 link:{api}/io/micronaut/coherence/annotation/CoherenceEventListener.html[@CoherenceEventListener] 监听器方法的 Micronaut bean。
+该方法应只有一个类型为 `UnsolicitedCommitEvent` 的参数。
+
+例如，下面的 `onEvent` 方法将接收同一 JVM 内启用存储缓存服务发出的全部 Unsolicited commit 事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(UnsolicitedCommitEvent event) {
+    // ToDo: process the event
+}
+----

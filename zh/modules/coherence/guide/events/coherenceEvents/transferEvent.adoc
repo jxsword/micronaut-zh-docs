@@ -1,0 +1,79 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Partition Transfer Events](https://docs.micronaut.io/5.2.x/coherence/#coherence-transferEvent)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/coherenceEvents/transferEvent.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 2bf5d8c3ca004cc0eabf96dbed26573c22c378bb  translated_at: 2026-11-29 -->
+
+link:{coherenceApi}com/tangosol/net/events/partition/TransferEvent.html[TransferEvent] 捕获启用存储成员的分区迁移相关信息。迁移事件针对正被迁移的 link:{coherenceApi}com/tangosol/util/BinaryEntry.html[BinaryEntry] 实例集合触发。
+
+NOTE: TransferEvent 在持有被迁移分区锁的情况下分发给拦截器，会阻塞该分区的任何操作。因此事件观察者方法应尽快执行完毕，或将执行移交另一线程。
+
+要订阅 `TransferEvent`，只需创建一个带有标注 link:{api}/io/micronaut/coherence/annotation/CoherenceEventListener.html[@CoherenceEventListener] 监听器方法的 Micronaut bean。
+该方法应只有一个类型为 `TransferEvent` 的参数。
+
+例如，下面的 `onEvent` 方法将接收同一 JVM 内启用存储缓存服务发出的全部事务事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(TransferEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收特定 TransferEvent 类型
+
+`TransferEvent` 有多种不同类型。
+
+* Arrived - 当一组 `BinaryEntry` 实例被迁移到 link:{coherenceApi}com/tangosol/net/events/partition/TransferEvent.html#getLocalMember()[本地成员] 或从备份恢复时触发该 `TransferEvent`。事件原因（从其他成员的主迁移或从备份恢复）可按如下方式推导：
+
+[source,java]
+----
+TransferEvent event;
+boolean restored = event.getRemoteMember() == event.getLocalMember();
+----
+
+使用 link:{api}/io/micronaut/coherence/annotation/Arrived.html[@Arrived] 注解把接收到的事件限定为 arrived 类型。
+
+* Assigned - 当分区被分配给 link:{coherenceApi}com/tangosol/net/events/partition/TransferEvent.html#getLocalMember()[本地成员] 时触发该 `TransferEvent`。该事件只在初始分区分配期间由 ownership senior 发出。
+使用 link:{api}/io/micronaut/coherence/annotation/Assigned.html[@Assigned] 注解限定接收到的事件。
+
+* Departing - 当一组 `BinaryEntry` 正在从 link:{coherenceApi}com/tangosol/net/events/partition/TransferEvent.html#getLocalMember()[本地成员] 迁出时触发该 `TransferEvent`。该事件之后会跟着 `Departed` 或 `Rollback` 事件，以指示迁移的成功或失败。
+使用 link:{api}/io/micronaut/coherence/annotation/Departing.html[@Departing] 注解限定接收到的事件。
+
+* Departed - 当分区已成功从 link:{coherenceApi}com/tangosol/net/events/partition/TransferEvent.html#getLocalMember()[本地成员] 迁出时触发该 `TransferEvent`。要推导与迁移关联的 `BinaryEntry` 实例，消费者应订阅先于此事件发生的 `Departing` 事件。
+使用 link:{api}/io/micronaut/coherence/annotation/Departed.html[@Departed] 注解限定接收到的事件。
+
+* Lost - 当分区被孤儿化（_可能_ 已发生数据丢失）且所有权由 link:{coherenceApi}com/tangosol/net/events/partition/TransferEvent.html#getLocalMember()[本地成员] 接管时触发该 `TransferEvent`。该事件只由 ownership senior 发出。
+使用 link:{api}/io/micronaut/coherence/annotation/Lost.html[@Lost] 注解限定接收到的事件。
+
+* Recovered - 当 link:{coherenceApi}com/tangosol/net/events/partition/TransferEvent.html#getLocalMember()[本地成员] 从持久化存储恢复出一组 `BinaryEntry` 实例时触发该 `TransferEvent`。
+使用 link:{api}/io/micronaut/coherence/annotation/Recovered.html[@Recovered] 注解限定接收到的事件。
+
+* Rollback - 当分区迁移失败并因此回滚时触发该 `TransferEvent`。要推导与失败迁移关联的 `BinaryEntry` 实例，消费者应订阅先于此事件发生的 `Departing` 事件。
+使用 link:{api}/io/micronaut/coherence/annotation/Rollback.html[@Rollback] 注解限定接收到的事件。
+
+要限定方法接收的 `TransferEvent` 类型，在方法参数上应用上述一个或多个注解。例如，下面的方法将接收 `Lost` 事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@Lost TransferEvent event) {
+    // ToDo: process the event
+}
+----
+
+可以使用多个类型注解来接收多种类型的 `TransferEvent`。
+
+
+=== 接收来自特定缓存服务的 TransferEvent
+
+缓存由缓存服务持有。通过在方法参数上标注
+link:{api}/io/micronaut/coherence/annotation/ServiceName.html[@ServiceName] 注解，可以把方法接收到的事件限定为只与特定服务持有的缓存相关。
+
+下面的方法将只接收名为 `StorageService` 的服务持有的缓存的事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@ServiceName("StorageService") TransferEvent event) {
+    // ToDo: process the event
+}
+----

@@ -1,0 +1,71 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Define Publishers - @CoherencePublisher](https://docs.micronaut.io/5.2.x/coherence/#coherence-publishers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/messagingWithTopics/publishers.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: fb543c49e902ce490722b6149d79cc044dbd2a5b  translated_at: 2026-11-29 -->
+
+要创建发送消息的主题 Publisher，只需定义一个标注了 link:{api}/io/micronaut/coherence/annotation/CoherencePublisher.html[`@CoherencePublisher`] 的接口。
+
+例如，下面是一个简单的 ``@CoherencePublisher`` 接口：
+
+[source,java]
+.ProductClient.java
+----
+import io.micronaut.coherence.annotation.CoherencePublisher;
+import io.micronaut.coherence.annotation.Topic;
+
+@CoherencePublisher  // <1>
+public interface ProductClient {
+
+    @Topic("my-products") // <2>
+    void sendProduct(String message); // <3>
+
+    void sendProduct(@Topic String topic, String message); // <4>
+}
+----
+
+<1> `@CoherencePublisher` 注解用于把该接口指定为消息发布者。
+<2> `@Topic` 注解指示消息应发布到哪些主题。
+<3> 方法定义了单个参数，即消息值。本例中发布的值是 String 实例，但可以是任何可被 Coherence 序列化的类型。
+<4> 也可以通过把它声明为标注了 . 的方法参数来使用动态主题。
+
+编译期 Micronaut 会生成上述接口的实现。你既可以 `ApplicationContext` 中查找 bean，也可以用 `@Inject` 注入 bean 来获取 `ProductClient` 实例：
+
+[source,java]
+.使用 ProductClient
+----
+ProductClient client = applicationContext.getBean(ProductClient.class);
+client.sendProduct("Blue Trainers");
+----
+
+注意 sendProduct 方法返回 void 意味着该方法会发送消息并阻塞，直到消息发送完成。你可以返回 `Future` 以支持非阻塞消息投递。
+
+=== 响应式与非阻塞方法定义
+
+`@CoherencePublisher` 注解支持定义响应式返回类型（例如 link:http://reactivex.io/RxJava/2.x/javadoc/io/reactivex/Flowable.html[Flowable] 或 Reactor `Flux`）以及 Future。
+
+以下小节介绍可能的方法签名与行为：
+
+==== 单值返回类型
+
+[source,java]
+----
+Single<Book> sendBook(Single<Book> book);
+----
+
+实现会返回一个 link:http://reactivex.io/RxJava/2.x/javadoc/io/reactivex/Single.html[Single]，订阅该 Single 时会订阅传入的 link:http://reactivex.io/RxJava/2.x/javadoc/io/reactivex/Single.html[Single]，并把发出的项作为消息发送，成功则再次发出该项，否则发出错误。
+
+==== Flowable 值与返回类型
+
+[source,java]
+----
+Flowable<Book> sendBooks(Flowable<Book> book);
+----
+
+实现会返回一个 link:http://reactivex.io/RxJava/2.x/javadoc/io/reactivex/Flowable.html[Flowable]，订阅该 Flowable 时会订阅传入的 link:http://reactivex.io/RxJava/2.x/javadoc/io/reactivex/Flowable.html[Flowable]，对每个发出的项发送一条消息，成功则再次发出该项，否则发出错误。
+
+==== Reactor Flux 值与返回类型
+
+[source,java]
+----
+Flux<RecordMetadata> sendBooks(Flux<Book> book);
+----
+
+实现会返回一个 Reactor `Flux`，订阅它时会订阅传入的 `Flux`，对每个发出的项发送一条消息，成功则发出产生的消息，否则发出错误。

@@ -1,0 +1,130 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Define Subscribers - @CoherenceTopicListener](https://docs.micronaut.io/5.2.x/coherence/#coherence-subscribers)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/messagingWithTopics/subscribers.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 508976d021c9b0b5c48ed6a03541fb6462c37302  translated_at: 2026-11-29 -->
+
+要监听 Coherence 主题消息，可以使用 link:{api}/io/micronaut/coherence/annotation/CoherenceTopicListener.html[@CoherenceTopicListener] 注解定义消息监听器。
+
+下面的示例将监听上一节 `ProductClient` 发布的消息：
+
+[source,java]
+.ProductListener.java
+----
+import io.micronaut.coherence.annotation.CoherenceTopicListener;
+import io.micronaut.coherence.annotation.Topic;
+
+@CoherenceTopicListener   // <1>
+public class ProductListener {
+
+    @Topic("my-products")   // <2>
+    public void receive(String product) { // <3>
+        System.out.println("Got Product - " + product);
+    }
+}
+----
+
+<1> link:{api}/io/micronaut/coherence/annotation/CoherenceTopicListener.html[@CoherenceTopicListener] 注解表明该 bean 是 Coherence 主题监听器。
+<2> link:{api}/io/micronaut/coherence/annotation/Topic.html[@Topic] 注解再次用于指示订阅哪个主题。
+<3> `receive` 方法定义了单个参数，用于接收消息值。本例中消息类型为 `String`。
+
+=== 方法参数绑定
+
+在应用代码中直接使用 Coherence 主题 link:{coherenceApi}/com/tangosol/net/topic/Subscriber.html[Subscriber] 时，`receive` 方法返回一个 link:{coherenceApi}/com/tangosol/net/topic/Subscriber.Element.html[Element]，其中包含消息值与元数据。标注的订阅者方法可以接受多种参数类型，分别绑定到元素本身、消息或元素的元数据字段。
+
+例如
+[source,java]
+----
+@CoherenceTopicListener
+@Topic("my-products")
+public void receive(Element<Product> product) {
+    // ... process message ...
+}
+----
+
+上面的方法会被传入从主题接收的 link:{coherenceApi}/com/tangosol/net/topic/Subscriber.Element.html[Element]。通过接收元素，方法可以访问消息值以及随消息存储的全部元数据。
+
+也可以只把元数据的选定部分作为参数传入。
+
+|===
+|参数名 |参数类型 |描述
+
+|`channel`
+|`int` 或 `Integer`
+|消息发布到的主题中的通道
+
+|`position`
+|`com.tangosol.net.topic.Position`、
+|消息在主题通道中位置的不透明表示。
+
+|`timestamp`
+|`java.time.Instant`、`long` 或 `Long`
+|消息在服务端被接收的时间
+
+|_任意_
+|`com.tangosol.net.topic.Subscriber`
+|接收消息的底层 subscriber
+
+|_任意_
+|`com.tangosol.util.Binary`
+|序列化形式的消息值。消息值在接收到的元素中是惰性反序列化的，因此如果处理方法只需要消息的序列化形式，使用 `Binary` 参数会稍微更高效。
+|===
+
+NOTE: 上表中的部分参数有固定的参数名，即 `channel`、`position` 与 `timestamp`。在标注的消息处理方法中使用这些参数时，参数名与参数类型都必须与上表一致。这是为了避免消息值类型恰好与某个元数据类型相同而造成的混淆——此时绑定逻辑无法确定把值绑定到哪个参数。例如，在消息值恰好是 `int` 而标注方法形如 `public void processMessage(int c, int v)` 的罕见场景中，`c` 表示通道而 `v` 表示消息值，绑定器将无法分辨。
+
+=== 提交消息
+
+Coherence 主题订阅者的一个重要环节是提交消息，以通知服务端消息已被处理并保证至少一次投递。使用 Micronaut Coherence messaging 时，每条消息都会在处理方法成功处理之后提交。这一行为可以通过向 link:{api}/io/micronaut/coherence/annotation/CoherenceTopicListener.html[@CoherenceTopicListener] 注解添加提交策略来控制。
+
+==== 默认提交行为
+
+如果未向 `@CoherenceTopicListener` 注解提供 `commitStrategy` 字段，默认行为是对收到的每条消息同步调用 `Element.commit()`。
+
+[source,java]
+----
+@CoherenceTopicListener
+@Topic("my-products")
+public void receive(Element<Product> product) {
+    // ... process message ...
+}
+----
+未向 `@CoherenceTopicListener` 注解提供任何 `commitStrategy` 字段。
+
+==== 设置提交策略
+
+link:{api}/io/micronaut/coherence/annotation/CoherenceTopicListener.html[@CoherenceTopicListener] 的 `commitStrategy` 字段是 link:{api}/io/micronaut/coherence/annotation/CommitStrategy.html[CommitStrategy] 枚举，有三个值：`SYNC`、`ASYNC` 与 `MANUAL`。
+
+* CommitStrategy.SYNC - 此策略为默认策略，会在处理方法成功完成后通过调用 `Element.commit()` 同步提交每条消息。
+
+[source,java]
+----
+@CoherenceTopicListener(commitStrategy = CommitStrategy.SYNC)
+@Topic("my-products")
+public void receive(Product product) {
+    // ... process message ...
+}
+----
+
+* CommitStrategy.ASYNC - 此策略会在处理方法成功完成后通过调用 `Element.commitAsync()` 异步提交每条消息。
+
+[source,java]
+----
+@CoherenceTopicListener(commitStrategy = CommitStrategy.ASYNC)
+@Topic("my-products")
+public void receive(Product product) {
+    // ... process message ...
+}
+----
+
+* CommitStrategy.MANUAL - 此策略不会自动提交消息，所有提交处理都必须在处理方法内或由某个外部流程完成。
+
+[source,java]
+----
+@CoherenceTopicListener(commitStrategy = CommitStrategy.MANUAL)
+@Topic("my-products")
+public void receive(Element<Product> product) {
+    // ... process message ...
+
+    // manually commit the element
+    element.commit();
+}
+----
+
+上例使用了 `MANUAL` 提交策略。元素将由应用代码在处理方法末尾提交。要手动提交消息，方法必须以 `Element` 为参数，以便应用代码访问提交方法。

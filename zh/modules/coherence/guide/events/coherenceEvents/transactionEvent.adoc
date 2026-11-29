@@ -1,0 +1,56 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Partition Level Transaction Events](https://docs.micronaut.io/5.2.x/coherence/#coherence-transactionEvent)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/coherenceEvents/transactionEvent.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 5cec5ef6ade4c1775971500140dac46babcfb253  translated_at: 2026-11-29 -->
+
+link:{coherenceApi}com/tangosol/net/events/partition/TransactionEvent.html[TransactionEvent] 与单个分区内响应单次请求执行的全部变更相关。
+这些事件通常称为分区级事务。
+例如，一个在一次调用中变更多个条目（可能跨多个缓存）的 `EntryProcessor` 会引发一个涵盖所有这些缓存条目的分区级事务。
+
+事务事件由启用存储的缓存服务发出，只在分区级事务发生的同一成员上被接收。
+
+要订阅 `TransactionEvent`，只需创建一个带有标注 link:{api}/io/micronaut/coherence/annotation/CoherenceEventListener.html[@CoherenceEventListener] 监听器方法的 Micronaut bean。
+该方法应只有一个类型为 `TransactionEvent` 的参数。
+
+例如，下面的 `onEvent` 方法将接收同一 JVM 内启用存储缓存服务发出的全部事务事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(TransactionEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收特定 TransactionEvent 类型
+
+`TransactionEvent` 有多种不同类型。
+
+* Committing - COMMITTING 事件在底层后备 map 更新之前触发。
+该事件包含所有已修改条目，可能跨越多个后备 map。使用 link:{api}/io/micronaut/coherence/annotation/Inserting.html[@Committing] 注解
+* Committed - COMMITTED 事件在变更提交到底层后备 map 之后触发。
+该事件包含所有已修改条目，可能跨越多个后备 map。
+使用 link:{api}/io/micronaut/coherence/annotation/Inserted.html[@Committed] 注解
+
+要限定方法接收的 `TransactionEvent` 类型，在方法参数上应用上述一个或多个注解。例如，下面的方法将接收 `Committed` 事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@Committed TransactionEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收来自特定缓存服务的 TransactionEvent
+
+缓存由缓存服务持有。通过在方法参数上标注
+link:{api}/io/micronaut/coherence/annotation/ServiceName.html[@ServiceName] 注解，可以把方法接收到的事件限定为只与特定服务持有的缓存相关。
+
+下面的方法将只接收名为 `StorageService` 的服务持有的缓存的事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@ServiceName("StorageService") TransactionEvent event) {
+    // ToDo: process the event
+}
+----

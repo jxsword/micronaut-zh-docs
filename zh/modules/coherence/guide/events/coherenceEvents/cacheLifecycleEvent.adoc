@@ -1,0 +1,84 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Cache Lifecycle Events](https://docs.micronaut.io/5.2.x/coherence/#coherence-cacheLifecycleEvent)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/coherenceEvents/cacheLifecycleEvent.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 857feb8ef3a59f3288eb1aa4ecc31d9a01aec521  translated_at: 2026-11-29 -->
+
+link:{coherenceApi}com/tangosol/net/events/partition/cache/CacheLifecycleEvent.html[CacheLifecycleEvent] 用于指示缓存实例的生命周期。
+
+要订阅 `CacheLifecycleEvent`，只需创建一个带有标注 link:{api}/io/micronaut/coherence/annotation/CoherenceEventListener.html[@CoherenceEventListener] 监听器方法的 Micronaut bean。
+该方法应只有一个类型为 `CacheLifecycleEvent` 的参数。
+
+例如，下面的 `onEvent` 方法将接收所有缓存的生命周期事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(CacheLifecycleEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收特定 CacheLifecycleEvent 类型
+
+`CacheLifecycleEvent 有三种类型：
+
+* Created - 缓存实例已创建，使用 link:{api}/io/micronaut/coherence/annotation/Created.html[@Created] 注解
+* Truncated - 缓存实例已被截断（全部数据被移除），使用 link:{api}/io/micronaut/coherence/annotation/Truncated.html[@Truncated] 注解
+* Destroyed - 缓存已被销毁（destroy 是集群范围操作，缓存会在集群所有成员与客户端上销毁），使用 link:{api}/io/micronaut/coherence/annotation/Destroyed.html[@Destroyed] 注解
+
+例如，下面的方法将只接收所有缓存的 `Created` 与 `Destroyed` 事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@Created @Destroyed CacheLifecycleEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收特定 NamedMap 或 NamedCache 的 CacheLifecycleEvents
+
+要只接收特定 `NamedMap` 的事件，在方法参数上标注
+link:{api}/io/micronaut/coherence/annotation/MapName.html[@MapName] 注解。
+要只接收特定 `NamedCache` 的事件，在方法参数上标注
+link:{api}/io/micronaut/coherence/annotation/CacheName.html[@CacheName] 注解。
+
+`@MapName` 与 `@CacheName` 注解实际上可以互换，用哪个取决于哪种写法在你的应用代码中读起来更顺——如果你的代码处理 `NamedMap`，就用 `@MapName`。在事件产生所在的存储层，`NamedMap` 与 `NamedCache` 是同一回事。
+
+下面的方法将只接收名为 `orders` 的 map 的事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@MapName("orders") CacheLifecycleEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收来自特定缓存服务的 CacheLifecycleEvents
+
+缓存由缓存服务持有。通过在方法参数上标注
+link:{api}/io/micronaut/coherence/annotation/ServiceName.html[@ServiceName] 注解，可以把方法接收到的事件限定为只与特定服务持有的缓存相关。
+
+下面的方法将只接收名为 `StorageService` 的服务持有的缓存的事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@ServiceName("StorageService") CacheLifecycleEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收来自特定 Session 的 CacheLifecycleEvents
+
+一个典型用例是从 `Session` 获取 `NamedCache` 与 `NamedMap` 实例。通过在方法参数上标注
+link:{api}/io/micronaut/coherence/annotation/SessionName.html[@SessionName] 注解，可以把方法接收到的事件限定为只与特定 `Session` 持有的缓存相关。
+
+下面的方法将只接收名为 `BackEnd` 的 `Session` 持有的缓存的事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@SessionName("BackEnd") CacheLifecycleEvent event) {
+    // ToDo: process the event
+}
+----

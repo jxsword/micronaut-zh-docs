@@ -1,0 +1,91 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – EntryProcessor Events](https://docs.micronaut.io/5.2.x/coherence/#coherence-entryProcessorEvent)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/events/coherenceEvents/entryProcessorEvent.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 1e325745258820c9f3726f90d2bfd9779f8711fa  translated_at: 2026-11-29 -->
+
+当缓存中的条目发生变更时会发出 link:{coherenceApi}com/tangosol/net/events/partition/cache/EntryProcessorEvent.html[EntryProcessorEvent]。这些事件只在条目的主所有者（启用存储成员）上发出。
+
+要订阅 `EntryProcessorEvent`，只需创建一个带有标注 link:{api}/io/micronaut/coherence/annotation/CoherenceEventListener.html[@CoherenceEventListener] 监听器方法的 Micronaut bean。
+该方法应只有一个类型为 `EntryProcessorEvent` 的参数。
+
+例如，下面的 `onEvent` 方法将接收所有缓存的条目事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(EntryProcessorEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收特定 EntryProcessorEvent 类型
+
+`EntryProcessorEvent` 有多种不同类型。
+
+* Executing - 正在缓存上调用 `EntryProcessor`，使用 link:{api}/io/micronaut/coherence/annotation/Executing.html[@Executing] 注解
+* Executed - 已在缓存上调用 `EntryProcessor`，使用 link:{api}/io/micronaut/coherence/annotation/Executed.html[@Executed] 注解
+
+要限定方法接收的 `EntryProcessorEvent` 类型，在方法参数上应用上述一个或多个注解。例如，下面的方法将接收 `Executed` 事件。
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@Executed EntryProcessorEvent event) {
+    // ToDo: process the event
+}
+----
+
+[NOTE]
+====
+事件类型分为两类：前事件（'Executing'）与后事件（`Executed`）。前事件在调用 `EntryProcessor` 前同步发出。后事件在 `EntryProcessor` 调用完成后异步发出。
+
+由于前事件是同步的，监听器方法不应耗时过长，因为它会阻塞 `EntryProcessor` 的调用，显然可能影响性能。开发者同样需要理解 Coherence 的可重入性：前事件在缓存服务线程上执行，因此不能调用同一服务拥有的缓存。
+====
+
+
+=== 接收特定 NamedMap 或 NamedCache 的 EntryProcessorEvents
+
+要只接收特定 `NamedMap` 的事件，在方法参数上标注
+link:{api}/io/micronaut/coherence/annotation/MapName.html[@MapName] 注解。
+要只接收特定 `NamedCache` 的事件，在方法参数上标注
+link:{api}/io/micronaut/coherence/annotation/CacheName.html[@CacheName] 注解。
+
+`@MapName` 与 `@CacheName` 注解实际上可以互换，用哪个取决于哪种写法在你的应用代码中读起来更顺——如果你的代码处理 `NamedMap`，就用 `@MapName`。在事件产生所在的存储层，`NamedMap` 与 `NamedCache` 是同一回事。
+
+下面的方法将只接收名为 `orders` 的 map 的事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@MapName("orders") EntryProcessorEvent event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收来自特定缓存服务的 EntryProcessorEvents
+
+缓存由缓存服务持有。通过在方法参数上标注
+link:{api}/io/micronaut/coherence/annotation/ServiceName.html[@ServiceName] 注解，可以把方法接收到的事件限定为只与特定服务持有的缓存相关。
+
+下面的方法将只接收名为 `StorageService` 的服务持有的缓存的事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@ServiceName("StorageService") EntryProcessorEvents event) {
+    // ToDo: process the event
+}
+----
+
+=== 接收来自特定 Session 的 EntryProcessorEvents
+
+一个典型用例是从 `Session` 获取 `NamedCache` 与 `NamedMap` 实例。通过在方法参数上标注
+link:{api}/io/micronaut/coherence/annotation/SessionName.html[@SessionName] 注解，可以把方法接收到的事件限定为只与特定 `Session` 持有的缓存相关。
+
+下面的方法将只接收名为 `BackEnd` 的 `Session` 持有的缓存的事件：
+
+[source,java]
+----
+@CoherenceEventListener
+public void onEvent(@SessionName("BackEnd") EntryProcessorEvents event) {
+    // ToDo: process the event
+}
+----

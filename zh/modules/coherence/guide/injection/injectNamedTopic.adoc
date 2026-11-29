@@ -1,6 +1,7 @@
 > 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Injecting NamedTopic](https://docs.micronaut.io/5.2.x/coherence/#coherence-injectNamedTopic)，非官方译文，以英文原文为准。
 <!-- upstream_file: modules/coherence/guide/injection/injectNamedTopic.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 5d489290e7e08ac2d45ebcd63447f857852e7388  translated_at: 2026-11-29 -->
 
+[[injectNamedTopic]]
 Coherence link:{coherenceApi}/com/tangosol/net/topic/NamedTopic.html[NamedTopic]
 实例可以作为 bean 注入 Micronaut 应用。
 

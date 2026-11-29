@@ -1,0 +1,11 @@
+> 本文翻译自 Micronaut Coherence 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Coherence – Messaging with Coherence Topics](https://docs.micronaut.io/5.2.x/coherence/#coherence-messagingWithTopics)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/coherence/guide/messagingWithTopics.adoc  upstream_commit: 8ca096e2b4bc4e1086c50d412761f2792db79b13  upstream_hash: 030f4c3a1b5128a6a4765d369b93d533f340bf97  translated_at: 2026-11-29 -->
+
+[[messagingWithTopics]]
+Micronaut Coherence 集成通过整合 https://docs.micronaut.io/latest/guide/index.html#messaging[Micronaut Messaging] 与 Coherence 主题，为消息驱动应用提供支持。
+
+Coherence link:{coherenceApi}com/tangosol/net/topic/NamedTopic.html[NamedTopic] 类似于队列或 pub/sub 主题，取决于配置与应用代码。发布到主题的消息存储在 Coherence 缓存中，因此主题可扩展且高性能。
+
+典型的独立 Coherence 应用会创建 `NamedTopic` 以及 `Publisher` 或 `Subscriber` 实例来发布或订阅主题。向 Micronaut 应用注入主题已在 <<injectNamedTopic,注入 NamedTopic>> 中介绍。使用 Micronaut messaging 后这一切简单得多。
+
+使用 Micronaut Coherence Messaging 时，发布者与订阅者 bean 通过编写适当标注的接口来创建。
