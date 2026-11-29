@@ -75,6 +75,11 @@
 | redis | REDIS-01 | 9+toc | 876 | 898 | 81 | current |
 | neo4j | NEO4J-01 | 7+toc | 410 | 420 | 43 | current |
 | cassandra | CASSANDRA-01 | 7+toc | 309 | 322 | 38 | current |
+| coherence | COHERENCE-01 | 18+toc | 3452 | 3483 | 216 | current |
+| coherence | COHERENCE-02 | 13 | 3456 | 3531 | 229 | current |
+| coherence | COHERENCE-03 | 9 | 3401 | 3470 | 216 | current |
+| coherence | COHERENCE-04 | 9 | 1839 | 1883 | 84 | current |
+| eclipsestore | ECLIPSESTORE-01 | 26+toc | 1736 | 1781 | 163 | current（ref 2.1.x） |
 
 - SEC-03（2026-11-23 完成）：29 文件七步全流程，validate 112 文件全绿（豁免 3 条均为既有跟踪：loginController 悬空 + wwwAuthenticate 上游不平衡 xref ×2）；**注入 4 锚**（[[oauth]]/[[openid-authorization-code]]/[[keys]] 消解 SEC-01/02 遗留豁免新消解 3 条 + [[openid-configuration]] 批内闭环）；批内裸 xref 3 处走 SEC-01 口径；validate 拦 ⑦ 邻接 ×1 与 ③ bean 口径 ×13 文件（新译大写 Bean 统一改小写，SEC-01 先例）；术语 +4（refresh token→刷新令牌、access token→访问令牌、Client Credentials Grant→客户端凭证许可、nonce 不译；state/issuer 试用撤回——词形通用致 ③ 误报）。详见 reports/batch-SEC-03.md。
 - **SEC-04（2026-11-23 完成，security 收口）**：28 文件七步全流程，validate 140 文件全绿；**security 145 条目全部处置完成（140 current + 5 skipped = 100%）**。注入 [[protectedResourceMetadata]] + **回溯补注入 5 锚**（runAs/jwks/ipPattern/interceptUrlMap/builtInEndpointsAccess——批内引用触发的既有页缺锚，B16/B30/SEC-02 先例第 3 次复用）；③ bean 口径修正 ×4。**全量渲染冒烟**：144/144 片段、10 锚闭环、failureCount 0；实测发现 render.mjs 两处内容缺口（无页分组键无标题页头致 5 导航死链 + 根层 securityRule/ldap 未入 toc 内容静默缺失）并修复（3ee6dde，回归对照四页逐字节一致）；「部分译文」横幅随 missingPage=0 消失。详见 reports/batch-SEC-04.md。
@@ -122,6 +127,12 @@
   - **NEO4J-01**：validate 首轮全绿；dependency 行内嵌 ATTRREF 占位符（`version="{{…}}"`）整体保留。详见 reports/batch-NEO4J-01.md。
   - **CASSANDRA-01**：validate 首轮全绿；releaseHistory 生成期占位符损坏 2 次（空格替代下划线/hash 尾部错写）同样被自查拦下。详见 reports/batch-CASSANDRA-01.md。
   - **组收口**：四页（mongodb 7/redis 9/neo4j 7/cassandra 7 片段）全渲染 failureCount 0；**四页悬空 href 归零**（mongodb.html id="testing" 闭环实测）；HTTP 4 页全 200；progress 四模块 100%。**P1 已完成 11/17 模块**（data+sql+liquibase+flyway+mongodb+redis+neo4j+cassandra），余 coherence+eclipsestore+messaging 6 模块。
+- **M4.2 会话 7 三（2026-11-29，coherence+eclipsestore 组当日收官，P1 完成 13/17）**：
+  - **快照 ×2 + inventory**：coherence @ 8ca096e2（5.2.x，50 条目/745 段——P1 仅次于 data 的第二大模块，inventory **4 批** 12148 词）、eclipsestore @ a968c09a（**ref=2.1.x** 官方徽标反向判定口径，27 条目/163 段单批 1736 词）；均 0 壳/0 白名单外。
+  - **COHERENCE-01（18 文件+toc，toc 全量 66 键译出）**：3452 词/216 段；**基建修复 validate ④ 标题正则跨行缺陷**（裸 `====` 块分隔符与其后属性行 `[source, java]` 伪配成标题——`\s+`→`[ \t]+` 仅水平空白，pytest 123 全绿 + 全 15 账本回归零漂移）；⑤ messagingWithTopics.adoc 裸文件名 xref 按 SEC-01 口径规范化；上游笔误备案 ×3（injectNamedTopic 重复句/limitations 不平衡反引号/dependency 缺前缀）。详见 reports/batch-COHERENCE-01.md。
+  - **COHERENCE-02（13 文件）→ 03（9 文件）→ 04（9 文件）**：三批接力，validate 全绿；**回溯补注入 2 锚**（[[bootstrap]] 批 2 / [[injectNamedTopic]] 批 3，先例累计 12 次）+ 批 3 闭环 [[messagingWithTopics]] + 批 4 闭环 [[distributedConfiguration]]/[[filterBinding]]/[[valueExtractorBinding]]；批 4 收尾按实测结论 25 以 head -1 逐锚核验发现 filterBinding/valueExtractorBinding 两锚首译漏落并补注入重装配；entryProcessorEvent/valueExtractorBinding 生成期损坏 2 次被四件套拦截。详见各批次报告。
+  - **ECLIPSESTORE-01（26 文件+toc 单批全模块）**：1736 词/163 段；⑦ 拦 URL 前紧贴 1 处（DATA-06 口径）；[[annotations]] 首行注入批内闭环。详见 reports/batch-ECLIPSESTORE-01.md。
+  - **组收口**：coherence 48/48、eclipsestore 25/25 片段全渲染 failureCount 0；**两页悬空 href 归零**（coherence 7 锚 + eclipsestore annotations 锚 id 闭环逐项实测）；HTTP 2 页全 200；progress 两模块 100%。**P1 已完成 13/17 模块**，余 messaging 6 模块（kafka/rabbitmq/nats/jms/pulsar/mqtt）。
 
 ## 批次状态明细
 
