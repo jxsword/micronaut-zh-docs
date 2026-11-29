@@ -1,0 +1,239 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – SQL Vector Type Mapping](https://docs.micronaut.io/5.2.x/data/#data-sqlVectorType)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlVectorType.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: c53c36b5b9465ba14c7a5516cd4ec0c15a7dc26f  translated_at: 2026-11-29 -->
+
+[[sqlVectorType]]
+本节说明如何在 Micronaut Data JDBC 与 R2DBC 中映射向量嵌入（vector embeddings）。
+
+Micronaut Data 在 `io.micronaut.data.model.vector` 中提供向量值类型：
+
+- `FloatVector`：`float[]` 支撑的值。
+- `DoubleVector`：`double[]` 支撑的值。
+- `ByteVector`：`byte[]` 支撑的值。
+
+稀疏（sparse）向量由以下表示：
+
+- `SparseFloatVector`：`length`、`indices` 与 `float[] values`。
+- `SparseDoubleVector`：`length`、`indices` 与 `double[] values`。
+- `SparseByteVector`：`length`、`indices` 与 `byte[] values`。
+
+对于可移植的稀疏映射，优先使用 `SparseFloatVector`。
+
+如果需要与具体类型无关的参数，还可以使用 sealed 接口 `Vector`。对于派生向量搜索方法，Micronaut Data 也接受具体子类型（`FloatVector`、`DoubleVector`、`ByteVector`）作为参数。
+使用 `Vector` 时，Micronaut Data 会为当前驱动选择已配置的方言特定向量绑定与转换路径。
+
+== 转换辅助
+
+所有向量都通过 `Vector` API（`toSparseFloatVector()`、`toSparseDoubleVector()`、`toSparseByteVector()`）暴露稠密/稀疏转换辅助方法。
+
+== 绑定策略（推荐路径）
+
+使用 Micronaut 向量类型（`Vector`、具体向量子类型或稀疏向量子类型）作为向量列与向量查询参数的应用层输入/输出模型。
+
+Micronaut Data 不把字符串向量字面量作为向量操作的主要路径：
+
+- Oracle R2DBC 使用 Oracle 原生类型的 `VECTOR` 值绑定向量。
+- JDBC 向量绑定在受支持方言上由 Micronaut 向量类型驱动。
+- 如果你的代码为向量查询传入裸的基本类型数组或字符串字面量，请迁移到 `Vector` 或 `SparseVector` 值。
+
+== 示例实体
+
+snippet::example.DocumentEmbedding[project-base="doc-examples/jdbc-vector-example", source="main"]
+
+要创建向量索引，用 `@VectorIndex` 注解向量属性。
+
+方言说明：
+
+- PostgreSQL（pgvector）：创建 `ivfflat` 或 `hnsw` 索引。操作符类由距离函数推导（`COSINE` → `vector_cosine_ops`，`DOT` → `vector_ip_ops`，`L1`/`L2` → `vector_l1_ops`/`vector_l2_ops`）。
+  对于稀疏列（`@VectorStorage(shape = VectorShape.SPARSE)`），Micronaut Data 发出稀疏操作符类（`sparsevec_*_ops`）并要求 `HNSW`。
+- Oracle：创建带 `ORGANIZATION NEIGHBOR PARTITIONS`——即 `IVF`——或 `GRAPH`——即 `HNSW`——的 `CREATE VECTOR INDEX`，外加距离与目标精度设置。
+- MySQL：不支持 `@VectorIndex`，schema 生成会快速失败，而不是创建普通的非向量索引。
+
+== 仓库用法
+
+向量字段可以像其他属性一样使用。当你不想在调用处固定某个具体子类型时，也可以把 `Vector` 传入查询参数。
+
+snippet::example.DocumentEmbeddingRepository[project-base="doc-examples/jdbc-vector-example", source="main"]
+
+== 分数与相似度（归一化）
+
+`Score` 是 SQL 谓词与排序使用的原始数据库向量分数/距离值。
+
+对于受支持的评分函数，Micronaut Data 可以把 `Similarity` 与原始分数值互相归一化：
+
+- `COSINE`
+- `L2_EUCLIDEAN`
+- `L2_EUCLIDEAN_SQUARED`
+- `DOT`
+
+当仓库方法同时包含 `Similarity` 参数与显式的 `ScoringFunction` 参数时，
+Micronaut Data 会在绑定前把 `Similarity` 值转换为原始 SQL 分数值。
+
+未提供评分函数时，Micronaut Data 使用方言默认值做 SQL 向量搜索：
+
+- PostgreSQL：`COSINE`
+- Oracle：`COSINE`
+- MySQL：`L2_EUCLIDEAN`
+
+没有方言默认值时，Micronaut Data 使用恒等转换。
+`L1_MANHATTAN` 使用恒等归一化。
+
+对于 `SearchResults<T>` 返回类型，Micronaut Data 总是返回原始 `Score`，并在评分函数上下文可用时额外填充 `SearchResult.similarity()`。
+如果没有行匹配，Micronaut Data 返回空的 `SearchResults`，而非 `null`。
+
+== 派生向量搜索方法
+
+Micronaut Data 支持带 `searchBy...` 前缀的派生向量查找方法：
+
+- `searchBy<Embedding>Near(Vector vector, Double maxDistance)`
+- `searchBy<Embedding>Near(Vector vector, Score maxDistance)`
+- `searchBy<Embedding>Within(Vector vector, Double minDistance, Double maxDistance)`
+- `searchBy<Embedding>Within(Vector vector, Similarity minDistance, Similarity maxDistance)`
+- `searchBy<Embedding>Between(Vector vector, Double minDistance, Double maxDistance)`
+- `searchBy<Embedding>Between(Vector vector, Score minDistance, Score maxDistance)`
+
+对这些签名，向量参数可以是 `Vector` 或具体向量子类型。
+
+对向量属性，`Between` 被视为向量范围语义（`Within`）。
+
+也支持 Top/order 变体，例如：
+
+- `searchTop2ByEmbeddingNearOrderByIdDesc(...)`
+- `searchTop2ByEmbeddingWithinOrderByIdAsc(...)`
+
+== 派生搜索中的评分函数选择
+
+你可以在派生向量方法中提供显式的评分函数参数：
+
+snippet::example.DocumentEmbeddingRepository[project-base="doc-examples/jdbc-vector-example", source="main"]
+
+向量派生搜索方法只允许一个 `ScoringFunction` 参数。
+
+各方言当前受支持的派生搜索评分函数：
+
+- PostgreSQL：`COSINE`、`L2_EUCLIDEAN`、`DOT`
+- Oracle：`COSINE`、`L2_EUCLIDEAN`、`L2_EUCLIDEAN_SQUARED`、`DOT`、`L1_MANHATTAN`
+- MySQL：`COSINE`、`L2_EUCLIDEAN`、`DOT`
+
+如果为当前方言请求了不受支持的函数，Micronaut Data 会以 `IllegalArgumentException` 快速失败。
+
+== Oracle 稀疏向量列
+
+对 Oracle，用 `@VectorStorage(shape = VectorShape.SPARSE)` 在向量属性上声明稀疏向量存储。
+还可以用 `@VectorStorage(length = N)` 设置维度（对向量而言等价于 `@Column(length = N)`）。
+
+当属性类型是泛型 `Vector` 而非 `FloatVector`/`DoubleVector`/`ByteVector`，且启用了稀疏存储时，
+Micronaut Data 将 Oracle 稀疏 DDL 默认为 `FLOAT32`，并通过 float 兼容的转换路径强制转换稀疏值。
+这为 Oracle 与 PostgreSQL JDBC 上的泛型 `Vector` 稀疏用法提供了一致的默认值。
+
+对稀疏向量子类型，Oracle 以与稠密向量相同的方式从 Java 子类型推断元素类型：
+
+- `SparseDoubleVector` → `VECTOR(N, FLOAT64, SPARSE)`
+- `SparseFloatVector` → `VECTOR(N, FLOAT32, SPARSE)`
+- `SparseByteVector` → `VECTOR(N, INT8, SPARSE)`
+
+对声明为泛型 `Vector` 的稀疏列，Oracle 默认为 `VECTOR(N, FLOAT32, SPARSE)`。
+
+示例：
+
+snippet::example.SparseDocumentEmbedding[project-base="doc-examples/jdbc-vector-example", source="main"]
+
+当字段类型为泛型 `Vector` 时，这会生成形如 `VECTOR(5, FLOAT32, SPARSE)` 的 Oracle DDL。
+
+Oracle R2DBC 支持使用原生类型的 Oracle VECTOR 绑定进行稀疏派生搜索/查询绑定。
+
+稀疏存储描述的是数据库表示，而 Java 响应类型由你的映射属性/仓库方法签名决定：
+
+- 如果你的属性/返回类型是 `Vector` 或稠密子类型（`FloatVector`、`DoubleVector`、`ByteVector`），稀疏数据库值会被物化为稠密数组。
+- 如果你的属性/返回类型是稀疏子类型（`SparseFloatVector`、`SparseDoubleVector`、`SparseByteVector`），Micronaut Data 返回稀疏向量对象。
+
+== 用法示例
+
+snippet::example.DocumentEmbeddingService[project-base="doc-examples/jdbc-vector-example", source="main", tags="create_vector"]
+
+== DDL 生成与维度
+
+Micronaut Data 从 `@VectorStorage(length = N)` 确定向量维度，或在 `@VectorStorage` 未定义长度时从 `@jakarta.persistence.Column(length = N)` 确定：
+
+- PostgreSQL（pgvector）：默认 `vector(N)` / `vector`，设置 `@VectorStorage(shape = VectorShape.SPARSE)` 时为 `sparsevec(N)` / `sparsevec`
+- Oracle：`VECTOR(N, <TYPE>)`，无长度时为 `VECTOR(*, <TYPE>)`
+- MySQL HeatWave：`VECTOR(N)` 或 `VECTOR`
+
+Oracle `<TYPE>` 从向量子类型推断：
+- `DoubleVector` → `FLOAT64`
+- `FloatVector` → `FLOAT32`
+- `ByteVector` → `INT8`
+
+对声明为泛型 `Vector` 且 `@VectorStorage(shape = VectorShape.SPARSE)` 的稀疏列，Oracle 默认为 `FLOAT32`。
+
+如果方言不支持向量，Micronaut Data 会为向量列定义发出 `VARCHAR(255)` 并记录警告。
+
+
+== PostgreSQL（pgvector）
+
+- 列类型：`vector` / `vector(N)`——稠密——使用 `@VectorStorage(shape = VectorShape.SPARSE)` 时为 `sparsevec` / `sparsevec(N)`
+- PostgreSQL 向量存储基于 float32。稠密映射使用 `FloatVector` 语义，稀疏映射使用 `SparseFloatVector` 语义；泛型 `Vector` 值经这些 float 路径强制转换。
+- 使用 `@VectorStorage(length = N)` 或 `@Column(length = N)`在 schema 生成中定义维度
+- 稀疏索引 DDL 使用带 `sparsevec_*_ops` 操作符类的 `HNSW`；稀疏 + `IVF` 被拒绝。
+- PostgreSQL JDBC 支持稠密与稀疏转换路径。
+- Postgres R2DBC 目前仅支持稠密 `vector`；类稀疏负载会被显式的 unsupported 错误拒绝，因为当前 R2DBC 路径使用 PostgreSQL R2DBC 驱动的稠密向量编解码器。
+
+NOTE: PostgreSQL JDBC 向量支持由 pgvector Java 库支撑。使用 JDBC pgvector 驱动原生类型时请在运行时包含它。R2DBC 稠密 `vector` 支持使用 PostgreSQL R2DBC 驱动编解码器；`PGsparsevec` 稀疏映射目前仅限 JDBC。
+
+dependency:com.pgvector:pgvector[scope="runtimeOnly"]
+
+DDL 示例：
+[source,sql]
+----
+CREATE TABLE document_embedding (
+  id BIGINT PRIMARY KEY,
+  embedding vector(384)
+);
+----
+
+== Oracle（VECTOR）
+
+- 列类型：`VECTOR(N, <TYPE>)` 或 `VECTOR(*, <TYPE>)`
+- `<TYPE>` 从 Java 向量子类型推导：
+  - `DoubleVector` → `FLOAT64`
+  - `FloatVector` → `FLOAT32`
+  - `ByteVector` → `INT8`
+- 使用 `@VectorStorage(length = N)` 或 `@Column(length = N)`设置维度；省略时使用 `*`。
+- JDBC 与 R2DBC 派生 `SearchResults` 映射在无行匹配时都返回空 `SearchResults`。
+- Oracle JDBC 与 Oracle R2DBC 都支持稀疏向量列（`VECTOR(..., SPARSE)`）用于派生搜索场景。
+- Oracle R2DBC 的稀疏与稠密查询参数都使用 Oracle 原生类型的 VECTOR 值绑定。
+- 对 Oracle R2DBC 稀疏向量，请在应用中包含较新的 `ojdbc11` 依赖，以便 Oracle 驱动栈可用稀疏 VECTOR JDBC API。
+
+DDL 示例：
+[source,sql]
+----
+CREATE TABLE document_embedding (
+  id NUMBER(19) PRIMARY KEY,
+  embedding VECTOR(384, FLOAT64)
+);
+----
+
+Oracle 的近似行限制向量搜索语法在数据库版本与查询形态支持时可以使用 `FETCH FIRST APPROX` / `APPROXIMATE`：
+
+[source,sql]
+----
+SELECT *
+FROM document_embedding d
+ORDER BY VECTOR_DISTANCE(d.embedding, :vec, COSINE)
+FETCH FIRST APPROX 2 ROWS ONLY;
+----
+
+== MySQL HeatWave（VECTOR）
+
+- 列类型：`VECTOR(N)` 或 `VECTOR`
+- 仅支持 `FloatVector`。
+- 仅配合 JDBC 工作；目前不支持 R2DBC。
+- 使用 `@VectorStorage(length = N)` 或 `@Column(length = N)`定义维度
+
+DDL 示例：
+[source,sql]
+----
+CREATE TABLE document_embedding (
+  id BIGINT PRIMARY KEY,
+  embedding VECTOR(1536)
+);
+----

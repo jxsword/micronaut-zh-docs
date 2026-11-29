@@ -1,0 +1,25 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Join Queries](https://docs.micronaut.io/5.2.x/data/#data-dbcJoinQueries)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/dbcJoinQueries.adoc  upstream_commit: fad848d915a8f82aa332bf308dcfde7f5c4ada1b  upstream_hash: 174bdc39b4e8120791c1c2ead69157acdfaa5444  translated_at: 2026-11-29 -->
+
+如上一节所述，Micronaut Data JDBC 不支持传统 ORM 意义上的关联。没有延迟加载，也不支持代理。
+
+考虑上一节中拥有指向 `Manufacturer` 实体关联的 `Product` 实体：
+
+snippet::example.Manufacturer[project-base="doc-examples/jdbc-example", source="main"]
+
+假设你查询 `Product` 实例：默认情况下，Micronaut Data JDBC 只会查询并获取简单属性。对于上述单端关联，Micronaut Data 只会取回 ID 并在可能时赋值（对于需要构造函数参数的实体，这甚至不可能）。
+
+如果你也想获取关联，可以在仓库接口上使用 ann:data.annotation.Join[] 注解，指定应执行 `INNER JOIN`，或选择更合适的连接类型，来取回关联的 `Manufacturer`。
+
+snippet::example.ProductRepository[project-base="doc-examples/jdbc-example", source="main",tags="join"]
+
+
+<1> ann:data.annotation.Join[] 用于指示应包含 `INNER JOIN` 子句。
+
+注意 ann:data.annotation.Join[] 注解可重复，因此可以为不同关联多次指定。此外，注解的 `type` 成员可用于指定连接类型，例如 `LEFT`、`INNER` 或 `RIGHT`。
+
+最后，默认情况下 Micronaut Data 会生成用于在连接中选择列与查询的别名。然而，如果你在任一时点遇到冲突，可以使用 ann:data.annotation.Join[] 注解的 `alias` 成员为特定连接指定别名。你可以用 ann:data.annotation.MappedEntity[] 注解的 `alias` 成员覆盖默认的实体别名。
+
+WARNING: 某些数据库（如 Oracle）会限制 SQL 查询中别名的长度，因此你想设置自定义别名的另一个原因是避免超过 Oracle 的别名长度限制。
+
+如果你需要做的事比 Micronaut Data 提供的连接选项更复杂，那么你可能需要原生查询。

@@ -1,0 +1,124 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Oracle BOOLEAN Support](https://docs.micronaut.io/5.2.x/data/#data-sqlOracleBoolean)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlOracleBoolean.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 8d4b52707045fc43c3ce45829eb0ebde16b6794c  translated_at: 2026-11-29 -->
+
+[[sqlOracleBoolean]]
+Oracle Database 23.1 及更高版本支持原生 SQL `BOOLEAN` 列与 boolean 谓词。
+
+默认情况下，Micronaut Data 保留旧式的 Oracle 映射，使面向 Oracle 19c 或 Oracle 21c 的应用继续工作：
+
+* `Boolean` 属性在 schema 生成时映射为 `NUMBER(1)`。
+* boolean 字面量与谓词使用诸如 `1` 与 `0` 的数值生成。
+* JDBC 绑定使用旧式的 Oracle boolean 类型映射。
+
+要为 Oracle 仓库生成与 Oracle 23.1 兼容的 SQL，继续使用 api:data.model.query.builder.sql.Dialect#ORACLE[] 并设置构建期方言目标 `micronaut.data.sql.dialect-options.oracle.version=23.1`。
+该目标由注解处理器从其处理器上下文选项中读取。能直接填充这些选项的构建集成可以在此处提供该键。对于基于 `javac` 的标准 Maven 与 Gradle 构建，把该值作为 JVM 系统属性提供给编译器进程，如下所示。示例使用编译器 forking 把属性限定在编译过程内，但当属性已存在于编译器 JVM 中时不需要 forking。
+如果处理器上下文配置与 JVM 系统属性同时可用，处理器上下文配置优先。
+
+配置的方言 `version` 是一个 SQL 生成目标。
+它告诉 Micronaut Data 在构建仓库查询、criteria 查询、SQL 字面量、绑定映射以及 schema 生成语句时可以使用哪些 SQL 特性。
+它不是运行时数据库版本检测，也不是通用的数据源能力检查。
+使用 major[.minor[.patch]] 数字记法，例如 `23.1` 或 `23.1.0`。仅 major 的值（如 `23`）被视为 `23.0.0`，不会启用需要 `23.1` 的特性。
+Micronaut Data 比较语义化版本值，因此较晚的配置版本（如 `23.4`）同样满足需要 `23.1` 的 SQL 特性。
+
+对于 Gradle Java 项目：
+
+方言作用域的键从处理器上下文读取，但裸的 `javac -A` 选项要求点分隔的标识符，因此会拒绝这个含连字符的键。标准 Gradle 编译器调用请使用 JVM 属性回退。此示例使用按任务的 JVM 参数，这要求 forked 编译器；或者，也可以把属性提供给 Gradle daemon JVM。
+
+[source,groovy]
+----
+tasks.withType(JavaCompile).configureEach {
+    options.fork = true
+    options.forkOptions.jvmArgs.add("-Dmicronaut.data.sql.dialect-options.oracle.version=23.1")
+}
+----
+
+对于 Maven 项目：
+
+此示例使用 Maven 的 `-J` 前缀把 `-D` 属性转发给编译器 JVM，因此这种形式要求 `<fork>true</fork>`。提供给 Maven/编译器进程的系统属性本身不要求 forking。
+
+[source,xml]
+----
+<fork>true</fork>
+<compilerArgs>
+    <arg>-J-Dmicronaut.data.sql.dialect-options.oracle.version=23.1</arg>
+</compilerArgs>
+----
+
+目标版本也可以在单个仓库上设置：
+
+[source.multi-language-sample,java]
+----
+import io.micronaut.data.jdbc.annotation.JdbcRepository;
+import io.micronaut.data.model.query.builder.sql.Dialect;
+
+@JdbcRepository(dialect = Dialect.ORACLE, version = "23.1")
+interface ProductRepository {
+}
+----
+
+[source.multi-language-sample,kotlin]
+----
+import io.micronaut.data.jdbc.annotation.JdbcRepository
+import io.micronaut.data.model.query.builder.sql.Dialect
+
+@JdbcRepository(dialect = Dialect.ORACLE, version = "23.1")
+interface ProductRepository
+----
+
+[source.multi-language-sample,groovy]
+----
+import io.micronaut.data.jdbc.annotation.JdbcRepository
+import io.micronaut.data.model.query.builder.sql.Dialect
+
+@JdbcRepository(dialect = Dialect.ORACLE, version = "23.1")
+interface ProductRepository {
+}
+----
+
+有了该目标版本，Micronaut Data 可以生成原生的 Oracle boolean SQL，例如 `BOOLEAN`、`TRUE`、`FALSE`、`IS TRUE` 与 `IS FALSE`。
+
+当 JDBC 仓库具有目标版本时，Micronaut Data 会在首次使用时读取 JDBC 服务端 major/minor 版本，并为该数据源缓存成功的结果。
+如果元数据查询失败，后续操作会重试。
+当报告的服务端 major/minor 版本低于 SQL 目标 major/minor 版本，或 major 版本不同时，它会为每个方言与目标版本对记录一条警告。
+警告不会阻止执行；数据库仍负责接受或拒绝生成的 SQL。
+JDBC 只暴露服务端 major 与 minor 版本。如果某个 SQL 特性需要同一 major/minor 发布内的特定 patch 版本，该诊断无法验证这一要求，也不会仅凭 patch 号发出警告。
+该诊断默认启用。必要时可为数据源禁用它，例如异构路由数据源，或为避免 JDBC 元数据查询：
+
+[configuration]
+----
+datasources:
+  default:
+    dialect-options:
+      validate-version: false
+----
+
+R2DBC 不执行该诊断，因为它不暴露可靠的结构化服务端版本。
+
+如果启用了 Micronaut Data 的 schema 生成，还要在数据源上配置相同的目标版本：
+
+.JDBC Oracle 23.1 兼容的 schema 生成
+[configuration]
+----
+datasources:
+  default:
+    dialect: ORACLE
+    dialect-options:
+      version: 23.1
+----
+
+.R2DBC Oracle 23.1 兼容的 schema 生成
+[configuration]
+----
+r2dbc:
+  datasources:
+    default:
+      dialect: ORACLE
+      dialect-options:
+        version: 23.1
+----
+
+IMPORTANT: 仓库 SQL 在编译期生成。数据源配置被 schema 生成与校验等运行时组件使用，但不会更改已经为仓库方法生成的 SQL。使用 Micronaut Data schema 生成时，保持构建期方言目标或仓库 `version` 选项与数据源 `dialect-options` 一致。
+
+把仓库打包在单独 jar 中的应用，自己负责让这些仓库运行在能接受生成 SQL 的 Oracle 数据库上。以 Oracle 23.1 目标版本编译的仓库可能包含在 Oracle 19c 或 Oracle 21c 上无效的 SQL，而消费方应用无法通过运行时数据源配置更改该生成 SQL。
+
+NOTE: 混合 Oracle 模式——一些 boolean 列使用原生 `BOOLEAN`，另一些仍使用 `NUMBER(1)`——无法被这个全局版本选项完整表达。在 schema 迁移完成前保持仓库处于旧模式、为单个仓库配置目标版本，或对不匹配所选仓库版本的列使用显式查询。

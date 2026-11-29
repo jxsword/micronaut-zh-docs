@@ -1,0 +1,27 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Using Attribute Converter](https://docs.micronaut.io/5.2.x/data/#data-dbcAttributeConverter)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/dbcAttributeConverter.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 43aa3b47defa64090fc7ce5ff4381830096c0247  translated_at: 2026-11-29 -->
+
+[[dbcAttributeConverter]]
+某些情况下，你希望属性在数据库中的表示与实体中的不同。
+
+考虑以下示例实体：
+
+snippet::example.Sale[project-base="doc-examples/jdbc-example", source="main"]
+
+`Sale` 类引用了 `Quantity` 类型。`Quantity` 类型定义如下：
+
+snippet::example.Quantity[project-base="doc-examples/jdbc-example", source="main"]
+
+如你所见，`@TypeDef` 使用 api:data.model.DataType[] 枚举将 `Quantity` 类型定义为 `INTEGER`。
+
+TIP: 如果无法直接在类型上声明 `@TypeDef`，可以在使用该类型的字段上声明。
+
+最后一步是添加自定义属性转换，让 Micronaut Data 知道如何从 `Integer` 读取和写入该类型：
+
+snippet::example.QuantityAttributeConverter[project-base="doc-examples/jdbc-example", source="main"]
+
+<1> 属性转换器实现 ann:data.model.runtime.convert.AttributeConverter[]，并且必须是一个 bean
+<2> 从 `Quantity` 到 `Integer` 的转换器
+<3> 从 `Integer` 到 `Quantity` 的转换器
+
+NOTE: 也可以用 ann:data.annotation.MappedProperty[] 定义转换器：`@MappedProperty(converter = QuantityTypeConverter.class)`，此时数据类型会被自动检测。

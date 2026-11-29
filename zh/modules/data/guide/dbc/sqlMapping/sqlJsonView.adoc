@@ -1,0 +1,185 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – JSON View](https://docs.micronaut.io/5.2.x/data/#data-sqlJsonView)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/sqlMapping/sqlJsonView.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: f64c806acd8e53626ea8c96e25a346a348880de0  translated_at: 2026-11-29 -->
+
+[[sqlJsonView]]
+在 Oracle Database 23ai 或更高版本上，实体可以按如下方式映射到 JSON Relational Duality View：
+
+snippet::example.ContactView[project-base="doc-examples/jdbc-example", source="main", tags="record-example"]
+
+其中 "CONTACT_VIEW" 是数据库中 duality json 视图对象的实际名称。它目前仅受 Oracle 数据库支持，自 23ai 版本起。
+关于 Oracle JSON VIEW 的更多信息可在此处阅读：https://docs.oracle.com/en/database/oracle/oracle-database/23/jsnvu/overview-json-relational-duality-views.html.[Oracle JSON Relational Duality Views]
+
+本质上，json 视图会被当作映射实体对待：它从数据库返回 JSON 结构并映射到 Java 实体。所有 CRUD 操作都可以
+对 json 视图映射的实体执行。
+
+此外，实体还可以按如下方式映射到 ann:data.annotation.JsonView[]：
+
+snippet::example.AddressSubView[project-base="doc-examples/jdbc-example", source="main", tags="record-example"]
+
+ann:data.annotation.JsonView[] 与 ann:data.annotation.JsonSubView[] 的主要区别，也是 ann:data.annotation.JsonSubView[] 注解存在的原因，是指定为哪些类生成
+创建 SQL 脚本。SQL 脚本为 JsonView 生成，但不为 JsonSubView 生成。
+
+== 指定连接
+
+你可以使用 ann:data.annotation.Relation[] 在 JSON 视图内定义实体之间的关系。表会
+自动连接，默认在标注了 ann:data.annotation.Id[] 的列上；但如果用户通过 ann:data.annotation.sql.JoinColumn[] 指定了要连接的列，则会使用那些列。
+
+NOTE: 若未指定 ann:data.annotation.sql.JoinColumn[]，Json View 类的属性名需要与相应实体类属性名匹配。
+
+例如，要把一个 `StudentView` 与其以一对多关系关联的 `StudentScheduleSubView` 条目关联起来，
+用 `JoinColumn` 注解你的视图类，其中 `name` 是 `StudentView` 的标识符，`referencedColumnName`
+是 `StudentScheduleSubView` 的标识符，如下所示：
+
+snippet::example.StudentView[project-base="doc-examples/jdbc-example", source="main", tags="class-example"]
+
+== 使用 `@MappedProperty` 注解
+
+Json 视图字段名不需要与底层表字段名匹配；如果不匹配，用户必须注解该字段。
+标注 ann:data.annotation.JsonView[] 或 ann:data.annotation.JsonSubView[] 的类型的字段不需要匹配相应实体的字段名——以 `entity` 成员为准（下例中为 `Teacher`）。
+
+`@MappedProperty` 注解可用于控制视图匹配实体中的哪个底层字段。
+
+以下示例在视图中使用了与 `Teacher` 实体的 `id` 与 `name` 字段不同的名称，分别把它们重映射为 `teachID` 与 `teacher`。
+
+Json 视图字段名不需要与底层表字段名匹配；如果不匹配，用户必须注解该字段。
+
+snippet::example.TeacherSubView[project-base="doc-examples/jdbc-example", source="main", tags="class-example"]
+
+== 模式生成
+
+给定上面的示例实体，会生成如下 JSON Duality View 定义：
+
+[source,sql]
+----
+CREATE OR REPLACE JSON RELATIONAL DUALITY VIEW STUDENT_VIEW AS
+    SELECT JSON {
+        '_id' : S.ID, -- <1>
+        'name' : S.NAME, -- <2>
+        'schedule' : [SELECT JSON { -- <3>
+            'id' : SC.ID
+        }
+        FROM TBL_STUDENT_CLASSES SC
+        WITH UPDATE INSERT DELETE -- <4>
+        WHERE S."ID" = SC."STUDENT_ID" -- <5>
+        ]}
+    FROM TBL_STUDENT S
+    WITH UPDATE INSERT DELETE -- <6>
+----
+
+<1> 生成的标识列，标注 ann:data.annotation.GeneratedValue[] 与 ann:data.annotation.Id[]
+<2> 普通列
+<3> 关系列，标注 ann:data.annotation.Relation[]
+<4> 受支持的操作，由 ann:data.annotation.JsonSubView[] 的 operations 字段指定
+<5> 列匹配，由 ann:data.annotation.sql.JoinColumn[] 指定
+<6> 受支持的操作，由 ann:data.annotation.JsonView[] 的 operations 字段指定（默认 UPDATE INSERT DELETE）
+
+更多文档：https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/overview-json-relational-duality-views.html/[链接]
+
+== 受支持的操作
+
+用户可以通过 `operations` 字段为 `JsonView` 与 `JsonSubView` 指定受支持的 SQL 操作；未指定时默认为 `{ INSERT, UPDATE, DELETE }`。
+
+snippet::example.StudentScheduleSubView[project-base="doc-examples/jdbc-example", source="main", tags="class-example"]
+
+更多文档：https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/overview-json-relational-duality-views.html/[链接]
+
+== 乐观锁
+
+你可以在 duality 视图上使用乐观/无锁并发控制：仅当其他会话没有并发修改 JSON 文档时才写入或提交其更新。
+
+文档级乐观并发控制使用字段 etag 中内嵌的 ETAG 值，该字段位于 `_metadata` 字段的值对象中。
+
+用于映射 `_metadata` 字段的类示例：
+
+[source.multi-language-sample,java]
+----
+/**
+ * The Json Duality View metadata.
+ *
+ * @param etag A unique identifier for a specific version of the document, as a string of hexadecimal characters.
+ * @param asof The latest system change number (SCN) for the JSON document, as a JSON number.
+ *             This records the last logical point in time at which the document was generated.
+ */
+@Introspected
+public record Metadata(
+    String etag,
+    String asof
+) {
+}
+----
+[source.multi-language-sample,kotlin]
+----
+/**
+ * The Json Duality View metadata.
+ *
+ * @property etag A unique identifier for a specific version of the document, as a string of hexadecimal characters.
+ * @property asof The latest system change number (SCN) for the JSON document, as a JSON number.
+ *                This records the last logical point in time at which the document was generated.
+ */
+@Introspected
+data class Metadata(
+    val etag: String,
+    val asof: String
+)
+----
+[source.multi-language-sample,groovy]
+----
+/**
+ * The Json Duality View metadata.
+ *
+ * @param etag A unique identifier for a specific version of the document, as a string of hexadecimal characters.
+ * @param asof The latest system change number (SCN) for the JSON document, as a JSON number.
+ *             This records the last logical point in time at which the document was generated.
+ */
+@Introspected
+record Metadata(
+    String etag,
+    String asof
+) {
+}
+----
+[source.multi-language-sample,python]
+----
+@Introspected
+@dataclass
+class Metadata:
+    """The Json Duality View metadata.
+
+    etag: A unique identifier for a specific version of the document, as a string of hexadecimal characters.
+    asof: The latest system change number (SCN) for the JSON document, as a JSON number.
+          This records the last logical point in time at which the document was generated.
+    """
+    etag: str
+    asof: str
+----
+
+然后可以把这个元数据类声明为映射到 Json Duality View 的类的属性，如下：
+
+[source.multi-language-sample,java]
+----
+@JsonProperty("_metadata")
+Metadata metadata;
+----
+[source.multi-language-sample,kotlin]
+----
+@field:JsonProperty("_metadata")
+val metadata: Metadata?
+----
+[source.multi-language-sample,groovy]
+----
+@JsonProperty("_metadata")
+Metadata metadata
+----
+[source.multi-language-sample,python]
+----
+metadata: Annotated[Metadata | None, JsonProperty("_metadata")] = None
+----
+
+如果更新 Json Duality View 映射实体时 `metadata` 字段的 `etag` 值无效或出乎意料，
+将抛出 `OptimisticLockingException`。
+
+NOTE: Json Duality View 映射的类不支持使用 `@Version`。
+
+== 限制
+
+* 在 schema 创建期间，json 视图映射的实体会被跳过，预期用户手动创建它们或通过迁移脚本创建。

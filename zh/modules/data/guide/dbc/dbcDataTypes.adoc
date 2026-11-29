@@ -1,0 +1,22 @@
+> 本文翻译自 Micronaut Data 官方文档（5.2.x 分支基线，2026-11-29 锁定） [Data – Data Types](https://docs.micronaut.io/5.2.x/data/#data-dbcDataTypes)，非官方译文，以英文原文为准。
+<!-- upstream_file: modules/data/guide/dbc/dbcDataTypes.adoc  upstream_commit: d82d6a7a0a6e5a0e47a6a20344c4d08e4b2c9219  upstream_hash: 9afa71844f5028b17a3e8fb208a94c4a46a418e7  translated_at: 2026-11-29 -->
+
+Micronaut Data JDBC / R2DBC 支持大多数常见的 Java 数据类型。以下属性类型默认受支持：
+
+* 全部基本类型及其包装类（`int`、`java.lang.Integer` 等）
+* `CharSequence`、`String` 等
+* 日期类型，如 `java.util.Date`、`java.time.LocalDate` 等
+* 枚举类型（仅按名称）
+* 实体引用。在 `@ManyToOne` 的情况下，外键列名计算为关联名加 `_id` 后缀。可以用 `@Column(name="..")` 或提供 `NamingStrategy.mappedName(..)` 实现来更改它。
+* 实体集合。在 `@OneToMany` 且指定了 `mappedBy` 的情况下，预期存在定义该列的反向属性，否则会创建连接表映射。
+
+如果你想定义自定义数据类型，可以通过定义一个标注 ann:data.annotation.TypeDef[] 的类来实现。
+
+== Oracle 数据库自定义数据类型
+
+自 5.0.0 起，以下 Java time 类型映射到 Oracle Database 的 INTERVAL 类型：
+
+* `java.time.Duration` 映射到 `INTERVAL DAY TO SECOND (INTERVALDS)`
+* `java.time.Period` 映射到 `INTERVAL YEAR TO MONTH (INTERVALYM)`
+
+`java.time.Period` 仅支持年与月成分，日成分必须为零。

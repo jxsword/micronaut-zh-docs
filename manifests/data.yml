@@ -95,7 +95,7 @@ files:
 - file: modules/data/guide/dbc/dbcAttributeConverter.adoc
   blob_sha: 43aa3b47defa64090fc7ce5ff4381830096c0247
   size: 1297
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/dbcAttributeConverter.adoc
   paragraphs: 11
   updated_at: '2026-11-29'
@@ -111,7 +111,7 @@ files:
 - file: modules/data/guide/dbc/dbcDataTypes.adoc
   blob_sha: 9afa71844f5028b17a3e8fb208a94c4a46a418e7
   size: 1296
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/dbcDataTypes.adoc
   paragraphs: 7
   updated_at: '2026-11-29'
@@ -127,7 +127,7 @@ files:
 - file: modules/data/guide/dbc/dbcJoinQueries.adoc
   blob_sha: 174bdc39b4e8120791c1c2ead69157acdfaa5444
   size: 2185
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/dbcJoinQueries.adoc
   paragraphs: 11
   updated_at: '2026-11-29'
@@ -367,7 +367,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlJsonView.adoc
   blob_sha: f64c806acd8e53626ea8c96e25a346a348880de0
   size: 7964
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlJsonView.adoc
   paragraphs: 53
   updated_at: '2026-11-29'
@@ -383,7 +383,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlOracleBoolean.adoc
   blob_sha: 8d4b52707045fc43c3ce45829eb0ebde16b6794c
   size: 6680
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlOracleBoolean.adoc
   paragraphs: 35
   updated_at: '2026-11-29'
@@ -399,7 +399,7 @@ files:
 - file: modules/data/guide/dbc/sqlMapping/sqlVectorType.adoc
   blob_sha: c53c36b5b9465ba14c7a5516cd4ec0c15a7dc26f
   size: 11309
-  status: missing
+  status: current
   zh: zh/modules/data/guide/dbc/sqlMapping/sqlVectorType.adoc
   paragraphs: 84
   updated_at: '2026-11-29'
